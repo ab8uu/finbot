@@ -1,0 +1,106 @@
+# Local FinBot stack: `docker compose up --build`.
+# Image tags here MUST match backend/tests/integration/conftest.py, so the stack
+# a developer runs is the stack the integration tests prove.
+# Secrets come from .env (copy .env.example); compose refuses to start without them.
+
+x-finbot-env: &finbot-env
+  FINBOT_ENVIRONMENT: development
+  FINBOT_LOG_LEVEL: INFO
+  FINBOT_DATABASE_URL: postgresql+asyncpg://finbot:${FINBOT_POSTGRES_PASSWORD:?set in .env}@postgres:5432/finbot
+  FINBOT_REDIS_URL: redis://redis:6379/0
+  FINBOT_QDRANT_URL: http://qdrant:6333
+  FINBOT_NEO4J_URI: bolt://neo4j:7687
+  FINBOT_NEO4J_USER: neo4j
+  FINBOT_NEO4J_PASSWORD: ${FINBOT_NEO4J_PASSWORD:?set in .env}
+
+x-depends-on-stores: &depends-on-stores
+  postgres: { condition: service_healthy }
+  redis: { condition: service_healthy }
+  qdrant: { condition: service_healthy }
+  neo4j: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: finbot
+      POSTGRES_PASSWORD: ${FINBOT_POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: finbot
+    ports: ["5432:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finbot -d finbot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.11.0
+    ports: ["6333:6333", "6334:6334"]
+    volumes: [qdrant-data:/qdrant/storage]
+    healthcheck:
+      # The image ships without curl or wget; bash's /dev/tcp is enough.
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  neo4j:
+    image: neo4j:5.23-community
+    environment:
+      NEO4J_AUTH: neo4j/${FINBOT_NEO4J_PASSWORD:?set in .env}
+    ports: ["7474:7474", "7687:7687"]
+    volumes: [neo4j-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  mailhog:
+    # Catches all outbound email locally; nothing leaves a dev machine. UI on :8025.
+    image: mailhog/mailhog:v1.0.1
+    ports: ["1025:1025", "8025:8025"]
+
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *finbot-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: ./backend
+    environment: *finbot-env
+    ports: ["8000:8000"]
+    depends_on:
+      <<: *depends-on-stores
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "finbot.jobs.worker"]
+    environment: *finbot-env
+    depends_on:
+      <<: *depends-on-stores
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  postgres-data:
+  qdrant-data:
+  neo4j-data:
