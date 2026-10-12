@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+# Bank exports use CRLF; keep the fixture byte-identical to what the generator writes.
+backend/tests/fixtures/demo/transactions/*.csv -text
