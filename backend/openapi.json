@@ -1,0 +1,153 @@
+{
+  "components": {
+    "schemas": {
+      "DependencyHealthResponse": {
+        "description": "Reachability of one backing store.",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProbeStatus"
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "latency_ms"
+        ],
+        "title": "DependencyHealthResponse",
+        "type": "object"
+      },
+      "LivenessResponse": {
+        "description": "The process is running.",
+        "properties": {
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "LivenessResponse",
+        "type": "object"
+      },
+      "ProbeStatus": {
+        "description": "Outcome of a single reachability check.",
+        "enum": [
+          "up",
+          "down"
+        ],
+        "title": "ProbeStatus",
+        "type": "string"
+      },
+      "ReadinessResponse": {
+        "description": "Reachability of every store, with the aggregate verdict.",
+        "properties": {
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyHealthResponse"
+            },
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReadinessStatus"
+          }
+        },
+        "required": [
+          "status",
+          "dependencies"
+        ],
+        "title": "ReadinessResponse",
+        "type": "object"
+      },
+      "ReadinessStatus": {
+        "description": "Aggregate readiness: ready only when every dependency is up.",
+        "enum": [
+          "ready",
+          "not_ready"
+        ],
+        "title": "ReadinessStatus",
+        "type": "string"
+      }
+    }
+  },
+  "info": {
+    "title": "FinBot API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/health/live": {
+      "get": {
+        "description": "Report that the process is alive.",
+        "operationId": "read_liveness_api_v1_health_live_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Liveness",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "description": "Check every store concurrently; answer 503 if any is down.",
+        "operationId": "read_readiness_api_v1_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Read Readiness",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  }
+}
