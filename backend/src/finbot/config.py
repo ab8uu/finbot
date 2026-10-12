@@ -11,11 +11,14 @@ from __future__ import annotations
 from enum import StrEnum
 from functools import lru_cache
 
-from pydantic import Field, PositiveFloat, SecretStr
+from pydantic import Field, PositiveFloat, PositiveInt, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_PREFIX = "FINBOT_"
 DEFAULT_PROBE_TIMEOUT_SECONDS = 2.0
+MIN_JWT_SECRET_BYTES = 32
+MIN_BCRYPT_ROUNDS = 4
+MAX_BCRYPT_ROUNDS = 16
 
 
 class Environment(StrEnum):
@@ -38,7 +41,7 @@ class LogLevel(StrEnum):
 class Settings(BaseSettings):
     """All configuration FinBot reads. Secrets have no defaults on purpose.
 
-    A missing database URL or Neo4j password must stop the process at startup;
+    A missing database URL, Neo4j password or JWT secret must stop the process at startup;
     a default would let a misconfigured deployment run against the wrong store.
     """
 
@@ -65,10 +68,70 @@ class Settings(BaseSettings):
     cors_allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
     health_probe_timeout_seconds: PositiveFloat = DEFAULT_PROBE_TIMEOUT_SECONDS
 
+    # --- Sessions (UC-02) ------------------------------------------------------------
+    jwt_secret: SecretStr = Field(description="HS256 signing key, at least 32 bytes")
+    access_token_ttl_minutes: PositiveInt = 15
+    refresh_token_ttl_days: PositiveInt = 7
+    # Secure cookies need HTTPS; only a local http:// development stack turns this off.
+    refresh_cookie_secure: bool = True
+
+    # --- Credentials and lockout (UC-01, UC-02 E1.3) ------------------------------------
+    password_hash_rounds: int = Field(default=12, ge=MIN_BCRYPT_ROUNDS, le=MAX_BCRYPT_ROUNDS)
+    lockout_max_failures: PositiveInt = 5
+    lockout_minutes: PositiveInt = 15
+    auth_rate_limit_attempts: PositiveInt = 20
+    auth_rate_limit_window_seconds: PositiveInt = 600
+
+    # --- Email links and delivery (UC-01, UC-02 A1.2, UC-03) ----------------------------
+    frontend_base_url: str = "http://localhost:5173"
+    email_verification_ttl_hours: PositiveInt = 24
+    password_reset_ttl_minutes: PositiveInt = 30
+    smtp_host: str = "localhost"
+    smtp_port: PositiveInt = 1025
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_use_starttls: bool = False
+    smtp_from_address: str = "no-reply@finbot.test"
+    smtp_from_name: str = "FinBot"
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def _jwt_secret_is_long_enough(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value().encode("utf-8")) < MIN_JWT_SECRET_BYTES:
+            raise ValueError(f"must be at least {MIN_JWT_SECRET_BYTES} bytes")
+        return value
+
     @property
     def renders_json_logs(self) -> bool:
         """Human-readable logs locally, JSON everywhere a machine reads them."""
         return self.environment is not Environment.DEVELOPMENT
+
+
+class DatabaseSettings(BaseSettings):
+    """The one value Alembic needs; migrations must not require the API's other secrets."""
+
+    model_config = SettingsConfigDict(
+        env_prefix=ENV_PREFIX, env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    database_url: SecretStr
+
+
+class AdminSeedSettings(BaseSettings):
+    """Credentials for the first Platform Admin, read only by the seed migration.
+
+    UC-01 can create only Citizen and Tax Professional accounts, so the first
+    admin cannot come from the UI by design (brief section 11, M1).
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix=ENV_PREFIX, env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    admin_email: str | None = None
+    admin_password: SecretStr | None = None
+    admin_full_name: str = "Platform Administrator"
+    password_hash_rounds: int = Field(default=12, ge=MIN_BCRYPT_ROUNDS, le=MAX_BCRYPT_ROUNDS)
 
 
 @lru_cache(maxsize=1)

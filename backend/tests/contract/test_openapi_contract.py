@@ -10,19 +10,11 @@ from typing import Any
 
 import pytest
 import schemathesis
-from pydantic import SecretStr
 
-from finbot.config import Environment, Settings
 from finbot.main import create_app
-from tests.conftest import TEST_DATABASE_URL, TEST_NEO4J_PASSWORD, FakeProbe
+from tests.conftest import FakeProbe, make_test_settings
 
-_settings = Settings(
-    _env_file=None,
-    environment=Environment.TEST,
-    database_url=SecretStr(TEST_DATABASE_URL),
-    neo4j_password=SecretStr(TEST_NEO4J_PASSWORD),
-)
-_app = create_app(_settings, health_probes=[FakeProbe("postgres"), FakeProbe("redis")])
+_app = create_app(make_test_settings(), health_probes=[FakeProbe("postgres"), FakeProbe("redis")])
 
 pytestmark = pytest.mark.contract
 

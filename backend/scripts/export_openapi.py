@@ -21,7 +21,7 @@ from finbot.main import create_app
 OUTPUT = Path(__file__).resolve().parents[1] / "openapi.json"
 # The schema does not depend on configuration, but building the app requires
 # settings; placeholders keep the export runnable with no environment at all.
-_PLACEHOLDER = SecretStr("schema-export-placeholder")
+_PLACEHOLDER = SecretStr("schema-export-placeholder-of-32-bytes-or-more")
 
 
 def main() -> None:
@@ -31,6 +31,7 @@ def main() -> None:
         environment=Environment.TEST,
         database_url=_PLACEHOLDER,
         neo4j_password=_PLACEHOLDER,
+        jwt_secret=_PLACEHOLDER,
     )
     schema = create_app(settings, health_probes=[]).openapi()
     OUTPUT.write_text(json.dumps(schema, indent=2, sort_keys=True) + "\n", encoding="utf-8")

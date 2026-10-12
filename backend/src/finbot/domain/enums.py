@@ -31,6 +31,7 @@ class AuditAction(StrEnum):
     """Every state-changing account event (NFR-DAT-02). Details never hold PII."""
 
     ACCOUNT_REGISTERED = "account.registered"
+    ADMIN_SEEDED = "account.admin_seeded"
     REGISTRATION_EXISTING_EMAIL = "account.registration_existing_email"
     EMAIL_VERIFIED = "account.email_verified"
     VERIFICATION_EMAIL_SENT = "account.verification_email_sent"
