@@ -8,6 +8,15 @@ text, which is free to change.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
+_BAD_REQUEST = 400
+_UNAUTHORIZED = 401
+_FORBIDDEN = 403
+_UNPROCESSABLE = 422
+_TOO_MANY_REQUESTS = 429
+_SERVICE_UNAVAILABLE = 503
+
 
 class FinBotError(Exception):
     """Base class for every deliberate FinBot failure."""
@@ -25,4 +34,70 @@ class ServiceUnavailableError(FinBotError):
     """A backing store is unreachable (UC-01 E2.4, UC-02 E2.3, UC-03 E3.5)."""
 
     code = "service.unavailable"
-    http_status = 503
+    http_status = _SERVICE_UNAVAILABLE
+
+
+class InvalidCredentialsError(FinBotError):
+    """Wrong email, wrong password or a locked account - deliberately indistinguishable.
+
+    UC-02 E1.3 requires the lockout message to equal the wrong-credentials one,
+    so all three causes share this single error and code.
+    """
+
+    code = "auth.invalid_credentials"
+    http_status = _UNAUTHORIZED
+
+
+class InvalidTokenError(FinBotError):
+    """An access or refresh token is missing, malformed, expired or revoked (UC-02 E3)."""
+
+    code = "auth.invalid_token"
+    http_status = _UNAUTHORIZED
+
+
+class InvalidEmailLinkError(FinBotError):
+    """A confirmation or reset link is unknown, already used or expired."""
+
+    code = "auth.invalid_link"
+    http_status = _BAD_REQUEST
+
+
+class EmailNotVerifiedError(FinBotError):
+    """UC-02 A3.3: the feature needs a confirmed email address."""
+
+    code = "auth.email_not_verified"
+    http_status = _FORBIDDEN
+
+
+class PermissionDeniedError(FinBotError):
+    """FR-ACC-03: the caller's role may not use this feature."""
+
+    code = "auth.permission_denied"
+    http_status = _FORBIDDEN
+
+
+class RateLimitExceededError(FinBotError):
+    """Too many attempts from one client in the current window."""
+
+    code = "rate_limit.exceeded"
+    http_status = _TOO_MANY_REQUESTS
+
+
+class FieldValidationError(FinBotError):
+    """A business rule rejected one or more fields; reasons are stable codes."""
+
+    code = "request.validation_failed"
+    http_status = _UNPROCESSABLE
+
+    def __init__(self, field: str, reasons: Sequence[str]) -> None:
+        """Name the field and every reason it was refused."""
+        super().__init__(f"{field} rejected: {', '.join(reasons)}")
+        self.field = field
+        self.reasons = list(reasons)
+
+
+class ConfirmationRequiredError(FinBotError):
+    """UC-03 E2.3: consent withdrawal needs the consequences to be acknowledged."""
+
+    code = "consent.confirmation_required"
+    http_status = _UNPROCESSABLE
