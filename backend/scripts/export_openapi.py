@@ -1,0 +1,41 @@
+"""Write the API's OpenAPI schema to backend/openapi.json.
+
+The frontend generates its TypeScript types from this file (``pnpm gen:api``),
+and CI re-exports it and fails on any diff, so client and server types cannot
+drift apart silently.
+
+Usage (from backend/): uv run python -m scripts.export_openapi
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from pydantic import SecretStr
+
+from finbot.config import Environment, Settings
+from finbot.main import create_app
+
+OUTPUT = Path(__file__).resolve().parents[1] / "openapi.json"
+# The schema does not depend on configuration, but building the app requires
+# settings; placeholders keep the export runnable with no environment at all.
+_PLACEHOLDER = SecretStr("schema-export-placeholder")
+
+
+def main() -> None:
+    """Build the app without touching any store and write its schema."""
+    settings = Settings(
+        _env_file=None,
+        environment=Environment.TEST,
+        database_url=_PLACEHOLDER,
+        neo4j_password=_PLACEHOLDER,
+    )
+    schema = create_app(settings, health_probes=[]).openapi()
+    OUTPUT.write_text(json.dumps(schema, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    sys.stdout.write(f"wrote {OUTPUT}\n")
+
+
+if __name__ == "__main__":
+    main()

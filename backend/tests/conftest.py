@@ -1,0 +1,63 @@
+"""Shared test fixtures: deterministic settings and fake collaborators.
+
+Settings are built explicitly with ``_env_file=None`` so a developer's local
+``.env`` can never change what a test sees.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+
+from finbot.config import Environment, Settings
+from finbot.interfaces.health_probe import ProbeResult, ProbeStatus
+from finbot.main import create_app
+
+TEST_DATABASE_URL = "postgresql+asyncpg://finbot:test-only@localhost:5432/finbot_test"
+TEST_NEO4J_PASSWORD = "test-only-neo4j"  # noqa: S105 - test fixture, not a real secret
+
+
+class FakeProbe:
+    """An IHealthProbe whose answer the test chooses."""
+
+    def __init__(self, name: str, status: ProbeStatus = ProbeStatus.UP) -> None:
+        self._name = name
+        self._status = status
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    async def check(self) -> ProbeResult:
+        detail = None if self._status is ProbeStatus.UP else "unreachable"
+        return ProbeResult(name=self._name, status=self._status, latency_ms=1.0, detail=detail)
+
+
+@pytest.fixture
+def test_settings() -> Settings:
+    return Settings(
+        _env_file=None,
+        environment=Environment.TEST,
+        database_url=SecretStr(TEST_DATABASE_URL),
+        neo4j_password=SecretStr(TEST_NEO4J_PASSWORD),
+    )
+
+
+@pytest.fixture
+def healthy_probes() -> list[FakeProbe]:
+    return [FakeProbe(name) for name in ("postgres", "redis", "qdrant", "neo4j")]
+
+
+@pytest.fixture
+def app(test_settings: Settings, healthy_probes: list[FakeProbe]) -> FastAPI:
+    return create_app(test_settings, health_probes=healthy_probes)
+
+
+@pytest.fixture
+def client(app: FastAPI) -> Iterator[TestClient]:
+    with TestClient(app, raise_server_exceptions=False) as test_client:
+        yield test_client

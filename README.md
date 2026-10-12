@@ -1,0 +1,90 @@
+# FinBot
+
+AI-based neuro-symbolic tax compliance and financial discrepancy intelligence platform for Pakistan. FYP P-26-S-01, FAST-NUCES Chiniot-Faisalabad.
+
+- **Requirements:** the SRS (chapters 2–4). It is the source of truth.
+- **Construction rules:** `FINBOT_IMPLEMENTATION_BRIEF.txt` (architecture, standards, build order).
+- **Decisions and deviations:** [docs/decisions.md](docs/decisions.md).
+
+**Scope of this codebase:** the 40% milestone, UC-01 to UC-12. Nothing else is built or scaffolded.
+
+## Status
+
+| Milestone | Scope | State |
+|---|---|---|
+| M0 | Foundation: tooling, guardrails, health endpoint, demo fixtures | done |
+| M1 | Accounts (UC-01, UC-02, UC-03) | next |
+| M2–M6 | Ingestion, reconciliation, retrieval, reasoning, hardening | planned |
+
+## Prerequisites
+
+| Tool | Version | Notes |
+|---|---|---|
+| Python | 3.12 | installed by `uv` automatically |
+| uv | 0.11+ | Python dependencies and lockfile |
+| Node.js | 24 | |
+| pnpm | 12 (`npm i -g pnpm`) | frontend dependencies and lockfile |
+| Docker Desktop | current | needs **WSL 2** on Windows (`wsl --install` as Administrator, then reboot) |
+
+## First run
+
+```bash
+cp .env.example .env            # then set the two passwords
+docker compose up --build       # postgres, redis, qdrant, neo4j, mailhog, migrate, api, worker
+```
+
+- API: http://localhost:8000/api/v1/health/ready (OpenAPI docs at `/docs`)
+- MailHog: http://localhost:8025
+
+Frontend dev server (proxies `/api` to the backend on :8000):
+
+```bash
+cd frontend && pnpm install && pnpm dev    # http://localhost:5173
+```
+
+## Everyday commands
+
+Backend (`cd backend`):
+
+| Purpose | Command |
+|---|---|
+| Install | `uv sync` |
+| Unit, contract and fixture tests | `uv run pytest tests --ignore=tests/integration` |
+| Integration tests (Docker) | `uv run pytest tests/integration` |
+| Coverage gate | `uv run pytest tests --ignore=tests/integration --cov --cov-report=json:coverage.json && uv run python scripts/check_coverage.py coverage.json` |
+| Lint and format | `uv run ruff check . && uv run ruff format .` |
+| Types | `uv run mypy src scripts tests` |
+| Architecture contract | `uv run lint-imports` |
+| Security | `uv run bandit -c pyproject.toml -r src` |
+| Export OpenAPI | `uv run python -m scripts.export_openapi` |
+| Regenerate demo fixtures | see `tests/fixtures/demo/README.md` |
+
+Frontend (`cd frontend`):
+
+| Purpose | Command |
+|---|---|
+| Unit tests and coverage | `pnpm test:coverage` |
+| End-to-end (starts the backend and frontend itself) | `pnpm test:e2e` |
+| Lint, format, types | `pnpm lint && pnpm format:check && pnpm typecheck` |
+| Regenerate API types | `pnpm gen:api` (after exporting OpenAPI) |
+
+Pre-commit runs everything above on each commit: `cd backend && uv run pre-commit install`.
+
+## Architecture in one paragraph
+
+`frontend → api (gateway) → application services | orchestration graphs → services → interfaces ← infrastructure → stores`.
+
+- Services never import each other.
+- Services reach stores only through the `interfaces/` protocols.
+- `domain/` imports nothing.
+
+These rules are enforced by **import-linter** (9 contracts in `backend/pyproject.toml`) and, on the frontend, by **eslint-plugin-boundaries** (a feature never imports another feature). A violation fails pre-commit and CI.
+
+## Repository layout
+
+```
+backend/   FastAPI app (src/finbot), tests, Alembic, scripts, demo fixtures
+frontend/  React 18 + Vite + TypeScript (strict) SPA, Vitest, Playwright
+docs/      decisions log
+.github/   CI pipeline
+```

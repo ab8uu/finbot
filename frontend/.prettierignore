@@ -1,0 +1,6 @@
+src/shared/lib/apiTypes.ts
+coverage
+dist
+playwright-report
+test-results
+pnpm-lock.yaml
