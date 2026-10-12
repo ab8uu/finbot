@@ -5,10 +5,14 @@ from __future__ import annotations
 from uuid import UUID
 
 from sqlalchemy import Select, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from finbot.domain.exceptions import DuplicateEmailError
 from finbot.domain.models.user import User
 from finbot.infrastructure.database.tables import user as user_table
+
+UNIQUE_EMAIL_CONSTRAINT = "uq_users_email"
 
 
 class SqlUserRepository:
@@ -19,7 +23,7 @@ class SqlUserRepository:
         self._session = session
 
     async def add(self, user: User) -> None:
-        """Insert; a duplicate email surfaces as an IntegrityError at flush."""
+        """Insert; a concurrent registration of the same email raises DuplicateEmailError."""
         self._session.add(
             user_table.User(
                 user_id=user.user_id,
@@ -34,7 +38,12 @@ class SqlUserRepository:
                 locked_until=user.locked_until,
             )
         )
-        await self._session.flush()
+        try:
+            await self._session.flush()
+        except IntegrityError as error:
+            if UNIQUE_EMAIL_CONSTRAINT in str(error.orig):
+                raise DuplicateEmailError("email already registered") from error
+            raise
 
     async def get(self, user_id: UUID, *, for_update: bool = False) -> User | None:
         """Load by primary key."""

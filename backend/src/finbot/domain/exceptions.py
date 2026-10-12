@@ -96,6 +96,13 @@ class FieldValidationError(FinBotError):
         self.reasons = list(reasons)
 
 
+class DuplicateEmailError(FinBotError):
+    """Two registrations raced for one address; never shown to a client as such."""
+
+    code = "account.duplicate_email"
+    http_status = _UNPROCESSABLE
+
+
 class ConfirmationRequiredError(FinBotError):
     """UC-03 E2.3: consent withdrawal needs the consequences to be acknowledged."""
 

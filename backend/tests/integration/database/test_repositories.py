@@ -6,11 +6,10 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from finbot.domain.enums import AuditAction, EmailTokenPurpose, UserRole
-from finbot.domain.exceptions import ServiceUnavailableError
+from finbot.domain.exceptions import DuplicateEmailError, ServiceUnavailableError
 from finbot.domain.models.audit import AuditEntry
 from finbot.domain.models.credentials import EmailToken, RefreshSession
 from finbot.domain.models.user import User
@@ -112,7 +111,7 @@ async def test_duplicate_email_fails_the_unit_of_work(session_factory: SessionFa
     user = _new_user()
     await _persist(session_factory, user)
 
-    with pytest.raises(IntegrityError):
+    with pytest.raises(DuplicateEmailError):
         await _persist(session_factory, replace(user, user_id=uuid4()))
 
 
