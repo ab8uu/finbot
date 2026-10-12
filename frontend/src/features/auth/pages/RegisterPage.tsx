@@ -109,7 +109,7 @@ export function RegisterPage() {
         <SubmitButton
           isPending={mutation.isPending}
           label="Create account"
-          pendingLabel="Creating account…"
+          pendingLabel="Creating accountâ€¦"
         />
       </form>
       <p>
