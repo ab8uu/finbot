@@ -9,10 +9,9 @@ from sqlalchemy import CheckConstraint, DateTime, Enum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from finbot.domain.enums import UserRole
+from finbot.domain.models.user import EMAIL_MAX_LENGTH, FULL_NAME_MAX_LENGTH
 from finbot.infrastructure.database.base import Base, TimestampsMixin
 
-FULL_NAME_MAX_LENGTH = 150
-EMAIL_MAX_LENGTH = 320  # RFC 5321: 64-character local part + @ + 255-character domain
 PASSWORD_HASH_MAX_LENGTH = 255
 
 user_role_enum = Enum(

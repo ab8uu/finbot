@@ -13,7 +13,7 @@ from finbot.domain.exceptions import (
     ServiceUnavailableError,
 )
 from finbot.interfaces.email_outbox import EmailKind
-from tests.unit.application.conftest import NEW_PASSWORD, PASSWORD, Harness
+from tests.fakes.harness import NEW_PASSWORD, PASSWORD, Harness
 
 EMAIL = "areeb@example.test"
 NEW_EMAIL = "areeb.new@example.test"

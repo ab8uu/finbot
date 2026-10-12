@@ -11,8 +11,8 @@ from finbot.application.consent_service import ConsentService, WithdrawalConsequ
 from finbot.domain.enums import AuditAction
 from finbot.domain.exceptions import ConfirmationRequiredError
 from finbot.interfaces.repositories.unit_of_work import IUnitOfWork
+from tests.fakes.harness import Harness
 from tests.fakes.in_memory_unit_of_work import InMemoryUnitOfWork
-from tests.unit.application.conftest import Harness
 
 
 class RecordingParticipant:

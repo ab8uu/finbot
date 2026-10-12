@@ -14,7 +14,7 @@ from finbot.domain.exceptions import (
     ServiceUnavailableError,
 )
 from finbot.interfaces.email_outbox import EmailKind
-from tests.unit.application.conftest import FRONTEND, PASSWORD, Harness
+from tests.fakes.harness import FRONTEND, PASSWORD, Harness
 
 EMAIL = "areeb@example.test"
 

@@ -12,7 +12,7 @@ from finbot.domain.exceptions import (
     InvalidTokenError,
     ServiceUnavailableError,
 )
-from tests.unit.application.conftest import LOCKOUT, PASSWORD, REFRESH_TTL, Harness
+from tests.fakes.harness import LOCKOUT, PASSWORD, REFRESH_TTL, Harness
 
 EMAIL = "areeb@example.test"
 WRONG = "Wrong-Password-000"

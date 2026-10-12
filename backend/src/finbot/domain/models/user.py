@@ -12,6 +12,9 @@ from uuid import UUID
 
 from finbot.domain.enums import UserRole
 
+FULL_NAME_MAX_LENGTH = 150
+EMAIL_MAX_LENGTH = 320  # RFC 5321: 64-character local part + @ + 255-character domain
+
 
 @dataclass(frozen=True, slots=True)
 class LockoutPolicy:
