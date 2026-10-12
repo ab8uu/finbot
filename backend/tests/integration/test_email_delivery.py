@@ -49,7 +49,8 @@ async def _received(mailhog: MailHog) -> list[Received]:
         assert isinstance(parsed, EmailMessage)
         body = parsed.get_body(preferencelist=("plain",))
         assert body is not None
-        received.append(Received(str(parsed["To"]), str(parsed["Subject"]), body.get_content()))
+        (recipient,) = parsed["To"].addresses
+        received.append(Received(recipient.addr_spec, str(parsed["Subject"]), body.get_content()))
     return received
 
 
