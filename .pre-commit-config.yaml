@@ -1,0 +1,60 @@
+# Runs the same tools, at the same locked versions, as CI (brief section 10).
+# Install once: `cd backend && uv run pre-commit install` (from the repo root's git).
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check --fix
+        entry: uv run --directory backend ruff check --fix
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --directory backend ruff format
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: mypy
+        name: mypy --strict
+        entry: uv run --directory backend mypy src scripts tests
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: import-linter
+        name: import-linter (architecture contract)
+        entry: uv run --directory backend lint-imports
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: bandit
+        name: bandit
+        entry: uv run --directory backend bandit -q -c pyproject.toml -r src
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: eslint
+        name: eslint --fix
+        entry: pnpm --dir frontend exec eslint --fix .
+        language: system
+        files: ^frontend/
+        types_or: [ts, tsx, javascript]
+        pass_filenames: false
+      - id: prettier
+        name: prettier
+        entry: pnpm --dir frontend exec prettier --write .
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: tsc
+        name: tsc --noEmit
+        entry: pnpm --dir frontend exec tsc
+        language: system
+        files: ^frontend/
+        types_or: [ts, tsx]
+        pass_filenames: false
+      - id: detect-secrets
+        name: detect-secrets
+        entry: uv run --project backend detect-secrets-hook --baseline .secrets.baseline
+        language: system
+        exclude: (pnpm-lock\.yaml|uv\.lock|\.secrets\.baseline)$
