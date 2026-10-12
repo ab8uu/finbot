@@ -18,7 +18,7 @@ from finbot.interfaces.health_probe import ProbeResult, ProbeStatus
 from finbot.main import create_app
 
 TEST_DATABASE_URL = "postgresql+asyncpg://finbot:test-only@localhost:5432/finbot_test"
-TEST_NEO4J_PASSWORD = "test-only-neo4j"  # noqa: S105 - test fixture, not a real secret
+TEST_NEO4J_PASSWORD = "test-only-neo4j"
 
 
 class FakeProbe:

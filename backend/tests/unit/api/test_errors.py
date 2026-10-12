@@ -10,7 +10,7 @@ from finbot.api.correlation_middleware import CORRELATION_ID_HEADER
 from finbot.api.errors import INTERNAL_ERROR_CODE, PROBLEM_CONTENT_TYPE, VALIDATION_FAILED_CODE
 from finbot.domain.exceptions import ServiceUnavailableError
 
-SECRET_MESSAGE = "db password is hunter2 for someone@example.test"  # noqa: S105 - leak probe
+SECRET_MESSAGE = "db password is hunter2 for someone@example.test"
 
 
 @pytest.fixture

@@ -22,7 +22,7 @@ POSTGRES_IMAGE = "postgres:16.4-alpine"
 REDIS_IMAGE = "redis:7.4-alpine"
 QDRANT_IMAGE = "qdrant/qdrant:v1.11.0"
 NEO4J_IMAGE = "neo4j:5.23-community"
-NEO4J_TEST_PASSWORD = "integration-only"  # noqa: S105 - throwaway container credential
+NEO4J_TEST_PASSWORD = "integration-only"
 
 
 def _docker_engine_available() -> bool:
