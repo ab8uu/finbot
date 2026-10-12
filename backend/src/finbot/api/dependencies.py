@@ -6,16 +6,83 @@ swap any of them by building the app with different arguments.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from finbot.api.account_services import AccountServices
+from finbot.domain.exceptions import (
+    EmailNotVerifiedError,
+    InvalidTokenError,
+    RateLimitExceededError,
+)
+from finbot.domain.models.user import User
 from finbot.interfaces.health_probe import IHealthProbe
 
 HEALTH_PROBES_STATE_KEY = "health_probes"
+ACCOUNT_SERVICES_STATE_KEY = "account_services"
+UNKNOWN_CLIENT = "unknown"
+
+# auto_error=False: a missing header must produce FinBot's own 401 problem body.
+_bearer_scheme = HTTPBearer(auto_error=False, description="Access token from sign-in")
 
 
 def get_health_probes(request: Request) -> Sequence[IHealthProbe]:
     """Return the probes wired by ``create_app``."""
     probes: Sequence[IHealthProbe] = getattr(request.app.state, HEALTH_PROBES_STATE_KEY)
     return probes
+
+
+def get_account_services(request: Request) -> AccountServices:
+    """Return the account services wired by ``create_app``."""
+    services: AccountServices = getattr(request.app.state, ACCOUNT_SERVICES_STATE_KEY)
+    return services
+
+
+Services = Annotated[AccountServices, Depends(get_account_services)]
+
+
+async def get_current_user(
+    services: Services,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
+) -> User:
+    """UC-02 E3: the bearer of a valid access token, as the account is *now*.
+
+    The token proves identity; verification and consent are read from the
+    database, so a change made since the token was issued applies at once.
+    """
+    if credentials is None:
+        raise InvalidTokenError("missing access token")
+    claims = services.authentication.authenticate(credentials.credentials)
+    return await services.profile.get_profile(claims.user_id)
+
+
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_verified_user(user: CurrentUser) -> User:
+    """UC-02 A3.3: an unverified account's session is restricted to account upkeep."""
+    if not user.is_email_verified:
+        raise EmailNotVerifiedError("email address not yet confirmed")
+    return user
+
+
+VerifiedUser = Annotated[User, Depends(get_verified_user)]
+
+
+def rate_limited(scope: str) -> Callable[[Request, AccountServices], Awaitable[None]]:
+    """A dependency that throttles one endpoint per client address (UC-02 qualities)."""
+
+    async def check(request: Request, services: Services) -> None:
+        client = request.client.host if request.client is not None else UNKNOWN_CLIENT
+        allowed = await services.rate_limiter.allow(
+            f"{scope}:{client}",
+            limit=services.rate_limit.attempts,
+            window_seconds=services.rate_limit.window_seconds,
+        )
+        if not allowed:
+            raise RateLimitExceededError(f"too many {scope} attempts")
+
+    return check

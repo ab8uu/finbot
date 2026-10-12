@@ -5,6 +5,8 @@ import { cleanup } from '@testing-library/react';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
+import { sessionStore } from '../shared/session/sessionStore';
+
 export const server = setupServer();
 
 beforeAll(() => {
@@ -13,6 +15,7 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   cleanup();
+  sessionStore.clear();
 });
 afterAll(() => {
   server.close();

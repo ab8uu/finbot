@@ -1,0 +1,91 @@
+// UC-03 A3.3: change the password while signed in. Other devices are signed
+// out; this one carries on with the fresh session the server returns.
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+
+import { FormAlert } from '../../../shared/components/FormAlert';
+import { SubmitButton } from '../../../shared/components/SubmitButton';
+import { TextField } from '../../../shared/components/TextField';
+import { applyFieldProblems, hasFieldErrors, onSubmitOf } from '../../../shared/lib/forms';
+import { describeError } from '../../../shared/lib/problemMessages';
+import { changePassword } from '../api/profileApi';
+import {
+  MIN_PASSWORD_LENGTH,
+  passwordChangeSchema,
+  type PasswordChangeValues,
+} from '../formSchemas';
+
+const SERVER_FIELDS = ['current_password', 'new_password'] as const;
+const EMPTY: PasswordChangeValues = { current_password: '', new_password: '', confirmPassword: '' };
+
+export function PasswordChangeForm() {
+  const form = useForm<PasswordChangeValues>({
+    resolver: zodResolver(passwordChangeSchema),
+    defaultValues: EMPTY,
+  });
+  const { errors } = form.formState;
+  const mutation = useMutation({
+    mutationFn: ({ current_password, new_password }: PasswordChangeValues) =>
+      changePassword({ current_password, new_password }),
+    onSuccess: () => {
+      form.reset(EMPTY);
+    },
+    onError: (error) => {
+      applyFieldProblems(error, SERVER_FIELDS, form.setError);
+    },
+  });
+
+  return (
+    <section aria-labelledby="password-heading" className="space-y-4">
+      <h2 id="password-heading" className="text-xl font-semibold">
+        Password
+      </h2>
+      <form
+        noValidate
+        className="space-y-4"
+        onSubmit={onSubmitOf(
+          form.handleSubmit((values) => {
+            mutation.mutate(values);
+          }),
+        )}
+      >
+        <TextField
+          label="Current password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.current_password?.message}
+          {...form.register('current_password')}
+        />
+        <TextField
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          hint={`At least ${String(MIN_PASSWORD_LENGTH)} characters.`}
+          error={errors.new_password?.message}
+          {...form.register('new_password')}
+        />
+        <TextField
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...form.register('confirmPassword')}
+        />
+        {mutation.isSuccess && (
+          <FormAlert tone="success">
+            Your password has been changed. Other devices have been signed out.
+          </FormAlert>
+        )}
+        {mutation.isError && !hasFieldErrors(errors) && (
+          <FormAlert tone="error">{describeError(mutation.error)}</FormAlert>
+        )}
+        <SubmitButton
+          isPending={mutation.isPending}
+          label="Change password"
+          pendingLabel="Changing…"
+        />
+      </form>
+    </section>
+  );
+}

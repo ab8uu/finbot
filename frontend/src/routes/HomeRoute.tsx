@@ -1,5 +1,5 @@
-// M0 landing page: proves the frontend, the API and the stores are wired
-// together. Feature routes (auth, documents, ...) are added from M1 onward.
+// Landing page: proves the frontend, the API and the stores are wired
+// together. Feature pages hang off the layout in router.tsx.
 import { SystemStatus } from '../shared/components/SystemStatus';
 
 export function HomeRoute() {

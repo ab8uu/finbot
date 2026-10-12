@@ -1,0 +1,7 @@
+# Configuration for the contract tests (tests/contract), found from this directory.
+
+# Some schema-valid input is refused by business rules the schema cannot
+# express - the password policy, reserved email domains such as .test - and
+# that refusal is a documented 422. Everything else keeps Schemathesis' defaults.
+[checks.positive_data_acceptance]
+expected-statuses = ["2xx", "3xx", "401", "403", "404", "409", "422", "429", "5xx"]

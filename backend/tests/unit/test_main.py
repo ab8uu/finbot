@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
+from finbot import main
 from finbot.config import Settings
-from finbot.main import build_health_probes
+from finbot.main import build_account_services, build_health_probes, create_app
+from tests.fakes.harness import Harness
 
 
 def test_build_health_probes_covers_every_store(test_settings: Settings) -> None:
@@ -25,3 +28,47 @@ def test_cors_allows_configured_frontend_origin(client: TestClient) -> None:
     )
 
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+async def test_build_account_services_returns_closers_for_every_pool(
+    test_settings: Settings,
+) -> None:
+    services, closers = build_account_services(test_settings)
+
+    assert services.refresh_cookie.secure is test_settings.refresh_cookie_secure
+    assert services.rate_limit.attempts == test_settings.auth_rate_limit_attempts
+    assert len(closers) == 3
+    for close in closers:
+        await close()
+
+
+def test_shutdown_releases_the_resources_the_app_built(
+    test_settings: Settings, harness: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    closed: list[str] = []
+
+    async def close() -> None:
+        closed.append("pool")
+
+    monkeypatch.setattr(
+        main, "build_account_services", lambda _: (harness.account_services(), [close])
+    )
+
+    with TestClient(create_app(test_settings, health_probes=[])):
+        assert closed == []
+
+    assert closed == ["pool"]
+
+
+def test_injected_services_are_not_closed_by_the_app(
+    test_settings: Settings, harness: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def must_not_build(_: Settings) -> None:
+        raise AssertionError("injected services must be used as they are")
+
+    monkeypatch.setattr(main, "build_account_services", must_not_build)
+
+    with TestClient(
+        create_app(test_settings, health_probes=[], account_services=harness.account_services())
+    ) as client:
+        assert client.get("/api/v1/health/live").status_code == 200

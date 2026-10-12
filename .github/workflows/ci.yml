@@ -44,7 +44,7 @@ jobs:
           git diff --exit-code -- openapi.json
 
   backend-tests:
-    name: backend unit, contract, fixtures + coverage gate
+    name: backend tests (unit, contract, fixtures, integration) + coverage gate
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: backend } }
     steps:
@@ -52,22 +52,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --frozen
-      - name: 6. pytest unit, contract, data integrity
-        run: uv run pytest tests --ignore=tests/integration --cov --cov-report=json:coverage.json --cov-report=term
-      - name: 8. coverage gate (brief section 9 floors)
+      - name: 6-7. pytest - every suite, integration against real containers (CI=true fails if Docker is missing)
+        run: uv run pytest tests --cov --cov-report=json:coverage.json --cov-report=term
+      - name: 8. coverage gate (brief section 9 floors) over unit AND integration coverage
         run: uv run python scripts/check_coverage.py coverage.json
-
-  backend-integration:
-    name: backend integration (real containers)
-    runs-on: ubuntu-latest
-    defaults: { run: { working-directory: backend } }
-    steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
-        with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
-      - run: uv sync --frozen
-      - name: 7. pytest integration (testcontainers; CI=true makes a missing engine fail)
-        run: uv run pytest tests/integration -m integration
 
   frontend:
     name: frontend lint, types, unit tests
@@ -112,14 +100,27 @@ jobs:
         image: neo4j:5.23-community
         env: { NEO4J_AUTH: neo4j/finbot-ci-only }
         ports: ["7687:7687"]
+      mailhog:
+        image: mailhog/mailhog:v1.0.1
+        ports: ["1025:1025", "8025:8025"]
     env:
+      FINBOT_ENVIRONMENT: test
       FINBOT_DATABASE_URL: postgresql+asyncpg://finbot:finbot-ci-only@localhost:5432/finbot
       FINBOT_NEO4J_PASSWORD: finbot-ci-only
+      FINBOT_JWT_SECRET: finbot-ci-only-jwt-secret-of-at-least-32-bytes
+      FINBOT_REFRESH_COOKIE_SECURE: "false"
+      FINBOT_PASSWORD_HASH_ROUNDS: "4"
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --frozen
+        working-directory: backend
+      - name: apply migrations
+        run: uv run alembic upgrade head
+        working-directory: backend
+      - name: start the worker (delivers email to MailHog)
+        run: nohup uv run python -m finbot.jobs.worker > worker.log 2>&1 &
         working-directory: backend
       - uses: pnpm/action-setup@v4
         with: { package_json_file: frontend/package.json }
@@ -137,7 +138,11 @@ jobs:
         working-directory: frontend
       - if: failure()
         uses: actions/upload-artifact@v4
-        with: { name: playwright-report, path: frontend/playwright-report }
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            backend/worker.log
 
   docker-build:
     name: docker images build

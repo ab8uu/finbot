@@ -23,6 +23,9 @@ CORRELATION_ID_KEY = "correlation_id"
 # HTTP client libraries log every request URL at INFO, query string included.
 # Outbound URLs can carry user data, so these loggers only speak on warnings.
 _URL_LOGGING_LIBRARIES = ("httpx", "httpx2", "httpcore", "httpcore2")
+# ARQ logs every job's arguments at INFO when the job starts; email jobs carry
+# the recipient's address, so ARQ only speaks on warnings.
+_JOB_ARGUMENT_LOGGERS = ("arq.worker",)
 # uvicorn installs its own handlers; route them through ours so every line is
 # structured and carries the correlation id.
 _UVICORN_LOGGERS = ("uvicorn", "uvicorn.error")
@@ -74,7 +77,7 @@ def configure_logging(*, level: str, renders_json: bool) -> None:
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(level)
-    for library in _URL_LOGGING_LIBRARIES:
+    for library in (*_URL_LOGGING_LIBRARIES, *_JOB_ARGUMENT_LOGGERS):
         logging.getLogger(library).setLevel(logging.WARNING)
     for name in _UVICORN_LOGGERS:
         uvicorn_logger = logging.getLogger(name)

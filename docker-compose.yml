@@ -12,6 +12,15 @@ x-finbot-env: &finbot-env
   FINBOT_NEO4J_URI: bolt://neo4j:7687
   FINBOT_NEO4J_USER: neo4j
   FINBOT_NEO4J_PASSWORD: ${FINBOT_NEO4J_PASSWORD:?set in .env}
+  FINBOT_JWT_SECRET: ${FINBOT_JWT_SECRET:?set in .env}
+  # The local stack serves plain http, where browsers drop Secure cookies.
+  FINBOT_REFRESH_COOKIE_SECURE: "false"
+  FINBOT_FRONTEND_BASE_URL: http://localhost:5173
+  FINBOT_SMTP_HOST: mailhog
+  FINBOT_SMTP_PORT: "1025"
+  # Optional first Platform Admin, created by the seed migration when set.
+  FINBOT_ADMIN_EMAIL: ${FINBOT_ADMIN_EMAIL:-}
+  FINBOT_ADMIN_PASSWORD: ${FINBOT_ADMIN_PASSWORD:-}
 
 x-depends-on-stores: &depends-on-stores
   postgres: { condition: service_healthy }
@@ -98,6 +107,7 @@ services:
     environment: *finbot-env
     depends_on:
       <<: *depends-on-stores
+      mailhog: { condition: service_started }
       migrate: { condition: service_completed_successfully }
 
 volumes:
