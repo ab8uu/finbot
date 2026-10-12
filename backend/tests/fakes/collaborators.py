@@ -29,11 +29,8 @@ class RecordingOutbox:
 
     def __init__(self) -> None:
         self.messages: list[OutboundEmail] = []
-        self.is_unavailable = False
 
     async def enqueue(self, message: OutboundEmail) -> None:
-        if self.is_unavailable:
-            raise ConnectionError("simulated queue outage")
         self.messages.append(message)
 
     def last(self, kind: EmailKind) -> OutboundEmail:
