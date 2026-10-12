@@ -1,0 +1,17 @@
+"""SQLAlchemy models, one module per table. They never leave the repository layer."""
+
+from __future__ import annotations
+
+import importlib
+
+_TABLE_MODULES = (
+    "finbot.infrastructure.database.tables.user",
+    "finbot.infrastructure.database.tables.credentials",
+    "finbot.infrastructure.database.tables.audit_log_entry",
+)
+
+
+def register_all_tables() -> None:
+    """Import every table module so ``Base.metadata`` is complete (Alembic, schema tests)."""
+    for module in _TABLE_MODULES:
+        importlib.import_module(module)

@@ -1,8 +1,8 @@
 """Alembic migration environment (async, SQLAlchemy 2.x).
 
 Every schema change is a migration; ``create_all`` is never used outside tests.
-``target_metadata`` is None until M1 introduces the first tables, at which
-point it becomes the declarative ``Base.metadata`` so autogenerate can diff.
+The URL comes from ``sqlalchemy.url`` when a caller sets it (the integration
+tests do), otherwise from FINBOT_DATABASE_URL - never from alembic.ini.
 """
 
 from __future__ import annotations
@@ -14,17 +14,23 @@ from alembic import context
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from finbot.config import load_settings
+from finbot.config import DatabaseSettings
+from finbot.infrastructure.database.base import Base
+from finbot.infrastructure.database.tables import register_all_tables
 
 config = context.config
-if config.config_file_name is not None:
+if config.config_file_name is not None and config.attributes.get("configure_logging", True):
     fileConfig(config.config_file_name)
 
-target_metadata = None
+register_all_tables()
+target_metadata = Base.metadata
 
 
 def _database_url() -> str:
-    return load_settings().database_url.get_secret_value()
+    explicit = config.get_main_option("sqlalchemy.url")
+    if explicit:
+        return explicit
+    return DatabaseSettings().database_url.get_secret_value()  # type: ignore[call-arg]
 
 
 def run_migrations_offline() -> None:
