@@ -17,6 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Match
 from starlette.types import ASGIApp, ExceptionHandler, Message, Receive, Scope, Send
 
 from finbot.domain.exceptions import FieldValidationError, FinBotError, InvalidTokenError
@@ -27,12 +28,14 @@ PROBLEM_TYPE_PREFIX = "urn:finbot:problem:"
 VALIDATION_FAILED_CODE = "request.validation_failed"
 INTERNAL_ERROR_CODE = "internal.error"
 _HTTP_CODES: dict[int, str] = {
+    HTTPStatus.BAD_REQUEST: "request.malformed",
     HTTPStatus.NOT_FOUND: "http.not_found",
     HTTPStatus.METHOD_NOT_ALLOWED: "http.method_not_allowed",
     HTTPStatus.UNAUTHORIZED: "http.unauthorized",
     HTTPStatus.FORBIDDEN: "http.forbidden",
 }
 _GENERIC_HTTP_CODE = "http.error"
+_HTTP_METHODS = ("DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT")
 # RFC 6750 section 3: a rejected bearer token is answered with this challenge.
 _BEARER_CHALLENGE = {"WWW-Authenticate": 'Bearer error="invalid_token"'}
 
@@ -56,6 +59,35 @@ class ProblemDetail(BaseModel):
     code: str
     correlation_id: str | None = None
     errors: list[FieldError] | None = None
+
+
+def problem_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
+    """OpenAPI entries for the problem responses an operation can return.
+
+    Declaring them keeps the schema honest (clients and the contract tests see
+    every status an endpoint can produce) and replaces FastAPI's default 422.
+    """
+    return {
+        status: {"model": ProblemDetail, "description": HTTPStatus(status).phrase}
+        for status in statuses
+    }
+
+
+def use_problem_media_type(openapi_schema: dict[str, Any]) -> dict[str, Any]:
+    """Document problem bodies as ``application/problem+json``, which is what is sent.
+
+    FastAPI files every response model under ``application/json``; this moves
+    the ones that use ``ProblemDetail``. Idempotent, so it is safe on a cached schema.
+    """
+    problem_ref = f"#/components/schemas/{ProblemDetail.__name__}"
+    for path_item in openapi_schema.get("paths", {}).values():
+        for operation in path_item.values():
+            for response in operation.get("responses", {}).values():
+                content = response.get("content", {})
+                body = content.get("application/json")
+                if body is not None and body.get("schema", {}).get("$ref") == problem_ref:
+                    content[PROBLEM_CONTENT_TYPE] = content.pop("application/json")
+    return openapi_schema
 
 
 def build_problem_response(
@@ -112,12 +144,34 @@ def _field_errors_of(error: FinBotError) -> list[FieldError] | None:
 async def _handle_http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
     code = _HTTP_CODES.get(error.status_code, _GENERIC_HTTP_CODE)
     # Keep protocol headers such as ``Allow`` on a 405, which RFC 9110 requires.
+    headers = dict(error.headers or {})
+    if error.status_code == HTTPStatus.METHOD_NOT_ALLOWED:
+        headers["Allow"] = _allowed_methods(request)
     return build_problem_response(
         status=error.status_code,
         code=code,
         correlation_id=_correlation_id_of(request),
-        headers=error.headers,
+        headers=headers,
     )
+
+
+def _allowed_methods(request: Request) -> str:
+    """Every method the path supports, across all of its routes.
+
+    FastAPI registers one route per method, and Starlette's 405 lists only the
+    methods of the first route matching the path, so ``GET /profile`` would hide
+    ``PATCH``. RFC 9110 section 15.5.6 asks for the full set, so each method is
+    tried against the router.
+    """
+    allowed = [
+        method
+        for method in _HTTP_METHODS
+        if any(
+            route.matches({**request.scope, "method": method})[0] is Match.FULL
+            for route in request.app.router.routes
+        )
+    ]
+    return ", ".join(allowed)
 
 
 async def _handle_validation_error(request: Request, error: RequestValidationError) -> JSONResponse:

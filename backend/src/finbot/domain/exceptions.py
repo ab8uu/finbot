@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-_BAD_REQUEST = 400
 _UNAUTHORIZED = 401
 _FORBIDDEN = 403
 _UNPROCESSABLE = 422
@@ -56,10 +55,14 @@ class InvalidTokenError(FinBotError):
 
 
 class InvalidEmailLinkError(FinBotError):
-    """A confirmation or reset link is unknown, already used or expired."""
+    """A confirmation or reset link is unknown, already used or expired.
+
+    422, not 400: the request is well-formed, but the token it carries cannot
+    be acted on - the same class of refusal as a business-rule violation.
+    """
 
     code = "auth.invalid_link"
-    http_status = _BAD_REQUEST
+    http_status = _UNPROCESSABLE
 
 
 class EmailNotVerifiedError(FinBotError):

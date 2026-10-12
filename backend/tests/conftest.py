@@ -16,6 +16,7 @@ from pydantic import SecretStr
 from finbot.config import Environment, Settings
 from finbot.interfaces.health_probe import ProbeResult, ProbeStatus
 from finbot.main import create_app
+from tests.fakes.harness import Harness, build_harness
 
 TEST_DATABASE_URL = "postgresql+asyncpg://finbot:test-only@localhost:5432/finbot_test"
 TEST_NEO4J_PASSWORD = "test-only-neo4j"
@@ -65,8 +66,16 @@ def healthy_probes() -> list[FakeProbe]:
 
 
 @pytest.fixture
-def app(test_settings: Settings, healthy_probes: list[FakeProbe]) -> FastAPI:
-    return create_app(test_settings, health_probes=healthy_probes)
+def harness() -> Harness:
+    """Real application services over in-memory stores, starting empty."""
+    return build_harness()
+
+
+@pytest.fixture
+def app(test_settings: Settings, healthy_probes: list[FakeProbe], harness: Harness) -> FastAPI:
+    return create_app(
+        test_settings, health_probes=healthy_probes, account_services=harness.account_services()
+    )
 
 
 @pytest.fixture
