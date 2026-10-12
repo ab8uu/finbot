@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: backend } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
-      - run: uv sync --frozen
+      - run: uv sync --frozen --all-groups  # fixture scripts are type-checked too
       - name: 1. ruff check
         run: uv run ruff check .
       - name: 2. ruff format --check
@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: backend } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --frozen
@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: backend } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --frozen
@@ -74,9 +74,10 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+        with: { package_json_file: frontend/package.json }
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -115,13 +116,14 @@ jobs:
       FINBOT_DATABASE_URL: postgresql+asyncpg://finbot:finbot-ci-only@localhost:5432/finbot
       FINBOT_NEO4J_PASSWORD: finbot-ci-only
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --frozen
         working-directory: backend
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+        with: { package_json_file: frontend/package.json }
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -141,7 +143,7 @@ jobs:
     name: docker images build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: 11a. backend image
         run: docker build -t finbot-backend:ci backend
       - name: 11b. frontend image
