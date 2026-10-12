@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, ExceptionHandler, Message, Receive, Scope, Send
 
-from finbot.domain.exceptions import FinBotError
+from finbot.domain.exceptions import FieldValidationError, FinBotError, InvalidTokenError
 from finbot.infrastructure.logging import CORRELATION_ID_KEY, describe_stack, get_logger
 
 PROBLEM_CONTENT_TYPE = "application/problem+json"
@@ -33,6 +33,8 @@ _HTTP_CODES: dict[int, str] = {
     HTTPStatus.FORBIDDEN: "http.forbidden",
 }
 _GENERIC_HTTP_CODE = "http.error"
+# RFC 6750 section 3: a rejected bearer token is answered with this challenge.
+_BEARER_CHALLENGE = {"WWW-Authenticate": 'Bearer error="invalid_token"'}
 
 _logger = get_logger(__name__)
 
@@ -89,8 +91,22 @@ def _correlation_id_of(request: Request) -> str | None:
 async def _handle_finbot_error(request: Request, error: FinBotError) -> JSONResponse:
     _logger.info("request_failed", code=error.code, status=error.http_status)
     return build_problem_response(
-        status=error.http_status, code=error.code, correlation_id=_correlation_id_of(request)
+        status=error.http_status,
+        code=error.code,
+        correlation_id=_correlation_id_of(request),
+        errors=_field_errors_of(error),
+        headers=_BEARER_CHALLENGE if isinstance(error, InvalidTokenError) else None,
     )
+
+
+def _field_errors_of(error: FinBotError) -> list[FieldError] | None:
+    """A business-rule rejection names its field and stable reason codes, never the value."""
+    if not isinstance(error, FieldValidationError):
+        return None
+    return [
+        FieldError(location=["body", error.field], message=reason, type=reason)
+        for reason in error.reasons
+    ]
 
 
 async def _handle_http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
