@@ -8,9 +8,13 @@ from fastapi.testclient import TestClient
 
 from finbot.api.correlation_middleware import CORRELATION_ID_HEADER
 from finbot.api.errors import INTERNAL_ERROR_CODE, PROBLEM_CONTENT_TYPE, VALIDATION_FAILED_CODE
-from finbot.domain.exceptions import ServiceUnavailableError
+from finbot.domain.exceptions import (
+    FieldValidationError,
+    InvalidTokenError,
+    ServiceUnavailableError,
+)
 
-SECRET_MESSAGE = "db password is hunter2 for someone@example.test"  # noqa: S105 - leak probe
+SECRET_MESSAGE = "db password is hunter2 for someone@example.test"
 
 
 @pytest.fixture
@@ -24,9 +28,17 @@ def failing_client(app: FastAPI) -> Iterator[TestClient]:
     async def needs_integer(amount: int) -> dict[str, int]:
         return {"amount": amount}
 
+    async def reject_password() -> None:
+        raise FieldValidationError("password", ["too_short", "too_common"])
+
+    async def reject_token() -> None:
+        raise InvalidTokenError(SECRET_MESSAGE)
+
     app.add_api_route("/test/domain-error", raise_domain_error)
     app.add_api_route("/test/unexpected-error", raise_unexpected_error)
     app.add_api_route("/test/validated", needs_integer)
+    app.add_api_route("/test/rejected-password", reject_password)
+    app.add_api_route("/test/rejected-token", reject_token)
     with TestClient(app, raise_server_exceptions=False) as test_client:
         yield test_client
 
@@ -110,3 +122,23 @@ def test_validation_error_never_echoes_submitted_value(failing_client: TestClien
     response = failing_client.get("/test/validated", params={"amount": "someone@example.test"})
 
     assert "someone@example.test" not in response.text
+
+
+def test_business_rule_rejection_lists_each_reason_for_its_field(
+    failing_client: TestClient,
+) -> None:
+    response = failing_client.get("/test/rejected-password")
+
+    assert response.status_code == 422
+    assert response.json()["errors"] == [
+        {"location": ["body", "password"], "message": "too_short", "type": "too_short"},
+        {"location": ["body", "password"], "message": "too_common", "type": "too_common"},
+    ]
+
+
+def test_rejected_bearer_token_carries_the_rfc_6750_challenge(failing_client: TestClient) -> None:
+    response = failing_client.get("/test/rejected-token")
+
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == 'Bearer error="invalid_token"'
+    assert SECRET_MESSAGE not in response.text

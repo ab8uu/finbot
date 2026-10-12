@@ -16,9 +16,12 @@ from pydantic import SecretStr
 from finbot.config import Environment, Settings
 from finbot.interfaces.health_probe import ProbeResult, ProbeStatus
 from finbot.main import create_app
+from tests.fakes.harness import Harness, build_harness
 
 TEST_DATABASE_URL = "postgresql+asyncpg://finbot:test-only@localhost:5432/finbot_test"
-TEST_NEO4J_PASSWORD = "test-only-neo4j"  # noqa: S105 - test fixture, not a real secret
+TEST_NEO4J_PASSWORD = "test-only-neo4j"
+TEST_JWT_SECRET = "test-only-jwt-secret-of-at-least-32-bytes"
+FAST_BCRYPT_ROUNDS = 4
 
 
 class FakeProbe:
@@ -37,14 +40,24 @@ class FakeProbe:
         return ProbeResult(name=self._name, status=self._status, latency_ms=1.0, detail=detail)
 
 
+def make_test_settings(**overrides: object) -> Settings:
+    """Deterministic settings that never read a developer's .env file."""
+    values: dict[str, object] = {
+        "environment": Environment.TEST,
+        "database_url": SecretStr(TEST_DATABASE_URL),
+        "neo4j_password": SecretStr(TEST_NEO4J_PASSWORD),
+        "jwt_secret": SecretStr(TEST_JWT_SECRET),
+        "password_hash_rounds": FAST_BCRYPT_ROUNDS,
+        # The test client speaks plain http, which never sends Secure cookies back.
+        "refresh_cookie_secure": False,
+    }
+    values.update(overrides)
+    return Settings(_env_file=None, **values)  # type: ignore[arg-type]
+
+
 @pytest.fixture
 def test_settings() -> Settings:
-    return Settings(
-        _env_file=None,
-        environment=Environment.TEST,
-        database_url=SecretStr(TEST_DATABASE_URL),
-        neo4j_password=SecretStr(TEST_NEO4J_PASSWORD),
-    )
+    return make_test_settings()
 
 
 @pytest.fixture
@@ -53,8 +66,16 @@ def healthy_probes() -> list[FakeProbe]:
 
 
 @pytest.fixture
-def app(test_settings: Settings, healthy_probes: list[FakeProbe]) -> FastAPI:
-    return create_app(test_settings, health_probes=healthy_probes)
+def harness() -> Harness:
+    """Real application services over in-memory stores, starting empty."""
+    return build_harness()
+
+
+@pytest.fixture
+def app(test_settings: Settings, healthy_probes: list[FakeProbe], harness: Harness) -> FastAPI:
+    return create_app(
+        test_settings, health_probes=healthy_probes, account_services=harness.account_services()
+    )
 
 
 @pytest.fixture

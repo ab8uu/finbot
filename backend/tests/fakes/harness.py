@@ -1,0 +1,141 @@
+"""Real application services wired to in-memory fakes.
+
+Shared by the application-service tests and the API tests, so both exercise
+exactly the same wiring.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
+from finbot.application.authentication_service import AuthenticationService
+from finbot.application.consent_service import ConsentService
+from finbot.application.email_link_issuer import EmailLinkIssuer, EmailTokenLifetimes
+from finbot.application.email_links import EmailLinks
+from finbot.application.password_reset_service import PasswordResetService
+from finbot.application.profile_service import ProfileService
+from finbot.application.registration_service import RegisterCommand, RegistrationService
+from finbot.domain.enums import UserRole
+from finbot.domain.models.user import LockoutPolicy, User
+from finbot.interfaces.email_outbox import EmailKind
+from finbot.security.token_service import JwtTokenService
+from tests.fakes.collaborators import (
+    CountingHasher,
+    FakeClock,
+    FakeRateLimiter,
+    RecordingOutbox,
+)
+from tests.fakes.in_memory_unit_of_work import InMemoryStore, InMemoryUnitOfWork
+
+START = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
+FRONTEND = "https://finbot.example.test"
+PASSWORD = "Tangerine-Falcon-42"
+NEW_PASSWORD = "Copper-Lantern-77"
+LOCKOUT = LockoutPolicy(max_consecutive_failures=5, lock_duration=timedelta(minutes=15))
+REFRESH_TTL = timedelta(days=7)
+AUTH_RATE_LIMIT = RateLimit(attempts=20, window_seconds=600)
+LIFETIMES = EmailTokenLifetimes(
+    verification=timedelta(hours=24), password_reset=timedelta(minutes=30)
+)
+
+
+@dataclass
+class Harness:
+    store: InMemoryStore
+    clock: FakeClock
+    outbox: RecordingOutbox
+    hasher: CountingHasher
+    tokens: JwtTokenService
+    registration: RegistrationService
+    authentication: AuthenticationService
+    password_reset: PasswordResetService
+    profile: ProfileService
+    consent: ConsentService
+    rate_limiter: FakeRateLimiter
+
+    def account_services(self, rate_limit: RateLimit = AUTH_RATE_LIMIT) -> AccountServices:
+        """The same services, packaged for ``create_app``; cookies are not Secure over http."""
+        return AccountServices(
+            registration=self.registration,
+            authentication=self.authentication,
+            password_reset=self.password_reset,
+            profile=self.profile,
+            consent=self.consent,
+            rate_limiter=self.rate_limiter,
+            rate_limit=rate_limit,
+            refresh_cookie=RefreshCookiePolicy(
+                secure=False, max_age_seconds=int(REFRESH_TTL.total_seconds())
+            ),
+        )
+
+    def user_by_email(self, email: str) -> User:
+        return next(u for u in self.store.state.users.values() if u.email == email)
+
+    async def register(
+        self, email: str = "areeb@example.test", role: UserRole = UserRole.CITIZEN
+    ) -> User:
+        await self.registration.register(RegisterCommand("Areeb Khokhar", email, PASSWORD, role))
+        return self.user_by_email(email.strip().lower())
+
+    async def register_verified(self, email: str = "areeb@example.test") -> User:
+        await self.register(email)
+        await self.registration.confirm_email(self.outbox.token_in_last(EmailKind.VERIFY_EMAIL))
+        return self.user_by_email(email)
+
+
+def build_harness() -> Harness:
+    """A fresh, empty system: no users, no email sent, clock at ``START``."""
+    store = InMemoryStore()
+    clock = FakeClock(START)
+    outbox = RecordingOutbox()
+    hasher = CountingHasher()
+    tokens = JwtTokenService("t" * 32, timedelta(minutes=15))
+
+    def unit_of_work() -> InMemoryUnitOfWork:
+        return InMemoryUnitOfWork(store)
+
+    issuer = EmailLinkIssuer(tokens=tokens, links=EmailLinks(FRONTEND), lifetimes=LIFETIMES)
+    return Harness(
+        store=store,
+        clock=clock,
+        outbox=outbox,
+        hasher=hasher,
+        tokens=tokens,
+        registration=RegistrationService(
+            unit_of_work=unit_of_work,
+            clock=clock,
+            hasher=hasher,
+            tokens=tokens,
+            outbox=outbox,
+            link_issuer=issuer,
+        ),
+        authentication=AuthenticationService(
+            unit_of_work=unit_of_work,
+            clock=clock,
+            hasher=hasher,
+            tokens=tokens,
+            lockout=LOCKOUT,
+            refresh_ttl=REFRESH_TTL,
+        ),
+        password_reset=PasswordResetService(
+            unit_of_work=unit_of_work,
+            clock=clock,
+            hasher=hasher,
+            tokens=tokens,
+            outbox=outbox,
+            link_issuer=issuer,
+        ),
+        profile=ProfileService(
+            unit_of_work=unit_of_work,
+            clock=clock,
+            hasher=hasher,
+            tokens=tokens,
+            outbox=outbox,
+            link_issuer=issuer,
+            refresh_ttl=REFRESH_TTL,
+        ),
+        consent=ConsentService(unit_of_work=unit_of_work, clock=clock),
+        rate_limiter=FakeRateLimiter(),
+    )

@@ -1,5 +1,32 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
+import { LoginPage } from '../features/auth/pages/LoginPage';
+import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
+import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
+import { ProfilePage } from '../features/profile/pages/ProfilePage';
+import { AppLayout } from './AppLayout';
 import { HomeRoute } from './HomeRoute';
+import { RequireSession } from './RequireSession';
 
-export const router = createBrowserRouter([{ path: '/', element: <HomeRoute /> }]);
+// Paths of the emailed links must match backend application/email_links.py.
+export const routes: RouteObject[] = [
+  {
+    element: <AppLayout />,
+    children: [
+      { path: '/', element: <HomeRoute /> },
+      { path: '/register', element: <RegisterPage /> },
+      { path: '/login', element: <LoginPage /> },
+      { path: '/verify-email', element: <VerifyEmailPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
+      {
+        element: <RequireSession />,
+        children: [{ path: '/profile', element: <ProfilePage /> }],
+      },
+    ],
+  },
+];
+
+export const router = createBrowserRouter(routes);

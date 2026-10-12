@@ -10,19 +10,19 @@ from typing import Any
 
 import pytest
 import schemathesis
-from pydantic import SecretStr
 
-from finbot.config import Environment, Settings
+from finbot.api.account_services import RateLimit
 from finbot.main import create_app
-from tests.conftest import TEST_DATABASE_URL, TEST_NEO4J_PASSWORD, FakeProbe
+from tests.conftest import FakeProbe, make_test_settings
+from tests.fakes.harness import build_harness
 
-_settings = Settings(
-    _env_file=None,
-    environment=Environment.TEST,
-    database_url=SecretStr(TEST_DATABASE_URL),
-    neo4j_password=SecretStr(TEST_NEO4J_PASSWORD),
+# Real services over in-memory stores. The limit is raised so the fuzzer explores
+# every endpoint's behaviour rather than mostly meeting 429s.
+_app = create_app(
+    make_test_settings(),
+    health_probes=[FakeProbe("postgres"), FakeProbe("redis")],
+    account_services=build_harness().account_services(RateLimit(10_000, 600)),
 )
-_app = create_app(_settings, health_probes=[FakeProbe("postgres"), FakeProbe("redis")])
 
 pytestmark = pytest.mark.contract
 

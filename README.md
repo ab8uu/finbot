@@ -13,8 +13,9 @@ AI-based neuro-symbolic tax compliance and financial discrepancy intelligence pl
 | Milestone | Scope | State |
 |---|---|---|
 | M0 | Foundation: tooling, guardrails, health endpoint, demo fixtures | done |
-| M1 | Accounts (UC-01, UC-02, UC-03) | next |
-| M2–M6 | Ingestion, reconciliation, retrieval, reasoning, hardening | planned |
+| M1 | Accounts (UC-01 to UC-03): registration, email confirmation, sign-in, sessions, password reset, profile, consent | done |
+| M2 | Ingestion (UC-04 to UC-07) | next |
+| M3–M6 | Reconciliation, retrieval, reasoning, hardening | planned |
 
 ## Prerequisites
 
@@ -29,12 +30,13 @@ AI-based neuro-symbolic tax compliance and financial discrepancy intelligence pl
 ## First run
 
 ```bash
-cp .env.example .env            # then set the two passwords
+cp .env.example .env            # then set the passwords and FINBOT_JWT_SECRET
 docker compose up --build       # postgres, redis, qdrant, neo4j, mailhog, migrate, api, worker
 ```
 
 - API: http://localhost:8000/api/v1/health/ready (OpenAPI docs at `/docs`)
-- MailHog: http://localhost:8025
+- MailHog: http://localhost:8025. Every email FinBot sends (confirmations, resets, notices) lands here; nothing leaves the machine.
+- First Platform Admin: set `FINBOT_ADMIN_EMAIL` and `FINBOT_ADMIN_PASSWORD` in `.env` before the first `up`. Registration (UC-01) cannot create admins, by design.
 
 Frontend dev server (proxies `/api` to the backend on :8000):
 
@@ -64,7 +66,7 @@ Frontend (`cd frontend`):
 | Purpose | Command |
 |---|---|
 | Unit tests and coverage | `pnpm test:coverage` |
-| End-to-end (starts the backend and frontend itself) | `pnpm test:e2e` |
+| End-to-end (starts the API and frontend itself; needs the compose stores, MailHog and the worker, and migrations applied) | `pnpm test:e2e` |
 | Lint, format, types | `pnpm lint && pnpm format:check && pnpm typecheck` |
 | Regenerate API types | `pnpm gen:api` (after exporting OpenAPI) |
 

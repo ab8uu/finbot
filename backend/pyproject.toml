@@ -18,6 +18,10 @@ dependencies = [
     "redis>=5.0",
     "httpx>=0.27",
     "neo4j>=5.23",
+    "bcrypt>=4.2",
+    "pyjwt>=2.9",
+    "fastapi-mail>=1.4",
+    "email-validator>=2.2",
 ]
 
 [dependency-groups]
@@ -75,8 +79,10 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "PLR2004", "D"]
+"tests/**" = ["S101", "S105", "S106", "PLR2004", "D"]  # sample passwords are test data
 "alembic/**" = ["D", "ANN"]
+# Audit action names mention "password" and "token"; they are labels, not secrets.
+"src/finbot/domain/enums.py" = ["S105"]
 # Urdu text uses the Arabic full stop on purpose; it is not a mistyped hyphen.
 "scripts/{certificate_template,demo_fixture_manifest,demo_fixture_data}.py" = ["RUF001"]
 
@@ -117,6 +123,8 @@ filterwarnings = [
     # wait logic); not our code to fix. Only these exact messages are ignored.
     "ignore:The @wait_container_is_ready decorator is deprecated:DeprecationWarning",
     "ignore:The wait_for_logs function with string or callable predicates is deprecated:DeprecationWarning",
+    # arq's Worker.close() still calls redis-py's close(); our own code uses aclose().
+    'ignore:Call to deprecated close\. \(Use aclose\(\) instead\):DeprecationWarning',
 ]
 
 # ---------------------------------------------------------------- coverage
@@ -132,6 +140,10 @@ exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
 # ---------------------------------------------------------------- bandit
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]
+# B105 (hard-coded password strings) is enforced by ruff's identical S105 rule,
+# whose per-file exemptions are reviewed in this file. Bandit cannot scope an
+# exemption the same way, so it would flag labels like "password.changed".
+skips = ["B105"]
 
 # ---------------------------------------------------------------- import-linter
 # THE ARCHITECTURE CONTRACT (brief section 2 and section 10).

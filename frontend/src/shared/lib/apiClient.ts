@@ -1,64 +1,47 @@
-// The single HTTP entry point for the frontend. Every feature calls the API
-// through this module, so the base URL, the correlation id and the RFC 7807
-// error shape are handled in one place rather than in every component.
-import axios, { AxiosError, type AxiosInstance } from 'axios';
+// The HTTP client every feature uses. It attaches the in-memory access token
+// and, when the server says that token has expired, renews the session once
+// and replays the request, so features never handle token expiry themselves.
+import type { InternalAxiosRequestConfig } from 'axios';
 
+import { refreshSession } from '../session/sessionApi';
+import { sessionStore } from '../session/sessionStore';
 import type { components } from './apiTypes';
+import { createHttpClient, hasProblemCode } from './http';
 
-export const API_BASE_URL: string =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api/v1';
-export const CORRELATION_ID_HEADER = 'x-correlation-id';
-const REQUEST_TIMEOUT_MS = 15_000;
+export { ApiError, toApiError, type FieldProblem } from './http';
 
-/** RFC 7807 body returned by every backend error (see backend api/errors.py). */
-export interface ApiProblem {
-  type: string;
-  title: string;
-  status: number;
-  code: string;
-  correlation_id?: string;
-  errors?: { location: string[]; message: string; type: string }[];
+const INVALID_TOKEN_CODE = 'auth.invalid_token';
+
+interface ReplayableConfig extends InternalAxiosRequestConfig {
+  replayedAfterRefresh?: boolean;
 }
 
-/** A failed call, carrying the stable error code the UI should branch on. */
-export class ApiError extends Error {
-  readonly status: number;
-  readonly code: string;
-  readonly correlationId: string | undefined;
+export const apiClient = createHttpClient();
 
-  constructor(status: number, code: string, correlationId: string | undefined) {
-    super(`API request failed: ${code} (${String(status)})`);
-    this.name = 'ApiError';
-    this.status = status;
-    this.code = code;
-    this.correlationId = correlationId;
+apiClient.interceptors.request.use((config) => {
+  const { accessToken } = sessionStore.getSnapshot();
+  if (accessToken !== null) {
+    config.headers.set('Authorization', `Bearer ${accessToken}`);
   }
-}
+  return config;
+});
 
-const NETWORK_ERROR_CODE = 'network.unreachable';
-
-function isApiProblem(value: unknown): value is ApiProblem {
-  return typeof value === 'object' && value !== null && 'code' in value && 'status' in value;
-}
-
-/** Convert any axios failure into an ApiError, preferring the server's problem body. */
-export function toApiError(error: unknown): ApiError {
-  if (error instanceof AxiosError && error.response) {
-    const body: unknown = error.response.data;
-    const headerId = error.response.headers[CORRELATION_ID_HEADER] as string | undefined;
-    if (isApiProblem(body)) {
-      return new ApiError(body.status, body.code, body.correlation_id ?? headerId);
-    }
-    return new ApiError(error.response.status, 'http.error', headerId);
+apiClient.interceptors.response.use(undefined, async (error: unknown) => {
+  const config = (error as { config?: ReplayableConfig }).config;
+  const canRenew =
+    hasProblemCode(error, INVALID_TOKEN_CODE) &&
+    config !== undefined &&
+    config.replayedAfterRefresh !== true &&
+    sessionStore.getSnapshot().accessToken !== null;
+  if (!canRenew) {
+    throw error;
   }
-  return new ApiError(0, NETWORK_ERROR_CODE, undefined);
-}
-
-export function createApiClient(baseURL: string = API_BASE_URL): AxiosInstance {
-  return axios.create({ baseURL, timeout: REQUEST_TIMEOUT_MS });
-}
-
-export const apiClient = createApiClient();
+  config.replayedAfterRefresh = true;
+  if (!(await refreshSession())) {
+    throw error;
+  }
+  return apiClient.request(config);
+});
 
 export type LivenessResponse = components['schemas']['LivenessResponse'];
 export type ReadinessResponse = components['schemas']['ReadinessResponse'];
