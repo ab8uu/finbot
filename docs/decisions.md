@@ -2,6 +2,52 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## M1 — Accounts: UC-01, UC-02, UC-03 (2026-10-12)
+
+### Choices approved before building
+
+| Choice | Reason |
+|---|---|
+| **`bcrypt` directly, not passlib** | passlib is unmaintained and crashes on bcrypt 5. Cost 12 in production, 4 in tests. Passwords over 72 bytes are refused by the policy rather than silently truncated. |
+| **PyJWT, HS256, 15-minute access tokens** | Short-lived and stateless. Every authenticated request reloads the user from PostgreSQL, so a confirmed email, a consent change or a deleted account takes effect immediately even though the token itself cannot be revoked. |
+| **UC-03 "contact details" = name and email** | Changing the email needs the current password, sends a confirmation link to the new address and a notice to the old one, and marks the account unconfirmed until the link is used. |
+| **Refresh token in an httpOnly, SameSite=Strict cookie scoped to `/api/v1/auth`** | JavaScript can never read it and other sites can never make the browser send it. The access token is kept in memory only; a reload restores the session from the cookie. The cookie is `Secure` everywhere except the local http stacks, which set `FINBOT_REFRESH_COOKIE_SECURE=false`. |
+
+### Security behaviour
+
+- **Account existence is never revealed.** Registration and reset requests always answer 202 with no body. Registration hashes the password on both paths, so a known address costs the same bcrypt work as a new one. A reset request for a known address does one extra database write; that difference is a few milliseconds, well inside network jitter, and the email itself is sent later by the worker. A failed sign-in is one 401 whether the email is unknown, the password is wrong or the account is locked (UC-02 E1.3), and every path spends one bcrypt verification. The real reason goes only to the audit log.
+- **Refresh tokens rotate, and reuse ends every session.** A rotated token can only be presented again if it was copied, so its reuse revokes all of the user's sessions. The browser shares one renewal between concurrent requests for exactly this reason. Two tabs renewing at the same instant can still collide; they then sign in again, which is the safe failure.
+- **Emailed links carry their token in the URL fragment** (`#token=...`), which browsers never send to a server, and the pages remove it from the address bar once read. Only SHA-256 hashes of tokens are stored. A newer link of the same kind retires older ones.
+- **Five consecutive failures lock an account for 15 minutes**, and each client address may make 20 attempts per 10 minutes on every throttled endpoint (Redis, fixed window, keys hashed). If Redis is down the limiter fails closed with 503 instead of silently turning protection off.
+- **No email address, name, password or token reaches the logs.** The email job logs only the message kind and attempt; SMTP errors are re-raised without their message; ARQ's own logger, which prints job arguments, is held at WARNING. A test drives every account flow and searches the captured logs for each secret.
+- **Unconfirmed accounts may sign in (UC-02 A3.3)** but may not grant consent, so they reach nothing that processes financial data. They can still fix a mistyped email, change their password and ask for a new confirmation link.
+
+### Construction choices
+
+| Choice | Reason |
+|---|---|
+| **Email is sent by the worker, not the API** | The API enqueues an ARQ job (about a millisecond), so SMTP latency or failure never changes a response or its timing. Delivery retries five times with linear back-off. Email jobs are fire-and-forget, so they have no row in the `jobs` table, which tracks user-visible work (M2 onward). |
+| **Plain-text email** | Renders identically everywhere and cannot hide where a link really goes. |
+| **Sender address `no-reply@example.com` by default** | The email validator used by fastapi-mail rejects reserved domains such as `.test`. |
+| **An unusable email link is 422, not 400** | The request is well-formed; the token it carries cannot be acted on. That is the same class as any refused value, and it keeps 400 for bodies that are not JSON at all. |
+| **Every problem response is documented as `application/problem+json`** | The contract tests check every status an endpoint returns against its schema, and now fuzz the real services over in-memory stores. Business-rule refusals (password policy, reserved email domains) are legitimate 422s for schema-valid input, which `backend/schemathesis.toml` records. |
+| **A 405 lists every method of the path** | FastAPI registers one route per method, and Starlette listed only the first route's methods (`GET /profile` hid `PATCH`). Found by Schemathesis. |
+| **Zod schemas typed against the generated API types** | Rather than adding a second code generator, each request schema is checked at compile time against the type `openapi-typescript` generates, so a backend change that breaks a form fails `tsc`. |
+| **Bandit B105 skipped globally** | It flags every constant whose name contains `token` or `password` (email kinds, URL paths, the OAuth `bearer` type). Ruff's S105 still runs, with targeted `noqa` comments, so real hard-coded secrets are still caught. |
+| **Integration tests run in the same CI job as unit tests** | Coverage is measured over both together; measured apart, infrastructure code looked untested. |
+
+### Defects the M1 tests caught (and fixes)
+
+- **A failing migration leaked a database socket**, which was garbage-collected during a later, unrelated test. `env.py` now disposes its engine in a `finally`.
+- **arq's `Worker.close()` calls redis-py's deprecated `close()`.** With warnings as errors, shutdown aborted and leaked connections. That one warning is now ignored.
+- **The 405 `Allow` header was incomplete** (see above).
+- **React's development double-mount would have spent a single-use confirmation link twice.** The page guards the call, and a test renders it under `StrictMode`.
+
+### Known limits at the end of M1
+
+- **Docker still needs WSL 2 on the development machine**, so the integration and e2e suites run only in CI for now.
+- **Throttling keys on the client address the API sees.** Behind a reverse proxy that is the proxy's address, so a deployment must pass the real client address through (for example uvicorn's `--proxy-headers` with a trusted proxy list).
+
 ## M0 — Foundation (2026-10-12)
 
 ### SRS and brief conflicts raised before building (resolved by the team)
