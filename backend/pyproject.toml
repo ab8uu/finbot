@@ -138,6 +138,10 @@ exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
 # ---------------------------------------------------------------- bandit
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]
+# B105 (hard-coded password strings) is enforced by ruff's identical S105 rule,
+# whose per-file exemptions are reviewed in this file. Bandit cannot scope an
+# exemption the same way, so it would flag labels like "password.changed".
+skips = ["B105"]
 
 # ---------------------------------------------------------------- import-linter
 # THE ARCHITECTURE CONTRACT (brief section 2 and section 10).
