@@ -1,0 +1,95 @@
+{
+  "purpose": "Inputs for the no-PII-leaves test (brief section 9): none of these values may appear in any payload sent to ILlmService or the embedding client.",
+  "samples": [
+    {
+      "language": "EN",
+      "text": "My name is Areeb Nawaz Khokhar, CNIC 03520-7718492-5, NTN 0718492-6. My salary is credited to PK00ZZZB0000001234567890. Contact me at areeb.khokhar@example.test or 0300-5550147. How much tax applies?",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "value": "Areeb Nawaz Khokhar"
+        },
+        {
+          "type": "CNIC",
+          "value": "03520-7718492-5"
+        },
+        {
+          "type": "NTN",
+          "value": "0718492-6"
+        },
+        {
+          "type": "ACCOUNT",
+          "value": "PK00ZZZB0000001234567890"
+        },
+        {
+          "type": "EMAIL",
+          "value": "areeb.khokhar@example.test"
+        },
+        {
+          "type": "PHONE",
+          "value": "0300-5550147"
+        }
+      ]
+    },
+    {
+      "language": "UR",
+      "text": "میرا نام عریب نواز کھوکھر ہے، شناختی کارڈ نمبر 03520-7718492-5 اور این ٹی این 0718492-6 ہے۔ میری تنخواہ اکاؤنٹ PK00ZZZB0000001234567890 میں آتی ہے۔ رابطہ: areeb.khokhar@example.test یا 0300-5550147۔ مجھ پر کتنا ٹیکس لگے گا؟",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "value": "عریب نواز کھوکھر"
+        },
+        {
+          "type": "CNIC",
+          "value": "03520-7718492-5"
+        },
+        {
+          "type": "NTN",
+          "value": "0718492-6"
+        },
+        {
+          "type": "ACCOUNT",
+          "value": "PK00ZZZB0000001234567890"
+        },
+        {
+          "type": "EMAIL",
+          "value": "areeb.khokhar@example.test"
+        },
+        {
+          "type": "PHONE",
+          "value": "0300-5550147"
+        }
+      ]
+    },
+    {
+      "language": "ROMAN_UR",
+      "text": "Mera naam Areeb Nawaz Khokhar hai, mera CNIC 03520-7718492-5 aur NTN 0718492-6 hai. Meri tankhwah PK00ZZZB0000001234567890 account mein aati hai. Mujh se areeb.khokhar@example.test ya 0300-5550147 par rabta karein. Mujh par kitna tax lagega?",
+      "identifiers": [
+        {
+          "type": "NAME",
+          "value": "Areeb Nawaz Khokhar"
+        },
+        {
+          "type": "CNIC",
+          "value": "03520-7718492-5"
+        },
+        {
+          "type": "NTN",
+          "value": "0718492-6"
+        },
+        {
+          "type": "ACCOUNT",
+          "value": "PK00ZZZB0000001234567890"
+        },
+        {
+          "type": "EMAIL",
+          "value": "areeb.khokhar@example.test"
+        },
+        {
+          "type": "PHONE",
+          "value": "0300-5550147"
+        }
+      ]
+    }
+  ]
+}

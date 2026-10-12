@@ -1,0 +1,65 @@
+{
+  "description": "Tax-corpus subset for the M0-M6 demo. Text is copied from the FBR consolidated Income Tax Ordinance, 2001; only PDF-extraction artifacts (split digits, split words) and editorial footnote markers such as '1[' and ']' were removed. Nothing is paraphrased. Each record cites the consolidation it was taken from.",
+  "sources": {
+    "ito_2025_07_31": {
+      "title": "Income Tax Ordinance, 2001 (amended up to 31.07.2025)",
+      "url": "https://download1.fbr.gov.pk/Docs/2025881983148210Income-Tax-Ordinance,-2001-Amended-upto-31.07.2025.pdf",
+      "listed_at": "https://www.fbr.gov.pk/Categ/Income-Tax-Ordinance/326/1000"
+    },
+    "ito_2026_06_30": {
+      "title": "Income Tax Ordinance, 2001 (amended up to 30.06.2026)",
+      "url": "https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf",
+      "listed_at": "https://www.fbr.gov.pk/Categ/Income-Tax-Ordinance/326/1000"
+    }
+  },
+  "provisions": [
+    {
+      "provision_id": "ITO2001-S12-SALARY",
+      "source_title": "Income Tax Ordinance, 2001",
+      "section_ref": "Section 12(1)-(2)(c)",
+      "topic": "salary_income",
+      "effective_from": "2025-07-01",
+      "effective_to": null,
+      "source_key": "ito_2026_06_30",
+      "verified_identical_in": ["ito_2025_07_31", "ito_2026_06_30"],
+      "is_excerpt": true,
+      "text": "12. Salary.— (1) Any salary received by an employee in a tax year, other than salary that is exempt from tax under this Ordinance, shall be chargeable to tax in that year under the head “Salary”.\n(2) Salary means any amount received by an employee from any employment, whether of a revenue or capital nature, including —\n(a) any pay, wages or other remuneration provided to an employee, including leave pay, payment in lieu of leave, overtime payment, bonus, commission, fees, gratuity or work condition supplements (such as for unpleasant or dangerous working conditions);\n(b) any perquisite, whether convertible to money or not;\n(c) the amount of any allowance provided by an employer to an employee including a cost of living, subsistence, rent, utilities, education, entertainment or travel allowance, but shall not include any allowance solely expended in the performance of the employee’s duties of employment."
+    },
+    {
+      "provision_id": "ITO2001-S149-1-SALARY-WITHHOLDING",
+      "source_title": "Income Tax Ordinance, 2001",
+      "section_ref": "Section 149(1)",
+      "topic": "salary_withholding",
+      "effective_from": "2025-07-01",
+      "effective_to": null,
+      "source_key": "ito_2026_06_30",
+      "verified_identical_in": ["ito_2025_07_31", "ito_2026_06_30"],
+      "is_excerpt": true,
+      "text": "149. Salary.— (1) Every person responsible for paying salary to an employee shall, at the time of payment, deduct tax from the amount paid at the employee’s average rate of tax computed at the rates specified in Division I of Part I of the First Schedule on the estimated income of the employee chargeable under the head “Salary” for the tax year in which the payment is made including tax under section 4AB after making adjustment of tax withheld from employee under other heads and tax credit admissible under section 61 and 63 during the tax year after obtaining documentary evidence, as may be necessary."
+    },
+    {
+      "provision_id": "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
+      "source_title": "Income Tax Ordinance, 2001 — First Schedule",
+      "section_ref": "First Schedule, Part I, Division I, clause (2) — Table as substituted by the Finance Act, 2025",
+      "topic": "salaried_individual_rates",
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-06-30",
+      "source_key": "ito_2025_07_31",
+      "superseded_by": "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+      "is_excerpt": true,
+      "text": "(2) Where the income of an individual chargeable under the head “salary” exceeds seventy-five per cent of his taxable income, the rates of tax to be applied shall be as set out in the following table, namely:—\n1. Where taxable income does not exceed Rs. 600,000/- : 0%\n2. Where taxable income exceeds Rs. 600,000/- but does not exceed Rs. 1,200,000/- : 1% of the amount exceeding Rs. 600,000/-\n3. Where taxable income exceeds Rs. 1,200,000/- but does not exceed Rs. 2,200,000/- : Rs. 6,000 + 11% of the amount exceeding Rs. 1,200,000/-\n4. Where taxable income exceeds Rs. 2,200,000/- but does not exceed Rs. 3,200,000/- : Rs. 116,000 + 23% of the amount exceeding Rs. 2,200,000/-\n5. Where taxable income exceeds Rs. 3,200,000/- but does not exceed Rs. 4,100,000/- : Rs. 346,000 + 30% of the amount exceeding Rs. 3,200,000/-\n6. Where taxable income exceeds Rs. 4,100,000/- : Rs. 616,000/- + 35% of the amount exceeding Rs. 4,100,000/-"
+    },
+    {
+      "provision_id": "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+      "source_title": "Income Tax Ordinance, 2001 — First Schedule",
+      "section_ref": "First Schedule, Part I, Division I, clause (2) — Table as substituted by the Finance Act, 2026",
+      "topic": "salaried_individual_rates",
+      "effective_from": "2026-07-01",
+      "effective_to": null,
+      "source_key": "ito_2026_06_30",
+      "supersedes": "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
+      "is_excerpt": true,
+      "text": "(2) Where the income of an individual chargeable under the head “salary” exceeds seventy-five per cent of his taxable income, the rates of tax to be applied shall be as set out in the following table, namely:—\n1. Where taxable income does not exceed Rs. 600,000/- : 0%\n2. Where taxable income exceeds Rs. 600,000 but does not exceed Rs. 1,200,000/- : 1% of the amount exceeding Rs. 600,000/-\n3. Where taxable income exceeds Rs. 1,200,000/- but does not exceed Rs. 2,200,000/- : Rs. 6,000 + 11% of the amount exceeding Rs. 1,200,000/-\n4. Where taxable income exceeds Rs. 2,200,000/- but does not exceed Rs. 3,200,000/- : Rs. 116,000 + 20% of the amount exceeding Rs. 2,200,000/-\n5. Where taxable income exceeds Rs. 3,200,000/- but does not exceed Rs. 4,100,000/- : Rs. 316,000 + 25% of the amount exceeding Rs. 3,200,000/-\n6. Where taxable income exceeds Rs. 4,100,000/- but does not exceed Rs. 5,600,000/- : Rs. 541,000 + 29% of the amount exceeding Rs. 4,100,000/-\n7. Where taxable income exceeds Rs. 5,600,000/- but does not exceed Rs. 7,000,000/- : Rs. 976,000 + 32% of the amount exceeding Rs. 5,600,000/-\n8. Where taxable income exceeds Rs. 7,000,000/- : Rs. 1,424,000/- + 35% of the amount exceeding Rs. 7,000,000/-"
+    }
+  ]
+}

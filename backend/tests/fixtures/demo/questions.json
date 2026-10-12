@@ -1,0 +1,27 @@
+{
+  "equivalence_rule": "Answers in EN, UR and ROMAN_UR are equivalent when they cite the same set of provisions and carry the same support status; wording may differ.",
+  "supported": {
+    "tax_year": 2026,
+    "expected_support_status": "SUPPORTED",
+    "expected_outcome": "ANSWERED",
+    "expected_provisions": [
+      "ITO2001-S12-SALARY",
+      "ITO2001-S149-1-SALARY-WITHHOLDING",
+      "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+    ],
+    "variants": {
+      "EN": "How is income tax on my salary worked out for tax year 2026, and who deducts it?",
+      "UR": "ٹیکس سال 2026 کے لیے میری تنخواہ پر انکم ٹیکس کیسے لگایا جاتا ہے، اور اسے کون منہا کرتا ہے؟",
+      "ROMAN_UR": "Tax saal 2026 ke liye meri tankhwah par income tax kaise lagta hai, aur isay kaun kaat'ta hai?"
+    }
+  },
+  "unsupported": {
+    "tax_year": 2026,
+    "expected_support_status": "ESCALATED",
+    "expected_outcome": "ESCALATED_UNSUPPORTED",
+    "why": "Retrieval returns the salary provisions, but none of them supports any claim about a school-fee deduction, so no generated answer may be shown.",
+    "variants": {
+      "EN": "Can I deduct my child's school fees from my salary income for tax year 2026?"
+    }
+  }
+}

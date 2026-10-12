@@ -1,0 +1,412 @@
+{
+  "synthetic": true,
+  "seed": 20261012,
+  "generator": "backend/scripts/generate_demo_fixtures.py",
+  "salary_certificate": {
+    "tax_year": 2026,
+    "variants": [
+      {
+        "language": "EN",
+        "file": "documents/salary_certificate_en.pdf"
+      },
+      {
+        "language": "UR",
+        "file": "documents/salary_certificate_ur.png"
+      },
+      {
+        "language": "ROMAN_UR",
+        "file": "documents/salary_certificate_roman_ur.jpg"
+      }
+    ],
+    "ground_truth": {
+      "employer_name": "Zarnab Textile Mills (Private) Limited",
+      "employer_ntn": "0912345-7",
+      "employee_name": "Areeb Nawaz Khokhar",
+      "employee_cnic": "03520-7718492-5",
+      "employee_ntn": "0718492-6",
+      "designation": "Senior Quality Analyst",
+      "employee_number": "ZTM-0457",
+      "employee_iban": "PK00ZZZB0000001234567890",
+      "tax_year": "2026",
+      "total_gross_salary": "3600000.00",
+      "total_tax_deducted": "466000.00",
+      "total_net_paid": "3134000.00",
+      "issue_date": "2026-07-15"
+    },
+    "monthly": [
+      {
+        "month": "2025-07",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2025-08",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2025-09",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2025-10",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2025-11",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2025-12",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2026-01",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2026-02",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2026-03",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2026-04",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2026-05",
+        "gross": "300000.00",
+        "tax": "38834.00",
+        "net": "261166.00"
+      },
+      {
+        "month": "2026-06",
+        "gross": "300000.00",
+        "tax": "38826.00",
+        "net": "261174.00"
+      }
+    ],
+    "low_confidence_field": "total_tax_deducted",
+    "source_regions_px": {
+      "salary_certificate_en.pdf": {
+        "employer_name": {
+          "x": 252.5,
+          "y": 90,
+          "width": 735,
+          "height": 46
+        },
+        "employer_ntn": {
+          "x": 641.5,
+          "y": 173,
+          "width": 88,
+          "height": 25
+        },
+        "tax_year": {
+          "x": 413.5,
+          "y": 339,
+          "width": 413,
+          "height": 30
+        },
+        "employee_name": {
+          "x": 478.4,
+          "y": 402,
+          "width": 193,
+          "height": 28
+        },
+        "employee_cnic": {
+          "x": 478.4,
+          "y": 444,
+          "width": 159,
+          "height": 28
+        },
+        "employee_ntn": {
+          "x": 478.4,
+          "y": 486,
+          "width": 96,
+          "height": 28
+        },
+        "designation": {
+          "x": 478.4,
+          "y": 528,
+          "width": 193,
+          "height": 28
+        },
+        "employee_number": {
+          "x": 478.4,
+          "y": 570,
+          "width": 91,
+          "height": 28
+        },
+        "employee_iban": {
+          "x": 478.4,
+          "y": 612,
+          "width": 265,
+          "height": 28
+        },
+        "total_gross_salary": {
+          "x": 467.8,
+          "y": 1262,
+          "width": 94,
+          "height": 28
+        },
+        "total_tax_deducted": {
+          "x": 850.4,
+          "y": 1262,
+          "width": 77,
+          "height": 28
+        },
+        "total_net_paid": {
+          "x": 1035,
+          "y": 1262,
+          "width": 94,
+          "height": 28
+        },
+        "issue_date": {
+          "x": 217,
+          "y": 1444,
+          "width": 96,
+          "height": 25
+        }
+      },
+      "salary_certificate_ur.png": {
+        "employer_name": {
+          "x": 375,
+          "y": 90,
+          "width": 490,
+          "height": 46
+        },
+        "employer_ntn": {
+          "x": 507,
+          "y": 173,
+          "width": 88,
+          "height": 25
+        },
+        "tax_year": {
+          "x": 411.5,
+          "y": 339,
+          "width": 417,
+          "height": 30
+        },
+        "employee_name": {
+          "x": 616.6,
+          "y": 402,
+          "width": 145,
+          "height": 28
+        },
+        "employee_cnic": {
+          "x": 602.6,
+          "y": 444,
+          "width": 159,
+          "height": 28
+        },
+        "employee_ntn": {
+          "x": 665.6,
+          "y": 486,
+          "width": 96,
+          "height": 28
+        },
+        "designation": {
+          "x": 583.6,
+          "y": 528,
+          "width": 178,
+          "height": 28
+        },
+        "employee_number": {
+          "x": 670.6,
+          "y": 570,
+          "width": 91,
+          "height": 28
+        },
+        "employee_iban": {
+          "x": 496.6,
+          "y": 612,
+          "width": 265,
+          "height": 28
+        },
+        "total_gross_salary": {
+          "x": 868.1,
+          "y": 1262,
+          "width": 94,
+          "height": 28
+        },
+        "total_tax_deducted": {
+          "x": 604.9,
+          "y": 1262,
+          "width": 77,
+          "height": 28
+        },
+        "total_net_paid": {
+          "x": 258.0,
+          "y": 1262,
+          "width": 94,
+          "height": 28
+        },
+        "issue_date": {
+          "x": 957,
+          "y": 1444,
+          "width": 96,
+          "height": 25
+        }
+      },
+      "salary_certificate_roman_ur.jpg": {
+        "employer_name": {
+          "x": 252.5,
+          "y": 90,
+          "width": 735,
+          "height": 46
+        },
+        "employer_ntn": {
+          "x": 633.5,
+          "y": 173,
+          "width": 88,
+          "height": 25
+        },
+        "tax_year": {
+          "x": 414.5,
+          "y": 339,
+          "width": 411,
+          "height": 30
+        },
+        "employee_name": {
+          "x": 478.4,
+          "y": 402,
+          "width": 193,
+          "height": 28
+        },
+        "employee_cnic": {
+          "x": 478.4,
+          "y": 444,
+          "width": 159,
+          "height": 28
+        },
+        "employee_ntn": {
+          "x": 478.4,
+          "y": 486,
+          "width": 96,
+          "height": 28
+        },
+        "designation": {
+          "x": 478.4,
+          "y": 528,
+          "width": 193,
+          "height": 28
+        },
+        "employee_number": {
+          "x": 478.4,
+          "y": 570,
+          "width": 91,
+          "height": 28
+        },
+        "employee_iban": {
+          "x": 478.4,
+          "y": 612,
+          "width": 265,
+          "height": 28
+        },
+        "total_gross_salary": {
+          "x": 447.1,
+          "y": 1262,
+          "width": 94,
+          "height": 28
+        },
+        "total_tax_deducted": {
+          "x": 817.1,
+          "y": 1262,
+          "width": 77,
+          "height": 28
+        },
+        "total_net_paid": {
+          "x": 1035,
+          "y": 1262,
+          "width": 94,
+          "height": 28
+        },
+        "issue_date": {
+          "x": 287,
+          "y": 1444,
+          "width": 96,
+          "height": 25
+        }
+      }
+    },
+    "source_regions_note": "Measured on the clean render before skew; +/- 15 px on the scan."
+  },
+  "bank_statement": {
+    "file": "transactions/bank_statement_ty2026.csv",
+    "suggested_mapping": {
+      "date": "Transaction Date",
+      "description": "Narration",
+      "amount": "Amount (PKR)",
+      "counterparty": "Counterparty",
+      "reference": "Reference",
+      "category": "Category"
+    },
+    "date_format": "DD/MM/YYYY",
+    "planted_discrepancies": [
+      {
+        "finding_type": "MISSING",
+        "month": "2025-11",
+        "explanation": "Certificate lists salary for this month; no bank credit exists."
+      },
+      {
+        "finding_type": "INCONSISTENT_AMOUNT",
+        "month": "2026-03",
+        "certified_net": "261166.00",
+        "credited": "251166.00",
+        "explanation": "Bank credit is Rs. 10,000 less than the certified net pay."
+      },
+      {
+        "finding_type": "DUPLICATE",
+        "month": "2026-01",
+        "explanation": "Same salary credit, same reference, appears twice."
+      },
+      {
+        "finding_type": "NAME_VARIATION_NOT_A_DISCREPANCY",
+        "certificate_name": "Zarnab Textile Mills (Private) Limited",
+        "statement_name": "ZARNAB TEXTILE MILLS PVT LTD",
+        "explanation": "Must still MATCH via fuzzy matching; exact matching alone misses it."
+      }
+    ]
+  },
+  "calculation": {
+    "rule": "salary_tax",
+    "annual_taxable_salary": "3600000.00",
+    "expected": [
+      {
+        "tax_year": 2026,
+        "effective_date": "2026-06-30",
+        "provision_id": "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
+        "expected_tax": "466000.00",
+        "derivation": "slab 5: 346,000 + 30% x (3,600,000 - 3,200,000) = 346,000 + 120,000"
+      },
+      {
+        "tax_year": 2027,
+        "effective_date": "2027-06-30",
+        "provision_id": "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+        "expected_tax": "416000.00",
+        "derivation": "slab 5: 316,000 + 25% x (3,600,000 - 3,200,000) = 316,000 + 100,000"
+      }
+    ]
+  }
+}
