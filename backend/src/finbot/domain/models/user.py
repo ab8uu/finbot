@@ -51,11 +51,15 @@ class User:
         return self.locked_until is not None and now < self.locked_until
 
     def after_failed_login(self, now: datetime, policy: LockoutPolicy) -> User:
-        """Count a failure; the failure that reaches the limit starts the lockout."""
+        """Count a failure; the failure that reaches the limit starts the lockout.
+
+        Only called while the account is not locked, so any ``locked_until`` still
+        present is an expired lock and is cleared rather than carried forward.
+        """
         failures = self.failed_login_count + 1
         if failures >= policy.max_consecutive_failures:
             return replace(self, failed_login_count=0, locked_until=now + policy.lock_duration)
-        return replace(self, failed_login_count=failures)
+        return replace(self, failed_login_count=failures, locked_until=None)
 
     def after_successful_login(self) -> User:
         """A success ends the run of consecutive failures."""

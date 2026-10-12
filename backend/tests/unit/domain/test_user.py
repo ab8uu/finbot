@@ -47,6 +47,14 @@ def test_fifth_consecutive_failure_locks_account() -> None:
     assert after.locked_until == NOW + timedelta(minutes=15)
 
 
+def test_failure_after_an_expired_lock_clears_the_stale_lock() -> None:
+    user = _user(failed_login_count=0, locked_until=NOW - timedelta(minutes=1))
+
+    after = user.after_failed_login(NOW, POLICY)
+
+    assert (after.failed_login_count, after.locked_until) == (1, None)
+
+
 def test_lockout_resets_failure_counter() -> None:
     user = _user(failed_login_count=4)
 
