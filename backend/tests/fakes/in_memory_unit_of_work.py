@@ -1,0 +1,177 @@
+"""In-memory IUnitOfWork with real transaction semantics.
+
+Each unit works on a copy of the store and only replaces the store on
+``commit``, so tests of "nothing partial is stored" are meaningful here too.
+Domain models are frozen, so copying the dictionaries is a full snapshot.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+from types import TracebackType
+from typing import Self
+from uuid import UUID
+
+from finbot.domain.enums import EmailTokenPurpose
+from finbot.domain.exceptions import DuplicateEmailError, ServiceUnavailableError
+from finbot.domain.models.audit import AuditEntry
+from finbot.domain.models.credentials import EmailToken, RefreshSession
+from finbot.domain.models.user import User
+
+
+@dataclass
+class InMemoryState:
+    """Everything a unit of work can read and write."""
+
+    users: dict[UUID, User] = field(default_factory=dict)
+    sessions: dict[UUID, RefreshSession] = field(default_factory=dict)
+    email_tokens: dict[UUID, EmailToken] = field(default_factory=dict)
+    audit: list[AuditEntry] = field(default_factory=list)
+
+    def copy(self) -> InMemoryState:
+        return InMemoryState(
+            dict(self.users), dict(self.sessions), dict(self.email_tokens), list(self.audit)
+        )
+
+
+@dataclass
+class InMemoryStore:
+    """The committed state, plus switches to simulate an unavailable database."""
+
+    state: InMemoryState = field(default_factory=InMemoryState)
+    is_unavailable: bool = False
+    commits: int = 0
+
+    def audit_actions(self) -> list[str]:
+        return [entry.action.value for entry in self.state.audit]
+
+
+class InMemoryUserRepository:
+    def __init__(self, state: InMemoryState) -> None:
+        self._state = state
+
+    async def add(self, user: User) -> None:
+        if any(existing.email == user.email for existing in self._state.users.values()):
+            raise DuplicateEmailError("email already registered")
+        self._state.users[user.user_id] = user
+
+    async def get(self, user_id: UUID, *, for_update: bool = False) -> User | None:
+        return self._state.users.get(user_id)
+
+    async def get_by_email(self, email: str, *, for_update: bool = False) -> User | None:
+        return next((u for u in self._state.users.values() if u.email == email), None)
+
+    async def save(self, user: User) -> None:
+        if user.user_id not in self._state.users:
+            raise LookupError("cannot save a user that was never added")
+        self._state.users[user.user_id] = user
+
+
+class InMemorySessionRepository:
+    def __init__(self, state: InMemoryState) -> None:
+        self._state = state
+
+    async def add(self, session: RefreshSession) -> None:
+        self._state.sessions[session.token_id] = session
+
+    async def get_by_hash(
+        self, token_hash: str, *, for_update: bool = False
+    ) -> RefreshSession | None:
+        return next((s for s in self._state.sessions.values() if s.token_hash == token_hash), None)
+
+    async def revoke(self, token_id: UUID, at: datetime) -> None:
+        session = self._state.sessions[token_id]
+        if session.revoked_at is None:
+            self._state.sessions[token_id] = replace(session, revoked_at=at)
+
+    async def revoke_all_for_user(self, user_id: UUID, at: datetime) -> int:
+        active = [
+            s
+            for s in self._state.sessions.values()
+            if s.user_id == user_id and s.revoked_at is None
+        ]
+        for session in active:
+            self._state.sessions[session.token_id] = replace(session, revoked_at=at)
+        return len(active)
+
+
+class InMemoryEmailTokenRepository:
+    def __init__(self, state: InMemoryState) -> None:
+        self._state = state
+
+    async def add(self, token: EmailToken) -> None:
+        self._state.email_tokens[token.token_id] = token
+
+    async def get_by_hash(self, token_hash: str, *, for_update: bool = False) -> EmailToken | None:
+        tokens = self._state.email_tokens.values()
+        return next((t for t in tokens if t.token_hash == token_hash), None)
+
+    async def consume(self, token_id: UUID, at: datetime) -> None:
+        token = self._state.email_tokens[token_id]
+        if token.consumed_at is None:
+            self._state.email_tokens[token_id] = replace(token, consumed_at=at)
+
+    async def consume_unused_for_user(
+        self, user_id: UUID, purpose: EmailTokenPurpose, at: datetime
+    ) -> int:
+        unused = [
+            t
+            for t in self._state.email_tokens.values()
+            if t.user_id == user_id and t.purpose is purpose and t.consumed_at is None
+        ]
+        for token in unused:
+            self._state.email_tokens[token.token_id] = replace(token, consumed_at=at)
+        return len(unused)
+
+
+class InMemoryAuditRepository:
+    def __init__(self, state: InMemoryState) -> None:
+        self._state = state
+
+    async def record(self, entry: AuditEntry) -> None:
+        self._state.audit.append(entry)
+
+
+class InMemoryUnitOfWork:
+    """Works on a snapshot; ``commit`` publishes it, leaving without commit discards it."""
+
+    def __init__(self, store: InMemoryStore) -> None:
+        self._store = store
+        self._working = store.state.copy()
+
+    @property
+    def users(self) -> InMemoryUserRepository:
+        return InMemoryUserRepository(self._working)
+
+    @property
+    def sessions(self) -> InMemorySessionRepository:
+        return InMemorySessionRepository(self._working)
+
+    @property
+    def email_tokens(self) -> InMemoryEmailTokenRepository:
+        return InMemoryEmailTokenRepository(self._working)
+
+    @property
+    def audit(self) -> InMemoryAuditRepository:
+        return InMemoryAuditRepository(self._working)
+
+    async def commit(self) -> None:
+        if self._store.is_unavailable:
+            raise ServiceUnavailableError("simulated database outage")
+        self._store.state = self._working.copy()
+        self._store.commits += 1
+
+    async def __aenter__(self) -> Self:
+        if self._store.is_unavailable:
+            raise ServiceUnavailableError("simulated database outage")
+        self._working = self._store.state.copy()
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self._working = self._store.state.copy()
