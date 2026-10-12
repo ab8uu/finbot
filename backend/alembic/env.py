@@ -54,9 +54,12 @@ def _run_migrations(connection: Connection) -> None:
 async def run_migrations_online() -> None:
     """Apply migrations over an async connection."""
     engine = create_async_engine(_database_url())
-    async with engine.connect() as connection:
-        await connection.run_sync(_run_migrations)
-    await engine.dispose()
+    try:
+        async with engine.connect() as connection:
+            await connection.run_sync(_run_migrations)
+    finally:
+        # A failing migration must still close its pooled socket.
+        await engine.dispose()
 
 
 if context.is_offline_mode():
