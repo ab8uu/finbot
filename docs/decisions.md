@@ -39,7 +39,7 @@ The brief asked us to confirm that salaried slabs differ between TY2026 and TY20
 | **TypeScript pinned to 5.x** | `pnpm add` resolved TS 7. The brief specifies 5.x, and typescript-eslint builds on the TS 5 compiler API. |
 | **Dependencies added per milestone** | M0 pins only what M0 uses. Unused pins add audit noise and false confidence. |
 | **`httpx2` as a dev dependency** | The current Starlette `TestClient` deprecates `httpx` in favour of it. Warnings are errors in our test config. |
-| **One ignored warning** | testcontainers' own `@wait_container_is_ready` deprecation fires at import, inside the library. Only that message is ignored. |
+| **Two ignored warnings** | Both are deprecations raised inside testcontainers itself: `@wait_container_is_ready` at import, and `wait_for_logs` in its Qdrant and Neo4j wait logic. Only those exact messages are ignored; every other warning is still an error. |
 | **Extra import-linter contract: application → infrastructure forbidden** | Brief §6 rule 1 (depend on interfaces) applied to application services, not just domain services. |
 | **Extra contract: config read only at composition roots** | Brief §6 rule 2 ("never read configuration directly"), made mechanical. |
 | **ARQ worker has one heartbeat cron in M0** | ARQ refuses to start with nothing registered. The heartbeat is a liveness signal, not a feature. |

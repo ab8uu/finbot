@@ -113,8 +113,10 @@ markers = [
 ]
 filterwarnings = [
     "error",
-    # Raised inside testcontainers' own modules at import; not our code to fix.
+    # Raised inside testcontainers' own modules (import time and its Qdrant/Neo4j
+    # wait logic); not our code to fix. Only these exact messages are ignored.
     "ignore:The @wait_container_is_ready decorator is deprecated:DeprecationWarning",
+    "ignore:The wait_for_logs function with string or callable predicates is deprecated:DeprecationWarning",
 ]
 
 # ---------------------------------------------------------------- coverage
