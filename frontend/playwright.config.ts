@@ -31,6 +31,11 @@ export default defineConfig({
           process.env.FINBOT_DATABASE_URL ??
           'postgresql+asyncpg://finbot:finbot-dev-only@localhost:5432/finbot',
         FINBOT_NEO4J_PASSWORD: process.env.FINBOT_NEO4J_PASSWORD ?? 'finbot-dev-only',
+        FINBOT_JWT_SECRET:
+          process.env.FINBOT_JWT_SECRET ?? 'finbot-dev-only-jwt-secret-of-at-least-32-bytes',
+        // The e2e stack serves plain http, where browsers drop Secure cookies.
+        FINBOT_REFRESH_COOKIE_SECURE: 'false',
+        FINBOT_PASSWORD_HASH_ROUNDS: process.env.FINBOT_PASSWORD_HASH_ROUNDS ?? '4',
       },
     },
     {
