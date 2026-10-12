@@ -98,6 +98,14 @@ def test_describe_stack_never_contains_the_exception_message() -> None:
     assert not any("someone@example.test" in frame for frame in stack)
 
 
+def test_job_arguments_logged_by_arq_are_suppressed(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging(level="DEBUG", renders_json=True)
+
+    logging.getLogger("arq.worker").info("send_transactional_email(areeb@example.com)")
+
+    assert "areeb@example.com" not in capsys.readouterr().out
+
+
 def test_uvicorn_access_log_is_disabled() -> None:
     configure_logging(level="INFO", renders_json=True)
 

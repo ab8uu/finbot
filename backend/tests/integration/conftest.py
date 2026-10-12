@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 import docker
 import pytest
 from docker.errors import DockerException
+from testcontainers.core.container import DockerContainer
+from testcontainers.core.wait_strategies import HttpWaitStrategy
 from testcontainers.neo4j import Neo4jContainer
 from testcontainers.postgres import PostgresContainer
 from testcontainers.qdrant import QdrantContainer
@@ -22,6 +25,9 @@ POSTGRES_IMAGE = "postgres:16.4-alpine"
 REDIS_IMAGE = "redis:7.4-alpine"
 QDRANT_IMAGE = "qdrant/qdrant:v1.11.0"
 NEO4J_IMAGE = "neo4j:5.23-community"
+MAILHOG_IMAGE = "mailhog/mailhog:v1.0.1"
+MAILHOG_SMTP_PORT = 1025
+MAILHOG_API_PORT = 8025
 NEO4J_TEST_PASSWORD = "integration-only"
 
 
@@ -66,3 +72,28 @@ def qdrant_url() -> Iterator[str]:
 def neo4j_uri() -> Iterator[str]:
     with Neo4jContainer(NEO4J_IMAGE, password=NEO4J_TEST_PASSWORD) as container:
         yield container.get_connection_url()
+
+
+@dataclass(frozen=True, slots=True)
+class MailHog:
+    """Where to send mail, and where to read back what arrived."""
+
+    smtp_host: str
+    smtp_port: int
+    api_url: str
+
+
+@pytest.fixture(scope="session")
+def mailhog() -> Iterator[MailHog]:
+    container = (
+        DockerContainer(MAILHOG_IMAGE)
+        .with_exposed_ports(MAILHOG_SMTP_PORT, MAILHOG_API_PORT)
+        .waiting_for(HttpWaitStrategy(MAILHOG_API_PORT, "/api/v2/messages"))
+    )
+    with container:
+        host = container.get_container_host_ip()
+        yield MailHog(
+            smtp_host=host,
+            smtp_port=int(container.get_exposed_port(MAILHOG_SMTP_PORT)),
+            api_url=f"http://{host}:{container.get_exposed_port(MAILHOG_API_PORT)}",
+        )

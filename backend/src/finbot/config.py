@@ -91,7 +91,7 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     smtp_use_starttls: bool = False
-    smtp_from_address: str = "no-reply@finbot.test"
+    smtp_from_address: str = "no-reply@example.com"
     smtp_from_name: str = "FinBot"
 
     @field_validator("jwt_secret")
