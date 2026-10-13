@@ -57,6 +57,25 @@ class AuditAction(StrEnum):
     DOCUMENT_FIELD_CORRECTED = "document.field_corrected"
     DOCUMENT_CONFIRMED = "document.confirmed"
     DOCUMENT_DISCARDED = "document.discarded"
+    TRANSACTIONS_UPLOADED = "transactions.uploaded"
+    TRANSACTIONS_MAPPING_CONFIRMED = "transactions.mapping_confirmed"
+    TRANSACTIONS_IMPORTED = "transactions.imported"
+    TRANSACTIONS_IMPORT_RETRIED = "transactions.import_retried"
+    TRANSACTIONS_IMPORT_FAILED = "transactions.import_failed"
+    TRANSACTIONS_IMPORT_EXPIRED = "transactions.import_expired"
+    TRANSACTIONS_DELETED = "transactions.deleted"
+    TRANSACTION_RECORD_CORRECTED = "transactions.record_corrected"
+    TRANSACTION_RECORD_REMOVED = "transactions.record_removed"
+    RECONCILIATION_REQUESTED = "reconciliation.requested"
+    RECONCILIATION_STARTED = "reconciliation.started"
+    RECONCILIATION_RETRIED = "reconciliation.retried"
+    RECONCILIATION_COMPLETED = "reconciliation.completed"
+    RECONCILIATION_FAILED = "reconciliation.failed"
+    RECONCILIATION_CONTENT_CLEARED = "reconciliation.content_cleared"
+    FINDING_RESOLVED = "finding.resolved"
+    FINDING_RECHECKED = "finding.rechecked"
+    FINDING_ACCEPTED = "finding.accepted"
+    FINDING_ESCALATED = "finding.escalated"
 
 
 class LoginFailureReason(StrEnum):
@@ -113,6 +132,8 @@ class JobType(StrEnum):
     """Background work recorded in the ``jobs`` table."""
 
     DOCUMENT_INGESTION = "DOCUMENT_INGESTION"
+    TRANSACTION_IMPORT = "TRANSACTION_IMPORT"
+    RECONCILIATION = "RECONCILIATION"
 
 
 class JobStatus(StrEnum):
@@ -122,3 +143,111 @@ class JobStatus(StrEnum):
     RUNNING = "RUNNING"
     SUCCEEDED = "SUCCEEDED"
     FAILED = "FAILED"
+
+
+class ImportFileFormat(StrEnum):
+    """The record files UC-07 accepts."""
+
+    CSV = "CSV"
+    XLSX = "XLSX"
+
+
+class ImportStatus(StrEnum):
+    """A transaction import from upload to stored records (UC-07).
+
+    AWAITING_MAPPING  uploaded and previewed; the user has not confirmed a mapping
+    IMPORTING         mapping confirmed; the worker is storing rows in batches
+    IMPORTED          finished; accepted rows are records, rejected rows are reported
+    FAILED            the file could not be imported after its retries
+    EXPIRED           left unmapped too long; the uploaded file was deleted
+    CANCELLED         stopped by consent withdrawal (UC-03 A2.3)
+    """
+
+    AWAITING_MAPPING = "AWAITING_MAPPING"
+    IMPORTING = "IMPORTING"
+    IMPORTED = "IMPORTED"
+    FAILED = "FAILED"
+    EXPIRED = "EXPIRED"
+    CANCELLED = "CANCELLED"
+
+
+class RecordField(StrEnum):
+    """The system fields a file's columns map onto (UC-07 step 3)."""
+
+    DATE = "date"
+    DESCRIPTION = "description"
+    AMOUNT = "amount"
+    CATEGORY = "category"
+    COUNTERPARTY = "counterparty"
+    REFERENCE = "reference"
+
+
+REQUIRED_RECORD_FIELDS = frozenset({RecordField.DATE, RecordField.DESCRIPTION, RecordField.AMOUNT})
+
+
+class MappingSource(StrEnum):
+    """Where a proposed mapping came from (UC-07 step 3 and A1.3)."""
+
+    SUGGESTED = "SUGGESTED"
+    PREVIOUS_IMPORT = "PREVIOUS_IMPORT"
+
+
+class DateFormat(StrEnum):
+    """Date layouts a record file may use; the user confirms one with the mapping."""
+
+    DAY_MONTH_YEAR = "DD/MM/YYYY"
+    MONTH_DAY_YEAR = "MM/DD/YYYY"
+    YEAR_MONTH_DAY = "YYYY-MM-DD"
+    DAY_MONTH_NAME_YEAR = "DD-MMM-YYYY"
+
+
+class RunStatus(StrEnum):
+    """A reconciliation run (UC-08); the client polls it."""
+
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class MatchMethod(StrEnum):
+    """Which matcher produced a pair's score (UC-08 post-condition 1)."""
+
+    EXACT = "EXACT"
+    FUZZY = "FUZZY"
+    SEMANTIC = "SEMANTIC"
+
+
+class MatchClass(StrEnum):
+    """UC-08 step 7."""
+
+    MATCHED = "MATCHED"
+    PROBABLE = "PROBABLE"
+    UNMATCHED = "UNMATCHED"
+
+
+class FindingType(StrEnum):
+    """The discrepancy classes of FR-REC-03."""
+
+    MISSING = "MISSING"
+    DUPLICATE = "DUPLICATE"
+    INCONSISTENT_AMOUNT = "INCONSISTENT_AMOUNT"
+    TAX_FIELD_MISMATCH = "TAX_FIELD_MISMATCH"
+    UNUSUAL_PATTERN = "UNUSUAL_PATTERN"
+
+
+class Severity(StrEnum):
+    """How much a finding matters; findings are listed most severe first (UC-09 step 1)."""
+
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+
+
+class ResolutionStatus(StrEnum):
+    """UC-09 post-condition 1. ESCALATED stores a case summary only (brief section 1)."""
+
+    OPEN = "OPEN"
+    RESOLVED = "RESOLVED"
+    ACCEPTED = "ACCEPTED"
+    ESCALATED = "ESCALATED"
