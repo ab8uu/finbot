@@ -1,33 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
+import { PASSWORD, register, signIn, uniqueEmail } from './support/accounts';
 import { waitForEmailLink } from './support/mailhog';
 
 // UC-01 to UC-03 end to end: the real API, the real worker and real email (in
-// MailHog). Each test registers its own unique address, so runs never collide.
-const PASSWORD = 'Tangerine-Falcon-42';
+// MailHog).
 const NEW_PASSWORD = 'Copper-Lantern-77';
-
-function uniqueEmail(): string {
-  return `e2e-${String(Date.now())}-${String(Math.floor(Math.random() * 1e6))}@example.com`;
-}
-
-async function register(page: Page, email: string): Promise<void> {
-  await page.goto('/register');
-  await page.getByLabel('Full name').fill('Journey Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByLabel('Confirm password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
-}
-
-async function signIn(page: Page, email: string, password: string): Promise<void> {
-  await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Your profile' })).toBeVisible();
-}
 
 test('register, confirm the email, sign in and give consent', async ({ page, request }) => {
   const email = uniqueEmail();
