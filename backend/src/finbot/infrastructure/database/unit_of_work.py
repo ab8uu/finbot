@@ -19,6 +19,10 @@ from finbot.infrastructure.database.repositories.credential_repositories import 
     SqlEmailTokenRepository,
     SqlSessionRepository,
 )
+from finbot.infrastructure.database.repositories.document_repository import (
+    SqlDocumentRepository,
+)
+from finbot.infrastructure.database.repositories.job_repository import SqlJobRepository
 from finbot.infrastructure.database.repositories.user_repository import SqlUserRepository
 
 
@@ -49,6 +53,16 @@ class SqlAlchemyUnitOfWork:
     def audit(self) -> SqlAuditRepository:
         """Audit log."""
         return SqlAuditRepository(self._require_session())
+
+    @property
+    def documents(self) -> SqlDocumentRepository:
+        """Financial documents and their extracted fields."""
+        return SqlDocumentRepository(self._require_session())
+
+    @property
+    def jobs(self) -> SqlJobRepository:
+        """Background job records."""
+        return SqlJobRepository(self._require_session())
 
     async def __aenter__(self) -> Self:
         """Open the session; the transaction begins on first use."""
