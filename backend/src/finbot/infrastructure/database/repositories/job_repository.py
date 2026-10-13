@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from finbot.domain.enums import JobStatus
@@ -45,6 +46,20 @@ class SqlJobRepository:
         statement = select(tables.Job).where(
             tables.Job.user_id == user_id,
             tables.Job.status.in_((JobStatus.QUEUED, JobStatus.RUNNING)),
+        )
+        return [_to_job(row) for row in (await self._session.execute(statement)).scalars()]
+
+    async def list_stalled(
+        self, *, queued_before: datetime, started_before: datetime
+    ) -> Sequence[Job]:
+        """Queued too long, or running too long."""
+        statement = select(tables.Job).where(
+            or_(
+                and_(tables.Job.status == JobStatus.QUEUED, tables.Job.queued_at < queued_before),
+                and_(
+                    tables.Job.status == JobStatus.RUNNING, tables.Job.started_at < started_before
+                ),
+            )
         )
         return [_to_job(row) for row in (await self._session.execute(statement)).scalars()]
 

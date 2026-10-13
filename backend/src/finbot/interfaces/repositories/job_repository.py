@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
@@ -26,4 +27,14 @@ class IJobRepository(Protocol):
 
     async def list_unfinished_for_user(self, user_id: UUID) -> Sequence[Job]:
         """Queued or running jobs, which consent withdrawal cancels."""
+        ...
+
+    async def list_stalled(
+        self, *, queued_before: datetime, started_before: datetime
+    ) -> Sequence[Job]:
+        """Jobs that should be running but evidently are not.
+
+        Queued since before ``queued_before`` (the enqueue was lost), or running
+        since before ``started_before`` (the worker died mid-run).
+        """
         ...

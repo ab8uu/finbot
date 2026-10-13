@@ -66,6 +66,7 @@ def upgrade() -> None:
                 "unsupported_document_type",
                 "ocr_failed",
                 "masking_failed",
+                "processing_failed",
                 name="rejection_reason",
             ),
             nullable=True,

@@ -208,6 +208,20 @@ class InMemoryJobRepository:
             raise LookupError("cannot save a job that was never added")
         self._state.jobs[job.job_id] = job
 
+    async def list_stalled(
+        self, *, queued_before: datetime, started_before: datetime
+    ) -> Sequence[Job]:
+        return [
+            j
+            for j in self._state.jobs.values()
+            if (j.status is JobStatus.QUEUED and j.queued_at < queued_before)
+            or (
+                j.status is JobStatus.RUNNING
+                and j.started_at is not None
+                and j.started_at < started_before
+            )
+        ]
+
     async def list_unfinished_for_user(self, user_id: UUID) -> Sequence[Job]:
         unfinished = {JobStatus.QUEUED, JobStatus.RUNNING}
         return [

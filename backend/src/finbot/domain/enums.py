@@ -49,6 +49,7 @@ class AuditAction(StrEnum):
     CONSENT_WITHDRAWN = "consent.withdrawn"
     DOCUMENT_UPLOADED = "document.uploaded"
     DOCUMENT_MASKED = "document.masked"
+    DOCUMENT_EXTRACTION_STARTED = "document.extraction_started"
     DOCUMENT_EXTRACTED = "document.extracted"
     DOCUMENT_NEEDS_REVIEW = "document.needs_review"
     DOCUMENT_REJECTED = "document.rejected"
@@ -92,6 +93,7 @@ class RejectionReason(StrEnum):
     UNSUPPORTED_DOCUMENT_TYPE = "unsupported_document_type"
     OCR_FAILED = "ocr_failed"
     MASKING_FAILED = "masking_failed"
+    PROCESSING_FAILED = "processing_failed"
 
 
 class FieldProtection(StrEnum):
