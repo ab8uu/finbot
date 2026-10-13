@@ -63,6 +63,11 @@ class PaddleOcrEngine:
         self._lock = threading.Lock()
         self._loaded: tuple[Any, Any, Any] | None = None
 
+    def warm_up(self) -> None:
+        """Load every model now rather than on the first document."""
+        with self._lock:
+            self._load()
+
     async def recognize(self, file: bytes, mime_type: str) -> OcrResult:
         """Render and read every page off the event loop."""
         return await asyncio.to_thread(self._recognize, file, mime_type)

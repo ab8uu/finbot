@@ -15,7 +15,6 @@ any identifier is still visible, masking has failed and nothing is returned
 
 from __future__ import annotations
 
-import os
 import re
 import threading
 from collections.abc import Iterator, Sequence
@@ -65,13 +64,27 @@ class GlinerPiiMasker:
     """The model loads on first use and is shared; inference is serialised."""
 
     def __init__(
-        self, model_name: str = DEFAULT_GLINER_MODEL, threshold: float = DEFAULT_THRESHOLD
+        self,
+        model_name: str = DEFAULT_GLINER_MODEL,
+        threshold: float = DEFAULT_THRESHOLD,
+        *,
+        allow_download: bool = False,
     ) -> None:
-        """Nothing loads until the first text arrives."""
+        """Nothing loads until the first text arrives.
+
+        Weights are read from the local cache only, so masking can never reach
+        the network; only the explicit preparation step may ``allow_download``.
+        """
         self._model_name = model_name
         self._threshold = threshold
+        self._allow_download = allow_download
         self._lock = threading.Lock()
         self._model: Any = None
+
+    def warm_up(self) -> None:
+        """Load the model now rather than on the first text."""
+        with self._lock:
+            self._load()
 
     def mask(self, text: str) -> MaskedText:
         """The masked copy and its span map, or ``PiiMaskingError``."""
@@ -97,11 +110,11 @@ class GlinerPiiMasker:
 
     def _load(self) -> Any:  # noqa: ANN401 - GLiNER is untyped
         if self._model is None:
-            # Weights come from the local cache only: masking must never reach out.
-            os.environ.setdefault("HF_HUB_OFFLINE", "1")
             from gliner import GLiNER  # noqa: PLC0415
 
-            self._model = GLiNER.from_pretrained(self._model_name)
+            self._model = GLiNER.from_pretrained(
+                self._model_name, local_files_only=not self._allow_download
+            )
         return self._model
 
 

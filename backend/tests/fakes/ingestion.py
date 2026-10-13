@@ -12,8 +12,8 @@ from uuid import UUID
 from finbot.application.document_service import UploadCommand
 from finbot.domain.enums import AuditAction, DocumentType
 from finbot.domain.models.document import FinancialDocument
-from finbot.interfaces.ocr_engine import OcrEngineError, OcrResult
-from finbot.interfaces.pii_masker import MaskedText, PiiMaskingError
+from finbot.interfaces.ocr_engine import IOcrEngine, OcrEngineError, OcrResult
+from finbot.interfaces.pii_masker import IPiiMasker, MaskedText, PiiMaskingError
 from finbot.orchestration.ingestion_graph import build_ingestion_graph
 from finbot.orchestration.ingestion_runner import IngestionRunner
 from finbot.orchestration.nodes.ingestion.dependencies import IngestionDependencies
@@ -62,9 +62,8 @@ class PatternMasker:
 
 
 class Pipeline:
-    def __init__(self, harness: Harness, ocr: ScriptedOcr, masker: PatternMasker) -> None:
+    def __init__(self, harness: Harness, ocr: IOcrEngine, masker: IPiiMasker) -> None:
         self.harness = harness
-        self.ocr = ocr
         dependencies = IngestionDependencies(
             unit_of_work=lambda: InMemoryUnitOfWork(harness.store),
             blob_store=harness.blobs,
@@ -97,7 +96,7 @@ class Pipeline:
 def pipeline_for(
     harness: Harness,
     *,
-    ocr: ScriptedOcr | None = None,
-    masker: PatternMasker | None = None,
+    ocr: IOcrEngine | None = None,
+    masker: IPiiMasker | None = None,
 ) -> Pipeline:
     return Pipeline(harness, ocr or ScriptedOcr(snapshot(ENGLISH)), masker or PatternMasker())

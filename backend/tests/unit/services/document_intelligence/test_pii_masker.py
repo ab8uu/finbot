@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from typing import Any
 
 import pytest
@@ -141,22 +142,23 @@ def test_long_text_is_fed_to_the_model_in_bounded_chunks() -> None:
     assert "".join(model.chunks) == text
 
 
-def test_the_model_loads_from_the_local_cache_only(monkeypatch: pytest.MonkeyPatch) -> None:
-    loaded: list[str] = []
+@pytest.mark.parametrize("allow_download", [False, True])
+def test_the_model_loads_from_the_local_cache_unless_preparing(
+    monkeypatch: pytest.MonkeyPatch, allow_download: bool
+) -> None:
+    calls: list[tuple[str, bool]] = []
 
     class FakeGliner:
         @staticmethod
-        def from_pretrained(name: str) -> ScriptedModel:
-            loaded.append(name)
+        def from_pretrained(name: str, *, local_files_only: bool) -> ScriptedModel:
+            calls.append((name, local_files_only))
             return ScriptedModel()
 
-    monkeypatch.delenv("HF_HUB_OFFLINE", raising=False)
-    monkeypatch.setitem(__import__("sys").modules, "gliner", type("m", (), {"GLiNER": FakeGliner}))
+    monkeypatch.setitem(sys.modules, "gliner", type("module", (), {"GLiNER": FakeGliner}))
 
-    GlinerPiiMasker("some/model").mask("nothing personal")
+    GlinerPiiMasker("some/model", allow_download=allow_download).warm_up()
 
-    assert loaded == ["some/model"]
-    assert __import__("os").environ["HF_HUB_OFFLINE"] == "1"
+    assert calls == [("some/model", not allow_download)]
 
 
 def test_module_exports_the_ocr_labels_it_promises() -> None:

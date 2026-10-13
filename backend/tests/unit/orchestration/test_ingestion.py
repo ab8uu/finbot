@@ -139,7 +139,8 @@ async def test_a_cleanly_read_certificate_is_extracted_without_review(harness: H
 
 
 async def test_a_blurred_scan_is_rejected_without_running_ocr(harness: Harness) -> None:
-    pipeline = pipeline_for(harness)
+    ocr = ScriptedOcr(snapshot(ENGLISH))
+    pipeline = pipeline_for(harness, ocr=ocr)
     document = await pipeline.upload(encoded(text_page(blur=6), "PNG"))
 
     result = await pipeline.runner.run(pipeline.job_id())
@@ -150,7 +151,7 @@ async def test_a_blurred_scan_is_rejected_without_running_ocr(harness: Harness) 
         DocumentStatus.REJECTED,
         RejectionReason.IMAGE_QUALITY_TOO_LOW,
     )
-    assert pipeline.ocr.calls == 0
+    assert ocr.calls == 0
 
 
 async def test_another_kind_of_document_is_rejected(harness: Harness) -> None:
@@ -242,7 +243,8 @@ async def test_an_unexpected_error_is_retried_like_any_failure(harness: Harness)
 
 
 async def test_a_document_discarded_before_processing_ends_the_job(harness: Harness) -> None:
-    pipeline = pipeline_for(harness)
+    ocr = ScriptedOcr(snapshot(ENGLISH))
+    pipeline = pipeline_for(harness, ocr=ocr)
     document = await pipeline.upload()
     job_id = pipeline.job_id()
     await harness.documents.discard(document.user_id, document.document_id)
@@ -250,11 +252,12 @@ async def test_a_document_discarded_before_processing_ends_the_job(harness: Harn
     result = await pipeline.runner.run(job_id)
 
     assert result.outcome is RunOutcome.SKIPPED
-    assert pipeline.ocr.calls == 0
+    assert ocr.calls == 0
 
 
 async def test_a_finished_job_is_not_run_again(harness: Harness) -> None:
-    pipeline = pipeline_for(harness)
+    ocr = ScriptedOcr(snapshot(ENGLISH))
+    pipeline = pipeline_for(harness, ocr=ocr)
     await pipeline.upload()
     job_id = pipeline.job_id()
     await pipeline.runner.run(job_id)
@@ -262,7 +265,7 @@ async def test_a_finished_job_is_not_run_again(harness: Harness) -> None:
     again = await pipeline.runner.run(job_id)
 
     assert again.outcome is RunOutcome.SKIPPED
-    assert pipeline.ocr.calls == 1
+    assert ocr.calls == 1
 
 
 async def test_a_run_interrupted_after_masking_resumes(harness: Harness) -> None:
