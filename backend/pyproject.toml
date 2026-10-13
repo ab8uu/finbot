@@ -32,6 +32,13 @@ dependencies = [
     "langgraph>=0.2",
     "pypdfium2>=4.30",
     "cryptography>=43",
+    # M3 reconciliation: CSV/XLSX import (UC-07) and hybrid matching (UC-08).
+    "openpyxl>=3.1",
+    # openpyxl parses XLSX XML through defusedxml when it is installed (XXE, entity bombs).
+    "defusedxml>=0.7",
+    "rapidfuzz>=3.9",
+    # Runs BGE-M3 locally for semantic matching; masked text only (brief section 8).
+    "sentence-transformers>=3.2",
 ]
 
 [dependency-groups]
