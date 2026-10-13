@@ -122,7 +122,8 @@ plugins = ["pydantic.mypy"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "testcontainers.*", "docker.*"]
+# Untyped third-party packages; each is wrapped by one adapter with typed edges.
+module = ["arq.*", "testcontainers.*", "docker.*", "gliner.*", "paddleocr.*", "pypdfium2.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------- pytest
@@ -136,6 +137,7 @@ markers = [
     "integration: needs real containers (testcontainers); runs in the CI integration job",
     "contract: schemathesis against the OpenAPI schema",
     "live: hits a real external model; opt-in only, never run in CI",
+    "models: runs the real local OCR and PII models (cached weights, no network)",
 ]
 filterwarnings = [
     "error",
