@@ -167,6 +167,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Documents
+         * @description The user's documents, newest first.
+         */
+        get: operations["list_documents_api_v1_documents_get"];
+        put?: never;
+        /**
+         * Upload Document
+         * @description UC-04 steps 1-3: store the file encrypted and queue it for processing.
+         *
+         *     Answers 202: reading the document happens in the background, and the
+         *     client polls the document until it leaves the processing states.
+         */
+        post: operations["upload_document_api_v1_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Document
+         * @description UC-06 step 2: the document and every field, flagged ones marked.
+         */
+        get: operations["get_document_api_v1_documents__document_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Discard Document
+         * @description UC-04 A3.11: the content is destroyed; the record and its audit trail remain.
+         */
+        delete: operations["discard_document_api_v1_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Document
+         * @description UC-06 steps 7-8: apply the corrections and confirm the record, all or nothing.
+         */
+        post: operations["confirm_document_api_v1_documents__document_id__confirmation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/field-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Field
+         * @description UC-06 step 6: would this value be accepted? Nothing is saved.
+         */
+        post: operations["check_field_api_v1_documents__document_id__field_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page Image
+         * @description UC-06 step 4: one page, to show a value beside its source region.
+         */
+        get: operations["get_page_image_api_v1_documents__document_id__pages__page__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -341,6 +452,16 @@ export interface components {
             user_id: string;
         };
         /**
+         * ConfirmationRequest
+         * @description UC-06 steps 7-8: corrections to apply, keyed by field name, and the confirmation.
+         */
+        ConfirmationRequest: {
+            /** Corrections */
+            corrections?: {
+                [key: string]: string;
+            };
+        };
+        /**
          * ConsentWithdrawalRequest
          * @description UC-03 A2.3 and E2.3: withdrawal happens only when the consequences are confirmed.
          */
@@ -362,12 +483,98 @@ export interface components {
             status: components["schemas"]["ProbeStatus"];
         };
         /**
+         * DocumentDetailResponse
+         * @description A document and its fields.
+         */
+        DocumentDetailResponse: {
+            /** Confidence Score */
+            confidence_score: number | null;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            document_type: components["schemas"]["DocumentType"];
+            /** Fields */
+            fields: components["schemas"]["FieldResponse"][];
+            /** Page Count */
+            page_count: number | null;
+            rejection_reason: components["schemas"]["RejectionReason"] | null;
+            status: components["schemas"]["DocumentStatus"];
+            /** Tax Year */
+            tax_year: number;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+        };
+        /**
+         * DocumentResponse
+         * @description A document's state, without its content.
+         */
+        DocumentResponse: {
+            /** Confidence Score */
+            confidence_score: number | null;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            document_type: components["schemas"]["DocumentType"];
+            /** Page Count */
+            page_count: number | null;
+            rejection_reason: components["schemas"]["RejectionReason"] | null;
+            status: components["schemas"]["DocumentStatus"];
+            /** Tax Year */
+            tax_year: number;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+        };
+        /**
+         * DocumentStatus
+         * @description The document lifecycle of SRS Figure 4.20, and nothing more.
+         * @enum {string}
+         */
+        DocumentStatus: "UPLOADED" | "MASKED" | "EXTRACTING" | "NEEDS_REVIEW" | "EXTRACTED" | "REJECTED" | "DISCARDED";
+        /**
+         * DocumentType
+         * @description Document kinds FinBot can read. M2 supports the demo document only (decisions log).
+         * @enum {string}
+         */
+        DocumentType: "SALARY_CERTIFICATE";
+        /**
          * EmailVerificationRequest
          * @description The token from the confirmation link's ``#token=`` fragment.
          */
         EmailVerificationRequest: {
             /** Token */
             token: string;
+        };
+        /**
+         * FieldCheckRequest
+         * @description UC-06 step 6: a value to check, which is not saved.
+         */
+        FieldCheckRequest: {
+            /** Field Name */
+            field_name: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * FieldCheckResponse
+         * @description The verdict on a checked value: its canonical form, or why it is refused.
+         */
+        FieldCheckResponse: {
+            /** Canonical */
+            canonical: string | null;
+            /** Field Name */
+            field_name: string;
+            /** Issues */
+            issues: components["schemas"]["IssueResponse"][];
         };
         /**
          * FieldError
@@ -381,11 +588,56 @@ export interface components {
             /** Type */
             type: string;
         };
+        /**
+         * FieldProtection
+         * @description How an extracted value is held at rest (brief section 8, pipeline order).
+         *
+         *     PLAIN       amounts, dates, designations: stored as text.
+         *     IDENTIFIER  CNIC, NTN, account numbers: keyed hash plus last four only.
+         *     ENCRYPTED   personal names: encrypted with the document's data key.
+         * @enum {string}
+         */
+        FieldProtection: "PLAIN" | "IDENTIFIER" | "ENCRYPTED";
+        /**
+         * FieldResponse
+         * @description One field on the review screen.
+         */
+        FieldResponse: {
+            /** Confidence */
+            confidence: number;
+            corrected: components["schemas"]["ShownValueResponse"] | null;
+            /** Flagged */
+            flagged: boolean;
+            /** Is Confirmed */
+            is_confirmed: boolean;
+            /** Issues */
+            issues: components["schemas"]["IssueResponse"][];
+            /** Name */
+            name: string;
+            original: components["schemas"]["ShownValueResponse"] | null;
+            protection: components["schemas"]["FieldProtection"];
+            source_region: components["schemas"]["SourceRegionResponse"] | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * IssueResponse
+         * @description A stable reason code; ERROR blocks confirmation, WARNING only flags.
+         */
+        IssueResponse: {
+            /** Code */
+            code: string;
+            severity: components["schemas"]["IssueSeverity"];
+        };
+        /**
+         * IssueSeverity
+         * @description ERROR blocks confirmation (UC-06 E1.6); WARNING only flags the field.
+         * @enum {string}
+         */
+        IssueSeverity: "ERROR" | "WARNING";
         /**
          * LivenessResponse
          * @description The process is running.
@@ -511,6 +763,12 @@ export interface components {
             role: "CITIZEN" | "TAX_PROFESSIONAL";
         };
         /**
+         * RejectionReason
+         * @description Why a document entered Rejected; shown to the owner as a stable code.
+         * @enum {string}
+         */
+        RejectionReason: "unreadable_file" | "image_quality_too_low" | "unsupported_document_type" | "ocr_failed" | "masking_failed" | "processing_failed";
+        /**
          * SessionResponse
          * @description A new session. The refresh token is not here: it travels only in an httpOnly cookie.
          */
@@ -529,6 +787,32 @@ export interface components {
              * @constant
              */
             token_type: "bearer";
+        };
+        /**
+         * ShownValueResponse
+         * @description Readable text, or for an identifier only its last four characters.
+         */
+        ShownValueResponse: {
+            /** Last Four */
+            last_four: string | null;
+            /** Text */
+            text: string | null;
+        };
+        /**
+         * SourceRegionResponse
+         * @description Where on which page the value was read, as fractions of the page.
+         */
+        SourceRegionResponse: {
+            /** Height */
+            height: number;
+            /** Page */
+            page: number;
+            /** Width */
+            width: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /**
          * UserRole
@@ -991,6 +1275,457 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_documents_api_v1_documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    upload_document_api_v1_documents_post: {
+        parameters: {
+            query: {
+                document_type: components["schemas"]["DocumentType"];
+                tax_year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The file itself: a PDF, JPEG or PNG of at most 10 MB. */
+        requestBody: {
+            content: {
+                "application/pdf": string;
+                "image/jpeg": string;
+                "image/png": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_document_api_v1_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The document's id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDetailResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    discard_document_api_v1_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The document's id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    confirm_document_api_v1_documents__document_id__confirmation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The document's id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    check_field_api_v1_documents__document_id__field_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The document's id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldCheckResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_page_image_api_v1_documents__document_id__pages__page__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The document's id */
+                document_id: string;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

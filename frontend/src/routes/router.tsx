@@ -5,6 +5,8 @@ import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
+import { DocumentReviewPage } from '../features/documents/pages/DocumentReviewPage';
+import { DocumentsPage } from '../features/documents/pages/DocumentsPage';
 import { ProfilePage } from '../features/profile/pages/ProfilePage';
 import { AppLayout } from './AppLayout';
 import { HomeRoute } from './HomeRoute';
@@ -23,7 +25,11 @@ export const routes: RouteObject[] = [
       { path: '/reset-password', element: <ResetPasswordPage /> },
       {
         element: <RequireSession />,
-        children: [{ path: '/profile', element: <ProfilePage /> }],
+        children: [
+          { path: '/profile', element: <ProfilePage /> },
+          { path: '/documents', element: <DocumentsPage /> },
+          { path: '/documents/:documentId', element: <DocumentReviewPage /> },
+        ],
       },
     ],
   },
