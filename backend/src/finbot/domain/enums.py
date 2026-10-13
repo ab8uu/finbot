@@ -47,6 +47,15 @@ class AuditAction(StrEnum):
     EMAIL_CHANGED = "profile.email_changed"
     CONSENT_GRANTED = "consent.granted"
     CONSENT_WITHDRAWN = "consent.withdrawn"
+    DOCUMENT_UPLOADED = "document.uploaded"
+    DOCUMENT_MASKED = "document.masked"
+    DOCUMENT_EXTRACTED = "document.extracted"
+    DOCUMENT_NEEDS_REVIEW = "document.needs_review"
+    DOCUMENT_REJECTED = "document.rejected"
+    DOCUMENT_PROCESSING_RETRIED = "document.processing_retried"
+    DOCUMENT_FIELD_CORRECTED = "document.field_corrected"
+    DOCUMENT_CONFIRMED = "document.confirmed"
+    DOCUMENT_DISCARDED = "document.discarded"
 
 
 class LoginFailureReason(StrEnum):
@@ -55,3 +64,59 @@ class LoginFailureReason(StrEnum):
     UNKNOWN_ACCOUNT = "unknown_account"
     WRONG_PASSWORD = "wrong_password"
     ACCOUNT_LOCKED = "account_locked"
+
+
+class DocumentType(StrEnum):
+    """Document kinds FinBot can read. M2 supports the demo document only (decisions log)."""
+
+    SALARY_CERTIFICATE = "SALARY_CERTIFICATE"
+
+
+class DocumentStatus(StrEnum):
+    """The document lifecycle of SRS Figure 4.20, and nothing more."""
+
+    UPLOADED = "UPLOADED"
+    MASKED = "MASKED"
+    EXTRACTING = "EXTRACTING"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+    EXTRACTED = "EXTRACTED"
+    REJECTED = "REJECTED"
+    DISCARDED = "DISCARDED"
+
+
+class RejectionReason(StrEnum):
+    """Why a document entered Rejected; shown to the owner as a stable code."""
+
+    UNREADABLE_FILE = "unreadable_file"
+    IMAGE_QUALITY_TOO_LOW = "image_quality_too_low"
+    UNSUPPORTED_DOCUMENT_TYPE = "unsupported_document_type"
+    OCR_FAILED = "ocr_failed"
+    MASKING_FAILED = "masking_failed"
+
+
+class FieldProtection(StrEnum):
+    """How an extracted value is held at rest (brief section 8, pipeline order).
+
+    PLAIN       amounts, dates, designations: stored as text.
+    IDENTIFIER  CNIC, NTN, account numbers: keyed hash plus last four only.
+    ENCRYPTED   personal names: encrypted with the document's data key.
+    """
+
+    PLAIN = "PLAIN"
+    IDENTIFIER = "IDENTIFIER"
+    ENCRYPTED = "ENCRYPTED"
+
+
+class JobType(StrEnum):
+    """Background work recorded in the ``jobs`` table."""
+
+    DOCUMENT_INGESTION = "DOCUMENT_INGESTION"
+
+
+class JobStatus(StrEnum):
+    """Brief section 7. A job cancelled by consent withdrawal is FAILED with that reason."""
+
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
