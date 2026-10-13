@@ -12,6 +12,9 @@ from collections.abc import Sequence
 
 _UNAUTHORIZED = 401
 _FORBIDDEN = 403
+_NOT_FOUND = 404
+_CONFLICT = 409
+_CONTENT_TOO_LARGE = 413
 _UNPROCESSABLE = 422
 _TOO_MANY_REQUESTS = 429
 _SERVICE_UNAVAILABLE = 503
@@ -110,4 +113,46 @@ class ConfirmationRequiredError(FinBotError):
     """UC-03 E2.3: consent withdrawal needs the consequences to be acknowledged."""
 
     code = "consent.confirmation_required"
+    http_status = _UNPROCESSABLE
+
+
+class ConsentRequiredError(FinBotError):
+    """UC-04 A1.2: documents are processed only with consent on record."""
+
+    code = "consent.required"
+    http_status = _FORBIDDEN
+
+
+class DocumentNotFoundError(FinBotError):
+    """No such document - or one that belongs to someone else, which reads the same."""
+
+    code = "document.not_found"
+    http_status = _NOT_FOUND
+
+
+class InvalidDocumentStateError(FinBotError):
+    """The request needs a state the document is not in (SRS Figure 4.20)."""
+
+    code = "document.invalid_state"
+    http_status = _CONFLICT
+
+
+class UnsupportedFileError(FinBotError):
+    """UC-04 E1.2: not a PDF, JPG or PNG, or not readable as one."""
+
+    code = "document.unsupported_file"
+    http_status = _UNPROCESSABLE
+
+
+class FileTooLargeError(FinBotError):
+    """UC-04 precondition 3: files are limited to 10 MB."""
+
+    code = "document.file_too_large"
+    http_status = _CONTENT_TOO_LARGE
+
+
+class ConfirmationBlockedError(FinBotError):
+    """UC-06 E1.6: a field still fails validation, so the record cannot be confirmed."""
+
+    code = "document.fields_invalid"
     http_status = _UNPROCESSABLE

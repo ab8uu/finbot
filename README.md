@@ -14,8 +14,9 @@ AI-based neuro-symbolic tax compliance and financial discrepancy intelligence pl
 |---|---|---|
 | M0 | Foundation: tooling, guardrails, health endpoint, demo fixtures | done |
 | M1 | Accounts (UC-01 to UC-03): registration, email confirmation, sign-in, sessions, password reset, profile, consent | done |
-| M2 | Ingestion (UC-04 to UC-07) | next |
-| M3–M6 | Reconciliation, retrieval, reasoning, hardening | planned |
+| M2 | Documents (UC-04 to UC-06): upload, local OCR, PII masking, extraction with confidence, review and correction | done |
+| M3 | Transactions and reconciliation (UC-07 to UC-09) | next |
+| M4–M6 | Retrieval, reasoning, hardening | planned |
 
 ## Prerequisites
 
@@ -30,12 +31,13 @@ AI-based neuro-symbolic tax compliance and financial discrepancy intelligence pl
 ## First run
 
 ```bash
-cp .env.example .env            # then set the passwords and FINBOT_JWT_SECRET
-docker compose up --build       # postgres, redis, qdrant, neo4j, mailhog, migrate, api, worker
+cp .env.example .env            # then set the passwords and the three keys (see comments)
+docker compose up --build       # stores, mailhog, migrate, prepare-models, api, worker
 ```
 
 - API: http://localhost:8000/api/v1/health/ready (OpenAPI docs at `/docs`)
 - MailHog: http://localhost:8025. Every email FinBot sends (confirmations, resets, notices) lands here; nothing leaves the machine.
+- The first `up` downloads the OCR and PII model weights (about 1.5 GB) into a volume; later starts reuse them.
 - First Platform Admin: set `FINBOT_ADMIN_EMAIL` and `FINBOT_ADMIN_PASSWORD` in `.env` before the first `up`. Registration (UC-01) cannot create admins, by design.
 
 Frontend dev server (proxies `/api` to the backend on :8000):
@@ -60,6 +62,10 @@ Backend (`cd backend`):
 | Security | `uv run bandit -c pyproject.toml -r src` |
 | Export OpenAPI | `uv run python -m scripts.export_openapi` |
 | Regenerate demo fixtures | see `tests/fixtures/demo/README.md` |
+| Fetch model weights (once) | `uv run python -m finbot.jobs.prepare_models` |
+| Real-model tests only | `uv run pytest tests/models` |
+| Model accuracy baseline | `uv run python -m scripts.evaluate_models` |
+| Re-record OCR snapshots | `uv run python -m scripts.record_ocr_snapshots` |
 
 Frontend (`cd frontend`):
 

@@ -12,7 +12,9 @@ from types import TracebackType
 from typing import Protocol, Self
 
 from finbot.interfaces.repositories.audit_repository import IAuditRepository
+from finbot.interfaces.repositories.document_repository import IDocumentRepository
 from finbot.interfaces.repositories.email_token_repository import IEmailTokenRepository
+from finbot.interfaces.repositories.job_repository import IJobRepository
 from finbot.interfaces.repositories.session_repository import ISessionRepository
 from finbot.interfaces.repositories.user_repository import IUserRepository
 
@@ -38,6 +40,16 @@ class IUnitOfWork(Protocol):
     @property
     def audit(self) -> IAuditRepository:
         """Audit log."""
+        ...
+
+    @property
+    def documents(self) -> IDocumentRepository:
+        """Financial documents and their extracted fields."""
+        ...
+
+    @property
+    def jobs(self) -> IJobRepository:
+        """Background job records."""
         ...
 
     async def commit(self) -> None:

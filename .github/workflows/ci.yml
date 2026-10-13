@@ -37,7 +37,11 @@ jobs:
       - name: 5b. pip-audit
         run: |
           uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requirements.txt
-          uv run pip-audit -r /tmp/requirements.txt
+          # The export pins every package; audit those pins without re-resolving them
+          # (torch's CPU build lives on the PyTorch index, which pip would not search).
+          # torch's '+cpu' build is the same release as on PyPI; drop the tag to audit it.
+          sed -i 's/+cpu//' /tmp/requirements.txt
+          uv run pip-audit -r /tmp/requirements.txt --no-deps --disable-pip
       - name: OpenAPI schema is up to date (frontend types depend on it)
         run: |
           uv run python -m scripts.export_openapi
@@ -52,7 +56,17 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --frozen
-      - name: 6-7. pytest - every suite, integration against real containers (CI=true fails if Docker is missing)
+      - name: model weights cache (PaddleOCR and GLiNER, ~1.5 GB)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.paddlex
+            ~/.cache/huggingface
+          key: models-${{ runner.os }}-${{ hashFiles('backend/src/finbot/services/document_intelligence/ocr_engine.py', 'backend/src/finbot/config.py') }}
+          restore-keys: models-${{ runner.os }}-
+      - name: fetch model weights (no-op when the cache is warm)
+        run: uv run python -m finbot.jobs.prepare_models
+      - name: 6-7. pytest - every suite, integration against real containers, real local models
         run: uv run pytest tests --cov --cov-report=json:coverage.json --cov-report=term
       - name: 8. coverage gate (brief section 9 floors) over unit AND integration coverage
         run: uv run python scripts/check_coverage.py coverage.json
@@ -108,6 +122,8 @@ jobs:
       FINBOT_DATABASE_URL: postgresql+asyncpg://finbot:finbot-ci-only@localhost:5432/finbot
       FINBOT_NEO4J_PASSWORD: finbot-ci-only
       FINBOT_JWT_SECRET: finbot-ci-only-jwt-secret-of-at-least-32-bytes
+      FINBOT_DOCUMENT_MASTER_KEY: ZmluYm90LWNpLW9ubHktbWFzdGVyLWtleS0zMi1ieXQ=
+      FINBOT_IDENTIFIER_HMAC_KEY: finbot-ci-only-identifier-key-of-32-bytes
       FINBOT_REFRESH_COOKIE_SECURE: "false"
       FINBOT_PASSWORD_HASH_ROUNDS: "4"
     steps:
@@ -119,7 +135,18 @@ jobs:
       - name: apply migrations
         run: uv run alembic upgrade head
         working-directory: backend
-      - name: start the worker (delivers email to MailHog)
+      - name: model weights cache (PaddleOCR and GLiNER, ~1.5 GB)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.paddlex
+            ~/.cache/huggingface
+          key: models-${{ runner.os }}-${{ hashFiles('backend/src/finbot/services/document_intelligence/ocr_engine.py', 'backend/src/finbot/config.py') }}
+          restore-keys: models-${{ runner.os }}-
+      - name: fetch model weights (no-op when the cache is warm)
+        run: uv run python -m finbot.jobs.prepare_models
+        working-directory: backend
+      - name: start the worker (email to MailHog, document ingestion)
         run: nohup uv run python -m finbot.jobs.worker > worker.log 2>&1 &
         working-directory: backend
       - uses: pnpm/action-setup@v4

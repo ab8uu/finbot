@@ -12,7 +12,8 @@ from typing import Annotated
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from finbot.api.account_services import AccountServices
+from finbot.api.account_services import AccountServices, RateLimit
+from finbot.api.document_services import DocumentServices
 from finbot.domain.exceptions import (
     EmailNotVerifiedError,
     InvalidTokenError,
@@ -20,9 +21,11 @@ from finbot.domain.exceptions import (
 )
 from finbot.domain.models.user import User
 from finbot.interfaces.health_probe import IHealthProbe
+from finbot.interfaces.rate_limiter import IRateLimiter
 
 HEALTH_PROBES_STATE_KEY = "health_probes"
 ACCOUNT_SERVICES_STATE_KEY = "account_services"
+DOCUMENT_SERVICES_STATE_KEY = "document_services"
 UNKNOWN_CLIENT = "unknown"
 
 # auto_error=False: a missing header must produce FinBot's own 401 problem body.
@@ -42,6 +45,15 @@ def get_account_services(request: Request) -> AccountServices:
 
 
 Services = Annotated[AccountServices, Depends(get_account_services)]
+
+
+def get_document_services(request: Request) -> DocumentServices:
+    """Return the document services wired by ``create_app``."""
+    services: DocumentServices = getattr(request.app.state, DOCUMENT_SERVICES_STATE_KEY)
+    return services
+
+
+Documents = Annotated[DocumentServices, Depends(get_document_services)]
 
 
 async def get_current_user(
@@ -76,13 +88,20 @@ def rate_limited(scope: str) -> Callable[[Request, AccountServices], Awaitable[N
     """A dependency that throttles one endpoint per client address (UC-02 qualities)."""
 
     async def check(request: Request, services: Services) -> None:
-        client = request.client.host if request.client is not None else UNKNOWN_CLIENT
-        allowed = await services.rate_limiter.allow(
-            f"{scope}:{client}",
-            limit=services.rate_limit.attempts,
-            window_seconds=services.rate_limit.window_seconds,
-        )
-        if not allowed:
-            raise RateLimitExceededError(f"too many {scope} attempts")
+        await _throttle(request, scope, services.rate_limiter, services.rate_limit)
 
     return check
+
+
+async def upload_rate_limited(request: Request, documents: Documents) -> None:
+    """Throttle uploads per client: each one costs a worker real OCR time."""
+    await _throttle(request, "document-upload", documents.rate_limiter, documents.upload_limit)
+
+
+async def _throttle(request: Request, scope: str, limiter: IRateLimiter, limit: RateLimit) -> None:
+    client = request.client.host if request.client is not None else UNKNOWN_CLIENT
+    allowed = await limiter.allow(
+        f"{scope}:{client}", limit=limit.attempts, window_seconds=limit.window_seconds
+    )
+    if not allowed:
+        raise RateLimitExceededError(f"too many {scope} attempts")

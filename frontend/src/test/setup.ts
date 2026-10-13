@@ -9,6 +9,12 @@ import { sessionStore } from '../shared/session/sessionStore';
 
 export const server = setupServer();
 
+// jsdom has no object URLs; page previews only need a URL-shaped string.
+if (typeof URL.createObjectURL !== 'function') {
+  URL.createObjectURL = () => 'blob:finbot-test';
+  URL.revokeObjectURL = () => undefined;
+}
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });

@@ -8,8 +8,11 @@ test did not provide - import-linter enforces that boundary.
 
 from __future__ import annotations
 
+import base64
+import binascii
 from enum import StrEnum
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field, PositiveFloat, PositiveInt, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +22,9 @@ DEFAULT_PROBE_TIMEOUT_SECONDS = 2.0
 MIN_JWT_SECRET_BYTES = 32
 MIN_BCRYPT_ROUNDS = 4
 MAX_BCRYPT_ROUNDS = 16
+DOCUMENT_MASTER_KEY_BYTES = 32
+DEFAULT_GLINER_MODEL = "urchade/gliner_multi_pii-v1"
+MIN_IDENTIFIER_KEY_BYTES = 32
 
 
 class Environment(StrEnum):
@@ -94,6 +100,33 @@ class Settings(BaseSettings):
     smtp_from_address: str = "no-reply@example.com"
     smtp_from_name: str = "FinBot"
 
+    # --- Documents (UC-04 to UC-06) ---------------------------------------------------
+    # Wraps every document's data key. 32 random bytes, base64url-encoded.
+    document_master_key: SecretStr = Field(description="base64url of 32 random bytes")
+    # Keys the digests that stand in for CNICs, NTNs and account numbers.
+    identifier_hmac_key: SecretStr = Field(description="at least 32 bytes")
+    blob_storage_path: Path = Path("var/blobs")
+    extraction_confidence_threshold: float = Field(default=0.85, ge=0.0, le=1.0)
+    gliner_model: str = DEFAULT_GLINER_MODEL
+
+    @field_validator("document_master_key")
+    @classmethod
+    def _master_key_is_32_bytes(cls, value: SecretStr) -> SecretStr:
+        _decode_master_key(value)
+        return value
+
+    @field_validator("identifier_hmac_key")
+    @classmethod
+    def _identifier_key_is_long_enough(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value().encode("utf-8")) < MIN_IDENTIFIER_KEY_BYTES:
+            raise ValueError(f"must be at least {MIN_IDENTIFIER_KEY_BYTES} bytes")
+        return value
+
+    @property
+    def document_master_key_bytes(self) -> bytes:
+        """The decoded master key."""
+        return _decode_master_key(self.document_master_key)
+
     @field_validator("jwt_secret")
     @classmethod
     def _jwt_secret_is_long_enough(cls, value: SecretStr) -> SecretStr:
@@ -107,6 +140,16 @@ class Settings(BaseSettings):
         return self.environment is not Environment.DEVELOPMENT
 
 
+def _decode_master_key(value: SecretStr) -> bytes:
+    try:
+        key = base64.urlsafe_b64decode(value.get_secret_value().encode("ascii"))
+    except (binascii.Error, UnicodeEncodeError) as error:
+        raise ValueError("must be base64url") from error
+    if len(key) != DOCUMENT_MASTER_KEY_BYTES:
+        raise ValueError(f"must decode to {DOCUMENT_MASTER_KEY_BYTES} bytes")
+    return key
+
+
 class DatabaseSettings(BaseSettings):
     """The one value Alembic needs; migrations must not require the API's other secrets."""
 
@@ -115,6 +158,18 @@ class DatabaseSettings(BaseSettings):
     )
 
     database_url: SecretStr
+
+
+class ModelSettings(BaseSettings):
+    """What the model preparation step needs: which models, and how to log. No secrets."""
+
+    model_config = SettingsConfigDict(
+        env_prefix=ENV_PREFIX, env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    gliner_model: str = DEFAULT_GLINER_MODEL
+    log_level: LogLevel = LogLevel.INFO
+    environment: Environment = Environment.DEVELOPMENT
 
 
 class AdminSeedSettings(BaseSettings):

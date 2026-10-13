@@ -2,6 +2,77 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## M2 — Document ingestion: UC-04, UC-05, UC-06 (2026-10-13)
+
+### Choices approved before building
+
+| Choice | Reason |
+|---|---|
+| **Encrypted files on a filesystem volume, behind `IBlobStore`** | Shared by the API and the worker. Object storage can replace it without any caller changing. |
+| **Salary certificates only** | This is the demo document. Anything else is rejected as `unsupported_document_type`, and the extractor is organised so more types can plug in later. |
+| **The real models run in CI, with cached weights** | The masking guarantee is proved on the real GLiNER, not on a fake. Weights are cached between runs. |
+| **Review threshold 0.85** | Configurable (`FINBOT_EXTRACTION_CONFIDENCE_THRESHOLD`). |
+
+### Models, as measured on our fixtures
+
+| Component | Choice | Why |
+|---|---|---|
+| OCR detection and Latin recognition | PaddleOCR `PP-OCRv6_medium_det` / `PP-OCRv6_medium_rec` | The lighter "mobile" recogniser misread the IBAN; the medium one read every value correctly. |
+| Urdu recognition | `arabic_PP-OCRv5_mobile_rec` | Covers Urdu. Every line goes through it first; the slower Latin model reads only lines with no Arabic script. Certificates mix scripts, so the user is never asked for a language. |
+| PaddlePaddle | pinned `<3.3` | 3.3 breaks oneDNN for these models, and without oneDNN a page took about 95 s against UC-04's 30 s. With 3.2 and oneDNN it takes 16–28 s on a laptop CPU. If a CPU cannot run a oneDNN kernel, the engine rebuilds without oneDNN once and stays on that path. |
+| PII detection | GLiNER `urchade/gliner_multi_pii-v1`, **plus** patterns for CNIC, NTN, IBAN, phone and email | GLiNER found every identifier in all three languages, but sometimes with the wrong type and scores as low as 0.46. Fixed-shape identifiers are therefore also matched by pattern, and a masked copy in which any pattern still matches fails the run. |
+| Model weights | loaded from the local cache only (`local_files_only`) | Masking must never reach the network. Downloading is a separate step (`python -m finbot.jobs.prepare_models`), run by CI and by a one-shot compose service before the worker starts. An environment variable was not enough, because `huggingface_hub` reads it once, at import. |
+
+### Reconciling the SRS and the brief
+
+- **When a bad file is rejected.** The state machine (SRS Fig. 4.20) rejects "unsupported type, failed quality check", while UC-04 E1.2 rejects a bad file "with a reason". Resolved by cost:
+  - Checks that are cheap and need no model (size, real file type by signature, that it opens, at most 5 pages, consent) answer at once with 413, 422 or 403, and **nothing is stored**.
+  - Scan quality and document type need the page rendered or read, so they happen in the pipeline, and the document enters **Rejected** with the reason shown to the owner.
+- **Pipeline order.** OCR → masking → classification → extraction, exactly as brief §8. Extraction reads the raw text in memory. The raw text and the decrypted file exist only in the worker's memory during one run; what is stored is the masked copy (encrypted), the protected field values and the encrypted original.
+- **UC-06 A3.7, "no partial confirmation is stored".** Corrections are not saved one by one. A value can be checked against the rules as often as needed (`POST /field-checks`, nothing saved); confirming the record (`POST /confirmation`) saves every correction and the confirmation in one transaction.
+- **Discard keeps the row, as brief §7 requires, and also deletes the extracted fields.** Their values are the user's content: names are encrypted and would be unreadable anyway, and keeping identifier digests would keep a matchable trace of someone who chose to discard.
+
+### Construction choices
+
+| Choice | Reason |
+|---|---|
+| **Uploads are the raw request body, not multipart** | Starlette spools multipart uploads over 1 MB to a temporary file, which would put the plaintext document on disk; the brief forbids that. The body streams into memory, and the 10 MB limit is enforced while reading. |
+| **Field confidence = recognition × location × legibility** | OCR scores are overconfident on damaged regions: the demo's smudged total reads at 1.00. Legibility compares the paper brightness behind the value with the page's (clean regions are about 1.0, the smudge about 0.66). The smudged total scores 0.48 and is the only flagged field on the English and Roman Urdu scans. |
+| **Scan quality thresholds come from the fixtures** | Sharpness (variance of the Laplacian) ≥ 20, where clean scans measure 280–410 and blurred copies about 2.5. Short side ≥ 700 px; contrast ≥ 25. |
+| **Identifiers are stored as an HMAC digest plus the last four characters; names are encrypted with the document's key** | Brief §8. CHECK constraints make it impossible to write readable text into an identifier or name field. The owner sees `•••• 92-5`; correcting an identifier means typing the full number. |
+| **Envelope encryption: AES-256-GCM** | Each ciphertext carries a version byte and is bound to its document and part, so a ciphertext cannot be moved onto another document. Losing `FINBOT_DOCUMENT_MASTER_KEY` makes every document unreadable, so it must be backed up. |
+| **Every state change commits as it happens** | The owner's status poll shows real progress, and a document discarded mid-run refuses the next transition. |
+| **The `jobs` table drives retries, not ARQ** | Each run counts an attempt; OCR, masking and unexpected failures are retried until the third attempt, then the document is rejected with the reason. An unexpected crash becomes `processing_failed`, so a document is never left "processing" forever. ARQ is allowed more tries than the runner, so the runner always decides. |
+| **ARQ job id = our job id, plus a sweep every minute** | Re-enqueuing a job ARQ already holds is ignored, so the sweep safely re-queues jobs whose enqueue was lost (queued > 2 min) or whose worker died (running > 15 min). An upload succeeds even when Redis is down. |
+| **Consent withdrawal destroys keys first, then files** | Dropping a document's wrapped key makes its content unrecoverable inside the withdrawal transaction; deleting the encrypted files afterwards is best effort. |
+
+### Baseline for fine-tuning (pretrained models, `docs/evaluation/m2-baseline.json`)
+
+| Language | Field accuracy | PII recall (certificate) | PII recall (samples) | OCR s/page |
+|---|---|---|---|---|
+| English | 49/49 | 100% | 100% | 27.6 |
+| Urdu | 43/46 | 100% | 100% | 15.8 |
+| Roman Urdu | 49/49 | 100% | 100% | 28.4 |
+
+- **The Urdu misses** are the employer NTN, the tax-year line and the issue date: lines the OCR could not read, which the review screen asks the user for.
+- **Extra masks:** 2–3 spans per certificate are masked beyond the known identifiers. They are the employer's address, stamp noise, the employee number and a Roman Urdu signatory label. Over-masking only hides text from outbound calls, so it is the safe failure.
+- **Caution:** the fixtures are few, so these numbers describe the demo set, not general accuracy. The fine-tuning comparison will use a separate, held-out synthetic set.
+
+### Defects the M2 tests caught (and fixes)
+
+- **A negative amount was accepted.** The Pakistani "/-" suffix was stripped from both ends of the value.
+- **A column header counted as the document's title.** "Gross Salary" made a bank statement look like a salary certificate; a certificate must now call itself one.
+- **English tax figures landed under Net.** The numbers are right-aligned under centred headers; a full row is now mapped by order and a partial row by right edges.
+- **Correct Urdu amounts were flagged** because their column header was read noisily; a full row no longer inherits header noise.
+- **OCR failed on CI's CPUs** under oneDNN; the engine now falls back once.
+- **A test fixture's raw bytes became its test id,** an environment variable too long for Windows.
+
+### Known limits at the end of M2
+
+- **OCR time is close to UC-04's 30 s per page on a laptop CPU, and slower on CI.** A GPU or the mobile detector would cut it, at some cost in accuracy.
+- **The no-PII-leaves test runs on the masker today,** in all three languages, on sample texts and on the OCR'd certificates. M2 makes no outbound calls; when M4 and M5 add the embedding and language-model clients, the same assertion is repeated with a spy on each client, as brief §9 requires.
+- **GLiNER fine-tuning on Colab** is next, once the SRS update lands; the baseline above is its comparison point.
+
 ## M1 — Accounts: UC-01, UC-02, UC-03 (2026-10-12)
 
 ### Choices approved before building

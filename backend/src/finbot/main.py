@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
@@ -19,15 +20,25 @@ from redis.asyncio import Redis
 
 from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
 from finbot.api.correlation_middleware import CORRELATION_ID_HEADER, CorrelationIdMiddleware
-from finbot.api.dependencies import ACCOUNT_SERVICES_STATE_KEY, HEALTH_PROBES_STATE_KEY
+from finbot.api.dependencies import (
+    ACCOUNT_SERVICES_STATE_KEY,
+    DOCUMENT_SERVICES_STATE_KEY,
+    HEALTH_PROBES_STATE_KEY,
+)
+from finbot.api.document_services import DocumentServices
 from finbot.api.errors import (
     UnhandledErrorMiddleware,
     register_exception_handlers,
     use_problem_media_type,
 )
-from finbot.api.routers import auth_router, health_router, profile_router
+from finbot.api.routers import auth_router, document_router, health_router, profile_router
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
+from finbot.application.document_consent_participant import DocumentConsentParticipant
+from finbot.application.document_query_service import DocumentQueryService
+from finbot.application.document_review_service import DocumentReviewService
+from finbot.application.document_service import DocumentService
+from finbot.application.document_views import FieldPresenter
 from finbot.application.email_link_issuer import EmailLinkIssuer, EmailTokenLifetimes
 from finbot.application.email_links import EmailLinks
 from finbot.application.password_reset_service import PasswordResetService
@@ -36,6 +47,8 @@ from finbot.application.registration_service import RegistrationService
 from finbot.config import Settings, load_settings
 from finbot.domain.models.user import LockoutPolicy
 from finbot.infrastructure.clock import SystemClock
+from finbot.infrastructure.crypto.envelope_cipher import AesGcmEnvelopeCipher
+from finbot.infrastructure.crypto.identifier_digest import HmacIdentifierProtector
 from finbot.infrastructure.database.session import build_engine, build_session_factory
 from finbot.infrastructure.database.unit_of_work import SqlAlchemyUnitOfWork
 from finbot.infrastructure.email.arq_outbox import ArqEmailOutbox
@@ -47,10 +60,13 @@ from finbot.infrastructure.health.store_checks import (
 )
 from finbot.infrastructure.health.timed_probe import TimedProbe
 from finbot.infrastructure.logging import configure_logging
+from finbot.infrastructure.queue.arq_job_queue import ArqJobQueue
 from finbot.infrastructure.rate_limiting.redis_rate_limiter import RedisRateLimiter
+from finbot.infrastructure.storage.filesystem_blob_store import FilesystemBlobStore
 from finbot.interfaces.health_probe import IHealthProbe
 from finbot.security.password_hasher import BcryptPasswordHasher
 from finbot.security.token_service import JwtTokenService
+from finbot.services.document_intelligence.field_protection import FieldProtector
 
 API_PREFIX = "/api/v1"
 APP_TITLE = "FinBot API"
@@ -78,8 +94,16 @@ def build_health_probes(settings: Settings) -> list[IHealthProbe]:
     ]
 
 
-def build_account_services(settings: Settings) -> tuple[AccountServices, list[Closer]]:
-    """Wire UC-01 to UC-03 to PostgreSQL, Redis and the email queue.
+@dataclass(frozen=True, slots=True)
+class Services:
+    """Every application service the API serves, wired to shared stores."""
+
+    accounts: AccountServices
+    documents: DocumentServices
+
+
+def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
+    """Wire UC-01 to UC-06 to PostgreSQL, Redis, the blob volume and the queues.
 
     Nothing connects here - pools open on first use - so building is cheap and
     cannot fail on an unavailable store. The returned closers release them.
@@ -91,8 +115,17 @@ def build_account_services(settings: Settings) -> tuple[AccountServices, list[Cl
         return SqlAlchemyUnitOfWork(session_factory)
 
     redis = Redis.from_url(settings.redis_url)
-    outbox = ArqEmailOutbox(RedisSettings.from_dsn(settings.redis_url))
+    queue_settings = RedisSettings.from_dsn(settings.redis_url)
+    outbox = ArqEmailOutbox(queue_settings)
+    job_queue = ArqJobQueue(queue_settings)
+    rate_limiter = RedisRateLimiter(redis)
     clock = SystemClock()
+    blobs = FilesystemBlobStore(settings.blob_storage_path)
+    cipher = AesGcmEnvelopeCipher(settings.document_master_key_bytes)
+    identifier_key = settings.identifier_hmac_key.get_secret_value().encode()
+    field_protector = FieldProtector(
+        identifiers=HmacIdentifierProtector(identifier_key), cipher=cipher
+    )
     hasher = BcryptPasswordHasher(rounds=settings.password_hash_rounds)
     tokens = JwtTokenService(
         settings.jwt_secret.get_secret_value(),
@@ -107,7 +140,11 @@ def build_account_services(settings: Settings) -> tuple[AccountServices, list[Cl
             password_reset=timedelta(minutes=settings.password_reset_ttl_minutes),
         ),
     )
-    services = AccountServices(
+    rate_limit = RateLimit(
+        attempts=settings.auth_rate_limit_attempts,
+        window_seconds=settings.auth_rate_limit_window_seconds,
+    )
+    accounts = AccountServices(
         registration=RegistrationService(
             unit_of_work=unit_of_work,
             clock=clock,
@@ -144,31 +181,60 @@ def build_account_services(settings: Settings) -> tuple[AccountServices, list[Cl
             link_issuer=link_issuer,
             refresh_ttl=refresh_ttl,
         ),
-        consent=ConsentService(unit_of_work=unit_of_work, clock=clock),
-        rate_limiter=RedisRateLimiter(redis),
-        rate_limit=RateLimit(
-            attempts=settings.auth_rate_limit_attempts,
-            window_seconds=settings.auth_rate_limit_window_seconds,
+        consent=ConsentService(
+            unit_of_work=unit_of_work,
+            clock=clock,
+            participants=[DocumentConsentParticipant(blobs)],
         ),
+        rate_limiter=rate_limiter,
+        rate_limit=rate_limit,
         refresh_cookie=RefreshCookiePolicy(
             secure=settings.refresh_cookie_secure,
             max_age_seconds=int(refresh_ttl.total_seconds()),
         ),
     )
-    return services, [outbox.close, redis.aclose, engine.dispose]
+    documents = DocumentServices(
+        documents=DocumentService(
+            unit_of_work=unit_of_work,
+            blob_store=blobs,
+            cipher=cipher,
+            job_queue=job_queue,
+            clock=clock,
+        ),
+        queries=DocumentQueryService(
+            unit_of_work=unit_of_work,
+            blob_store=blobs,
+            cipher=cipher,
+            presenter=FieldPresenter(field_protector=field_protector, cipher=cipher),
+            confidence_threshold=settings.extraction_confidence_threshold,
+        ),
+        review=DocumentReviewService(
+            unit_of_work=unit_of_work,
+            cipher=cipher,
+            field_protector=field_protector,
+            clock=clock,
+        ),
+        rate_limiter=rate_limiter,
+        upload_limit=rate_limit,
+    )
+    closers: list[Closer] = [outbox.close, job_queue.close, redis.aclose, engine.dispose]
+    return Services(accounts=accounts, documents=documents), closers
 
 
 def create_app(
     settings: Settings | None = None,
     health_probes: Sequence[IHealthProbe] | None = None,
     account_services: AccountServices | None = None,
+    document_services: DocumentServices | None = None,
 ) -> FastAPI:
     """Build the API. Arguments exist so tests can inject settings and fakes."""
     resolved = settings if settings is not None else load_settings()
     configure_logging(level=resolved.log_level.value, renders_json=resolved.renders_json_logs)
     closers: list[Closer] = []
-    if account_services is None:
-        account_services, closers = build_account_services(resolved)
+    if account_services is None or document_services is None:
+        built, closers = build_services(resolved)
+        account_services = account_services or built.accounts
+        document_services = document_services or built.documents
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -188,8 +254,10 @@ def create_app(
         list(health_probes) if health_probes is not None else build_health_probes(resolved),
     )
     setattr(app.state, ACCOUNT_SERVICES_STATE_KEY, account_services)
+    setattr(app.state, DOCUMENT_SERVICES_STATE_KEY, document_services)
     register_exception_handlers(app)
-    for router in (health_router.router, auth_router.router, profile_router.router):
+    routers = (health_router, auth_router, profile_router, document_router)
+    for router in (module.router for module in routers):
         app.include_router(router, prefix=API_PREFIX)
     generate_openapi = app.openapi
     app.openapi = lambda: use_problem_media_type(generate_openapi())  # type: ignore[method-assign]

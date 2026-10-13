@@ -21,6 +21,9 @@ from tests.fakes.harness import Harness, build_harness
 TEST_DATABASE_URL = "postgresql+asyncpg://finbot:test-only@localhost:5432/finbot_test"
 TEST_NEO4J_PASSWORD = "test-only-neo4j"
 TEST_JWT_SECRET = "test-only-jwt-secret-of-at-least-32-bytes"
+# base64url of 32 bytes; test-only.
+TEST_DOCUMENT_MASTER_KEY = "dGVzdC1vbmx5LW1hc3Rlci1rZXktb2YtMzItYnl0ZXM="
+TEST_IDENTIFIER_HMAC_KEY = "test-only-identifier-key-of-32-bytes!"
 FAST_BCRYPT_ROUNDS = 4
 
 
@@ -47,6 +50,8 @@ def make_test_settings(**overrides: object) -> Settings:
         "database_url": SecretStr(TEST_DATABASE_URL),
         "neo4j_password": SecretStr(TEST_NEO4J_PASSWORD),
         "jwt_secret": SecretStr(TEST_JWT_SECRET),
+        "document_master_key": SecretStr(TEST_DOCUMENT_MASTER_KEY),
+        "identifier_hmac_key": SecretStr(TEST_IDENTIFIER_HMAC_KEY),
         "password_hash_rounds": FAST_BCRYPT_ROUNDS,
         # The test client speaks plain http, which never sends Secure cookies back.
         "refresh_cookie_secure": False,
@@ -74,7 +79,10 @@ def harness() -> Harness:
 @pytest.fixture
 def app(test_settings: Settings, healthy_probes: list[FakeProbe], harness: Harness) -> FastAPI:
     return create_app(
-        test_settings, health_probes=healthy_probes, account_services=harness.account_services()
+        test_settings,
+        health_probes=healthy_probes,
+        account_services=harness.account_services(),
+        document_services=harness.document_services(),
     )
 
 

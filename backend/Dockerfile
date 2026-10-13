@@ -12,7 +12,13 @@ COPY alembic.ini ./
 RUN uv sync --frozen --no-dev
 
 FROM python:3.12.13-slim AS runtime
-RUN useradd --create-home --uid 10001 finbot
+# PaddlePaddle needs OpenMP; OpenCV (pulled in by PaddleOCR) needs libGL and GLib.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends libgomp1 libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --uid 10001 finbot \
+    && mkdir -p /data/blobs /home/finbot/.cache /home/finbot/.paddlex \
+    && chown -R finbot:finbot /data /home/finbot
 WORKDIR /app
 COPY --from=build --chown=finbot:finbot /app /app
 ENV PATH="/app/.venv/bin:${PATH}" PYTHONUNBUFFERED=1

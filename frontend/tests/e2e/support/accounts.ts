@@ -1,0 +1,40 @@
+// Account steps shared by the end-to-end journeys: every journey registers its
+// own unique address, so runs never collide.
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
+
+import { waitForEmailLink } from './mailhog';
+
+export const PASSWORD = 'Tangerine-Falcon-42';
+
+export function uniqueEmail(): string {
+  return `e2e-${String(Date.now())}-${String(Math.floor(Math.random() * 1e6))}@example.com`;
+}
+
+export async function register(page: Page, email: string): Promise<void> {
+  await page.goto('/register');
+  await page.getByLabel('Full name').fill('Journey Tester');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Confirm password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+}
+
+export async function signIn(page: Page, email: string, password: string): Promise<void> {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: 'Your profile' })).toBeVisible();
+}
+
+/** A confirmed, signed-in account that has consented to document processing. */
+export async function signedInWithConsent(page: Page, request: APIRequestContext): Promise<void> {
+  const email = uniqueEmail();
+  await register(page, email);
+  await page.goto(await waitForEmailLink(request, email, '/verify-email'));
+  await expect(page.getByRole('heading', { name: 'Email confirmed' })).toBeVisible();
+  await signIn(page, email, PASSWORD);
+  await page.getByRole('button', { name: 'Give consent' }).click();
+  await expect(page.getByText(/You gave consent on/)).toBeVisible();
+}

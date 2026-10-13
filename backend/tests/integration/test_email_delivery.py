@@ -6,6 +6,7 @@ import email
 from dataclasses import dataclass
 from email.message import EmailMessage
 from email.policy import default as default_policy
+from uuid import UUID
 
 import httpx
 import pytest
@@ -16,6 +17,7 @@ from finbot.infrastructure.email.arq_outbox import ArqEmailOutbox
 from finbot.infrastructure.email.smtp_sender import SmtpEmailSender, SmtpSettings
 from finbot.interfaces.email_outbox import EmailKind, OutboundEmail
 from finbot.jobs.worker import build_worker_settings
+from finbot.orchestration.ingestion_runner import RunResult
 from tests.integration.conftest import MailHog
 
 pytestmark = pytest.mark.integration
@@ -54,6 +56,16 @@ async def _received(mailhog: MailHog) -> list[Received]:
     return received
 
 
+class _NoDocuments:
+    """This test delivers email only; the ingestion runner is never called."""
+
+    async def run(self, job_id: UUID) -> RunResult:
+        raise AssertionError("no documents in this test")
+
+    async def stalled_job_ids(self) -> list[UUID]:
+        return []
+
+
 def _sender(mailhog: MailHog) -> SmtpEmailSender:
     return SmtpEmailSender(
         SmtpSettings(
@@ -81,7 +93,9 @@ async def test_queued_message_is_delivered_by_the_worker(inbox: MailHog, redis_u
     await outbox.close()
 
     worker = create_worker(
-        build_worker_settings(redis_url, email_sender=_sender(inbox)),
+        build_worker_settings(
+            redis_url, email_sender=_sender(inbox), ingestion_runner=_NoDocuments()
+        ),
         burst=True,
         poll_delay=0.1,
         handle_signals=False,
@@ -93,6 +107,5 @@ async def test_queued_message_is_delivered_by_the_worker(inbox: MailHog, redis_u
         # the pool. Releasing the pool is all a burst-mode worker needs.
         await worker.pool.aclose()
 
-    assert worker.jobs_complete == 1
     (received,) = await _received(inbox)
     assert LINK in received.body

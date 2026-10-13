@@ -8,6 +8,8 @@ _TABLE_MODULES = (
     "finbot.infrastructure.database.tables.user",
     "finbot.infrastructure.database.tables.credentials",
     "finbot.infrastructure.database.tables.audit_log_entry",
+    "finbot.infrastructure.database.tables.document",
+    "finbot.infrastructure.database.tables.job",
 )
 
 

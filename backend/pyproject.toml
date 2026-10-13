@@ -22,6 +22,16 @@ dependencies = [
     "pyjwt>=2.9",
     "fastapi-mail>=1.4",
     "email-validator>=2.2",
+    # M2 document intelligence: local OCR and local PII masking (UC-04, UC-05).
+    "torch>=2.4",
+    "gliner>=0.2.16",
+    "paddleocr>=3.0",
+    # 3.3 breaks oneDNN CPU inference for the PP-OCR models; without oneDNN a
+    # page takes ~95 s, far over UC-04's 30 s budget. 3.2 with oneDNN: ~20 s.
+    "paddlepaddle>=3.0,<3.3",
+    "langgraph>=0.2",
+    "pypdfium2>=4.30",
+    "cryptography>=43",
 ]
 
 [dependency-groups]
@@ -54,6 +64,16 @@ fixtures = [
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
+
+# PyTorch (pulled in by GLiNER) comes from the CPU-only index: the default Linux
+# wheels bundle CUDA and add gigabytes the API and worker never use.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/finbot"]
@@ -102,7 +122,8 @@ plugins = ["pydantic.mypy"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "testcontainers.*", "docker.*"]
+# Untyped third-party packages; each is wrapped by one adapter with typed edges.
+module = ["arq.*", "testcontainers.*", "docker.*", "gliner.*", "paddleocr.*", "pypdfium2.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------- pytest
@@ -116,6 +137,7 @@ markers = [
     "integration: needs real containers (testcontainers); runs in the CI integration job",
     "contract: schemathesis against the OpenAPI schema",
     "live: hits a real external model; opt-in only, never run in CI",
+    "models: runs the real local OCR and PII models (cached weights, no network)",
 ]
 filterwarnings = [
     "error",

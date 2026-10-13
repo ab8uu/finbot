@@ -33,6 +33,7 @@ export function AppLayout() {
               </>
             ) : (
               <>
+                <Link to="/documents">Documents</Link>
                 <Link to="/profile">{account.full_name}</Link>
                 <button
                   type="button"

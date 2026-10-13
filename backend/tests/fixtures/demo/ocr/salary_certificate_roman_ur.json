@@ -1,0 +1,811 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1240,
+   "height": 1754,
+   "lines": [
+    {
+     "text": "ZARNAB TEXTILE MILLS (PRIVATE) LIMITED",
+     "confidence": 0.9993494153022766,
+     "box": {
+      "left": 249.0,
+      "top": 97.0,
+      "right": 984.0,
+      "bottom": 128.0
+     }
+    },
+    {
+     "text": "Plot 14-B, Industrial Estate Phase II, Faisalabad",
+     "confidence": 0.9892038702964783,
+     "box": {
+      "left": 424.0,
+      "top": 144.0,
+      "right": 812.0,
+      "bottom": 164.0
+     }
+    },
+    {
+     "text": "Aajir ka NTN: 0912345-7",
+     "confidence": 0.9984440803527832,
+     "box": {
+      "left": 511.0,
+      "top": 170.0,
+      "right": 722.0,
+      "bottom": 197.0
+     }
+    },
+    {
+     "text": "TANKHWAH AUR TAX KATOTI CERTIFICATE",
+     "confidence": 0.989628791809082,
+     "box": {
+      "left": 306.0,
+      "top": 256.0,
+      "right": 924.0,
+      "bottom": 289.0
+     }
+    },
+    {
+     "text": "(Income Tax Ordinance 2001 ki dafa 149 ke tehat kaata gaya income tax)",
+     "confidence": 0.9991960525512695,
+     "box": {
+      "left": 330.0,
+      "top": 303.0,
+      "right": 904.0,
+      "bottom": 323.0
+     }
+    },
+    {
+     "text": "Tax Saal 2026 (01-07-2025 se 30-06-2026)",
+     "confidence": 0.9996738433837891,
+     "box": {
+      "left": 411.0,
+      "top": 343.0,
+      "right": 821.0,
+      "bottom": 364.0
+     }
+    },
+    {
+     "text": "Areeb Nawaz Khokhar",
+     "confidence": 0.9999746084213257,
+     "box": {
+      "left": 470.0,
+      "top": 402.0,
+      "right": 672.0,
+      "bottom": 429.0
+     }
+    },
+    {
+     "text": "Mulazim ka naam",
+     "confidence": 0.9999587535858154,
+     "box": {
+      "left": 101.0,
+      "top": 407.0,
+      "right": 269.0,
+      "bottom": 428.0
+     }
+    },
+    {
+     "text": "03520-7718492-5",
+     "confidence": 0.999994695186615,
+     "box": {
+      "left": 472.0,
+      "top": 446.0,
+      "right": 638.0,
+      "bottom": 471.0
+     }
+    },
+    {
+     "text": "Shanakhti card number",
+     "confidence": 0.9999920129776001,
+     "box": {
+      "left": 101.0,
+      "top": 449.0,
+      "right": 321.0,
+      "bottom": 470.0
+     }
+    },
+    {
+     "text": "NTN",
+     "confidence": 0.9999566078186035,
+     "box": {
+      "left": 96.0,
+      "top": 488.0,
+      "right": 151.0,
+      "bottom": 517.0
+     }
+    },
+    {
+     "text": "0718492-6",
+     "confidence": 0.9999887943267822,
+     "box": {
+      "left": 472.0,
+      "top": 488.0,
+      "right": 576.0,
+      "bottom": 513.0
+     }
+    },
+    {
+     "text": "Ohda",
+     "confidence": 0.9990509152412415,
+     "box": {
+      "left": 96.0,
+      "top": 530.0,
+      "right": 157.0,
+      "bottom": 559.0
+     }
+    },
+    {
+     "text": "Senior Quality Analyst",
+     "confidence": 0.9985479116439819,
+     "box": {
+      "left": 474.0,
+      "top": 534.0,
+      "right": 670.0,
+      "bottom": 554.0
+     }
+    },
+    {
+     "text": "ZTM-0457",
+     "confidence": 0.9998738765716553,
+     "box": {
+      "left": 472.0,
+      "top": 572.0,
+      "right": 570.0,
+      "bottom": 597.0
+     }
+    },
+    {
+     "text": "Mulazim number",
+     "confidence": 0.9999880194664001,
+     "box": {
+      "left": 101.0,
+      "top": 576.0,
+      "right": 264.0,
+      "bottom": 596.0
+     }
+    },
+    {
+     "text": "PK00ZZZB0000001234567890",
+     "confidence": 0.9993976950645447,
+     "box": {
+      "left": 474.0,
+      "top": 614.0,
+      "right": 744.0,
+      "bottom": 639.0
+     }
+    },
+    {
+     "text": "Tankhwah account (IBAN)",
+     "confidence": 0.9999419450759888,
+     "box": {
+      "left": 101.0,
+      "top": 618.0,
+      "right": 347.0,
+      "bottom": 638.0
+     }
+    },
+    {
+     "text": "Kaata gaya income tax (Rs.)",
+     "confidence": 0.9849148392677307,
+     "box": {
+      "left": 592.0,
+      "top": 678.0,
+      "right": 858.0,
+      "bottom": 703.0
+     }
+    },
+    {
+     "text": "Khalis adaigi (Rs.)",
+     "confidence": 0.9999153017997742,
+     "box": {
+      "left": 934.0,
+      "top": 678.0,
+      "right": 1107.0,
+      "bottom": 703.0
+     }
+    },
+    {
+     "text": "Mahina",
+     "confidence": 0.9999760985374451,
+     "box": {
+      "left": 162.0,
+      "top": 680.0,
+      "right": 242.0,
+      "bottom": 707.0
+     }
+    },
+    {
+     "text": "Kul tankhwah (Rs.)",
+     "confidence": 0.9980952143669128,
+     "box": {
+      "left": 336.0,
+      "top": 680.0,
+      "right": 519.0,
+      "bottom": 705.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999955296516418,
+     "box": {
+      "left": 829.0,
+      "top": 722.0,
+      "right": 899.0,
+      "bottom": 751.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999871850013733,
+     "box": {
+      "left": 1054.0,
+      "top": 722.0,
+      "right": 1133.0,
+      "bottom": 749.0
+     }
+    },
+    {
+     "text": "Julai 2025",
+     "confidence": 0.9997240900993347,
+     "box": {
+      "left": 105.0,
+      "top": 724.0,
+      "right": 199.0,
+      "bottom": 751.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.999976634979248,
+     "box": {
+      "left": 465.0,
+      "top": 724.0,
+      "right": 544.0,
+      "bottom": 751.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999812841415405,
+     "box": {
+      "left": 1052.0,
+      "top": 764.0,
+      "right": 1135.0,
+      "bottom": 797.0
+     }
+    },
+    {
+     "text": "Agast 2025",
+     "confidence": 0.9998388290405273,
+     "box": {
+      "left": 101.0,
+      "top": 765.0,
+      "right": 213.0,
+      "bottom": 802.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.9999674558639526,
+     "box": {
+      "left": 463.0,
+      "top": 766.0,
+      "right": 546.0,
+      "bottom": 798.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999927878379822,
+     "box": {
+      "left": 829.0,
+      "top": 767.0,
+      "right": 899.0,
+      "bottom": 797.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999842643737793,
+     "box": {
+      "left": 1054.0,
+      "top": 811.0,
+      "right": 1133.0,
+      "bottom": 839.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.9999440312385559,
+     "box": {
+      "left": 467.0,
+      "top": 813.0,
+      "right": 544.0,
+      "bottom": 840.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999911189079285,
+     "box": {
+      "left": 829.0,
+      "top": 813.0,
+      "right": 899.0,
+      "bottom": 840.0
+     }
+    },
+    {
+     "text": "Sitam bar 2025",
+     "confidence": 0.9682763814926147,
+     "box": {
+      "left": 105.0,
+      "top": 815.0,
+      "right": 240.0,
+      "bottom": 840.0
+     }
+    },
+    {
+     "text": "Aktoobar 2025",
+     "confidence": 0.9998989701271057,
+     "box": {
+      "left": 103.0,
+      "top": 857.0,
+      "right": 246.0,
+      "bottom": 886.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999950528144836,
+     "box": {
+      "left": 830.0,
+      "top": 857.0,
+      "right": 899.0,
+      "bottom": 886.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9965800046920776,
+     "box": {
+      "left": 1054.0,
+      "top": 857.0,
+      "right": 1133.0,
+      "bottom": 884.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.9999726414680481,
+     "box": {
+      "left": 465.0,
+      "top": 859.0,
+      "right": 546.0,
+      "bottom": 886.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999850392341614,
+     "box": {
+      "left": 829.0,
+      "top": 901.0,
+      "right": 899.0,
+      "bottom": 930.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999815225601196,
+     "box": {
+      "left": 1054.0,
+      "top": 901.0,
+      "right": 1133.0,
+      "bottom": 928.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.9999669790267944,
+     "box": {
+      "left": 465.0,
+      "top": 903.0,
+      "right": 544.0,
+      "bottom": 930.0
+     }
+    },
+    {
+     "text": "Nawam bar 2025",
+     "confidence": 0.9737125635147095,
+     "box": {
+      "left": 107.0,
+      "top": 904.0,
+      "right": 255.0,
+      "bottom": 930.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999902248382568,
+     "box": {
+      "left": 830.0,
+      "top": 946.0,
+      "right": 899.0,
+      "bottom": 976.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999859929084778,
+     "box": {
+      "left": 1054.0,
+      "top": 946.0,
+      "right": 1133.0,
+      "bottom": 974.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.9999365210533142,
+     "box": {
+      "left": 467.0,
+      "top": 948.0,
+      "right": 546.0,
+      "bottom": 976.0
+     }
+    },
+    {
+     "text": "Disambar 2025",
+     "confidence": 0.9997483491897583,
+     "box": {
+      "left": 107.0,
+      "top": 950.0,
+      "right": 245.0,
+      "bottom": 976.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999861717224121,
+     "box": {
+      "left": 830.0,
+      "top": 992.0,
+      "right": 899.0,
+      "bottom": 1020.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.999984622001648,
+     "box": {
+      "left": 1054.0,
+      "top": 992.0,
+      "right": 1133.0,
+      "bottom": 1020.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.999971330165863,
+     "box": {
+      "left": 467.0,
+      "top": 994.0,
+      "right": 546.0,
+      "bottom": 1021.0
+     }
+    },
+    {
+     "text": "Janwari 2026",
+     "confidence": 0.999815046787262,
+     "box": {
+      "left": 107.0,
+      "top": 996.0,
+      "right": 227.0,
+      "bottom": 1021.0
+     }
+    },
+    {
+     "text": "Farwari 2026",
+     "confidence": 0.9798908233642578,
+     "box": {
+      "left": 105.0,
+      "top": 1036.0,
+      "right": 225.0,
+      "bottom": 1067.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.9999787211418152,
+     "box": {
+      "left": 465.0,
+      "top": 1036.0,
+      "right": 548.0,
+      "bottom": 1069.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999926686286926,
+     "box": {
+      "left": 830.0,
+      "top": 1036.0,
+      "right": 899.0,
+      "bottom": 1065.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999776482582092,
+     "box": {
+      "left": 1055.0,
+      "top": 1036.0,
+      "right": 1133.0,
+      "bottom": 1063.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999947547912598,
+     "box": {
+      "left": 830.0,
+      "top": 1082.0,
+      "right": 900.0,
+      "bottom": 1111.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999887347221375,
+     "box": {
+      "left": 1054.0,
+      "top": 1082.0,
+      "right": 1133.0,
+      "bottom": 1109.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.9991089105606079,
+     "box": {
+      "left": 467.0,
+      "top": 1083.0,
+      "right": 546.0,
+      "bottom": 1111.0
+     }
+    },
+    {
+     "text": "March 2026",
+     "confidence": 0.9999740719795227,
+     "box": {
+      "left": 107.0,
+      "top": 1085.0,
+      "right": 218.0,
+      "bottom": 1111.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999788403511047,
+     "box": {
+      "left": 1054.0,
+      "top": 1124.0,
+      "right": 1135.0,
+      "bottom": 1157.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.999973714351654,
+     "box": {
+      "left": 465.0,
+      "top": 1125.0,
+      "right": 548.0,
+      "bottom": 1158.0
+     }
+    },
+    {
+     "text": "April 2026",
+     "confidence": 0.9999673962593079,
+     "box": {
+      "left": 105.0,
+      "top": 1127.0,
+      "right": 209.0,
+      "bottom": 1160.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999892115592957,
+     "box": {
+      "left": 830.0,
+      "top": 1127.0,
+      "right": 900.0,
+      "bottom": 1157.0
+     }
+    },
+    {
+     "text": "38,834",
+     "confidence": 0.9999918341636658,
+     "box": {
+      "left": 830.0,
+      "top": 1171.0,
+      "right": 900.0,
+      "bottom": 1200.0
+     }
+    },
+    {
+     "text": "261,166",
+     "confidence": 0.9999740719795227,
+     "box": {
+      "left": 1055.0,
+      "top": 1171.0,
+      "right": 1133.0,
+      "bottom": 1199.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.999934196472168,
+     "box": {
+      "left": 467.0,
+      "top": 1173.0,
+      "right": 546.0,
+      "bottom": 1200.0
+     }
+    },
+    {
+     "text": "Mayi 2026",
+     "confidence": 0.9917076826095581,
+     "box": {
+      "left": 107.0,
+      "top": 1175.0,
+      "right": 207.0,
+      "bottom": 1202.0
+     }
+    },
+    {
+     "text": "38,826",
+     "confidence": 0.9999773502349854,
+     "box": {
+      "left": 830.0,
+      "top": 1217.0,
+      "right": 899.0,
+      "bottom": 1244.0
+     }
+    },
+    {
+     "text": "261,174",
+     "confidence": 0.9999870657920837,
+     "box": {
+      "left": 1055.0,
+      "top": 1217.0,
+      "right": 1135.0,
+      "bottom": 1244.0
+     }
+    },
+    {
+     "text": "300,000",
+     "confidence": 0.9998868703842163,
+     "box": {
+      "left": 469.0,
+      "top": 1219.0,
+      "right": 546.0,
+      "bottom": 1246.0
+     }
+    },
+    {
+     "text": "Joon 2026",
+     "confidence": 0.9995849132537842,
+     "box": {
+      "left": 107.0,
+      "top": 1220.0,
+      "right": 205.0,
+      "bottom": 1246.0
+     }
+    },
+    {
+     "text": "Kul",
+     "confidence": 0.9973974823951721,
+     "box": {
+      "left": 105.0,
+      "top": 1263.0,
+      "right": 149.0,
+      "bottom": 1294.0
+     }
+    },
+    {
+     "text": "466,000",
+     "confidence": 0.9999455213546753,
+     "box": {
+      "left": 812.0,
+      "top": 1263.0,
+      "right": 900.0,
+      "bottom": 1290.0
+     }
+    },
+    {
+     "text": "3,134,000",
+     "confidence": 0.9998847246170044,
+     "box": {
+      "left": 1031.0,
+      "top": 1263.0,
+      "right": 1133.0,
+      "bottom": 1290.0
+     }
+    },
+    {
+     "text": "3,600,000",
+     "confidence": 0.9998392462730408,
+     "box": {
+      "left": 443.0,
+      "top": 1264.0,
+      "right": 546.0,
+      "bottom": 1290.0
+     }
+    },
+    {
+     "text": "Tasdeeq ki jati hai ke upar diya gaya tax tankhwah se kaat kar sarkari khazane mein jama karaya gaya.",
+     "confidence": 0.9153590202331543,
+     "box": {
+      "left": 96.0,
+      "top": 1328.0,
+      "right": 952.0,
+      "bottom": 1356.0
+     }
+    },
+    {
+     "text": "Jaari karne ki tareekh: 15-07-2026",
+     "confidence": 0.9995595216751099,
+     "box": {
+      "left": 101.0,
+      "top": 1447.0,
+      "right": 384.0,
+      "bottom": 1467.0
+     }
+    },
+    {
+     "text": "Majaz dastakhat kunanda, Shoba-e-Maliyat",
+     "confidence": 0.999777615070343,
+     "box": {
+      "left": 769.0,
+      "top": 1453.0,
+      "right": 1135.0,
+      "bottom": 1473.0
+     }
+    },
+    {
+     "text": "ZARNA TTI E",
+     "confidence": 0.7148007750511169,
+     "box": {
+      "left": 506.0,
+      "top": 1494.0,
+      "right": 635.0,
+      "bottom": 1551.0
+     }
+    },
+    {
+     "text": "ZANTE  T.",
+     "confidence": 0.6062947511672974,
+     "box": {
+      "left": 514.0,
+      "top": 1516.0,
+      "right": 635.0,
+      "bottom": 1567.0
+     }
+    },
+    {
+     "text": "Synthetic test document - FinBot P-26-S-01. Contains no real person's data.",
+     "confidence": 0.998793363571167,
+     "box": {
+      "left": 400.0,
+      "top": 1681.0,
+      "right": 840.0,
+      "bottom": 1703.0
+     }
+    }
+   ]
+  }
+ ]
+}

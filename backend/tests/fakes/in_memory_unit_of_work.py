@@ -7,16 +7,20 @@ Domain models are frozen, so copying the dictionaries is a full snapshot.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from types import TracebackType
 from typing import Self
 from uuid import UUID
 
-from finbot.domain.enums import EmailTokenPurpose
+from finbot.domain.enums import DocumentStatus, EmailTokenPurpose, JobStatus
 from finbot.domain.exceptions import DuplicateEmailError, ServiceUnavailableError
 from finbot.domain.models.audit import AuditEntry
 from finbot.domain.models.credentials import EmailToken, RefreshSession
+from finbot.domain.models.document import FinancialDocument
+from finbot.domain.models.extracted_field import ExtractedField
+from finbot.domain.models.job import Job
 from finbot.domain.models.user import User
 
 
@@ -28,10 +32,19 @@ class InMemoryState:
     sessions: dict[UUID, RefreshSession] = field(default_factory=dict)
     email_tokens: dict[UUID, EmailToken] = field(default_factory=dict)
     audit: list[AuditEntry] = field(default_factory=list)
+    documents: dict[UUID, FinancialDocument] = field(default_factory=dict)
+    fields: dict[UUID, list[ExtractedField]] = field(default_factory=dict)
+    jobs: dict[UUID, Job] = field(default_factory=dict)
 
     def copy(self) -> InMemoryState:
         return InMemoryState(
-            dict(self.users), dict(self.sessions), dict(self.email_tokens), list(self.audit)
+            dict(self.users),
+            dict(self.sessions),
+            dict(self.email_tokens),
+            list(self.audit),
+            dict(self.documents),
+            {document_id: list(found) for document_id, found in self.fields.items()},
+            dict(self.jobs),
         )
 
 
@@ -133,6 +146,89 @@ class InMemoryAuditRepository:
         self._state.audit.append(entry)
 
 
+class InMemoryDocumentRepository:
+    def __init__(self, state: InMemoryState) -> None:
+        self._state = state
+
+    async def add(self, document: FinancialDocument) -> None:
+        self._state.documents[document.document_id] = document
+
+    async def get(self, document_id: UUID, *, for_update: bool = False) -> FinancialDocument | None:
+        return self._state.documents.get(document_id)
+
+    async def list_for_user(self, user_id: UUID) -> Sequence[FinancialDocument]:
+        mine = [
+            d
+            for d in self._state.documents.values()
+            if d.user_id == user_id and d.status is not DocumentStatus.DISCARDED
+        ]
+        return sorted(mine, key=lambda d: d.uploaded_at, reverse=True)
+
+    async def list_undiscarded_for_user(
+        self, user_id: UUID, *, for_update: bool = False
+    ) -> Sequence[FinancialDocument]:
+        return [
+            d
+            for d in self._state.documents.values()
+            if d.user_id == user_id and d.status is not DocumentStatus.DISCARDED
+        ]
+
+    async def save(self, document: FinancialDocument) -> None:
+        if document.document_id not in self._state.documents:
+            raise LookupError("cannot save a document that was never added")
+        self._state.documents[document.document_id] = document
+
+    async def replace_fields(self, document_id: UUID, fields: Sequence[ExtractedField]) -> None:
+        self._state.fields[document_id] = list(fields)
+
+    async def list_fields(self, document_id: UUID) -> Sequence[ExtractedField]:
+        return list(self._state.fields.get(document_id, []))
+
+    async def save_field(self, field: ExtractedField) -> None:
+        found = self._state.fields.get(field.document_id, [])
+        index = next(i for i, existing in enumerate(found) if existing.field_id == field.field_id)
+        found[index] = field
+
+    async def delete_fields(self, document_id: UUID) -> None:
+        self._state.fields.pop(document_id, None)
+
+
+class InMemoryJobRepository:
+    def __init__(self, state: InMemoryState) -> None:
+        self._state = state
+
+    async def add(self, job: Job) -> None:
+        self._state.jobs[job.job_id] = job
+
+    async def get(self, job_id: UUID, *, for_update: bool = False) -> Job | None:
+        return self._state.jobs.get(job_id)
+
+    async def save(self, job: Job) -> None:
+        if job.job_id not in self._state.jobs:
+            raise LookupError("cannot save a job that was never added")
+        self._state.jobs[job.job_id] = job
+
+    async def list_stalled(
+        self, *, queued_before: datetime, started_before: datetime
+    ) -> Sequence[Job]:
+        return [
+            j
+            for j in self._state.jobs.values()
+            if (j.status is JobStatus.QUEUED and j.queued_at < queued_before)
+            or (
+                j.status is JobStatus.RUNNING
+                and j.started_at is not None
+                and j.started_at < started_before
+            )
+        ]
+
+    async def list_unfinished_for_user(self, user_id: UUID) -> Sequence[Job]:
+        unfinished = {JobStatus.QUEUED, JobStatus.RUNNING}
+        return [
+            j for j in self._state.jobs.values() if j.user_id == user_id and j.status in unfinished
+        ]
+
+
 class InMemoryUnitOfWork:
     """Works on a snapshot; ``commit`` publishes it, leaving without commit discards it."""
 
@@ -155,6 +251,14 @@ class InMemoryUnitOfWork:
     @property
     def audit(self) -> InMemoryAuditRepository:
         return InMemoryAuditRepository(self._working)
+
+    @property
+    def documents(self) -> InMemoryDocumentRepository:
+        return InMemoryDocumentRepository(self._working)
+
+    @property
+    def jobs(self) -> InMemoryJobRepository:
+        return InMemoryJobRepository(self._working)
 
     async def commit(self) -> None:
         if self._store.is_unavailable:
