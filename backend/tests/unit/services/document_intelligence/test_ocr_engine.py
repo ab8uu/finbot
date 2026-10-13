@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from typing import Any
 
 import numpy as np
@@ -116,3 +117,57 @@ async def test_an_unreadable_file_is_not_an_ocr_failure() -> None:
 
     with pytest.raises(UnreadableDocumentError):
         await engine.recognize(b"\x89PNG\r\n\x1a\nbroken", PNG_MIME)
+
+
+class _FakePaddle:
+    """Stands in for the paddleocr module: models whose behaviour depends on oneDNN."""
+
+    def __init__(self, *, fails_with_onednn: bool, fails_without: bool = False) -> None:
+        self.loads: list[bool] = []
+        outer = self
+
+        class TextDetection:
+            def __init__(self, model_name: str, enable_mkldnn: bool) -> None:
+                outer.loads.append(enable_mkldnn)
+                self._broken = (enable_mkldnn and fails_with_onednn) or (
+                    not enable_mkldnn and fails_without
+                )
+
+            def predict(self, image: object) -> list[dict[str, Any]]:
+                if self._broken:
+                    raise RuntimeError("(Unimplemented) kernel not supported on this CPU")
+                return [{"dt_polys": [_polygon(10, 100, 200, 130)]}]
+
+        class TextRecognition:
+            def __init__(self, model_name: str, enable_mkldnn: bool) -> None:
+                pass
+
+            def predict(self, crops: list[Any], batch_size: int) -> list[dict[str, Any]]:
+                return [{"rec_text": "Total", "rec_score": 0.99} for _ in crops]
+
+        self.TextDetection = TextDetection
+        self.TextRecognition = TextRecognition
+
+
+async def test_a_cpu_without_onednn_support_falls_back_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    paddle = _FakePaddle(fails_with_onednn=True)
+    monkeypatch.setitem(sys.modules, "paddleocr", paddle)
+    engine = PaddleOcrEngine()
+
+    first = await engine.recognize(PNG, PNG_MIME)
+    second = await engine.recognize(PNG, PNG_MIME)
+
+    assert [line.text for line in first.pages[0].lines] == ["Total"]
+    assert second == first
+    assert paddle.loads == [True, False]
+
+
+async def test_a_failure_without_onednn_is_an_ocr_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(
+        sys.modules, "paddleocr", _FakePaddle(fails_with_onednn=True, fails_without=True)
+    )
+
+    with pytest.raises(OcrEngineError):
+        await PaddleOcrEngine().recognize(PNG, PNG_MIME)

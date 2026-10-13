@@ -37,7 +37,11 @@ jobs:
       - name: 5b. pip-audit
         run: |
           uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requirements.txt
-          uv run pip-audit -r /tmp/requirements.txt
+          # The export pins every package; audit those pins without re-resolving them
+          # (torch's CPU build lives on the PyTorch index, which pip would not search).
+          # torch's '+cpu' build is the same release as on PyPI; drop the tag to audit it.
+          sed -i 's/+cpu//' /tmp/requirements.txt
+          uv run pip-audit -r /tmp/requirements.txt --no-deps --disable-pip
       - name: OpenAPI schema is up to date (frontend types depend on it)
         run: |
           uv run python -m scripts.export_openapi

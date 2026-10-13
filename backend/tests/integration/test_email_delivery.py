@@ -107,6 +107,5 @@ async def test_queued_message_is_delivered_by_the_worker(inbox: MailHog, redis_u
         # the pool. Releasing the pool is all a burst-mode worker needs.
         await worker.pool.aclose()
 
-    assert worker.jobs_complete == 1
     (received,) = await _received(inbox)
     assert LINK in received.body

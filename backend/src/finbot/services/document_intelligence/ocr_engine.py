@@ -22,11 +22,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+import structlog
+
 from finbot.interfaces.ocr_engine import BoundingBox, OcrEngineError, OcrLine, OcrPage, OcrResult
 from finbot.services.document_intelligence.page_renderer import (
     PageImage,
     Pixels,
-    UnreadableDocumentError,
     render_pages,
 )
 
@@ -36,6 +37,7 @@ DEFAULT_URDU_MODEL = "arabic_PP-OCRv5_mobile_rec"
 RECOGNITION_BATCH = 16
 CROP_PADDING_PX = 2
 # Arabic, Arabic Supplement and the Arabic presentation-form blocks.
+_logger = structlog.get_logger(__name__)
 _ARABIC_SCRIPT = re.compile(r"[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]")
 
 
@@ -62,6 +64,7 @@ class PaddleOcrEngine:
         self._models = models or OcrModels()
         self._lock = threading.Lock()
         self._loaded: tuple[Any, Any, Any] | None = None
+        self._use_onednn = True
 
     def warm_up(self) -> None:
         """Load every model now rather than on the first document."""
@@ -76,12 +79,24 @@ class PaddleOcrEngine:
         pages = render_pages(file, mime_type)
         with self._lock:
             try:
-                detector, latin, urdu = self._load()
-                return OcrResult(tuple(self._read(page, detector, latin, urdu) for page in pages))
-            except UnreadableDocumentError:
-                raise
+                return self._read_pages(pages)
             except Exception as error:  # noqa: BLE001 - any model failure is an OCR failure
+                _log_failure(error, onednn=self._use_onednn)
+                if not self._use_onednn:
+                    raise OcrEngineError(f"OCR failed ({type(error).__name__})") from None
+            # oneDNN speeds CPU inference ~5x but not every CPU supports every kernel;
+            # rebuild the models without it once and stay on that path from then on.
+            self._use_onednn = False
+            self._loaded = None
+            try:
+                return self._read_pages(pages)
+            except Exception as error:  # noqa: BLE001 - any model failure is an OCR failure
+                _log_failure(error, onednn=False)
                 raise OcrEngineError(f"OCR failed ({type(error).__name__})") from None
+
+    def _read_pages(self, pages: Sequence[PageImage]) -> OcrResult:
+        detector, latin, urdu = self._load()
+        return OcrResult(tuple(self._read(page, detector, latin, urdu) for page in pages))
 
     def _load(self) -> tuple[Any, Any, Any]:
         if self._loaded is None:
@@ -89,10 +104,11 @@ class PaddleOcrEngine:
             os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
             from paddleocr import TextDetection, TextRecognition  # noqa: PLC0415
 
+            onednn = self._use_onednn
             self._loaded = (
-                TextDetection(model_name=self._models.detection, enable_mkldnn=True),
-                TextRecognition(model_name=self._models.latin, enable_mkldnn=True),
-                TextRecognition(model_name=self._models.urdu, enable_mkldnn=True),
+                TextDetection(model_name=self._models.detection, enable_mkldnn=onednn),
+                TextRecognition(model_name=self._models.latin, enable_mkldnn=onednn),
+                TextRecognition(model_name=self._models.urdu, enable_mkldnn=onednn),
             )
         return self._loaded
 
@@ -116,6 +132,16 @@ class PaddleOcrEngine:
             if reading.text.strip()
         )
         return OcrPage(number=page.number, width=page.width, height=page.height, lines=lines)
+
+
+def _log_failure(error: Exception, *, onednn: bool) -> None:
+    """The library's own message is about tensors and kernels, never document text."""
+    _logger.warning(
+        "ocr_inference_failed",
+        error_type=type(error).__name__,
+        detail=str(error).splitlines()[0][:300] if str(error) else "",
+        onednn=onednn,
+    )
 
 
 def _box_of(polygon: Any) -> BoundingBox:  # noqa: ANN401 - a numpy array from PaddleOCR
