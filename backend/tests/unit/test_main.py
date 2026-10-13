@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from finbot import main
 from finbot.config import Settings
-from finbot.main import build_account_services, build_health_probes, create_app
+from finbot.main import Services, build_health_probes, build_services, create_app
 from tests.fakes.harness import Harness
 
 
@@ -30,14 +30,22 @@ def test_cors_allows_configured_frontend_origin(client: TestClient) -> None:
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
-async def test_build_account_services_returns_closers_for_every_pool(
+async def test_build_services_returns_closers_for_every_pool(test_settings: Settings) -> None:
+    services, closers = build_services(test_settings)
+
+    assert services.accounts.refresh_cookie.secure is test_settings.refresh_cookie_secure
+    assert services.accounts.rate_limit.attempts == test_settings.auth_rate_limit_attempts
+    assert len(closers) == 4
+    for close in closers:
+        await close()
+
+
+async def test_account_and_document_services_share_one_rate_limiter(
     test_settings: Settings,
 ) -> None:
-    services, closers = build_account_services(test_settings)
+    services, closers = build_services(test_settings)
 
-    assert services.refresh_cookie.secure is test_settings.refresh_cookie_secure
-    assert services.rate_limit.attempts == test_settings.auth_rate_limit_attempts
-    assert len(closers) == 3
+    assert services.documents.rate_limiter is services.accounts.rate_limiter
     for close in closers:
         await close()
 
@@ -50,9 +58,8 @@ def test_shutdown_releases_the_resources_the_app_built(
     async def close() -> None:
         closed.append("pool")
 
-    monkeypatch.setattr(
-        main, "build_account_services", lambda _: (harness.account_services(), [close])
-    )
+    built = Services(accounts=harness.account_services(), documents=harness.document_services())
+    monkeypatch.setattr(main, "build_services", lambda _: (built, [close]))
 
     with TestClient(create_app(test_settings, health_probes=[])):
         assert closed == []
@@ -66,9 +73,14 @@ def test_injected_services_are_not_closed_by_the_app(
     def must_not_build(_: Settings) -> None:
         raise AssertionError("injected services must be used as they are")
 
-    monkeypatch.setattr(main, "build_account_services", must_not_build)
+    monkeypatch.setattr(main, "build_services", must_not_build)
 
     with TestClient(
-        create_app(test_settings, health_probes=[], account_services=harness.account_services())
+        create_app(
+            test_settings,
+            health_probes=[],
+            account_services=harness.account_services(),
+            document_services=harness.document_services(),
+        )
     ) as client:
         assert client.get("/api/v1/health/live").status_code == 200

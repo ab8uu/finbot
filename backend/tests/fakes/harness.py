@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
+from finbot.api.document_services import DocumentServices
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.document_consent_participant import DocumentConsentParticipant
@@ -85,6 +86,16 @@ class Harness:
             refresh_cookie=RefreshCookiePolicy(
                 secure=False, max_age_seconds=int(REFRESH_TTL.total_seconds())
             ),
+        )
+
+    def document_services(self, upload_limit: RateLimit = AUTH_RATE_LIMIT) -> DocumentServices:
+        """The document services, packaged for ``create_app``."""
+        return DocumentServices(
+            documents=self.documents,
+            queries=self.document_queries,
+            review=self.document_review,
+            rate_limiter=self.rate_limiter,
+            upload_limit=upload_limit,
         )
 
     def user_by_email(self, email: str) -> User:

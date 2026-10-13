@@ -79,7 +79,10 @@ def harness() -> Harness:
 @pytest.fixture
 def app(test_settings: Settings, healthy_probes: list[FakeProbe], harness: Harness) -> FastAPI:
     return create_app(
-        test_settings, health_probes=healthy_probes, account_services=harness.account_services()
+        test_settings,
+        health_probes=healthy_probes,
+        account_services=harness.account_services(),
+        document_services=harness.document_services(),
     )
 
 
