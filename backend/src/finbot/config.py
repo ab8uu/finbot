@@ -23,6 +23,7 @@ MIN_JWT_SECRET_BYTES = 32
 MIN_BCRYPT_ROUNDS = 4
 MAX_BCRYPT_ROUNDS = 16
 DOCUMENT_MASTER_KEY_BYTES = 32
+DEFAULT_GLINER_MODEL = "urchade/gliner_multi_pii-v1"
 MIN_IDENTIFIER_KEY_BYTES = 32
 
 
@@ -106,7 +107,7 @@ class Settings(BaseSettings):
     identifier_hmac_key: SecretStr = Field(description="at least 32 bytes")
     blob_storage_path: Path = Path("var/blobs")
     extraction_confidence_threshold: float = Field(default=0.85, ge=0.0, le=1.0)
-    gliner_model: str = "urchade/gliner_multi_pii-v1"
+    gliner_model: str = DEFAULT_GLINER_MODEL
 
     @field_validator("document_master_key")
     @classmethod
@@ -157,6 +158,18 @@ class DatabaseSettings(BaseSettings):
     )
 
     database_url: SecretStr
+
+
+class ModelSettings(BaseSettings):
+    """What the model preparation step needs: which models, and how to log. No secrets."""
+
+    model_config = SettingsConfigDict(
+        env_prefix=ENV_PREFIX, env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    gliner_model: str = DEFAULT_GLINER_MODEL
+    log_level: LogLevel = LogLevel.INFO
+    environment: Environment = Environment.DEVELOPMENT
 
 
 class AdminSeedSettings(BaseSettings):

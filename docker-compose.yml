@@ -13,6 +13,10 @@ x-finbot-env: &finbot-env
   FINBOT_NEO4J_USER: neo4j
   FINBOT_NEO4J_PASSWORD: ${FINBOT_NEO4J_PASSWORD:?set in .env}
   FINBOT_JWT_SECRET: ${FINBOT_JWT_SECRET:?set in .env}
+  FINBOT_DOCUMENT_MASTER_KEY: ${FINBOT_DOCUMENT_MASTER_KEY:?set in .env}
+  FINBOT_IDENTIFIER_HMAC_KEY: ${FINBOT_IDENTIFIER_HMAC_KEY:?set in .env}
+  # Encrypted document files, on a volume the api and the worker share.
+  FINBOT_BLOB_STORAGE_PATH: /data/blobs
   # The local stack serves plain http, where browsers drop Secure cookies.
   FINBOT_REFRESH_COOKIE_SECURE: "false"
   FINBOT_FRONTEND_BASE_URL: http://localhost:5173
@@ -21,6 +25,10 @@ x-finbot-env: &finbot-env
   # Optional first Platform Admin, created by the seed migration when set.
   FINBOT_ADMIN_EMAIL: ${FINBOT_ADMIN_EMAIL:-}
   FINBOT_ADMIN_PASSWORD: ${FINBOT_ADMIN_PASSWORD:-}
+
+x-model-volumes: &model-volumes
+  - hf-cache:/home/finbot/.cache
+  - paddle-cache:/home/finbot/.paddlex
 
 x-depends-on-stores: &depends-on-stores
   postgres: { condition: service_healthy }
@@ -92,6 +100,8 @@ services:
     build: ./backend
     environment: *finbot-env
     ports: ["8000:8000"]
+    volumes:
+      - blob-data:/data/blobs
     depends_on:
       <<: *depends-on-stores
       migrate: { condition: service_completed_successfully }
@@ -101,16 +111,33 @@ services:
       timeout: 5s
       retries: 10
 
+  prepare-models:
+    # One-shot: fetch the OCR and PII weights into the model volumes. The worker
+    # itself never downloads: masking must not be able to reach the network.
+    build: ./backend
+    command: ["python", "-m", "finbot.jobs.prepare_models"]
+    environment: *finbot-env
+    volumes: *model-volumes
+    restart: "no"
+
   worker:
     build: ./backend
     command: ["python", "-m", "finbot.jobs.worker"]
     environment: *finbot-env
+    volumes:
+      - blob-data:/data/blobs
+      - hf-cache:/home/finbot/.cache
+      - paddle-cache:/home/finbot/.paddlex
     depends_on:
       <<: *depends-on-stores
       mailhog: { condition: service_started }
       migrate: { condition: service_completed_successfully }
+      prepare-models: { condition: service_completed_successfully }
 
 volumes:
   postgres-data:
   qdrant-data:
   neo4j-data:
+  blob-data:
+  hf-cache:
+  paddle-cache:

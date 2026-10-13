@@ -35,6 +35,10 @@ export default defineConfig({
           process.env.FINBOT_JWT_SECRET ?? 'finbot-dev-only-jwt-secret-of-at-least-32-bytes',
         // The e2e stack serves plain http, where browsers drop Secure cookies.
         FINBOT_REFRESH_COOKIE_SECURE: 'false',
+        FINBOT_DOCUMENT_MASTER_KEY:
+          process.env.FINBOT_DOCUMENT_MASTER_KEY ?? 'ZmluYm90LWRldi1vbmx5LW1hc3Rlci1rZXktMzItYnk=',
+        FINBOT_IDENTIFIER_HMAC_KEY:
+          process.env.FINBOT_IDENTIFIER_HMAC_KEY ?? 'finbot-dev-only-identifier-key-of-32-bytes',
         FINBOT_PASSWORD_HASH_ROUNDS: process.env.FINBOT_PASSWORD_HASH_ROUNDS ?? '4',
       },
     },
