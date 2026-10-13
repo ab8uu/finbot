@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
+from finbot.application.document_service import DocumentService
 from finbot.application.email_link_issuer import EmailLinkIssuer, EmailTokenLifetimes
 from finbot.application.email_links import EmailLinks
 from finbot.application.password_reset_service import PasswordResetService
@@ -19,6 +20,7 @@ from finbot.application.profile_service import ProfileService
 from finbot.application.registration_service import RegisterCommand, RegistrationService
 from finbot.domain.enums import UserRole
 from finbot.domain.models.user import LockoutPolicy, User
+from finbot.infrastructure.crypto.envelope_cipher import AesGcmEnvelopeCipher
 from finbot.interfaces.email_outbox import EmailKind
 from finbot.security.token_service import JwtTokenService
 from tests.fakes.collaborators import (
@@ -27,6 +29,7 @@ from tests.fakes.collaborators import (
     FakeRateLimiter,
     RecordingOutbox,
 )
+from tests.fakes.document_fakes import InMemoryBlobStore, RecordingJobQueue
 from tests.fakes.in_memory_unit_of_work import InMemoryStore, InMemoryUnitOfWork
 
 START = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
@@ -54,6 +57,10 @@ class Harness:
     profile: ProfileService
     consent: ConsentService
     rate_limiter: FakeRateLimiter
+    blobs: InMemoryBlobStore
+    job_queue: RecordingJobQueue
+    cipher: AesGcmEnvelopeCipher
+    documents: DocumentService
 
     def account_services(self, rate_limit: RateLimit = AUTH_RATE_LIMIT) -> AccountServices:
         """The same services, packaged for ``create_app``; cookies are not Secure over http."""
@@ -84,6 +91,11 @@ class Harness:
         await self.registration.confirm_email(self.outbox.token_in_last(EmailKind.VERIFY_EMAIL))
         return self.user_by_email(email)
 
+    async def register_with_consent(self, email: str = "areeb@example.test") -> User:
+        """A confirmed account that may upload documents (UC-04 precondition 2)."""
+        user = await self.register_verified(email)
+        return await self.consent.grant(user.user_id)
+
 
 def build_harness() -> Harness:
     """A fresh, empty system: no users, no email sent, clock at ``START``."""
@@ -97,6 +109,9 @@ def build_harness() -> Harness:
         return InMemoryUnitOfWork(store)
 
     issuer = EmailLinkIssuer(tokens=tokens, links=EmailLinks(FRONTEND), lifetimes=LIFETIMES)
+    blobs = InMemoryBlobStore()
+    job_queue = RecordingJobQueue()
+    cipher = AesGcmEnvelopeCipher(b"m" * 32)
     return Harness(
         store=store,
         clock=clock,
@@ -138,4 +153,14 @@ def build_harness() -> Harness:
         ),
         consent=ConsentService(unit_of_work=unit_of_work, clock=clock),
         rate_limiter=FakeRateLimiter(),
+        blobs=blobs,
+        job_queue=job_queue,
+        cipher=cipher,
+        documents=DocumentService(
+            unit_of_work=unit_of_work,
+            blob_store=blobs,
+            cipher=cipher,
+            job_queue=job_queue,
+            clock=clock,
+        ),
     )

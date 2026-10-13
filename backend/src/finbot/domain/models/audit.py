@@ -24,3 +24,15 @@ class AuditEntry:
     occurred_at: datetime
     actor_id: UUID | None = None
     details: dict[str, AuditDetailValue] = field(default_factory=dict)
+
+
+def document_event(
+    action: AuditAction,
+    occurred_at: datetime,
+    *,
+    actor_id: UUID,
+    document_id: UUID,
+    **extra: AuditDetailValue,
+) -> AuditEntry:
+    """An audit entry about one document: its id and reason codes, never its content."""
+    return AuditEntry(action, occurred_at, actor_id, {"document_id": str(document_id), **extra})

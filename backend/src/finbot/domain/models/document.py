@@ -27,10 +27,32 @@ _TRANSITIONS: dict[DocumentStatus, frozenset[DocumentStatus]] = {
     _S.DISCARDED: frozenset(),
 }
 
+# UC-04 precondition 3.
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+# The encrypted parts kept for a document, under its ``storage_ref``.
+ORIGINAL_PART = "original"
+MASKED_TEXT_PART = "masked-text"
+DOCUMENT_PARTS = (ORIGINAL_PART, MASKED_TEXT_PART)
+
 # States in which the pipeline is still working; the owner waits and polls.
 PROCESSING_STATES = frozenset({_S.UPLOADED, _S.MASKED, _S.EXTRACTING})
 # States in which the owner may review and correct fields (UC-06 precondition 1).
 REVIEWABLE_STATES = frozenset({_S.NEEDS_REVIEW, _S.EXTRACTED})
+
+
+def storage_ref_for(document_id: UUID) -> str:
+    """Where a document's encrypted parts are kept in the blob store."""
+    return f"documents/{document_id}"
+
+
+def part_ref(storage_ref: str, part: str) -> str:
+    """The blob reference of one part, e.g. ``documents/<id>/original``."""
+    return f"{storage_ref}/{part}"
+
+
+def part_context(document_id: UUID, part: str) -> bytes:
+    """Encryption context binding a part's ciphertext to its document and role."""
+    return f"{document_id}:{part}".encode()
 
 
 def can_move(source: DocumentStatus, target: DocumentStatus) -> bool:
