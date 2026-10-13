@@ -12,7 +12,11 @@ from datetime import UTC, datetime, timedelta
 from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
+from finbot.application.document_consent_participant import DocumentConsentParticipant
+from finbot.application.document_query_service import DocumentQueryService
+from finbot.application.document_review_service import DocumentReviewService
 from finbot.application.document_service import DocumentService
+from finbot.application.document_views import FieldPresenter
 from finbot.application.email_link_issuer import EmailLinkIssuer, EmailTokenLifetimes
 from finbot.application.email_links import EmailLinks
 from finbot.application.password_reset_service import PasswordResetService
@@ -21,8 +25,10 @@ from finbot.application.registration_service import RegisterCommand, Registratio
 from finbot.domain.enums import UserRole
 from finbot.domain.models.user import LockoutPolicy, User
 from finbot.infrastructure.crypto.envelope_cipher import AesGcmEnvelopeCipher
+from finbot.infrastructure.crypto.identifier_digest import HmacIdentifierProtector
 from finbot.interfaces.email_outbox import EmailKind
 from finbot.security.token_service import JwtTokenService
+from finbot.services.document_intelligence.field_protection import FieldProtector
 from tests.fakes.collaborators import (
     CountingHasher,
     FakeClock,
@@ -39,6 +45,7 @@ NEW_PASSWORD = "Copper-Lantern-77"
 LOCKOUT = LockoutPolicy(max_consecutive_failures=5, lock_duration=timedelta(minutes=15))
 REFRESH_TTL = timedelta(days=7)
 AUTH_RATE_LIMIT = RateLimit(attempts=20, window_seconds=600)
+REVIEW_THRESHOLD = 0.85
 LIFETIMES = EmailTokenLifetimes(
     verification=timedelta(hours=24), password_reset=timedelta(minutes=30)
 )
@@ -61,6 +68,9 @@ class Harness:
     job_queue: RecordingJobQueue
     cipher: AesGcmEnvelopeCipher
     documents: DocumentService
+    field_protector: FieldProtector
+    document_queries: DocumentQueryService
+    document_review: DocumentReviewService
 
     def account_services(self, rate_limit: RateLimit = AUTH_RATE_LIMIT) -> AccountServices:
         """The same services, packaged for ``create_app``; cookies are not Secure over http."""
@@ -112,6 +122,7 @@ def build_harness() -> Harness:
     blobs = InMemoryBlobStore()
     job_queue = RecordingJobQueue()
     cipher = AesGcmEnvelopeCipher(b"m" * 32)
+    field_protector = FieldProtector(identifiers=HmacIdentifierProtector(b"i" * 32), cipher=cipher)
     return Harness(
         store=store,
         clock=clock,
@@ -151,7 +162,11 @@ def build_harness() -> Harness:
             link_issuer=issuer,
             refresh_ttl=REFRESH_TTL,
         ),
-        consent=ConsentService(unit_of_work=unit_of_work, clock=clock),
+        consent=ConsentService(
+            unit_of_work=unit_of_work,
+            clock=clock,
+            participants=[DocumentConsentParticipant(blobs)],
+        ),
         rate_limiter=FakeRateLimiter(),
         blobs=blobs,
         job_queue=job_queue,
@@ -161,6 +176,20 @@ def build_harness() -> Harness:
             blob_store=blobs,
             cipher=cipher,
             job_queue=job_queue,
+            clock=clock,
+        ),
+        field_protector=field_protector,
+        document_queries=DocumentQueryService(
+            unit_of_work=unit_of_work,
+            blob_store=blobs,
+            cipher=cipher,
+            presenter=FieldPresenter(field_protector=field_protector, cipher=cipher),
+            confidence_threshold=REVIEW_THRESHOLD,
+        ),
+        document_review=DocumentReviewService(
+            unit_of_work=unit_of_work,
+            cipher=cipher,
+            field_protector=field_protector,
             clock=clock,
         ),
     )

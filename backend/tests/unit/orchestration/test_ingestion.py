@@ -9,123 +9,36 @@ E3.4 (three attempts) and UC-05 E1.2 (masking is a hard stop).
 from __future__ import annotations
 
 from datetime import timedelta
-from uuid import UUID
 
 import pytest
 
-from finbot.application.document_service import UploadCommand
 from finbot.domain.enums import (
     AuditAction,
     DocumentStatus,
-    DocumentType,
     JobStatus,
     RejectionReason,
 )
 from finbot.domain.models.document import (
     MASKED_TEXT_PART,
-    FinancialDocument,
     part_context,
     part_ref,
 )
 from finbot.domain.models.extracted_field import EncryptedText, ProtectedIdentifier
-from finbot.infrastructure.crypto.identifier_digest import HmacIdentifierProtector
-from finbot.interfaces.ocr_engine import BoundingBox, OcrEngineError, OcrLine, OcrPage, OcrResult
-from finbot.interfaces.pii_masker import MaskedText, PiiMaskingError
-from finbot.orchestration.ingestion_graph import build_ingestion_graph
-from finbot.orchestration.ingestion_runner import IngestionRunner, RunOutcome
-from finbot.orchestration.nodes.ingestion.dependencies import IngestionDependencies
-from finbot.services.document_intelligence.field_protection import FieldProtector
-from finbot.services.document_intelligence.pii_masker import apply_masks, find_pattern_spans
+from finbot.interfaces.ocr_engine import BoundingBox, OcrLine, OcrPage, OcrResult
+from finbot.orchestration.ingestion_runner import RunOutcome
 from tests.fakes.harness import Harness
-from tests.fakes.in_memory_unit_of_work import InMemoryUnitOfWork
+from tests.fakes.ingestion import (
+    THRESHOLD,
+    PatternMasker,
+    ScriptedOcr,
+    pipeline_for,
+)
 from tests.unit.services.document_intelligence.images import encoded, text_page
-from tests.unit.services.document_intelligence.snapshots import DEMO, ENGLISH, snapshot
-
-THRESHOLD = 0.85
-SCAN = (DEMO / "documents" / "salary_certificate_en.pdf").read_bytes()
-
-
-class ScriptedOcr:
-    """Returns ``result`` after raising ``failures`` errors of the given kind."""
-
-    def __init__(
-        self,
-        result: OcrResult,
-        failures: int = 0,
-        error: Exception | None = None,
-    ) -> None:
-        self.result = result
-        self.failures = failures
-        self.error = error or OcrEngineError("simulated")
-        self.calls = 0
-
-    async def recognize(self, file: bytes, mime_type: str) -> OcrResult:
-        self.calls += 1
-        if self.failures:
-            self.failures -= 1
-            raise self.error
-        return self.result
-
-
-class PatternMasker:
-    """Masks fixed-shape identifiers only; fails the first ``failures`` times."""
-
-    def __init__(self, failures: int = 0) -> None:
-        self.failures = failures
-
-    def mask(self, text: str) -> MaskedText:
-        if self.failures:
-            self.failures -= 1
-            raise PiiMaskingError("simulated")
-        return apply_masks(text, list(find_pattern_spans(text)))
-
-
-class Pipeline:
-    def __init__(self, harness: Harness, ocr: ScriptedOcr, masker: PatternMasker) -> None:
-        self.harness = harness
-        self.ocr = ocr
-        dependencies = IngestionDependencies(
-            unit_of_work=lambda: InMemoryUnitOfWork(harness.store),
-            blob_store=harness.blobs,
-            cipher=harness.cipher,
-            ocr_engine=ocr,
-            masker=masker,
-            field_protector=FieldProtector(
-                identifiers=HmacIdentifierProtector(b"i" * 32), cipher=harness.cipher
-            ),
-            clock=harness.clock,
-            confidence_threshold=THRESHOLD,
-        )
-        self.runner = IngestionRunner(dependencies, build_ingestion_graph(dependencies))
-
-    async def upload(self, file: bytes = SCAN) -> FinancialDocument:
-        user = await self.harness.register_with_consent()
-        return await self.harness.documents.upload(
-            UploadCommand(user.user_id, DocumentType.SALARY_CERTIFICATE, 2026, file)
-        )
-
-    def job_id(self) -> UUID:
-        (job,) = self.harness.store.state.jobs.values()
-        return job.job_id
-
-    def document(self, document_id: UUID) -> FinancialDocument:
-        return self.harness.store.state.documents[document_id]
-
-    def actions(self) -> list[AuditAction]:
-        return [entry.action for entry in self.harness.store.state.audit]
-
-
-def _pipeline(
-    harness: Harness,
-    *,
-    ocr: ScriptedOcr | None = None,
-    masker: PatternMasker | None = None,
-) -> Pipeline:
-    return Pipeline(harness, ocr or ScriptedOcr(snapshot(ENGLISH)), masker or PatternMasker())
+from tests.unit.services.document_intelligence.snapshots import ENGLISH, snapshot
 
 
 async def test_the_demo_certificate_needs_review_for_its_smudged_total(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     document = await pipeline.upload()
 
     result = await pipeline.runner.run(pipeline.job_id())
@@ -137,7 +50,7 @@ async def test_the_demo_certificate_needs_review_for_its_smudged_total(harness: 
 
 
 async def test_identifiers_are_stored_as_digests_and_names_encrypted(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     document = await pipeline.upload()
 
     await pipeline.runner.run(pipeline.job_id())
@@ -152,7 +65,7 @@ async def test_identifiers_are_stored_as_digests_and_names_encrypted(harness: Ha
 
 
 async def test_each_value_keeps_its_region_as_page_fractions(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     document = await pipeline.upload()
 
     await pipeline.runner.run(pipeline.job_id())
@@ -168,7 +81,7 @@ async def test_each_value_keeps_its_region_as_page_fractions(harness: Harness) -
 
 
 async def test_the_masked_copy_is_stored_encrypted_without_identifiers(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     document = await pipeline.upload()
 
     await pipeline.runner.run(pipeline.job_id())
@@ -186,7 +99,7 @@ async def test_the_masked_copy_is_stored_encrypted_without_identifiers(harness: 
 
 
 async def test_every_step_is_audited_in_order(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     await pipeline.upload()
 
     await pipeline.runner.run(pipeline.job_id())
@@ -200,7 +113,7 @@ async def test_every_step_is_audited_in_order(harness: Harness) -> None:
 
 
 async def test_the_masking_audit_records_counts_not_values(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     await pipeline.upload()
 
     await pipeline.runner.run(pipeline.job_id())
@@ -213,7 +126,7 @@ async def test_the_masking_audit_records_counts_not_values(harness: Harness) -> 
 async def test_a_cleanly_read_certificate_is_extracted_without_review(harness: Harness) -> None:
     # The recorded reading of the demo certificate, on a page with no smudge.
     clean_page = encoded(text_page(size=(1191, 1684)), "PNG")
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     document = await pipeline.upload(clean_page)
 
     await pipeline.runner.run(pipeline.job_id())
@@ -226,7 +139,7 @@ async def test_a_cleanly_read_certificate_is_extracted_without_review(harness: H
 
 
 async def test_a_blurred_scan_is_rejected_without_running_ocr(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     document = await pipeline.upload(encoded(text_page(blur=6), "PNG"))
 
     result = await pipeline.runner.run(pipeline.job_id())
@@ -246,7 +159,7 @@ async def test_another_kind_of_document_is_rejected(harness: Harness) -> None:
         for i, text in enumerate(("Account Statement", "SALARY CREDIT", "Closing balance"))
     )
     statement = OcrResult((OcrPage(1, 1191, 1684, lines),))
-    pipeline = _pipeline(harness, ocr=ScriptedOcr(statement))
+    pipeline = pipeline_for(harness, ocr=ScriptedOcr(statement))
     document = await pipeline.upload()
 
     await pipeline.runner.run(pipeline.job_id())
@@ -257,7 +170,7 @@ async def test_another_kind_of_document_is_rejected(harness: Harness) -> None:
 
 
 async def test_ocr_is_retried_and_then_succeeds(harness: Harness) -> None:
-    pipeline = _pipeline(harness, ocr=ScriptedOcr(snapshot(ENGLISH), failures=2))
+    pipeline = pipeline_for(harness, ocr=ScriptedOcr(snapshot(ENGLISH), failures=2))
     document = await pipeline.upload()
     job_id = pipeline.job_id()
 
@@ -271,7 +184,7 @@ async def test_ocr_is_retried_and_then_succeeds(harness: Harness) -> None:
 
 
 async def test_a_retry_waits_longer_each_time(harness: Harness) -> None:
-    pipeline = _pipeline(harness, ocr=ScriptedOcr(snapshot(ENGLISH), failures=2))
+    pipeline = pipeline_for(harness, ocr=ScriptedOcr(snapshot(ENGLISH), failures=2))
     await pipeline.upload()
     job_id = pipeline.job_id()
 
@@ -290,7 +203,7 @@ async def test_a_retry_waits_longer_each_time(harness: Harness) -> None:
 async def test_after_three_failures_the_document_is_rejected(
     harness: Harness, ocr_failures: int, masker_failures: int, reason: RejectionReason
 ) -> None:
-    pipeline = _pipeline(
+    pipeline = pipeline_for(
         harness,
         ocr=ScriptedOcr(snapshot(ENGLISH), failures=ocr_failures),
         masker=PatternMasker(failures=masker_failures),
@@ -307,7 +220,7 @@ async def test_after_three_failures_the_document_is_rejected(
 
 
 async def test_a_masking_failure_stores_no_masked_copy(harness: Harness) -> None:
-    pipeline = _pipeline(harness, masker=PatternMasker(failures=3))
+    pipeline = pipeline_for(harness, masker=PatternMasker(failures=3))
     document = await pipeline.upload()
 
     await pipeline.runner.run(pipeline.job_id())
@@ -317,7 +230,7 @@ async def test_a_masking_failure_stores_no_masked_copy(harness: Harness) -> None
 
 
 async def test_an_unexpected_error_is_retried_like_any_failure(harness: Harness) -> None:
-    pipeline = _pipeline(
+    pipeline = pipeline_for(
         harness, ocr=ScriptedOcr(snapshot(ENGLISH), failures=1, error=RuntimeError("bug"))
     )
     await pipeline.upload()
@@ -329,7 +242,7 @@ async def test_an_unexpected_error_is_retried_like_any_failure(harness: Harness)
 
 
 async def test_a_document_discarded_before_processing_ends_the_job(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     document = await pipeline.upload()
     job_id = pipeline.job_id()
     await harness.documents.discard(document.user_id, document.document_id)
@@ -341,7 +254,7 @@ async def test_a_document_discarded_before_processing_ends_the_job(harness: Harn
 
 
 async def test_a_finished_job_is_not_run_again(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     await pipeline.upload()
     job_id = pipeline.job_id()
     await pipeline.runner.run(job_id)
@@ -353,7 +266,7 @@ async def test_a_finished_job_is_not_run_again(harness: Harness) -> None:
 
 
 async def test_a_run_interrupted_after_masking_resumes(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     document = await pipeline.upload()
     store = harness.store.state
     store.documents[document.document_id] = store.documents[document.document_id].moved_to(
@@ -366,7 +279,7 @@ async def test_a_run_interrupted_after_masking_resumes(harness: Harness) -> None
 
 
 async def test_stalled_jobs_are_found_for_requeueing(harness: Harness) -> None:
-    pipeline = _pipeline(harness)
+    pipeline = pipeline_for(harness)
     await pipeline.upload()
     harness.clock.advance(timedelta(minutes=3))
 
