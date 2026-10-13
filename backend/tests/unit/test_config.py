@@ -4,11 +4,21 @@ import pytest
 from pydantic import SecretStr, ValidationError
 
 from finbot.config import Environment, LogLevel, Settings
-from tests.conftest import make_test_settings
+from tests.conftest import (
+    TEST_DOCUMENT_MASTER_KEY,
+    TEST_IDENTIFIER_HMAC_KEY,
+    make_test_settings,
+)
 
 DATABASE_URL = "postgresql+asyncpg://u:p@db:5432/finbot"
 JWT_SECRET = "j" * 32
-REQUIRED_ENVIRONMENT = ("FINBOT_DATABASE_URL", "FINBOT_NEO4J_PASSWORD", "FINBOT_JWT_SECRET")
+REQUIRED_ENVIRONMENT = (
+    "FINBOT_DATABASE_URL",
+    "FINBOT_NEO4J_PASSWORD",
+    "FINBOT_JWT_SECRET",
+    "FINBOT_DOCUMENT_MASTER_KEY",
+    "FINBOT_IDENTIFIER_HMAC_KEY",
+)
 
 
 @pytest.fixture(autouse=True)
@@ -17,12 +27,17 @@ def _isolated_environment(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(name, raising=False)
 
 
-@pytest.mark.parametrize("missing", ["database_url", "neo4j_password", "jwt_secret"])
+@pytest.mark.parametrize(
+    "missing",
+    ["database_url", "neo4j_password", "jwt_secret", "document_master_key", "identifier_hmac_key"],
+)
 def test_settings_missing_secret_raises_validation_error(missing: str) -> None:
     values: dict[str, object] = {
         "database_url": SecretStr(DATABASE_URL),
         "neo4j_password": SecretStr("x"),
         "jwt_secret": SecretStr(JWT_SECRET),
+        "document_master_key": SecretStr(TEST_DOCUMENT_MASTER_KEY),
+        "identifier_hmac_key": SecretStr(TEST_IDENTIFIER_HMAC_KEY),
     }
     del values[missing]
 
@@ -39,6 +54,8 @@ def test_settings_prefixed_environment_variables_are_read(monkeypatch: pytest.Mo
     monkeypatch.setenv("FINBOT_DATABASE_URL", DATABASE_URL)
     monkeypatch.setenv("FINBOT_NEO4J_PASSWORD", "secret-value")
     monkeypatch.setenv("FINBOT_JWT_SECRET", JWT_SECRET)
+    monkeypatch.setenv("FINBOT_DOCUMENT_MASTER_KEY", TEST_DOCUMENT_MASTER_KEY)
+    monkeypatch.setenv("FINBOT_IDENTIFIER_HMAC_KEY", TEST_IDENTIFIER_HMAC_KEY)
     monkeypatch.setenv("FINBOT_LOG_LEVEL", "DEBUG")
 
     settings = Settings(_env_file=None)
@@ -77,3 +94,27 @@ def test_settings_repr_does_not_reveal_secrets() -> None:
 )
 def test_renders_json_logs_depends_on_environment(environment: Environment, expected: bool) -> None:
     assert make_test_settings(environment=environment).renders_json_logs is expected
+
+
+@pytest.mark.parametrize(
+    "master_key",
+    ["not base64 at all!", "dG9vLXNob3J0"],  # garbage, and 9 decoded bytes
+    ids=["not-base64", "wrong-length"],
+)
+def test_settings_document_master_key_must_decode_to_32_bytes(master_key: str) -> None:
+    with pytest.raises(ValidationError, match="document_master_key"):
+        make_test_settings(document_master_key=SecretStr(master_key))
+
+
+def test_settings_decode_the_master_key() -> None:
+    assert make_test_settings().document_master_key_bytes == b"test-only-master-key-of-32-bytes"
+
+
+def test_settings_short_identifier_key_is_refused() -> None:
+    with pytest.raises(ValidationError, match="at least 32 bytes"):
+        make_test_settings(identifier_hmac_key=SecretStr("short"))
+
+
+def test_settings_confidence_threshold_is_a_fraction() -> None:
+    with pytest.raises(ValidationError, match="extraction_confidence_threshold"):
+        make_test_settings(extraction_confidence_threshold=1.5)

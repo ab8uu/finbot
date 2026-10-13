@@ -25,6 +25,7 @@ OUTPUT = Path(__file__).resolve().parents[1] / "openapi.json"
 _PLACEHOLDER = SecretStr("schema-export-placeholder-of-32-bytes-or-more")
 _PLACEHOLDER_DATABASE_URL = SecretStr("postgresql+asyncpg://export:export@localhost/export")
 _FASTEST_BCRYPT_ROUNDS = 4
+_PLACEHOLDER_MASTER_KEY = SecretStr("ZXhwb3J0LXBsYWNlaG9sZGVyLW1hc3Rlci1rZXktMzI=")
 
 
 def main() -> None:
@@ -35,6 +36,8 @@ def main() -> None:
         database_url=_PLACEHOLDER_DATABASE_URL,
         neo4j_password=_PLACEHOLDER,
         jwt_secret=_PLACEHOLDER,
+        document_master_key=_PLACEHOLDER_MASTER_KEY,
+        identifier_hmac_key=_PLACEHOLDER,
         password_hash_rounds=_FASTEST_BCRYPT_ROUNDS,
     )
     schema = create_app(settings, health_probes=[]).openapi()
