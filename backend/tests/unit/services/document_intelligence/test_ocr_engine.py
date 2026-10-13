@@ -32,14 +32,11 @@ class FakeDetector:
 class FakeRecognizer:
     """Reads crops in order from a script, recording how many crops it saw."""
 
-    def __init__(self, readings: list[tuple[str, float]], *, fails: bool = False) -> None:
+    def __init__(self, readings: list[tuple[str, float]]) -> None:
         self._readings = list(readings)
-        self._fails = fails
         self.crops_seen = 0
 
     def predict(self, crops: list[Any], batch_size: int) -> list[dict[str, Any]]:
-        if self._fails:
-            raise RuntimeError("inference crashed")
         self.crops_seen += len(crops)
         taken, self._readings = self._readings[: len(crops)], self._readings[len(crops) :]
         return [{"rec_text": text, "rec_score": score} for text, score in taken]
@@ -101,17 +98,6 @@ async def test_the_whole_text_joins_lines_in_order() -> None:
     assert result.text == "CNIC\n03520-7718492-5"
 
 
-async def test_a_model_failure_becomes_a_retryable_ocr_error() -> None:
-    engine = _engine(
-        FakeDetector([(10, 10, 50, 50)]), FakeRecognizer([]), FakeRecognizer([], fails=True)
-    )
-
-    with pytest.raises(OcrEngineError) as raised:
-        await engine.recognize(PNG, PNG_MIME)
-
-    assert raised.value.__cause__ is None
-
-
 async def test_an_unreadable_file_is_not_an_ocr_failure() -> None:
     engine = _engine(FakeDetector([]), FakeRecognizer([]), FakeRecognizer([]))
 
@@ -164,10 +150,14 @@ async def test_a_cpu_without_onednn_support_falls_back_once(
     assert paddle.loads == [True, False]
 
 
-async def test_a_failure_without_onednn_is_an_ocr_error(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_a_failure_without_onednn_is_a_retryable_ocr_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setitem(
         sys.modules, "paddleocr", _FakePaddle(fails_with_onednn=True, fails_without=True)
     )
 
-    with pytest.raises(OcrEngineError):
+    with pytest.raises(OcrEngineError) as raised:
         await PaddleOcrEngine().recognize(PNG, PNG_MIME)
+
+    assert raised.value.__cause__ is None  # the library's message never travels with it
