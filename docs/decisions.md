@@ -39,13 +39,12 @@ Each entry records a choice the brief or the SRS did not fix, or a place where t
 ### Defects the M1 tests caught (and fixes)
 
 - **A failing migration leaked a database socket**, which was garbage-collected during a later, unrelated test. `env.py` now disposes its engine in a `finally`.
-- **arq's `Worker.close()` calls redis-py's deprecated `close()`.** With warnings as errors, shutdown aborted and leaked connections. That one warning is now ignored.
+- **arq's `Worker.close()` cannot run cleanly in tests.** It calls redis-py's deprecated `close()`, and on Windows it first raises `SIGUSR1`, which does not exist there. Either way shutdown aborted and leaked connections. The test now releases the worker's Redis pool directly; the production worker runs in Linux containers.
 - **The 405 `Allow` header was incomplete** (see above).
 - **React's development double-mount would have spent a single-use confirmation link twice.** The page guards the call, and a test renders it under `StrictMode`.
 
 ### Known limits at the end of M1
 
-- **Docker still needs WSL 2 on the development machine**, so the integration and e2e suites run only in CI for now.
 - **Throttling keys on the client address the API sees.** Behind a reverse proxy that is the proxy's address, so a deployment must pass the real client address through (for example uvicorn's `--proxy-headers` with a trusted proxy list).
 
 ## M0 — Foundation (2026-10-12)
