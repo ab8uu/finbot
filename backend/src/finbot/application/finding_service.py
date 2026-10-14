@@ -98,10 +98,9 @@ class FindingService:
             await _apply(unit, record, correction, run=run, finding=finding, now=now)
             remaining = await open_records(unit, self._cipher, user_id, finding.record_ids)
             outcome = recheck(finding, [remaining[r] for r in finding.record_ids if r in remaining])
-            if outcome.resolved:
+            if outcome.recheck is None:
                 decided, action = finding.resolved(now), AuditAction.FINDING_RESOLVED
             else:
-                assert outcome.recheck is not None  # noqa: S101 - recheck's contract
                 decided, action = finding.rechecked(outcome.recheck), AuditAction.FINDING_RECHECKED
             await unit.reconciliation.save_finding(decided)
             await unit.audit.record(_event(action, decided, run, now))

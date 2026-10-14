@@ -46,6 +46,7 @@ async def test_account_and_document_services_share_one_rate_limiter(
     services, closers = build_services(test_settings)
 
     assert services.documents.rate_limiter is services.accounts.rate_limiter
+    assert services.reconciliation.rate_limiter is services.accounts.rate_limiter
     for close in closers:
         await close()
 
@@ -58,7 +59,11 @@ def test_shutdown_releases_the_resources_the_app_built(
     async def close() -> None:
         closed.append("pool")
 
-    built = Services(accounts=harness.account_services(), documents=harness.document_services())
+    built = Services(
+        accounts=harness.account_services(),
+        documents=harness.document_services(),
+        reconciliation=harness.reconciliation_services(),
+    )
     monkeypatch.setattr(main, "build_services", lambda _: (built, [close]))
 
     with TestClient(create_app(test_settings, health_probes=[])):
@@ -81,6 +86,7 @@ def test_injected_services_are_not_closed_by_the_app(
             health_probes=[],
             account_services=harness.account_services(),
             document_services=harness.document_services(),
+            reconciliation_services=harness.reconciliation_services(),
         )
     ) as client:
         assert client.get("/api/v1/health/live").status_code == 200

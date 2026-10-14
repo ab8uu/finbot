@@ -1,6 +1,23 @@
 {
   "components": {
     "schemas": {
+      "AcceptRequest": {
+        "additionalProperties": false,
+        "description": "UC-09 step 6: why the difference is expected.",
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "AcceptRequest",
+        "type": "object"
+      },
       "AccountResponse": {
         "description": "The signed-in user's own account. Never includes credentials or lockout state.",
         "properties": {
@@ -54,6 +71,81 @@
         "title": "AccountResponse",
         "type": "object"
       },
+      "CertificateResponse": {
+        "description": "The certificate's side of the comparison.",
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "employer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employer"
+          },
+          "tax_year": {
+            "title": "Tax Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_id",
+          "tax_year",
+          "employer"
+        ],
+        "title": "CertificateResponse",
+        "type": "object"
+      },
+      "ComparisonResponse": {
+        "description": "One row of the side-by-side view.",
+        "properties": {
+          "differs": {
+            "title": "Differs",
+            "type": "boolean"
+          },
+          "document_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Value"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "record_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Value"
+          }
+        },
+        "required": [
+          "field",
+          "document_value",
+          "record_value",
+          "differs"
+        ],
+        "title": "ComparisonResponse",
+        "type": "object"
+      },
       "ConfirmationRequest": {
         "additionalProperties": false,
         "description": "UC-06 steps 7-8: corrections to apply, keyed by field name, and the confirmation.",
@@ -90,6 +182,17 @@
         ],
         "title": "ConsentWithdrawalRequest",
         "type": "object"
+      },
+      "DateFormat": {
+        "description": "Date layouts a record file may use; the user confirms one with the mapping.",
+        "enum": [
+          "DD/MM/YYYY",
+          "MM/DD/YYYY",
+          "YYYY-MM-DD",
+          "DD-MMM-YYYY"
+        ],
+        "title": "DateFormat",
+        "type": "string"
       },
       "DependencyHealthResponse": {
         "description": "Reachability of one backing store.",
@@ -371,6 +474,17 @@
       "FieldError": {
         "description": "One invalid request field. The submitted value is deliberately omitted.",
         "properties": {
+          "column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
           "location": {
             "items": {
               "type": "string"
@@ -381,6 +495,17 @@
           "message": {
             "title": "Message",
             "type": "string"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row"
           },
           "type": {
             "title": "Type",
@@ -479,6 +604,213 @@
         "title": "FieldResponse",
         "type": "object"
       },
+      "FindingDetailResponse": {
+        "description": "UC-09 step 3: the finding, the records compared, and the certificate beside them.",
+        "properties": {
+          "certificate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CertificateResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finding": {
+            "$ref": "#/components/schemas/FindingResponse"
+          },
+          "missing_record_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Missing Record Ids",
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RecordResponse"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ThresholdsBody"
+          }
+        },
+        "required": [
+          "finding",
+          "records",
+          "missing_record_ids",
+          "certificate",
+          "thresholds"
+        ],
+        "title": "FindingDetailResponse",
+        "type": "object"
+      },
+      "FindingResponse": {
+        "description": "A potential discrepancy, its explanation (or the label that it has none) and decision.",
+        "properties": {
+          "case_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Summary"
+          },
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonResponse"
+            },
+            "title": "Comparison",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "explained": {
+            "title": "Explained",
+            "type": "boolean"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "finding_id": {
+            "format": "uuid",
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "finding_type": {
+            "$ref": "#/components/schemas/FindingType"
+          },
+          "match_method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "match_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Score"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "record_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Record Ids",
+            "type": "array"
+          },
+          "resolution_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Reason"
+          },
+          "resolution_status": {
+            "$ref": "#/components/schemas/ResolutionStatus"
+          },
+          "resolvable": {
+            "title": "Resolvable",
+            "type": "boolean"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          }
+        },
+        "required": [
+          "finding_id",
+          "run_id",
+          "finding_type",
+          "severity",
+          "confidence",
+          "explanation",
+          "explained",
+          "period",
+          "comparison",
+          "record_ids",
+          "match_method",
+          "match_score",
+          "resolvable",
+          "resolution_status",
+          "resolution_reason",
+          "decided_at",
+          "case_summary"
+        ],
+        "title": "FindingResponse",
+        "type": "object"
+      },
+      "FindingType": {
+        "description": "The discrepancy classes of FR-REC-03.",
+        "enum": [
+          "MISSING",
+          "DUPLICATE",
+          "INCONSISTENT_AMOUNT",
+          "TAX_FIELD_MISMATCH",
+          "UNUSUAL_PATTERN"
+        ],
+        "title": "FindingType",
+        "type": "string"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -491,6 +823,195 @@
         },
         "title": "HTTPValidationError",
         "type": "object"
+      },
+      "ImportFileFormat": {
+        "description": "The record files UC-07 accepts.",
+        "enum": [
+          "CSV",
+          "XLSX"
+        ],
+        "title": "ImportFileFormat",
+        "type": "string"
+      },
+      "ImportPreviewResponse": {
+        "description": "UC-07 steps 2-3: the first rows and the proposed mapping, before anything is stored.",
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/MappingBody"
+          },
+          "proposal_source": {
+            "$ref": "#/components/schemas/MappingSource"
+          },
+          "required_fields": {
+            "items": {
+              "$ref": "#/components/schemas/RecordField"
+            },
+            "title": "Required Fields",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "transaction_import": {
+            "$ref": "#/components/schemas/ImportResponse"
+          }
+        },
+        "required": [
+          "transaction_import",
+          "rows",
+          "proposal",
+          "proposal_source",
+          "required_fields"
+        ],
+        "title": "ImportPreviewResponse",
+        "type": "object"
+      },
+      "ImportResponse": {
+        "description": "An import's state and counts; progress while it is being stored (E4.6).",
+        "properties": {
+          "accepted_count": {
+            "title": "Accepted Count",
+            "type": "integer"
+          },
+          "batch_count": {
+            "title": "Batch Count",
+            "type": "integer"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "file_format": {
+            "$ref": "#/components/schemas/ImportFileFormat"
+          },
+          "has_rejected_rows_file": {
+            "title": "Has Rejected Rows File",
+            "type": "boolean"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "array"
+          },
+          "import_id": {
+            "format": "uuid",
+            "title": "Import Id",
+            "type": "string"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MappingBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mapping_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MappingSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "processed_rows": {
+            "title": "Processed Rows",
+            "type": "integer"
+          },
+          "rejected_count": {
+            "title": "Rejected Count",
+            "type": "integer"
+          },
+          "rejected_rows": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedRowResponse"
+            },
+            "title": "Rejected Rows",
+            "type": "array"
+          },
+          "source_filename": {
+            "title": "Source Filename",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportStatus"
+          },
+          "total_rows": {
+            "title": "Total Rows",
+            "type": "integer"
+          },
+          "uploaded_at": {
+            "format": "date-time",
+            "title": "Uploaded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "import_id",
+          "source_filename",
+          "file_format",
+          "status",
+          "headers",
+          "total_rows",
+          "processed_rows",
+          "accepted_count",
+          "rejected_count",
+          "batch_count",
+          "mapping",
+          "mapping_source",
+          "rejected_rows",
+          "has_rejected_rows_file",
+          "uploaded_at",
+          "completed_at",
+          "failure_reason"
+        ],
+        "title": "ImportResponse",
+        "type": "object"
+      },
+      "ImportStatus": {
+        "description": "A transaction import from upload to stored records (UC-07).\n\nAWAITING_MAPPING  uploaded and previewed; the user has not confirmed a mapping\nIMPORTING         mapping confirmed; the worker is storing rows in batches\nIMPORTED          finished; accepted rows are records, rejected rows are reported\nFAILED            the file could not be imported after its retries\nEXPIRED           left unmapped too long; the uploaded file was deleted\nCANCELLED         stopped by consent withdrawal (UC-03 A2.3)",
+        "enum": [
+          "AWAITING_MAPPING",
+          "IMPORTING",
+          "IMPORTED",
+          "FAILED",
+          "EXPIRED",
+          "CANCELLED"
+        ],
+        "title": "ImportStatus",
+        "type": "string"
       },
       "IssueResponse": {
         "description": "A stable reason code; ERROR blocks confirmation, WARNING only flags.",
@@ -554,6 +1075,113 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "MappingBody": {
+        "additionalProperties": false,
+        "description": "Which column feeds which field, and how the file writes its dates.",
+        "properties": {
+          "columns": {
+            "additionalProperties": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxProperties": 6,
+            "propertyNames": {
+              "$ref": "#/components/schemas/RecordField"
+            },
+            "title": "Columns",
+            "type": "object"
+          },
+          "date_format": {
+            "$ref": "#/components/schemas/DateFormat"
+          }
+        },
+        "required": [
+          "columns",
+          "date_format"
+        ],
+        "title": "MappingBody",
+        "type": "object"
+      },
+      "MappingSource": {
+        "description": "Where a proposed mapping came from (UC-07 step 3 and A1.3).",
+        "enum": [
+          "SUGGESTED",
+          "PREVIOUS_IMPORT"
+        ],
+        "title": "MappingSource",
+        "type": "string"
+      },
+      "MatchClass": {
+        "description": "UC-08 step 7.",
+        "enum": [
+          "MATCHED",
+          "PROBABLE",
+          "UNMATCHED"
+        ],
+        "title": "MatchClass",
+        "type": "string"
+      },
+      "MatchMethod": {
+        "description": "Which matcher produced a pair's score (UC-08 post-condition 1).",
+        "enum": [
+          "EXACT",
+          "FUZZY",
+          "SEMANTIC"
+        ],
+        "title": "MatchMethod",
+        "type": "string"
+      },
+      "PairedMonthResponse": {
+        "description": "A certified month and the record that paid it.",
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "match_class": {
+            "$ref": "#/components/schemas/MatchClass"
+          },
+          "match_method": {
+            "$ref": "#/components/schemas/MatchMethod"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record_id": {
+            "format": "uuid",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "document_id",
+          "period",
+          "record_id",
+          "record",
+          "match_method",
+          "score",
+          "match_class"
+        ],
+        "title": "PairedMonthResponse",
         "type": "object"
       },
       "PasswordChangeRequest": {
@@ -759,6 +1387,79 @@
         "title": "ReadinessStatus",
         "type": "string"
       },
+      "RecordField": {
+        "description": "The system fields a file's columns map onto (UC-07 step 3).",
+        "enum": [
+          "date",
+          "description",
+          "amount",
+          "category",
+          "counterparty",
+          "reference"
+        ],
+        "title": "RecordField",
+        "type": "string"
+      },
+      "RecordResponse": {
+        "description": "An imported record as its owner sees it.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "counterparty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counterparty"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "record_date": {
+            "format": "date",
+            "title": "Record Date",
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "row_number": {
+            "title": "Row Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "record_id",
+          "row_number",
+          "record_date",
+          "amount",
+          "description",
+          "counterparty",
+          "reference"
+        ],
+        "title": "RecordResponse",
+        "type": "object"
+      },
       "RegistrationRequest": {
         "additionalProperties": false,
         "description": "UC-01 steps 2-3: the registration form.",
@@ -798,6 +1499,36 @@
         "title": "RegistrationRequest",
         "type": "object"
       },
+      "RejectedRowResponse": {
+        "description": "UC-07 post-condition 3: a refused row's number and reason, never its values.",
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordField"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "row_number": {
+            "title": "Row Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row_number",
+          "reason",
+          "field"
+        ],
+        "title": "RejectedRowResponse",
+        "type": "object"
+      },
       "RejectionReason": {
         "description": "Why a document entered Rejected; shown to the owner as a stable code.",
         "enum": [
@@ -809,6 +1540,263 @@
           "processing_failed"
         ],
         "title": "RejectionReason",
+        "type": "string"
+      },
+      "RerunRequest": {
+        "additionalProperties": false,
+        "description": "A2.11: the same choice as an earlier run, with new thresholds.",
+        "properties": {
+          "thresholds": {
+            "$ref": "#/components/schemas/ThresholdsBody"
+          }
+        },
+        "required": [
+          "thresholds"
+        ],
+        "title": "RerunRequest",
+        "type": "object"
+      },
+      "ResolutionStatus": {
+        "description": "UC-09 post-condition 1. ESCALATED stores a case summary only (brief section 1).",
+        "enum": [
+          "OPEN",
+          "RESOLVED",
+          "ACCEPTED",
+          "ESCALATED"
+        ],
+        "title": "ResolutionStatus",
+        "type": "string"
+      },
+      "ResolveRequest": {
+        "additionalProperties": false,
+        "description": "UC-09 step 5: a corrected amount for one record, or removing one duplicate copy.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "record_id": {
+            "format": "uuid",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "remove": {
+            "default": false,
+            "title": "Remove",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "record_id"
+        ],
+        "title": "ResolveRequest",
+        "type": "object"
+      },
+      "RunReportResponse": {
+        "description": "UC-08 step 11: the run, its findings most severe first, and every paired month.",
+        "properties": {
+          "all_matched": {
+            "title": "All Matched",
+            "type": "boolean"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingResponse"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "paired": {
+            "items": {
+              "$ref": "#/components/schemas/PairedMonthResponse"
+            },
+            "title": "Paired",
+            "type": "array"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunResponse"
+          }
+        },
+        "required": [
+          "run",
+          "findings",
+          "paired",
+          "all_matched"
+        ],
+        "title": "RunReportResponse",
+        "type": "object"
+      },
+      "RunRequest": {
+        "additionalProperties": false,
+        "description": "UC-08 step 3: the documents and record sets to compare, and the thresholds.",
+        "properties": {
+          "document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Document Ids",
+            "type": "array"
+          },
+          "import_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Import Ids",
+            "type": "array"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ThresholdsBody"
+          }
+        },
+        "required": [
+          "document_ids",
+          "import_ids"
+        ],
+        "title": "RunRequest",
+        "type": "object"
+      },
+      "RunResponse": {
+        "description": "A run's state and counts; ``semantic_available`` False labels the report (E2.6).",
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Document Ids",
+            "type": "array"
+          },
+          "entry_count": {
+            "title": "Entry Count",
+            "type": "integer"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "finding_count": {
+            "title": "Finding Count",
+            "type": "integer"
+          },
+          "import_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Import Ids",
+            "type": "array"
+          },
+          "matched_count": {
+            "title": "Matched Count",
+            "type": "integer"
+          },
+          "record_count": {
+            "title": "Record Count",
+            "type": "integer"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "semantic_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semantic Available"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ThresholdsBody"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "thresholds",
+          "document_ids",
+          "import_ids",
+          "requested_at",
+          "started_at",
+          "completed_at",
+          "record_count",
+          "entry_count",
+          "matched_count",
+          "finding_count",
+          "semantic_available",
+          "failure_reason"
+        ],
+        "title": "RunResponse",
+        "type": "object"
+      },
+      "RunStatus": {
+        "description": "A reconciliation run (UC-08); the client polls it.",
+        "enum": [
+          "QUEUED",
+          "RUNNING",
+          "COMPLETED",
+          "FAILED"
+        ],
+        "title": "RunStatus",
         "type": "string"
       },
       "SessionResponse": {
@@ -840,6 +1828,16 @@
         ],
         "title": "SessionResponse",
         "type": "object"
+      },
+      "Severity": {
+        "description": "How much a finding matters; findings are listed most severe first (UC-09 step 1).",
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "title": "Severity",
+        "type": "string"
       },
       "ShownValueResponse": {
         "description": "Readable text, or for an identifier only its last four characters.",
@@ -906,6 +1904,35 @@
           "height"
         ],
         "title": "SourceRegionResponse",
+        "type": "object"
+      },
+      "ThresholdsBody": {
+        "additionalProperties": false,
+        "description": "What a run decides with (A2.11); checked as a whole when the run is requested.",
+        "properties": {
+          "amount_tolerance": {
+            "default": 0.1,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Amount Tolerance",
+            "type": "number"
+          },
+          "match_threshold": {
+            "default": 0.85,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Match Threshold",
+            "type": "number"
+          },
+          "probable_threshold": {
+            "default": 0.6,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Probable Threshold",
+            "type": "number"
+          }
+        },
+        "title": "ThresholdsBody",
         "type": "object"
       },
       "UserRole": {
@@ -2168,6 +3195,400 @@
         ]
       }
     },
+    "/api/v1/findings/{finding_id}": {
+      "get": {
+        "description": "UC-09 steps 2-3: the records side by side with the certificate, and why.",
+        "operationId": "get_finding_api_v1_findings__finding_id__get",
+        "parameters": [
+          {
+            "description": "The finding's id",
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "description": "The finding's id",
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Finding",
+        "tags": [
+          "reconciliation"
+        ]
+      }
+    },
+    "/api/v1/findings/{finding_id}/acceptance": {
+      "post": {
+        "description": "UC-09 step 6: the difference is expected, for the reason given.",
+        "operationId": "accept_finding_api_v1_findings__finding_id__acceptance_post",
+        "parameters": [
+          {
+            "description": "The finding's id",
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "description": "The finding's id",
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Finding",
+        "tags": [
+          "reconciliation"
+        ]
+      }
+    },
+    "/api/v1/findings/{finding_id}/escalation": {
+      "post": {
+        "description": "UC-09 step 7 and E2.7: ESCALATED with its case summary; no case is created.",
+        "operationId": "escalate_finding_api_v1_findings__finding_id__escalation_post",
+        "parameters": [
+          {
+            "description": "The finding's id",
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "description": "The finding's id",
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Escalate Finding",
+        "tags": [
+          "reconciliation"
+        ]
+      }
+    },
+    "/api/v1/findings/{finding_id}/resolution": {
+      "post": {
+        "description": "UC-09 step 5: correct the record; only this finding is re-checked (A2.5).",
+        "operationId": "resolve_finding_api_v1_findings__finding_id__resolution_post",
+        "parameters": [
+          {
+            "description": "The finding's id",
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "description": "The finding's id",
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Finding",
+        "tags": [
+          "reconciliation"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "description": "Report that the process is alive.",
@@ -2599,6 +4020,875 @@
         "summary": "Change Password",
         "tags": [
           "profile"
+        ]
+      }
+    },
+    "/api/v1/reconciliation-runs": {
+      "get": {
+        "description": "The user's runs, newest first.",
+        "operationId": "list_runs_api_v1_reconciliation_runs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RunResponse"
+                  },
+                  "title": "Response List Runs Api V1 Reconciliation Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Runs",
+        "tags": [
+          "reconciliation"
+        ]
+      },
+      "post": {
+        "description": "UC-08 step 3: compare the chosen certificates with the chosen record sets.",
+        "operationId": "request_run_api_v1_reconciliation_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Run",
+        "tags": [
+          "reconciliation"
+        ]
+      }
+    },
+    "/api/v1/reconciliation-runs/{run_id}": {
+      "get": {
+        "description": "UC-08 step 11 and UC-09 step 1: the run and its report, findings most severe first.",
+        "operationId": "get_report_api_v1_reconciliation_runs__run_id__get",
+        "parameters": [
+          {
+            "description": "The run's id",
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "description": "The run's id",
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunReportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Report",
+        "tags": [
+          "reconciliation"
+        ]
+      }
+    },
+    "/api/v1/reconciliation-runs/{run_id}/reruns": {
+      "post": {
+        "description": "A2.11: the same choice with new thresholds, as a new run; the old report stays.",
+        "operationId": "rerun_api_v1_reconciliation_runs__run_id__reruns_post",
+        "parameters": [
+          {
+            "description": "The run's id",
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "description": "The run's id",
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RerunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rerun",
+        "tags": [
+          "reconciliation"
+        ]
+      }
+    },
+    "/api/v1/transaction-imports": {
+      "get": {
+        "description": "The user's imports, newest first.",
+        "operationId": "list_imports_api_v1_transaction_imports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportResponse"
+                  },
+                  "title": "Response List Imports Api V1 Transaction Imports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Imports",
+        "tags": [
+          "transactions"
+        ]
+      },
+      "post": {
+        "description": "UC-07 steps 1-3: read the file, keep it encrypted, propose a mapping.",
+        "operationId": "upload_records_api_v1_transaction_imports_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "text/csv": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "description": "The file itself: CSV or XLSX, at most 20 MB and 50,000 rows.",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Records",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/api/v1/transaction-imports/{import_id}": {
+      "get": {
+        "description": "One import; polled for progress while its rows are stored (E4.6).",
+        "operationId": "get_import_api_v1_transaction_imports__import_id__get",
+        "parameters": [
+          {
+            "description": "The import's id",
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "description": "The import's id",
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Import",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/api/v1/transaction-imports/{import_id}/mapping": {
+      "put": {
+        "description": "UC-07 step 4 and E2.4: a complete mapping starts the import in the background.",
+        "operationId": "confirm_mapping_api_v1_transaction_imports__import_id__mapping_put",
+        "parameters": [
+          {
+            "description": "The import's id",
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "description": "The import's id",
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappingBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Mapping",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/api/v1/transaction-imports/{import_id}/preview": {
+      "get": {
+        "description": "The preview again, while the upload waits for its mapping.",
+        "operationId": "get_preview_api_v1_transaction_imports__import_id__preview_get",
+        "parameters": [
+          {
+            "description": "The import's id",
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "description": "The import's id",
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Preview",
+        "tags": [
+          "transactions"
+        ]
+      }
+    },
+    "/api/v1/transaction-imports/{import_id}/rejected-rows": {
+      "get": {
+        "description": "A2.7: the rejected rows with the reason on each, to correct and re-import.",
+        "operationId": "download_rejected_rows_api_v1_transaction_imports__import_id__rejected_rows_get",
+        "parameters": [
+          {
+            "description": "The import's id",
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "description": "The import's id",
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download Rejected Rows",
+        "tags": [
+          "transactions"
         ]
       }
     }

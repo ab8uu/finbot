@@ -20,7 +20,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 from starlette.types import ASGIApp, ExceptionHandler, Message, Receive, Scope, Send
 
-from finbot.domain.exceptions import FieldValidationError, FinBotError, InvalidTokenError
+from finbot.domain.exceptions import (
+    FieldValidationError,
+    FinBotError,
+    ImportFileError,
+    InvalidTokenError,
+)
 from finbot.infrastructure.logging import CORRELATION_ID_KEY, describe_stack, get_logger
 
 PROBLEM_CONTENT_TYPE = "application/problem+json"
@@ -48,6 +53,8 @@ class FieldError(BaseModel):
     location: list[str]
     message: str
     type: str
+    row: int | None = None
+    column: int | None = None
 
 
 class ProblemDetail(BaseModel):
@@ -132,7 +139,21 @@ async def _handle_finbot_error(request: Request, error: FinBotError) -> JSONResp
 
 
 def _field_errors_of(error: FinBotError) -> list[FieldError] | None:
-    """A business-rule rejection names its field and stable reason codes, never the value."""
+    """A business-rule rejection names its field and stable reason codes, never the value.
+
+    An unreadable record file names the row and column where reading stopped
+    (UC-07 E1.1), still without the cell's content.
+    """
+    if isinstance(error, ImportFileError):
+        return [
+            FieldError(
+                location=["body"],
+                message=error.reason,
+                type=error.reason,
+                row=error.row,
+                column=error.column,
+            )
+        ]
     if not isinstance(error, FieldValidationError):
         return None
     return [

@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 
 from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
 from finbot.api.document_services import DocumentServices
+from finbot.api.reconciliation_services import ReconciliationServices
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.document_consent_participant import DocumentConsentParticipant
@@ -96,6 +97,22 @@ class Harness:
             review=self.document_review,
             rate_limiter=self.rate_limiter,
             upload_limit=upload_limit,
+        )
+
+    def reconciliation_services(
+        self, import_limit: RateLimit = AUTH_RATE_LIMIT
+    ) -> ReconciliationServices:
+        """The M3 services over this harness's stores, packaged for ``create_app``."""
+        from tests.fakes.reconciliation import ReconciliationHarness  # noqa: PLC0415 - a cycle
+
+        m3 = ReconciliationHarness(self)
+        return ReconciliationServices(
+            imports=m3.imports,
+            runs=m3.runs,
+            queries=m3.queries,
+            findings=m3.findings,
+            rate_limiter=self.rate_limiter,
+            import_limit=import_limit,
         )
 
     def unit_of_work(self) -> InMemoryUnitOfWork:

@@ -21,6 +21,7 @@ from fastapi import APIRouter, Depends, Path, Query, Request, Response
 
 from finbot.api.dependencies import CurrentUser, Documents, upload_rate_limited
 from finbot.api.errors import problem_responses
+from finbot.api.request_body import read_limited
 from finbot.api.schemas.documents import (
     ConfirmationRequest,
     DocumentDetailResponse,
@@ -81,7 +82,7 @@ async def upload_document(
     Answers 202: reading the document happens in the background, and the
     client polls the document until it leaves the processing states.
     """
-    file = await _read_limited(request, MAX_UPLOAD_BYTES)
+    file = await read_limited(request, MAX_UPLOAD_BYTES, FileTooLargeError)
     document = await documents.documents.upload(
         UploadCommand(user.user_id, document_type, tax_year, file)
     )
@@ -164,18 +165,3 @@ async def discard_document(
     """UC-04 A3.11: the content is destroyed; the record and its audit trail remain."""
     await documents.documents.discard(user.user_id, document_id)
     return Response(status_code=HTTPStatus.NO_CONTENT)
-
-
-async def _read_limited(request: Request, limit: int) -> bytes:
-    """The request body, refusing as soon as it passes ``limit`` bytes."""
-    declared = request.headers.get("content-length")
-    if declared is not None and declared.isdigit() and int(declared) > limit:
-        raise FileTooLargeError("file exceeds 10 MB")
-    chunks: list[bytes] = []
-    received = 0
-    async for chunk in request.stream():
-        received += len(chunk)
-        if received > limit:
-            raise FileTooLargeError("file exceeds 10 MB")
-        chunks.append(chunk)
-    return b"".join(chunks)
