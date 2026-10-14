@@ -2,6 +2,93 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## M3 — Transactions and reconciliation: UC-07, UC-08, UC-09 (2026-10-14)
+
+### Choices approved before building
+
+| Choice | Reason |
+|---|---|
+| **Semantic matching on a local BGE-M3** (`BAAI/bge-m3`, pinned revision) | UC-08 names the embedding service, and M4 reuses the model for retrieval. It adds about 2.3 GB to the model cache, loads from the cache only, and only ever receives masked text. |
+| **Templated explanations** | Every sentence is filled from the compared values, so an explanation can never state a figure the evidence does not hold (R2). The wording is neutral: "potential discrepancy", "requires review" (NFR-REL-06). |
+| **Two-step import** | The upload answers at once with a preview and a proposed mapping; confirming the mapping queues a job that stores the rows in batches of 5,000 with progress per batch (E4.6). The file is held encrypted between the two steps and deleted afterwards; an upload nobody maps is deleted after 24 hours. |
+| **A missing month can be accepted or escalated, not "resolved"** | There is no record to correct. Only an amount difference (correct the record's amount) and a duplicate (remove the extra copy) are resolvable. |
+| **In-app notification only** (UC-08 step 10) | The report page polls the run until it completes. No email is sent. |
+
+### Departures from the brief, recorded here
+
+- **`reconciliation_run_imports`.** The brief's schema records which documents a run covered but not which record sets. Without it a run could not say what it compared, and re-running it (A2.11) would be impossible.
+- **Two-step import API** (`POST /transaction-imports`, then `PUT /transaction-imports/{id}/mapping`) instead of one import endpoint, because the preview, the mapping and the confirmation need an import id between them.
+- **The import job is a job, not a graph.** The brief routes UC-07 + UC-08 through the orchestrator. Reconciliation is a LangGraph graph. Storing an import's rows neither fans out across services nor branches on confidence (the brief's own test in section 2), so it is an orchestration-level runner without a state graph.
+- **SRS column names.** `transaction_imports.imported_at` is split into `uploaded_at` and `completed_at`, because an import now has two steps. `transaction_records.description`, `counterparty` and `reference` are stored as `*_ciphertext` columns: they can name people and accounts, so they are encrypted with the import's data key. `match_results` gains `match_class`, `reasons` and `is_selected`, so a report can say which record paid which month and why.
+
+### How a run decides
+
+- **Blocking (step 5).** Each month of a confirmed certificate is one expected credit of its net pay. Only credits dated between the 15th of the month and the 14th of the next are candidates, so the comparison grows with the number of records, not with their square.
+- **Three matchers (step 6), run as parallel graph branches.**
+  - Exact: the employer's name with only case and punctuation folded, and the certified amount.
+  - Fuzzy (RapidFuzz): the name matched against the closest run of words in the narration, with legal forms written one way ("(Private) Limited" = "PVT LTD").
+  - Semantic: cosine similarity of the masked texts.
+- **The payer is a gate, not one vote.** A pair's score is the payer similarity × (0.6 + 0.4 × amount and date agreement). An early weighted sum let a stranger who paid exactly the certified amount on pay day score as PROBABLE; a unit test caught it.
+- **Merging (step 7).** All scores are sorted into one canonical order before any decision is taken, so the result is identical whichever matcher finishes first; a test runs every permutation. Months and records are then paired one-to-one, best pair first, never below the probable threshold. Every method's score is stored, and the winning one is marked.
+- **Semantic matching is restricted to pairs whose amount is within tolerance.** BGE-M3 embeds about ten texts a second on a laptop CPU, so embedding every credit of a 5,000-row statement would break UC-08's two minutes. Only pairs whose amount already makes them plausible are masked and embedded. This keeps the semantic matcher independent of the other two, so they still run in parallel.
+- **Calibration.** Measured on BGE-M3, unrelated narrations score 0.35–0.47 against "salary from <employer>", and the same payer scores 0.66–0.73, in English, Urdu and Roman Urdu. Similarity is therefore rescaled linearly from 0.45 (no evidence) to 0.70 (full evidence).
+- **Findings (FR-REC-03).**
+  - MISSING: a certified month nothing paid. Severity HIGH.
+  - INCONSISTENT_AMOUNT: paid, but not the certified amount. Severity by size: 10% or more HIGH, 1% or more MEDIUM, otherwise LOW.
+  - DUPLICATE: the same date, amount, narration and reference twice.
+  - TAX_FIELD_MISMATCH: a confirmed certificate's total that is not the sum of its months, or two confirmed certificates from one employer for one year that disagree.
+  - UNUSUAL_PATTERN: a credit from the employer that no month accounts for, or a paired credit that is a robust (median/MAD) outlier.
+  - Each finding carries a confidence and a side-by-side comparison. A finding whose template lacks a fact (a month whose net pay was never read) is stored unexplained, with its raw comparison (UC-09 E1.3).
+- **E2.6.** If masking or the embedding service fails, the run completes on exact and fuzzy matching and the report says so.
+
+### Privacy and consent
+
+- **Record text never appears in plain text at rest.** Narrations, counterparties and references are encrypted per record and per field. Findings and audit entries hold amounts, dates, months and ids only. A test drives the API flows and searches the logs for narrations, amounts and the filename.
+- **No identifier reaches the embedding service.** A test sends the PII samples in English, Urdu and Roman Urdu through the semantic branch with the real GLiNER masker and a spy in place of the embedding service.
+- **Consent withdrawal (UC-03 A2.3, brief section 7).**
+  - Every record is deleted.
+  - Each import keeps its filename and row counts, and loses its key, its uploaded file and its rejected rows.
+  - Runs stay as the record of what was run, but every finding's explanation, evidence, reason and case summary are cleared, and a queued or running run is stopped.
+
+### Construction choices
+
+| Choice | Reason |
+|---|---|
+| **Uploads are the raw request body**, as for documents | Multipart uploads over 1 MB are spooled to a temporary file, which would put a plaintext statement on disk. |
+| **The whole file is parsed at upload** | Every way it can fail to parse (E1.1, with row and column) and the 50,000-row limit must be known before anything is stored. CSV is read as UTF-8, falling back to Windows-1252 (Excel's default), with the delimiter sniffed. XLSX is read through openpyxl with defusedxml installed. |
+| **Row numbers count the header as row 1** | They are what the user sees in a spreadsheet. The rejected-rows download repeats them, with the reason, so the user can fix and re-import exactly those rows (A2.7). |
+| **The sweep is now job-type aware** | The M2 sweep re-queued every stalled job as document ingestion, which would have run an import job as an ingestion. It now requeues each job under its own task, and also expires unmapped uploads. |
+| **A retried import starts from row 1** | Whatever earlier attempts stored is deleted first, so no row is stored twice. A test crashes the second batch and checks for exactly 36 records afterwards. |
+| **Money stays Decimal end to end** | That includes the frontend, which formats amounts by string so that no amount passes through a float. |
+
+### Measured (`docs/evaluation/m3-reconciliation.json`, seed 20261014)
+
+A synthetic set of 60 people: 672 paid months, seven ways of naming the employer, planted missing months, wrong amounts and duplicates, and look-alike credits (including credits of exactly the certified amount from someone else).
+
+| Configuration | Precision | Recall | F1 |
+|---|---|---|---|
+| Exact only | 1.000 | 0.225 | 0.367 |
+| Exact + fuzzy | 1.000 | 0.667 | 0.800 |
+| Exact + fuzzy + semantic | 1.000 | 0.772 | 0.872 |
+
+- **Fuzzy matching** recovers legal-form variants, misread letters and Roman Urdu (recall 0.99–1.00 on each).
+- **Semantic matching** recovers Urdu-script narrations: recall 0 → 0.83.
+- **Speed.** Reconciling a 5,000-record statement takes 2–4 s against UC-08's 120 s; loading the models takes 18–40 s, once per worker.
+- **The demo files** produce exactly the three planted findings, and the "PVT LTD" spelling is matched by fuzzy matching alone. This is asserted in unit, integration and end-to-end tests.
+
+### Defects the M3 tests caught (and fixes)
+
+- **A stranger paying the certified amount on pay day paired as PROBABLE.** The payer similarity is now a gate on the score.
+- **The stalled-job sweep would have re-queued import and run jobs as document ingestion.** Each job type now maps to its own task.
+- **Threshold inputs rewrote "0." to "0" while typing.** The frontend keeps the typed text and only updates the number once it parses.
+
+### Known limits at the end of M3
+
+- **Narrations that do not name the employer are not paired by any method.** That covers abbreviations ("SAL CR ZTM") and a bare "PAYROLL CREDIT", about 20% of the synthetic set's months. They surface as MISSING findings, which the user can accept with a reason. Pairing them would mean trusting amount and date alone, which the payer gate deliberately refuses.
+- **One amount column.** Statements that split debits and credits into two columns must be exported with a single signed amount column first.
+- **The worker now holds three models** (PaddleOCR, GLiNER, BGE-M3), about 5 GB of RAM. Docker Desktop's memory limit must allow for it.
+- **The synthetic set describes itself, not real statements.** It is built to exercise each naming variation the engine claims to handle.
+
 ## M2 — Document ingestion: UC-04, UC-05, UC-06 (2026-10-13)
 
 ### Choices approved before building
