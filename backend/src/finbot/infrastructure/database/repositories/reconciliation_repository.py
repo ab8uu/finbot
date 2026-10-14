@@ -221,6 +221,7 @@ def _match_values(match: MatchResult) -> dict[str, Any]:
         "match_class": match.match_class,
         "score": match.score,
         "reasons": dict(match.reasons) if match.reasons is not None else None,
+        "is_selected": match.selected,
     }
 
 
@@ -234,6 +235,7 @@ def _to_match(row: _Match) -> MatchResult:
         match_class=row.match_class,
         score=row.score,
         reasons=row.reasons,
+        selected=row.is_selected,
     )
 
 

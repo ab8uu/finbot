@@ -63,7 +63,7 @@ def reconcile(
         *unusual_patterns(evidence, explained_elsewhere=extra_copies | flagged),
     ]
     return ReconciliationResult(
-        matches=match_results(run_id, scores, thresholds, new_id),
+        matches=match_results(run_id, scores, assignments, thresholds, new_id),
         findings=tuple(findings),
         entry_count=len(entries),
         matched_count=len(assignments),

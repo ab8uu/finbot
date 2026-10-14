@@ -113,9 +113,11 @@ def test_every_method_s_score_is_stored_with_its_class() -> None:
     candidate = pair(right=record(counterparty=EMPLOYER))
     scores = merge([exact_scores([candidate], 0.1), fuzzy_scores([candidate], 0.1)])
 
-    results = match_results(RUN_ID, scores, Thresholds())
+    assignments = assign([candidate], best_per_pair(scores), Thresholds())
 
-    assert [(r.method, r.match_class, r.score) for r in results] == [
-        (MatchMethod.EXACT, MatchClass.MATCHED, 1.0),
-        (MatchMethod.FUZZY, MatchClass.MATCHED, 1.0),
+    results = match_results(RUN_ID, scores, assignments, Thresholds())
+
+    assert [(r.method, r.match_class, r.score, r.selected) for r in results] == [
+        (MatchMethod.EXACT, MatchClass.MATCHED, 1.0, True),
+        (MatchMethod.FUZZY, MatchClass.MATCHED, 1.0, False),
     ]

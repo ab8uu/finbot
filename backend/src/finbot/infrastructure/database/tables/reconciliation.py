@@ -123,6 +123,9 @@ class MatchResult(CreatedAtMixin, Base):
     __tablename__ = "match_results"
     __table_args__ = (
         CheckConstraint("score BETWEEN 0 AND 1", name="score_in_range"),
+        CheckConstraint(
+            "NOT is_selected OR match_class <> 'UNMATCHED'", name="selected_is_matched"
+        ),
         Index("ix_match_results_run_id", "run_id"),
     )
 
@@ -136,6 +139,7 @@ class MatchResult(CreatedAtMixin, Base):
     match_class: Mapped[MatchClass] = mapped_column(match_class_enum, nullable=False)
     score: Mapped[float] = mapped_column(Float, nullable=False)
     reasons: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    is_selected: Mapped[bool] = mapped_column(Boolean, nullable=False)
 
 
 class DiscrepancyFinding(TimestampsMixin, Base):

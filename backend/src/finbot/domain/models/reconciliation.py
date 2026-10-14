@@ -134,6 +134,8 @@ class MatchResult:
 
     ``reasons`` explains the score field by field (FR-REC-05): name
     similarity, amount difference, whether the date fell in the pay window.
+    ``selected`` marks the method score that paired the month with the record
+    in the run's one-to-one pairing; every other row is evidence considered.
     """
 
     match_id: UUID
@@ -144,6 +146,7 @@ class MatchResult:
     match_class: MatchClass
     score: float
     reasons: Mapping[str, Any] | None = None
+    selected: bool = False
 
 
 @dataclass(frozen=True, slots=True)

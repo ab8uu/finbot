@@ -293,11 +293,16 @@ def upgrade() -> None:
         ),
         sa.Column("score", sa.Float(), nullable=False),
         sa.Column("reasons", postgresql.JSONB(astext_type=sa.Text()), nullable=True),
+        sa.Column("is_selected", sa.Boolean(), nullable=False),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
             server_default=sa.text("now()"),
             nullable=False,
+        ),
+        sa.CheckConstraint(
+            "NOT is_selected OR match_class <> 'UNMATCHED'",
+            name=op.f("ck_match_results_selected_is_matched"),
         ),
         sa.CheckConstraint("score BETWEEN 0 AND 1", name=op.f("ck_match_results_score_in_range")),
         sa.ForeignKeyConstraint(

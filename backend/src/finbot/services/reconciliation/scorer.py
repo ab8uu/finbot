@@ -86,10 +86,16 @@ def assign(
 def match_results(
     run_id: UUID,
     scores: Sequence[MethodScore],
+    assignments: Sequence[Assignment],
     thresholds: Thresholds,
     new_id: Callable[[], UUID] = uuid4,
 ) -> tuple[MatchResult, ...]:
-    """UC-08 post-condition 1: every compared pair, by every method, with its class."""
+    """UC-08 post-condition 1: every compared pair, by every method, with its class.
+
+    The score that won each assignment is marked selected, so the report can
+    say which record paid which month and by which method.
+    """
+    winners = {(a.best.pair_key, a.best.method) for a in assignments}
     return tuple(
         MatchResult(
             match_id=new_id(),
@@ -100,6 +106,7 @@ def match_results(
             match_class=thresholds.classify(score.score),
             score=score.score,
             reasons=score.reasons,
+            selected=(score.pair_key, score.method) in winners,
         )
         for score in scores
     )

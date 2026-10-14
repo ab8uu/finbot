@@ -115,6 +115,7 @@ def _match(run_id: UUID, method: MatchMethod) -> MatchResult:
         match_class=MatchClass.MATCHED,
         score=0.97,
         reasons={"name_similarity": 0.93, "amount_difference": "0.00"},
+        selected=method is MatchMethod.FUZZY,
     )
 
 
