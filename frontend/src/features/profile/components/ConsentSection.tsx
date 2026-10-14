@@ -20,10 +20,13 @@ export const WITHDRAWAL_IMPACT_QUERY_KEY = ['profile', 'withdrawal-impact'] as c
 const CONSEQUENCE_TEXT: Record<WithdrawalConsequence, string> = {
   new_uploads_and_imports_blocked:
     'You will not be able to upload documents or import statements until you consent again.',
-  queued_jobs_cancelled: 'Document processing that is queued or running will be cancelled.',
+  queued_jobs_cancelled:
+    'Document processing, imports and reconciliation runs that are queued or running will be cancelled.',
   documents_discarded: 'The documents you uploaded will be discarded.',
-  transaction_records_deleted: 'The transactions extracted from your documents will be deleted.',
-  finding_text_cleared: 'The text of your reconciliation findings will be cleared.',
+  transaction_records_deleted:
+    'The transaction records you imported will be deleted; each import keeps only its file name and row counts.',
+  finding_text_cleared:
+    'Your reconciliation runs are kept, but every finding loses its explanation, evidence and your notes.',
   tax_question_text_cleared: 'The text of the tax questions you asked will be cleared.',
   audit_log_unchanged: 'The audit log of actions on your account is kept unchanged.',
   regrant_does_not_restore:

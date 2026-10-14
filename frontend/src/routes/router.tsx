@@ -8,6 +8,11 @@ import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { DocumentReviewPage } from '../features/documents/pages/DocumentReviewPage';
 import { DocumentsPage } from '../features/documents/pages/DocumentsPage';
 import { ProfilePage } from '../features/profile/pages/ProfilePage';
+import { FindingPage } from '../features/reconciliation/pages/FindingPage';
+import { ImportPage } from '../features/reconciliation/pages/ImportPage';
+import { ImportsPage } from '../features/reconciliation/pages/ImportsPage';
+import { ReconciliationPage } from '../features/reconciliation/pages/ReconciliationPage';
+import { RunReportPage } from '../features/reconciliation/pages/RunReportPage';
 import { AppLayout } from './AppLayout';
 import { HomeRoute } from './HomeRoute';
 import { RequireSession } from './RequireSession';
@@ -29,6 +34,11 @@ export const routes: RouteObject[] = [
           { path: '/profile', element: <ProfilePage /> },
           { path: '/documents', element: <DocumentsPage /> },
           { path: '/documents/:documentId', element: <DocumentReviewPage /> },
+          { path: '/transactions', element: <ImportsPage /> },
+          { path: '/transactions/:importId', element: <ImportPage /> },
+          { path: '/reconciliation', element: <ReconciliationPage /> },
+          { path: '/reconciliation/:runId', element: <RunReportPage /> },
+          { path: '/findings/:findingId', element: <FindingPage /> },
         ],
       },
     ],
