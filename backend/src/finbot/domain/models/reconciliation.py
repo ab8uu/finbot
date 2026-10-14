@@ -214,6 +214,7 @@ class DiscrepancyFinding:
             description=recheck.description,
             comparison=recheck.comparison,
             record_ids=recheck.record_ids,
+            explained=recheck.explained,
         )
 
     def content_cleared(self) -> DiscrepancyFinding:
