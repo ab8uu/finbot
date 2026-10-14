@@ -182,3 +182,23 @@ def test_the_texts_to_mask_describe_the_month_and_the_record() -> None:
         "ZARNAB SALARY",
         "ATM",
     )
+
+
+async def test_pairs_whose_amount_is_outside_the_tolerance_are_not_embedded() -> None:
+    embeddings = FakeEmbeddings()
+    far_off = pair(right=record(amount=NET * 2))
+    masked = {far_off.entry.ref: "salary", str(far_off.record.record_id): "zarnab"}
+
+    scores = await SemanticMatcher(embeddings).scores([far_off], masked, TOLERANCE)
+
+    assert (scores, embeddings.calls) == ((), [])
+
+
+async def test_a_month_without_a_certified_amount_is_still_embedded() -> None:
+    embeddings = FakeEmbeddings()
+    unknown = pair(left=entry(expected=None))
+    masked = {unknown.entry.ref: "salary", str(unknown.record.record_id): "zarnab"}
+
+    scores = await SemanticMatcher(embeddings).scores([unknown], masked, TOLERANCE)
+
+    assert len(scores) == 1

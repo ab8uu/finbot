@@ -1,4 +1,7 @@
-"""Fetch the local OCR and PII model weights: ``python -m finbot.jobs.prepare_models``.
+"""Fetch the local model weights: ``python -m finbot.jobs.prepare_models``.
+
+OCR (PaddleOCR) and PII masking (GLiNER) serve document ingestion; BGE-M3
+serves semantic matching in reconciliation.
 
 At run time the worker loads models from the local cache only - the PII
 masker refuses to download - precisely so that masking can never reach the
@@ -12,6 +15,7 @@ from __future__ import annotations
 import time
 
 from finbot.config import Environment, ModelSettings
+from finbot.infrastructure.embedding.local_embedding_service import BGE_M3, LocalEmbeddingService
 from finbot.infrastructure.logging import configure_logging, get_logger
 from finbot.services.document_intelligence.ocr_engine import PaddleOcrEngine
 from finbot.services.document_intelligence.pii_masker import GlinerPiiMasker
@@ -30,7 +34,11 @@ def main() -> None:
     GlinerPiiMasker(settings.gliner_model, allow_download=True).warm_up()
     _logger.info("pii_model_ready", model=settings.gliner_model)
     PaddleOcrEngine().warm_up()
-    _logger.info("ocr_models_ready", seconds=round(time.perf_counter() - started, 1))
+    _logger.info("ocr_models_ready")
+    LocalEmbeddingService(allow_download=True).warm_up()
+    _logger.info(
+        "embedding_model_ready", model=BGE_M3, seconds=round(time.perf_counter() - started, 1)
+    )
 
 
 if __name__ == "__main__":

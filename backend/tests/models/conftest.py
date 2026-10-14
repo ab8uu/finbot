@@ -1,9 +1,10 @@
 """The real local models, loaded once per test session.
 
 These tests prove the things fakes cannot: that PaddleOCR reads our
-certificates and that GLiNER plus the patterns mask every identifier in all
-three languages. Model weights come from the local cache (in CI, a cached
-download), never from a network call made by the code under test.
+certificates, that GLiNER plus the patterns mask every identifier in all
+three languages, and that BGE-M3 recognises a payer across scripts. Model
+weights come from the local cache (in CI, a cached download), never from a
+network call made by the code under test.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from typing import Any
 
 import pytest
 
+from finbot.infrastructure.embedding.local_embedding_service import LocalEmbeddingService
 from finbot.interfaces.ocr_engine import OcrResult
 from finbot.services.document_intelligence.ocr_engine import PaddleOcrEngine
 from finbot.services.document_intelligence.page_renderer import detect_mime_type
@@ -56,6 +58,11 @@ def ocr_engine() -> PaddleOcrEngine:
 @pytest.fixture(scope="session")
 def masker() -> GlinerPiiMasker:
     return GlinerPiiMasker()
+
+
+@pytest.fixture(scope="session")
+def embeddings() -> LocalEmbeddingService:
+    return LocalEmbeddingService()
 
 
 @pytest.fixture(scope="session")
