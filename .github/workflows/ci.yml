@@ -146,7 +146,7 @@ jobs:
       - name: fetch model weights (no-op when the cache is warm)
         run: uv run python -m finbot.jobs.prepare_models
         working-directory: backend
-      - name: start the worker (email to MailHog, document ingestion)
+      - name: start the worker (email to MailHog, ingestion, imports, reconciliation)
         run: nohup uv run python -m finbot.jobs.worker > worker.log 2>&1 &
         working-directory: backend
       - uses: pnpm/action-setup@v4
