@@ -15,7 +15,9 @@ from finbot.interfaces.repositories.audit_repository import IAuditRepository
 from finbot.interfaces.repositories.document_repository import IDocumentRepository
 from finbot.interfaces.repositories.email_token_repository import IEmailTokenRepository
 from finbot.interfaces.repositories.job_repository import IJobRepository
+from finbot.interfaces.repositories.reconciliation_repository import IReconciliationRepository
 from finbot.interfaces.repositories.session_repository import ISessionRepository
+from finbot.interfaces.repositories.transaction_repository import ITransactionRepository
 from finbot.interfaces.repositories.user_repository import IUserRepository
 
 
@@ -50,6 +52,16 @@ class IUnitOfWork(Protocol):
     @property
     def jobs(self) -> IJobRepository:
         """Background job records."""
+        ...
+
+    @property
+    def transactions(self) -> ITransactionRepository:
+        """Transaction imports and their records."""
+        ...
+
+    @property
+    def reconciliation(self) -> IReconciliationRepository:
+        """Reconciliation runs, matches and findings."""
         ...
 
     async def commit(self) -> None:

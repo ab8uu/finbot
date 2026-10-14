@@ -10,6 +10,8 @@ _TABLE_MODULES = (
     "finbot.infrastructure.database.tables.audit_log_entry",
     "finbot.infrastructure.database.tables.document",
     "finbot.infrastructure.database.tables.job",
+    "finbot.infrastructure.database.tables.transaction",
+    "finbot.infrastructure.database.tables.reconciliation",
 )
 
 
