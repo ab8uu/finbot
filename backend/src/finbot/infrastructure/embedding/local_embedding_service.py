@@ -20,7 +20,8 @@ from typing import Any
 from finbot.interfaces.embedding_service import EmbeddingUnavailableError, Vector
 
 BGE_M3 = "BAAI/bge-m3"
-BGE_M3_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"
+# A Hugging Face commit id, not a credential.
+BGE_M3_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"  # pragma: allowlist secret
 MODEL_FILES = (
     "config.json",
     "config_sentence_transformers.json",
