@@ -98,6 +98,10 @@ class Harness:
             upload_limit=upload_limit,
         )
 
+    def unit_of_work(self) -> InMemoryUnitOfWork:
+        """A unit of work over this harness's store, as the services use."""
+        return InMemoryUnitOfWork(self.store)
+
     def user_by_email(self, email: str) -> User:
         return next(u for u in self.store.state.users.values() if u.email == email)
 

@@ -13,8 +13,10 @@ from uuid import UUID
 
 from finbot.domain.enums import JobStatus, JobType
 
+# Every background job is tried three times before it is given up.
+MAX_JOB_ATTEMPTS = 3
 # UC-04 E3.4: OCR (and masking, UC-05 E1.2) is tried three times before rejection.
-MAX_INGESTION_ATTEMPTS = 3
+MAX_INGESTION_ATTEMPTS = MAX_JOB_ATTEMPTS
 CANCELLED_BY_CONSENT_WITHDRAWAL = "cancelled: consent withdrawn"
 
 

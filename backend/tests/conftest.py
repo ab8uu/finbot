@@ -17,6 +17,7 @@ from finbot.config import Environment, Settings
 from finbot.interfaces.health_probe import ProbeResult, ProbeStatus
 from finbot.main import create_app
 from tests.fakes.harness import Harness, build_harness
+from tests.fakes.reconciliation import ReconciliationHarness
 
 TEST_DATABASE_URL = "postgresql+asyncpg://finbot:test-only@localhost:5432/finbot_test"
 TEST_NEO4J_PASSWORD = "test-only-neo4j"
@@ -74,6 +75,12 @@ def healthy_probes() -> list[FakeProbe]:
 def harness() -> Harness:
     """Real application services over in-memory stores, starting empty."""
     return build_harness()
+
+
+@pytest.fixture
+def m3(harness: Harness) -> ReconciliationHarness:
+    """The M3 services, runners and graph over the same in-memory stores."""
+    return ReconciliationHarness(harness)
 
 
 @pytest.fixture

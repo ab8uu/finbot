@@ -17,6 +17,8 @@ from redis.exceptions import RedisError
 from finbot.domain.exceptions import ServiceUnavailableError
 
 DOCUMENT_INGESTION_TASK = "run_document_ingestion"
+TRANSACTION_IMPORT_TASK = "run_transaction_import"
+RECONCILIATION_TASK = "run_reconciliation"
 
 
 class _Queue(Protocol):
@@ -35,10 +37,21 @@ class ArqJobQueue:
 
     async def enqueue_document_ingestion(self, job_id: UUID) -> None:
         """Schedule ingestion; a duplicate of an already-queued job is ignored by ARQ."""
+        await self._enqueue(DOCUMENT_INGESTION_TASK, job_id)
+
+    async def enqueue_transaction_import(self, job_id: UUID) -> None:
+        """Schedule storing an import's rows."""
+        await self._enqueue(TRANSACTION_IMPORT_TASK, job_id)
+
+    async def enqueue_reconciliation(self, job_id: UUID) -> None:
+        """Schedule a reconciliation run."""
+        await self._enqueue(RECONCILIATION_TASK, job_id)
+
+    async def _enqueue(self, task: str, job_id: UUID) -> None:
         try:
             if self._queue is None:
                 self._queue = await create_pool(self._redis_settings)
-            await self._queue.enqueue_job(DOCUMENT_INGESTION_TASK, str(job_id), _job_id=str(job_id))
+            await self._queue.enqueue_job(task, str(job_id), _job_id=str(job_id))
         except (RedisError, OSError) as error:
             raise ServiceUnavailableError("job queue unavailable") from error
 
