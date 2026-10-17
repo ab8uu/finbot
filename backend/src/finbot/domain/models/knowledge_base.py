@@ -145,3 +145,31 @@ class RetrievedEvidence:
     def effective_date(self) -> date:
         """The date this version of the provision took effect."""
         return self.provision.effective_from
+
+    def as_record(self) -> EvidenceRecord:
+        """What is stored for later audit: the citation and the text it held."""
+        provision = self.provision
+        return EvidenceRecord(
+            evidence_id=self.evidence_id,
+            knowledge_base_version_id=self.knowledge_base_version_id,
+            provision_version_id=provision.version_id,
+            source_title=provision.source_title,
+            section_ref=provision.section_ref,
+            effective_date=provision.effective_from,
+            source_url=provision.source_url,
+            snippet=provision.text,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceRecord:
+    """A ``retrieved_evidence`` row (brief section 7): enough to cite and to re-read."""
+
+    evidence_id: UUID
+    knowledge_base_version_id: UUID
+    provision_version_id: str
+    source_title: str
+    section_ref: str
+    effective_date: date
+    source_url: str
+    snippet: str
