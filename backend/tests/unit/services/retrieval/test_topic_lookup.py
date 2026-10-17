@@ -48,3 +48,10 @@ def test_the_embedded_text_leads_with_what_the_provision_is() -> None:
         "Salary (deduction of tax at source). Income Tax Ordinance, 2001, Section 149(1).\n149."
     )
     assert topic_text(CORPUS.topics[0]).startswith("Salary income. What counts as salary")
+
+
+def test_two_aliases_matching_one_word_count_once() -> None:
+    # "tankhwa" and "tankhwah" both match "tankhwah"; "employer" and "kaat" are two words.
+    found = detect_topics("Kya employer tankhwah se tax kaat'ta hai?", CORPUS.topics)
+
+    assert found == ["salary_withholding", "salary_income"]

@@ -20,11 +20,13 @@ def detect_topics(question: str, topics: Sequence[Topic]) -> list[str]:
     text = question.casefold()
     hits: list[tuple[int, int, str]] = []
     for order, topic in enumerate(topics):
-        matched = sum(1 for alias in topic.aliases if _mentions(text, alias.casefold()))
-        if matched:
-            hits.append((-matched, order, topic.topic_id))
+        # Count places in the question, not aliases: "tankhwa" and "tankhwah" both
+        # match one word once.
+        places = {start for alias in topic.aliases for start in _matches(text, alias.casefold())}
+        if places:
+            hits.append((-len(places), order, topic.topic_id))
     return [topic_id for _, _, topic_id in sorted(hits)]
 
 
-def _mentions(text: str, alias: str) -> bool:
-    return re.search(rf"(?<!\w){re.escape(alias)}", text) is not None
+def _matches(text: str, alias: str) -> list[int]:
+    return [m.start() for m in re.finditer(rf"(?<!\w){re.escape(alias)}", text)]
