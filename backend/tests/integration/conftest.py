@@ -23,7 +23,7 @@ from testcontainers.redis import RedisContainer
 
 POSTGRES_IMAGE = "postgres:16.4-alpine"
 REDIS_IMAGE = "redis:7.4-alpine"
-QDRANT_IMAGE = "qdrant/qdrant:v1.11.0"
+QDRANT_IMAGE = "qdrant/qdrant:v1.19.1"
 NEO4J_IMAGE = "neo4j:5.23-community"
 MAILHOG_IMAGE = "mailhog/mailhog:v1.0.1"
 MAILHOG_SMTP_PORT = 1025

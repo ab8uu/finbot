@@ -39,6 +39,8 @@ dependencies = [
     "rapidfuzz>=3.9",
     # Runs BGE-M3 locally for semantic matching; masked text only (brief section 8).
     "sentence-transformers>=3.2",
+    # M4 retrieval (UC-12): the vector index's client; the server is pinned in compose.
+    "qdrant-client>=1.19",
 ]
 
 [dependency-groups]
