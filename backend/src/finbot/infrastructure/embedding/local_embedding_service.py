@@ -68,6 +68,11 @@ class LocalEmbeddingService:
         self._max_sequence_tokens = max_sequence_tokens
         self._shared = _SharedModel()
 
+    @property
+    def model_id(self) -> str:
+        """The model and the revision it is pinned to, as recorded with an index built by it."""
+        return f"{self._model_name}@{self._revision}"
+
     def with_max_sequence_tokens(self, tokens: int) -> LocalEmbeddingService:
         """The same loaded model, truncating texts at a different length.
 

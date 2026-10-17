@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from hypothesis import given
@@ -11,6 +11,7 @@ from finbot.domain.tax_year import (
     FIRST_TAX_YEAR,
     EffectiveDate,
     InvalidTaxYearError,
+    pakistan_date,
     resolve_effective_date,
     tax_year_end,
     tax_year_of,
@@ -114,3 +115,8 @@ def test_the_rule_that_resolves_is_the_first_with_a_value(
     assert resolved.source is expected_source
     if expected_source is not EffectiveDateSource.TRANSACTION_DATE:
         assert (resolved.value.month, resolved.value.day) == (6, 30)
+
+
+def test_the_tax_year_turns_over_at_midnight_in_pakistan() -> None:
+    assert pakistan_date(datetime(2026, 6, 30, 18, 59, tzinfo=UTC)) == date(2026, 6, 30)
+    assert pakistan_date(datetime(2026, 6, 30, 19, 0, tzinfo=UTC)) == date(2026, 7, 1)

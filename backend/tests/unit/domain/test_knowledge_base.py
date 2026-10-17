@@ -68,6 +68,7 @@ def test_a_knowledge_base_version_covers_only_its_dates() -> None:
         coverage_start=date(2025, 7, 1),
         coverage_end=date(2027, 6, 30),
         corpus_digest="0" * 64,
+        embedding_model="BAAI/bge-m3@5617a9f",
         provision_count=21,
         created_at=now,
     )

@@ -20,11 +20,14 @@ requires both to be shown with the answer and stored.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 from finbot.domain.enums import EffectiveDateSource
 
 TAX_YEAR_START_MONTH = 7
+# Pakistan Standard Time, UTC+5 all year (no daylight saving since 2009). A tax year
+# turns over at midnight in Pakistan, not at midnight UTC.
+PAKISTAN_TIME = timezone(timedelta(hours=5), "PKT")
 # The Income Tax Ordinance 2001 took effect for tax year 2003; no earlier year is valid.
 FIRST_TAX_YEAR = 2003
 LAST_TAX_YEAR = 9998
@@ -32,6 +35,11 @@ LAST_TAX_YEAR = 9998
 
 class InvalidTaxYearError(ValueError):
     """A tax year outside the Ordinance's range was asked for."""
+
+
+def pakistan_date(instant: datetime) -> date:
+    """The calendar date in Pakistan at a timezone-aware instant."""
+    return instant.astimezone(PAKISTAN_TIME).date()
 
 
 def tax_year_of(day: date) -> int:

@@ -20,6 +20,7 @@ from datetime import date, datetime
 from uuid import UUID, uuid5
 
 from finbot.domain.enums import EvidenceRoute, KnowledgeBaseStatus
+from finbot.domain.tax_year import pakistan_date
 
 # Fixed namespace: the same knowledge-base version and provision version always
 # give the same evidence id, so citations to one provision are one row.
@@ -107,7 +108,9 @@ class KnowledgeBaseVersion:
 
     ``effective_date`` is the day this snapshot became the one retrieval reads.
     ``coverage_start`` and ``coverage_end`` bound the dates its law is complete
-    for. ``corpus_digest`` identifies the exact corpus file it was built from.
+    for. ``corpus_digest`` identifies the exact corpus file it was built from,
+    and ``embedding_model`` the model (and revision) its index was embedded
+    with: a question embedded by any other model cannot be compared with it.
     """
 
     version_id: UUID
@@ -116,6 +119,7 @@ class KnowledgeBaseVersion:
     coverage_start: date
     coverage_end: date
     corpus_digest: str
+    embedding_model: str
     provision_count: int
     created_at: datetime
     effective_date: date | None = None
@@ -126,9 +130,12 @@ class KnowledgeBaseVersion:
         return self.coverage_start <= day <= self.coverage_end
 
     def activated(self, now: datetime) -> KnowledgeBaseVersion:
-        """Becomes the version retrieval reads, from today."""
+        """Becomes the version retrieval reads, from today (in Pakistan)."""
         return replace(
-            self, status=KnowledgeBaseStatus.ACTIVE, effective_date=now.date(), published_at=now
+            self,
+            status=KnowledgeBaseStatus.ACTIVE,
+            effective_date=pakistan_date(now),
+            published_at=now,
         )
 
     def retired(self) -> KnowledgeBaseVersion:

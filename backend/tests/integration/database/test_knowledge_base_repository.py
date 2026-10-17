@@ -33,6 +33,7 @@ def _draft(digest: str | None = None) -> KnowledgeBaseVersion:
         coverage_start=date(2025, 7, 1),
         coverage_end=date(2027, 6, 30),
         corpus_digest=digest or uuid4().hex * 2,
+        embedding_model="BAAI/bge-m3@test",
         provision_count=19,
         created_at=NOW,
     )
@@ -114,12 +115,14 @@ async def test_the_latest_version_with_a_digest_is_found(session_factory: Sessio
         await unit.commit()
 
     async with SqlAlchemyUnitOfWork(session_factory) as unit:
-        found = await unit.knowledge_base.latest_with_digest(digest)
-        missing = await unit.knowledge_base.latest_with_digest("f" * 64)
+        found = await unit.knowledge_base.latest_built_from(digest, "BAAI/bge-m3@test")
+        missing = await unit.knowledge_base.latest_built_from("f" * 64, "BAAI/bge-m3@test")
+        other_model = await unit.knowledge_base.latest_built_from(digest, "another/model@1")
 
     assert found is not None
     assert found.version_id == newer.version_id
     assert missing is None
+    assert other_model is None
 
 
 async def test_evidence_is_stored_once_and_read_back_in_order(

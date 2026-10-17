@@ -36,6 +36,7 @@ def upgrade() -> None:
         sa.Column("coverage_start", sa.Date(), nullable=False),
         sa.Column("coverage_end", sa.Date(), nullable=False),
         sa.Column("corpus_digest", sa.String(length=64), nullable=False),
+        sa.Column("embedding_model", sa.String(length=200), nullable=False),
         sa.Column("provision_count", sa.Integer(), nullable=False),
         sa.Column("effective_date", sa.Date(), nullable=True),
         sa.Column("published_at", sa.DateTime(timezone=True), nullable=True),

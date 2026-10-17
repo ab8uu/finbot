@@ -28,8 +28,10 @@ class IKnowledgeBaseRepository(Protocol):
         """The version retrieval reads, if one has been published."""
         ...
 
-    async def latest_with_digest(self, corpus_digest: str) -> KnowledgeBaseVersion | None:
-        """The most recently created version built from exactly this corpus file."""
+    async def latest_built_from(
+        self, corpus_digest: str, embedding_model: str
+    ) -> KnowledgeBaseVersion | None:
+        """The most recently created version built from this corpus file with this model."""
         ...
 
     async def record_evidence(self, records: Sequence[EvidenceRecord]) -> None:

@@ -35,6 +35,7 @@ from finbot.infrastructure.database.base import Base, CreatedAtMixin, Timestamps
 
 LABEL_MAX_LENGTH = 200
 DIGEST_LENGTH = 64
+EMBEDDING_MODEL_MAX_LENGTH = 200
 VERSION_ID_MAX_LENGTH = 100
 SOURCE_TITLE_MAX_LENGTH = 200
 SECTION_REF_MAX_LENGTH = 300
@@ -73,6 +74,7 @@ class KnowledgeBaseVersion(TimestampsMixin, Base):
     coverage_start: Mapped[date] = mapped_column(Date, nullable=False)
     coverage_end: Mapped[date] = mapped_column(Date, nullable=False)
     corpus_digest: Mapped[str] = mapped_column(String(DIGEST_LENGTH), nullable=False)
+    embedding_model: Mapped[str] = mapped_column(String(EMBEDDING_MODEL_MAX_LENGTH), nullable=False)
     provision_count: Mapped[int] = mapped_column(Integer, nullable=False)
     effective_date: Mapped[date | None] = mapped_column(Date)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

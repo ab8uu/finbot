@@ -42,8 +42,14 @@ class InMemoryKnowledgeBaseRepository:
             None,
         )
 
-    async def latest_with_digest(self, corpus_digest: str) -> KnowledgeBaseVersion | None:
-        matching = [v for v in self._state.versions.values() if v.corpus_digest == corpus_digest]
+    async def latest_built_from(
+        self, corpus_digest: str, embedding_model: str
+    ) -> KnowledgeBaseVersion | None:
+        matching = [
+            v
+            for v in self._state.versions.values()
+            if (v.corpus_digest, v.embedding_model) == (corpus_digest, embedding_model)
+        ]
         return max(matching, key=lambda v: v.created_at, default=None)
 
     async def record_evidence(self, records: Sequence[EvidenceRecord]) -> None:

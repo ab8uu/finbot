@@ -49,11 +49,16 @@ class SqlKnowledgeBaseRepository:
         row = (await self._session.execute(statement)).scalar_one_or_none()
         return _to_version(row) if row is not None else None
 
-    async def latest_with_digest(self, corpus_digest: str) -> KnowledgeBaseVersion | None:
-        """Newest version built from this corpus file."""
+    async def latest_built_from(
+        self, corpus_digest: str, embedding_model: str
+    ) -> KnowledgeBaseVersion | None:
+        """Newest version built from this corpus file with this embedding model."""
         statement = (
             select(tables.KnowledgeBaseVersion)
-            .where(tables.KnowledgeBaseVersion.corpus_digest == corpus_digest)
+            .where(
+                tables.KnowledgeBaseVersion.corpus_digest == corpus_digest,
+                tables.KnowledgeBaseVersion.embedding_model == embedding_model,
+            )
             .order_by(tables.KnowledgeBaseVersion.created_at.desc())
             .limit(1)
         )
@@ -102,6 +107,7 @@ def _copy(version: KnowledgeBaseVersion, row: tables.KnowledgeBaseVersion) -> No
     row.coverage_start = version.coverage_start
     row.coverage_end = version.coverage_end
     row.corpus_digest = version.corpus_digest
+    row.embedding_model = version.embedding_model
     row.provision_count = version.provision_count
     row.effective_date = version.effective_date
     row.published_at = version.published_at
@@ -116,6 +122,7 @@ def _to_version(row: tables.KnowledgeBaseVersion) -> KnowledgeBaseVersion:
         coverage_start=row.coverage_start,
         coverage_end=row.coverage_end,
         corpus_digest=row.corpus_digest,
+        embedding_model=row.embedding_model,
         provision_count=row.provision_count,
         created_at=row.created_at,
         effective_date=row.effective_date,
