@@ -39,7 +39,7 @@ Each entry records a choice the brief or the SRS did not fix, or a place where t
   - The check compares lower-case letters and digits only, so the spacing, quotes and brackets that PDF extraction mangles do not matter.
   - Every run of source text skipped inside a provision is listed in the report, and each was reviewed. All are footnotes, older tables quoted in footnotes, or page headers.
 - **Topic aliases** in English, Urdu and Roman Urdu were written with the corpus, before the evaluation questions, and were not tuned to them.
-- **Section 60D was left out on purpose.** It gives a deductible allowance for tuition fees. The demo's "unsupported" question asks about deducting school fees, so FinBot escalates it because its knowledge base does not hold that law, not because the Ordinance says nothing. See Known limits.
+- **The demo's unsupported question was replaced.** It asked whether school fees can be deducted from salary income, but section 60D of the Ordinance does give a deductible allowance for tuition fees, so FinBot would have escalated a question the law answers. The new question asks whether an employer may cut a salary without notice. That is employment law, which the Income Tax Ordinance does not address, so escalation is the correct outcome and not a gap in the corpus.
 
 ### How retrieval decides
 
@@ -79,10 +79,10 @@ The evaluation set has 19 questions, each asked in English, Urdu and Roman Urdu 
 | Topic lookup (E2.3 fallback) | 0.842 | 0.895 | 0.947 | 1.000 | 1.00 |
 
 - **Version-awareness is what plain RAG lacks.** One returned provision in eight is a version not in force on the date, such as the tax year 2026 table for a tax year 2027 question. It also returns five provisions for every question, including the out-of-scope ones.
-- **The graph and the aliases carry Roman Urdu.** Similarity alone finds what 37% of Roman Urdu questions need; topics lift that to 68%, and the aliases to 95%.
+- **The graph and the aliases carry Roman Urdu.** Similarity alone, which admits a provision only at 0.5 or more, finds what 37% of Roman Urdu questions need; topics lift that to 68%, and the aliases to 95%. Ranked by similarity with no cut-off at all (plain RAG), 84% are found, so the model orders Roman Urdu reasonably well but scores it low.
 - **The one miss** is a Roman Urdu question about credit for tax already deducted (section 168).
 - **The demo question finds sections 12 and 149(1) and the tax year 2026 table in all three languages.** The integration suite asserts this with the real model and stores.
-- **The demo's unsupported question** (school fees) returns salary provisions only, none about tuition. That is what M5 needs in order to escalate it.
+- **The demo's unsupported question** (a pay cut without notice) returns salary provisions, none of which says anything about when pay may be reduced. That is the evidence M5 needs to show with its escalation.
 - **Speed:** about 0.5 s per question on a laptop CPU, mostly embedding the question.
 
 ### Defects the M4 tests caught (and fixes)
@@ -95,10 +95,9 @@ The evaluation set has 19 questions, each asked in English, Urdu and Roman Urdu 
 
 ### Known limits at the end of M4
 
-- **BGE-M3 is weak on Roman Urdu.** Similarity alone finds 37% of what Roman Urdu questions need, against 100% in English and Urdu. The hand-written aliases close most of the gap (95%), but a Roman Urdu question that uses none of them falls back to that weak similarity. Fine-tuning BGE-M3 on question–provision pairs (SRS 3.5) is the fix the measurements point to.
+- **BGE-M3 is weak on Roman Urdu.** Similarity alone finds 37% of what Roman Urdu questions need, against 100% in English and Urdu, and even with no cut-off the model puts the right provision in its top five for only 84% of them. The hand-written aliases close most of the gap (95%), but a Roman Urdu question that uses none of them falls back to that weak similarity. Fine-tuning BGE-M3 on question–provision pairs (SRS 3.5) is the fix the measurements point to.
 - **The three languages do not return identical sets.** The expected provisions are found in all three languages for 18 of 19 questions, but the extra provisions filling the five places differ. The demo's equivalence (same cited provisions, same verdict) must therefore be enforced where M5 chooses what to cite.
 - **Precision is about 0.27.** Most questions need one provision, and up to five are returned when that many qualify. M5's verification checks every claim against the evidence, so extra provisions cost reading time, not correctness.
-- **The school-fee demo question has an answer in the Ordinance (section 60D).** Before M5, the team should decide whether to keep it (escalation worded as "outside FinBot's knowledge base") or replace it with a question the Ordinance does not address.
 - **The corpus is small and hand-curated.** Adding a provision means adding it to the JSON, running `verify_corpus.py` and republishing. UC-15's law-change update is outside the 40% scope.
 
 ## GLiNER fine-tuning (SRS 3.5, Model adaptation) — 2026-10-17

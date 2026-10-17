@@ -101,7 +101,13 @@ async def test_a_published_corpus_is_retrieved_version_correct_and_recorded(
     knowledge_base = published.version.version_id
     question = "how is my salary taxed and who deducts it"
     embeddings.vectors[question] = query(
-        {S149: 0.6, "salary_withholding": 0.5, S12: 0.45, "salary_income": 0.4}
+        {
+            S149: 0.6,
+            "salary_withholding": 0.5,
+            S12: 0.45,
+            "salary_income": 0.3,
+            "ITO2001-SCH1-P1-DIV1-CL2-TY2027": 0.3,
+        }
     )
     user_id = await _user(session_factory)
     retrieval = EvidenceRetrieval(
@@ -112,7 +118,10 @@ async def test_a_published_corpus_is_retrieved_version_correct_and_recorded(
     )
 
     outcome = await retrieval.retrieve(
-        RetrievalRequest(user_id, question, RetrievalPurpose.QUESTION, selected_tax_year=2027)
+        # Every admitted provision, so the cited table is there however ties fall.
+        RetrievalRequest(
+            user_id, question, RetrievalPurpose.QUESTION, selected_tax_year=2027, top_k=10
+        )
     )
 
     assert outcome.knowledge_base.version_id == knowledge_base
