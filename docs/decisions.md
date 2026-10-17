@@ -2,6 +2,105 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## M4 — Knowledge base and retrieval: UC-12 (2026-10-17)
+
+### Choices approved before building
+
+| Choice | Reason |
+|---|---|
+| **LightRAG-style two-level retrieval on FinBot's own dated provision graph**, not the `lightrag-hku` library | The library builds its graph with a language model, which arrives only in M5, and its graph changes from run to run and has no effective dates, so it could not promise UC-12's "version-correct for the effective date". The two levels LightRAG describes are kept: specific provisions by similarity, and themes (topics) whose provisions the graph supplies. |
+| **A curated, verified corpus** of the provisions the 40% demo needs, rather than the whole Ordinance | The Ordinance runs to about 800 pages per edition, and PDF extraction splits words, digits and tables. Every curated version is checked against the official PDFs. |
+| **A `knowledge_base_versions` table in PostgreSQL** | UC-12 needs an active version (pre-condition 1) and a reason to decline when none covers the date (E4.1). The SRS class diagram has KnowledgeBaseVersion; the ER diagram has no table for it. |
+| **BGE-M3 is fine-tuned only if retrieval shows a gap in Urdu or Roman Urdu** | The same rule as GLiNER: measure the pretrained model first. The measurement below shows a Roman Urdu gap in similarity alone; see Known limits. |
+
+### Departures from the brief, recorded here
+
+- **`knowledge_base_versions`** (see above). Each row also records the dates its corpus covers and the embedding model its index was built with. Vectors from two models cannot be compared, so a question embedded by a different model than the index's is treated as if the index were down.
+- **`retrieved_evidence` gains two columns:** the knowledge-base version and the provision version a row came from. `snippet` holds the whole excerpt that was returned, so an audit can re-read exactly what an answer was grounded in after the knowledge base changes. A row cannot outlive its knowledge-base version.
+- **A retrieval is recorded as an audit entry** (`evidence.retrieved`), not in a table of its own. The entry holds the date, the A1.1 rule that chose it, the mode, the knowledge-base version and the evidence ids (post-condition 3, FR-VER-04), never the question. M5's `tax_queries` row will carry the same fields.
+- **The store interfaces are wider than the brief's sketch.** Every call names the knowledge-base version. `IVectorQuery` adds topic search and similarity for named versions. `IGraphQuery` adds versions in force by provision, citations in force, and topics. Each has a writer protocol, used only when publishing.
+- **Retrieval is a service with one orchestration entry point, not a LangGraph graph.** It neither fans out across services nor needs human-review branches. M5's ask and calculate graphs will call it as a node.
+- **Qdrant moves from v1.11.0 to v1.19.1** in compose, CI and the integration fixtures, to match `qdrant-client` 1.19.
+
+### The corpus (`backend/corpus/income_tax_ordinance_2001.json`)
+
+- **19 provisions, 21 dated versions, 13 topics**, from the FBR consolidated editions of 31.07.2025 and 30.06.2026. Both editions are pinned by SHA-256.
+- **What it covers:**
+  - the salary provisions the demo cites (sections 12 and 149(1), and the salaried table);
+  - what they cite (sections 4AB, 11, 61 and 63);
+  - the general rules around them (sections 4, 9, 10, 13, 74, 114, 118, 164 and 168, and the non-salaried table);
+  - two unrelated withholding provisions (dividends and prizes) that retrieval must not confuse with salary.
+- **Coverage is tax years 2026 and 2027** (1 July 2025 to 30 June 2027). A question about any other year is declined (E4.1).
+- **Two provisions change between the years, both through the Finance Act, 2026:**
+  - the salaried individuals' table;
+  - the surcharge proviso for salaried individuals: 9% above Rs 10 million in tax year 2026, none in tax year 2027.
+- **Dates for unchanged text.** A provision identical in both editions has one version running from the start of the coverage period. The corpus vouches only for the dates it covers, not for when the text was first enacted.
+- **Verification** (`scripts/verify_corpus.py`, `docs/evaluation/corpus-verification.json`): all 38 checks pass (each version against every edition it cites).
+  - The check compares lower-case letters and digits only, so the spacing, quotes and brackets that PDF extraction mangles do not matter.
+  - Every run of source text skipped inside a provision is listed in the report, and each was reviewed. All are footnotes, older tables quoted in footnotes, or page headers.
+- **Topic aliases** in English, Urdu and Roman Urdu were written with the corpus, before the evaluation questions, and were not tuned to them.
+- **Section 60D was left out on purpose.** It gives a deductible allowance for tuition fees. The demo's "unsupported" question asks about deducting school fees, so FinBot escalates it because its knowledge base does not hold that law, not because the Ordinance says nothing. See Known limits.
+
+### How retrieval decides
+
+- **The effective date (A1.1)** is a record's date, else the selected tax year, the document's tax year or the current one, each at 30 June. "Today" is read in Pakistan time.
+- **Two levels, then the graph:**
+  - every provision version in force on the date is ranked by similarity to the masked question (BGE-M3);
+  - topics are ranked, first those the question names in its own words (aliases), then the rest by similarity, and each provision takes its best topic's rank;
+  - the three best provisions lead, one hop along their citations, to the provisions they cite, each resolved to the version in force on the date.
+- **Ranks are fused, not similarities.** Each route adds `1 / (5 + rank)`, and a citation adds half that. Measured on BGE-M3, similarities to the same provision run lower in Urdu and lower again in Roman Urdu: in-scope Roman Urdu questions often top out at 0.43–0.48, while English ones reach 0.6–0.75. No single similarity cut-off means the same thing in all three languages, but the order of the provisions does.
+- **A provision is returned only for a reason:**
+  - its own similarity of 0.5 or more;
+  - a topic the question is about (one it names, or one of the three closest at 0.5 or more);
+  - or a citation from one of the top three provisions.
+- **Out of scope (E1.3).** A question none of whose provisions reaches 0.45, and which names no topic, gets an empty set. On the evaluation set, out-of-scope questions top out at 0.44.
+- **Version-correct by construction.** The evidence pool refuses any version not in force on the date, whatever a store returns. Amended text carries a note naming the amendment and the version it replaced (A2.4).
+- **Degraded modes are labelled in the result and the audit entry:**
+  - vector index or model down (E2.3): only the topics the question names are used, traversed in the graph;
+  - graph down (E3.4): similarity alone, dated from the dates stored with each indexed version;
+  - both down: an error, never an empty "nothing relevant" set.
+- **Publishing (compose runs `python -m finbot.jobs.publish_knowledge_base` once):**
+  1. the corpus is written to both stores under a DRAFT version;
+  2. both stores are counted;
+  3. only then is the old version retired and the new one activated, in one transaction.
+  - The same corpus and model again changes nothing.
+  - A store that lost the active version's data is rewritten under the same id, so evidence ids stay valid.
+
+### Measured (`docs/evaluation/m4-retrieval.json`; real Qdrant, Neo4j and BGE-M3)
+
+The evaluation set has 19 questions, each asked in English, Urdu and Roman Urdu with the provision versions a correct answer needs for its tax year, plus 2 out-of-scope questions (63 in all). "All found" means every expected provision is among the five returned.
+
+| Set-up | All found: EN | UR | Roman UR | Version-correct | Out of scope rejected |
+|---|---|---|---|---|---|
+| Plain RAG (closest five, no dates) | 0.947 | 0.947 | 0.842 | 0.873 | 0.00 |
+| Similarity alone, dated (E3.4 fallback) | 1.000 | 1.000 | 0.368 | 1.000 | 1.00 |
+| Graph, aliases hidden | 1.000 | 1.000 | 0.684 | 1.000 | 1.00 |
+| **Graph-enhanced (normal)** | **1.000** | **1.000** | **0.947** | **1.000** | **1.00** |
+| Topic lookup (E2.3 fallback) | 0.842 | 0.895 | 0.947 | 1.000 | 1.00 |
+
+- **Version-awareness is what plain RAG lacks.** One returned provision in eight is a version not in force on the date, such as the tax year 2026 table for a tax year 2027 question. It also returns five provisions for every question, including the out-of-scope ones.
+- **The graph and the aliases carry Roman Urdu.** Similarity alone finds what 37% of Roman Urdu questions need; topics lift that to 68%, and the aliases to 95%.
+- **The one miss** is a Roman Urdu question about credit for tax already deducted (section 168).
+- **The demo question finds sections 12 and 149(1) and the tax year 2026 table in all three languages.** The integration suite asserts this with the real model and stores.
+- **The demo's unsupported question** (school fees) returns salary provisions only, none about tuition. That is what M5 needs in order to escalate it.
+- **Speed:** about 0.5 s per question on a laptop CPU, mostly embedding the question.
+
+### Defects the M4 tests caught (and fixes)
+
+- **A version built with one embedding model would have been reused with another.** A test that published synthetic vectors left an active version that the real model then queried, and every search failed. Versions now record their model.
+- **A fixed similarity floor of 0.5 judged most Roman Urdu questions irrelevant.** Ranking now fuses ranks (see above).
+- **Citations crowded out direct matches.** For the demo question, section 4AB, reached only through section 149's citation, outranked section 12. A citation now counts half as much as being found directly.
+- **The worker asked the Hugging Face Hub about cached models.** Loading is local-only, but sentence-transformers still sent requests (no text) unless told it was offline. Compose now runs the worker and the publisher with `HF_HUB_OFFLINE=1`; only `prepare-models` downloads. This also affected M3's semantic matching.
+- **"tankhwa" and "tankhwah" counted as two mentions of one word.** Alias matches now count once per word.
+
+### Known limits at the end of M4
+
+- **BGE-M3 is weak on Roman Urdu.** Similarity alone finds 37% of what Roman Urdu questions need, against 100% in English and Urdu. The hand-written aliases close most of the gap (95%), but a Roman Urdu question that uses none of them falls back to that weak similarity. Fine-tuning BGE-M3 on question–provision pairs (SRS 3.5) is the fix the measurements point to.
+- **The three languages do not return identical sets.** The expected provisions are found in all three languages for 18 of 19 questions, but the extra provisions filling the five places differ. The demo's equivalence (same cited provisions, same verdict) must therefore be enforced where M5 chooses what to cite.
+- **Precision is about 0.27.** Most questions need one provision, and up to five are returned when that many qualify. M5's verification checks every claim against the evidence, so extra provisions cost reading time, not correctness.
+- **The school-fee demo question has an answer in the Ordinance (section 60D).** Before M5, the team should decide whether to keep it (escalation worded as "outside FinBot's knowledge base") or replace it with a question the Ordinance does not address.
+- **The corpus is small and hand-curated.** Adding a provision means adding it to the JSON, running `verify_corpus.py` and republishing. UC-15's law-change update is outside the 40% scope.
+
 ## GLiNER fine-tuning (SRS 3.5, Model adaptation) — 2026-10-17
 
 ### Scope, as the SRS now states it
