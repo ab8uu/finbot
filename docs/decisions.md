@@ -2,6 +2,57 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## GLiNER fine-tuning (SRS 3.5, Model adaptation) — 2026-10-17
+
+### Scope, as the SRS now states it
+
+- **Only the PII detector is adapted:** GLiNER `urchade/gliner_multi_pii-v1`, for UC-05. It produces no figure, interprets no question and drafts no prose.
+- **The language model is never fine-tuned**, and field extraction stays rule-based.
+- **Training runs offline on Google Colab** and adds no node to the deployment. The weights are fetched once at a pinned revision and loaded from the local cache, exactly as the pretrained weights are now.
+
+### Choices
+
+| Choice | Reason |
+|---|---|
+| **The training code lives in `backend/training/` and imports nothing from `finbot`** | The same files run on Colab with only `gliner` installed. The application never imports them, and the backend image never copies them. |
+| **Every training example offers all seven labels as candidates** | Training then asks the question the masker asks at run time: which of these seven are present? That includes sentences where none are. |
+| **Accuracy is measured two ways** | Typed spans (right boundaries and right label) give the F1 the SRS asks to improve. Coverage (every character of the identifier masked, whatever the label) is the privacy view; a CNIC tagged as an NTN is still masked. |
+| **The adoption rule checks coverage as well as recall** | A model that labels better but masks less would be a privacy regression. |
+| **`accelerate` is in a separate `training` dependency group** | Only fine-tuning needs it; the API and the worker do not install it. |
+| **Weights are published to a Hugging Face model repository under the team's account** | FinBot downloads them at a pinned revision, like the other models. The weights were trained on synthetic data only, so the repository can be public. |
+| **Colab receives a zip, not a clone** | The repository is private. `python -m training.gliner.bundle` packs the modules, the data and the baseline. |
+
+### Dataset (`backend/training/gliner/data`, seed 20261017)
+
+- 3,000 training, 600 validation and 600 test sentences, a third each in English, Urdu and Roman Urdu.
+- **Templates are parallel across the three languages and split by number,** so no test template is seen in training in any language.
+- **Validation and test use names drawn only from the held-out fifth of the name pools.**
+- **Every split contains every label in every language.** About 11% of training sentences and 17% of test sentences contain no identifier at all.
+- **No identifier can belong to anyone:** CNIC and NTN shapes start with 0, IBANs start PK00, emails are on `.test`. Tests check all of this, and that the files regenerate byte for byte.
+
+### Pretrained baseline (`docs/evaluation/gliner-baseline.json`, held-out test set)
+
+| | Precision | Recall | F1 | Coverage |
+|---|---|---|---|---|
+| Overall | 0.790 | 0.722 | 0.754 | 0.877 |
+| English | 0.733 | 0.669 | 0.700 | 0.913 |
+| Urdu | 0.992 | 0.908 | 0.948 | 0.915 |
+| Roman Urdu | 0.644 | 0.590 | 0.616 | 0.804 |
+
+- **Bank account numbers (IBANs) are never found:** recall and coverage are both 0, even in a plain sentence. In production the IBAN pattern still masks them; this is the clearest gap fine-tuning should close.
+- **CNICs are always covered but labelled correctly only a third of the time** (usually tagged as another identifier). NTNs are covered 96% of the time but labelled correctly only 46%.
+- **Email addresses are covered 69% of the time.** The pattern matcher catches the rest in production.
+- **Names, phone numbers and addresses** reach 94–99% recall.
+- **Roman Urdu is the weakest language,** as expected.
+- **Speed:** 160 ms per sentence on a laptop CPU.
+
+The pipeline was checked end to end on a CPU (two training steps on 16 sentences): it trains, keeps the best checkpoint, saves it, scores it on the test set and writes the verdict.
+
+### Pending
+
+- **The Colab run.** The result is adopted only if the verdict says so.
+- **Integration.** Point `FINBOT_GLINER_MODEL` at the published repository with a pinned revision, fetch it in `prepare_models` and the CI cache, then re-run the M2 baseline, the real-model tests and the end-to-end journey.
+
 ## M3 — Transactions and reconciliation: UC-07, UC-08, UC-09 (2026-10-14)
 
 ### Choices approved before building
