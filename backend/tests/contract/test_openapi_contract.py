@@ -12,6 +12,7 @@ import pytest
 import schemathesis
 
 from finbot.api.account_services import RateLimit
+from finbot.api.routers.transaction_router import CSV_MEDIA_TYPE, XLSX_MEDIA_TYPE
 from finbot.main import create_app
 from finbot.services.document_intelligence.page_renderer import SUPPORTED_MIME_TYPES
 from tests.conftest import FakeProbe, make_test_settings
@@ -25,12 +26,15 @@ _app = create_app(
     health_probes=[FakeProbe("postgres"), FakeProbe("redis")],
     account_services=_HARNESS.account_services(RateLimit(10_000, 600)),
     document_services=_HARNESS.document_services(RateLimit(10_000, 600)),
+    reconciliation_services=_HARNESS.reconciliation_services(RateLimit(10_000, 600)),
 )
 
 pytestmark = pytest.mark.contract
 
 # Uploads are raw file bodies (see document_router); send them as Schemathesis sends any binary.
-schemathesis.serializer.alias(sorted(SUPPORTED_MIME_TYPES), "application/octet-stream")
+schemathesis.serializer.alias(
+    [*sorted(SUPPORTED_MIME_TYPES), CSV_MEDIA_TYPE, XLSX_MEDIA_TYPE], "application/octet-stream"
+)
 
 schema = schemathesis.openapi.from_asgi("/api/v1/openapi.json", _app)
 

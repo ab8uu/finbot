@@ -26,6 +26,7 @@ from finbot.domain.models.document import (
 from finbot.domain.models.extracted_field import EncryptedText, ProtectedIdentifier
 from finbot.interfaces.ocr_engine import BoundingBox, OcrLine, OcrPage, OcrResult
 from finbot.orchestration.ingestion_runner import RunOutcome
+from finbot.orchestration.job_records import JobSweeper
 from tests.fakes.harness import Harness
 from tests.fakes.ingestion import (
     THRESHOLD,
@@ -286,4 +287,6 @@ async def test_stalled_jobs_are_found_for_requeueing(harness: Harness) -> None:
     await pipeline.upload()
     harness.clock.advance(timedelta(minutes=3))
 
-    assert await pipeline.runner.stalled_job_ids() == [pipeline.job_id()]
+    sweeper = JobSweeper(harness.unit_of_work, harness.clock)
+
+    assert [job.job_id for job in await sweeper.stalled_jobs()] == [pipeline.job_id()]

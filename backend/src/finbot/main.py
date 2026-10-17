@@ -24,6 +24,7 @@ from finbot.api.dependencies import (
     ACCOUNT_SERVICES_STATE_KEY,
     DOCUMENT_SERVICES_STATE_KEY,
     HEALTH_PROBES_STATE_KEY,
+    RECONCILIATION_SERVICES_STATE_KEY,
 )
 from finbot.api.document_services import DocumentServices
 from finbot.api.errors import (
@@ -31,7 +32,15 @@ from finbot.api.errors import (
     register_exception_handlers,
     use_problem_media_type,
 )
-from finbot.api.routers import auth_router, document_router, health_router, profile_router
+from finbot.api.reconciliation_services import ReconciliationServices
+from finbot.api.routers import (
+    auth_router,
+    document_router,
+    health_router,
+    profile_router,
+    reconciliation_router,
+    transaction_router,
+)
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.document_consent_participant import DocumentConsentParticipant
@@ -41,9 +50,17 @@ from finbot.application.document_service import DocumentService
 from finbot.application.document_views import FieldPresenter
 from finbot.application.email_link_issuer import EmailLinkIssuer, EmailTokenLifetimes
 from finbot.application.email_links import EmailLinks
+from finbot.application.finding_service import FindingService
 from finbot.application.password_reset_service import PasswordResetService
 from finbot.application.profile_service import ProfileService
+from finbot.application.reconciliation_consent_participants import (
+    FindingConsentParticipant,
+    TransactionConsentParticipant,
+)
+from finbot.application.reconciliation_service import ReconciliationService
+from finbot.application.reconciliation_views import ReconciliationQueryService
 from finbot.application.registration_service import RegistrationService
+from finbot.application.transaction_import_service import TransactionImportService
 from finbot.config import Settings, load_settings
 from finbot.domain.models.user import LockoutPolicy
 from finbot.infrastructure.clock import SystemClock
@@ -100,10 +117,11 @@ class Services:
 
     accounts: AccountServices
     documents: DocumentServices
+    reconciliation: ReconciliationServices
 
 
 def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
-    """Wire UC-01 to UC-06 to PostgreSQL, Redis, the blob volume and the queues.
+    """Wire UC-01 to UC-09 to PostgreSQL, Redis, the blob volume and the queues.
 
     Nothing connects here - pools open on first use - so building is cheap and
     cannot fail on an unavailable store. The returned closers release them.
@@ -184,7 +202,11 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         consent=ConsentService(
             unit_of_work=unit_of_work,
             clock=clock,
-            participants=[DocumentConsentParticipant(blobs)],
+            participants=[
+                DocumentConsentParticipant(blobs),
+                TransactionConsentParticipant(blobs),
+                FindingConsentParticipant(),
+            ],
         ),
         rate_limiter=rate_limiter,
         rate_limit=rate_limit,
@@ -217,8 +239,23 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         rate_limiter=rate_limiter,
         upload_limit=rate_limit,
     )
+    reconciliation = ReconciliationServices(
+        imports=TransactionImportService(
+            unit_of_work=unit_of_work,
+            blob_store=blobs,
+            cipher=cipher,
+            job_queue=job_queue,
+            clock=clock,
+        ),
+        runs=ReconciliationService(unit_of_work=unit_of_work, job_queue=job_queue, clock=clock),
+        queries=ReconciliationQueryService(unit_of_work=unit_of_work, cipher=cipher),
+        findings=FindingService(unit_of_work=unit_of_work, cipher=cipher, clock=clock),
+        rate_limiter=rate_limiter,
+        import_limit=rate_limit,
+    )
     closers: list[Closer] = [outbox.close, job_queue.close, redis.aclose, engine.dispose]
-    return Services(accounts=accounts, documents=documents), closers
+    services = Services(accounts=accounts, documents=documents, reconciliation=reconciliation)
+    return services, closers
 
 
 def create_app(
@@ -226,15 +263,17 @@ def create_app(
     health_probes: Sequence[IHealthProbe] | None = None,
     account_services: AccountServices | None = None,
     document_services: DocumentServices | None = None,
+    reconciliation_services: ReconciliationServices | None = None,
 ) -> FastAPI:
     """Build the API. Arguments exist so tests can inject settings and fakes."""
     resolved = settings if settings is not None else load_settings()
     configure_logging(level=resolved.log_level.value, renders_json=resolved.renders_json_logs)
     closers: list[Closer] = []
-    if account_services is None or document_services is None:
+    if account_services is None or document_services is None or reconciliation_services is None:
         built, closers = build_services(resolved)
         account_services = account_services or built.accounts
         document_services = document_services or built.documents
+        reconciliation_services = reconciliation_services or built.reconciliation
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -255,8 +294,16 @@ def create_app(
     )
     setattr(app.state, ACCOUNT_SERVICES_STATE_KEY, account_services)
     setattr(app.state, DOCUMENT_SERVICES_STATE_KEY, document_services)
+    setattr(app.state, RECONCILIATION_SERVICES_STATE_KEY, reconciliation_services)
     register_exception_handlers(app)
-    routers = (health_router, auth_router, profile_router, document_router)
+    routers = (
+        health_router,
+        auth_router,
+        profile_router,
+        document_router,
+        transaction_router,
+        reconciliation_router,
+    )
     for router in (module.router for module in routers):
         app.include_router(router, prefix=API_PREFIX)
     generate_openapi = app.openapi

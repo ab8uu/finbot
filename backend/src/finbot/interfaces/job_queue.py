@@ -16,3 +16,11 @@ class IJobQueue(Protocol):
     async def enqueue_document_ingestion(self, job_id: UUID) -> None:
         """Ask the worker to run the ingestion job ``job_id``."""
         ...
+
+    async def enqueue_transaction_import(self, job_id: UUID) -> None:
+        """Ask the worker to store an import's rows (UC-07 steps 5-7)."""
+        ...
+
+    async def enqueue_reconciliation(self, job_id: UUID) -> None:
+        """Ask the worker to run a reconciliation (UC-08 steps 4-9)."""
+        ...

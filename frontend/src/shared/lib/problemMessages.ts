@@ -13,6 +13,16 @@ const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
   'service.unavailable': 'FinBot is temporarily unavailable. Please try again shortly.',
   'network.unreachable': 'FinBot could not be reached. Check your connection and try again.',
   'request.validation_failed': 'Please correct the highlighted fields.',
+  'consent.required': 'FinBot needs your consent before it can process your records.',
+  'transactions.file_too_large': 'The file is larger than 20 MB.',
+  'transactions.too_many_rows':
+    'The file has more than 50,000 rows. Please split it and import each part.',
+  'transactions.unreadable_file': 'The file cannot be read.',
+  'transactions.invalid_state': 'This import has already moved on. Refresh to see where it is.',
+  'transactions.import_not_found': 'This import does not exist or is no longer available.',
+  'reconciliation.run_not_found': 'This reconciliation does not exist.',
+  'finding.not_found': 'This finding does not exist.',
+  'finding.invalid_state': 'A decision has already been recorded for this finding.',
 };
 
 const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
@@ -26,6 +36,19 @@ const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
   unavailable: 'This email address cannot be used.',
   value_error: 'Enter a valid value.',
   missing: 'This field is required.',
+  unknown_column: "Choose one of the file's columns.",
+  column_used_twice: 'Each column can be used for one field only.',
+  unknown_document: 'Choose one of your certificates.',
+  document_not_confirmed: "Confirm the certificate's fields before reconciling it.",
+  unknown_import: 'Choose one of your imported record sets.',
+  import_not_finished: 'Wait until the record set has finished importing.',
+  probable_below_match_within_0_and_1:
+    'The "probable" threshold must be below the "matched" threshold, both between 0 and 1.',
+  out_of_range: 'Enter a value within the allowed range.',
+  not_part_of_finding: 'That record is not part of this finding.',
+  amount_required: 'Enter the corrected amount.',
+  remove_a_copy: 'Choose the extra copy to remove.',
+  record_no_longer_exists: 'That record no longer exists.',
 };
 
 const FALLBACK_REASON = 'This value was not accepted.';

@@ -14,6 +14,9 @@ const NETWORK_ERROR_CODE = 'network.unreachable';
 export interface FieldProblem {
   field: string;
   reason: string;
+  /** For an unreadable record file: where reading stopped (1-based), when known. */
+  row?: number | null;
+  column?: number | null;
 }
 
 /** RFC 7807 body returned by every backend error (see backend api/errors.py). */
@@ -23,7 +26,13 @@ export interface ApiProblem {
   status: number;
   code: string;
   correlation_id?: string;
-  errors?: { location: string[]; message: string; type: string }[];
+  errors?: {
+    location: string[];
+    message: string;
+    type: string;
+    row?: number | null;
+    column?: number | null;
+  }[];
 }
 
 /** A failed call, carrying the stable error code the UI should branch on. */
@@ -53,9 +62,11 @@ function isApiProblem(value: unknown): value is ApiProblem {
 }
 
 function fieldProblemsOf(problem: ApiProblem): FieldProblem[] {
-  return (problem.errors ?? []).flatMap(({ location, type }) => {
+  return (problem.errors ?? []).flatMap(({ location, type, row, column }) => {
     const field = location.at(-1);
-    return field === undefined ? [] : [{ field, reason: type }];
+    return field === undefined
+      ? []
+      : [{ field, reason: type, row: row ?? null, column: column ?? null }];
   });
 }
 

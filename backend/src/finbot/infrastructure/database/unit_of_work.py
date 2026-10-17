@@ -23,6 +23,12 @@ from finbot.infrastructure.database.repositories.document_repository import (
     SqlDocumentRepository,
 )
 from finbot.infrastructure.database.repositories.job_repository import SqlJobRepository
+from finbot.infrastructure.database.repositories.reconciliation_repository import (
+    SqlReconciliationRepository,
+)
+from finbot.infrastructure.database.repositories.transaction_repository import (
+    SqlTransactionRepository,
+)
 from finbot.infrastructure.database.repositories.user_repository import SqlUserRepository
 
 
@@ -63,6 +69,16 @@ class SqlAlchemyUnitOfWork:
     def jobs(self) -> SqlJobRepository:
         """Background job records."""
         return SqlJobRepository(self._require_session())
+
+    @property
+    def transactions(self) -> SqlTransactionRepository:
+        """Transaction imports and their records."""
+        return SqlTransactionRepository(self._require_session())
+
+    @property
+    def reconciliation(self) -> SqlReconciliationRepository:
+        """Reconciliation runs, matches and findings."""
+        return SqlReconciliationRepository(self._require_session())
 
     async def __aenter__(self) -> Self:
         """Open the session; the transaction begins on first use."""

@@ -156,3 +156,77 @@ class ConfirmationBlockedError(FinBotError):
 
     code = "document.fields_invalid"
     http_status = _UNPROCESSABLE
+
+
+class ImportNotFoundError(FinBotError):
+    """No such transaction import for this user."""
+
+    code = "transactions.import_not_found"
+    http_status = _NOT_FOUND
+
+
+class InvalidImportStateError(FinBotError):
+    """The request needs a state the import is not in."""
+
+    code = "transactions.invalid_state"
+    http_status = _CONFLICT
+
+
+class ImportFileTooLargeError(FinBotError):
+    """UC-07 precondition 2: record files are limited to 20 MB."""
+
+    code = "transactions.file_too_large"
+    http_status = _CONTENT_TOO_LARGE
+
+
+class TooManyRowsError(FinBotError):
+    """UC-07 E4.6: more than 50,000 rows; the user is asked to split the file."""
+
+    code = "transactions.too_many_rows"
+    http_status = _UNPROCESSABLE
+
+
+class ImportFileError(FinBotError):
+    """UC-07 E1.1: the file cannot be parsed. Names the row and column, never the value.
+
+    ``row`` and ``column`` are 1-based positions in the file; either may be None
+    when the problem is not tied to one cell (an unreadable file as a whole).
+    """
+
+    code = "transactions.unreadable_file"
+    http_status = _UNPROCESSABLE
+
+    def __init__(self, reason: str, *, row: int | None = None, column: int | None = None) -> None:
+        """Keep the position and a stable reason code."""
+        super().__init__(f"{reason} at row {row}, column {column}")
+        self.reason = reason
+        self.row = row
+        self.column = column
+
+
+class RunNotFoundError(FinBotError):
+    """No such reconciliation run for this user."""
+
+    code = "reconciliation.run_not_found"
+    http_status = _NOT_FOUND
+
+
+class InvalidRunStateError(FinBotError):
+    """The request needs a state the run is not in."""
+
+    code = "reconciliation.invalid_state"
+    http_status = _CONFLICT
+
+
+class FindingNotFoundError(FinBotError):
+    """No such finding for this user."""
+
+    code = "finding.not_found"
+    http_status = _NOT_FOUND
+
+
+class InvalidFindingStateError(FinBotError):
+    """A decision was already recorded for this finding (UC-09 step 8)."""
+
+    code = "finding.invalid_state"
+    http_status = _CONFLICT

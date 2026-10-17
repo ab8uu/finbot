@@ -14,6 +14,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from finbot.api.account_services import AccountServices, RateLimit
 from finbot.api.document_services import DocumentServices
+from finbot.api.reconciliation_services import ReconciliationServices
 from finbot.domain.exceptions import (
     EmailNotVerifiedError,
     InvalidTokenError,
@@ -26,6 +27,7 @@ from finbot.interfaces.rate_limiter import IRateLimiter
 HEALTH_PROBES_STATE_KEY = "health_probes"
 ACCOUNT_SERVICES_STATE_KEY = "account_services"
 DOCUMENT_SERVICES_STATE_KEY = "document_services"
+RECONCILIATION_SERVICES_STATE_KEY = "reconciliation_services"
 UNKNOWN_CLIENT = "unknown"
 
 # auto_error=False: a missing header must produce FinBot's own 401 problem body.
@@ -54,6 +56,15 @@ def get_document_services(request: Request) -> DocumentServices:
 
 
 Documents = Annotated[DocumentServices, Depends(get_document_services)]
+
+
+def get_reconciliation_services(request: Request) -> ReconciliationServices:
+    """Return the transaction and reconciliation services wired by ``create_app``."""
+    services: ReconciliationServices = getattr(request.app.state, RECONCILIATION_SERVICES_STATE_KEY)
+    return services
+
+
+Reconciliation = Annotated[ReconciliationServices, Depends(get_reconciliation_services)]
 
 
 async def get_current_user(
@@ -96,6 +107,11 @@ def rate_limited(scope: str) -> Callable[[Request, AccountServices], Awaitable[N
 async def upload_rate_limited(request: Request, documents: Documents) -> None:
     """Throttle uploads per client: each one costs a worker real OCR time."""
     await _throttle(request, "document-upload", documents.rate_limiter, documents.upload_limit)
+
+
+async def import_rate_limited(request: Request, services: Reconciliation) -> None:
+    """Throttle record-file uploads per client: each one is parsed in full at once."""
+    await _throttle(request, "record-import", services.rate_limiter, services.import_limit)
 
 
 async def _throttle(request: Request, scope: str, limiter: IRateLimiter, limit: RateLimit) -> None:

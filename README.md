@@ -15,8 +15,9 @@ AI-based neuro-symbolic tax compliance and financial discrepancy intelligence pl
 | M0 | Foundation: tooling, guardrails, health endpoint, demo fixtures | done |
 | M1 | Accounts (UC-01 to UC-03): registration, email confirmation, sign-in, sessions, password reset, profile, consent | done |
 | M2 | Documents (UC-04 to UC-06): upload, local OCR, PII masking, extraction with confidence, review and correction | done |
-| M3 | Transactions and reconciliation (UC-07 to UC-09) | next |
-| M4–M6 | Retrieval, reasoning, hardening | planned |
+| M3 | Transactions and reconciliation (UC-07 to UC-09): CSV/XLSX import with column mapping, exact, fuzzy and semantic matching, findings with explanations, resolve, accept and escalate | done |
+| M4 | Knowledge base and retrieval (UC-12) | next |
+| M5–M6 | Reasoning, hardening | planned |
 
 ## Prerequisites
 
@@ -37,7 +38,7 @@ docker compose up --build       # stores, mailhog, migrate, prepare-models, api,
 
 - API: http://localhost:8000/api/v1/health/ready (OpenAPI docs at `/docs`)
 - MailHog: http://localhost:8025. Every email FinBot sends (confirmations, resets, notices) lands here; nothing leaves the machine.
-- The first `up` downloads the OCR and PII model weights (about 1.5 GB) into a volume; later starts reuse them.
+- The first `up` downloads the OCR, PII and embedding model weights (about 3.8 GB) into a volume; later starts reuse them. The worker holds all three models, about 5 GB of RAM, so give Docker Desktop at least 8 GB.
 - First Platform Admin: set `FINBOT_ADMIN_EMAIL` and `FINBOT_ADMIN_PASSWORD` in `.env` before the first `up`. Registration (UC-01) cannot create admins, by design.
 
 Frontend dev server (proxies `/api` to the backend on :8000):
@@ -65,6 +66,7 @@ Backend (`cd backend`):
 | Fetch model weights (once) | `uv run python -m finbot.jobs.prepare_models` |
 | Real-model tests only | `uv run pytest tests/models` |
 | Model accuracy baseline | `uv run python -m scripts.evaluate_models` |
+| Reconciliation accuracy and speed | `uv run python -m scripts.evaluate_reconciliation` |
 | Re-record OCR snapshots | `uv run python -m scripts.record_ocr_snapshots` |
 
 Frontend (`cd frontend`):

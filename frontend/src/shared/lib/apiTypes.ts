@@ -278,6 +278,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/findings/{finding_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Finding
+         * @description UC-09 steps 2-3: the records side by side with the certificate, and why.
+         */
+        get: operations["get_finding_api_v1_findings__finding_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/{finding_id}/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Finding
+         * @description UC-09 step 6: the difference is expected, for the reason given.
+         */
+        post: operations["accept_finding_api_v1_findings__finding_id__acceptance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/{finding_id}/escalation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Escalate Finding
+         * @description UC-09 step 7 and E2.7: ESCALATED with its case summary; no case is created.
+         */
+        post: operations["escalate_finding_api_v1_findings__finding_id__escalation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/{finding_id}/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Finding
+         * @description UC-09 step 5: correct the record; only this finding is re-checked (A2.5).
+         */
+        post: operations["resolve_finding_api_v1_findings__finding_id__resolution_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -422,10 +502,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reconciliation-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Runs
+         * @description The user's runs, newest first.
+         */
+        get: operations["list_runs_api_v1_reconciliation_runs_get"];
+        put?: never;
+        /**
+         * Request Run
+         * @description UC-08 step 3: compare the chosen certificates with the chosen record sets.
+         */
+        post: operations["request_run_api_v1_reconciliation_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reconciliation-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Report
+         * @description UC-08 step 11 and UC-09 step 1: the run and its report, findings most severe first.
+         */
+        get: operations["get_report_api_v1_reconciliation_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reconciliation-runs/{run_id}/reruns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rerun
+         * @description A2.11: the same choice with new thresholds, as a new run; the old report stays.
+         */
+        post: operations["rerun_api_v1_reconciliation_runs__run_id__reruns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transaction-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Imports
+         * @description The user's imports, newest first.
+         */
+        get: operations["list_imports_api_v1_transaction_imports_get"];
+        put?: never;
+        /**
+         * Upload Records
+         * @description UC-07 steps 1-3: read the file, keep it encrypted, propose a mapping.
+         */
+        post: operations["upload_records_api_v1_transaction_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transaction-imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Import
+         * @description One import; polled for progress while its rows are stored (E4.6).
+         */
+        get: operations["get_import_api_v1_transaction_imports__import_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transaction-imports/{import_id}/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Confirm Mapping
+         * @description UC-07 step 4 and E2.4: a complete mapping starts the import in the background.
+         */
+        put: operations["confirm_mapping_api_v1_transaction_imports__import_id__mapping_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transaction-imports/{import_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Preview
+         * @description The preview again, while the upload waits for its mapping.
+         */
+        get: operations["get_preview_api_v1_transaction_imports__import_id__preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transaction-imports/{import_id}/rejected-rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Rejected Rows
+         * @description A2.7: the rejected rows with the reason on each, to correct and re-import.
+         */
+        get: operations["download_rejected_rows_api_v1_transaction_imports__import_id__rejected_rows_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AcceptRequest
+         * @description UC-09 step 6: why the difference is expected.
+         */
+        AcceptRequest: {
+            /** Reason */
+            reason: string;
+        };
         /**
          * AccountResponse
          * @description The signed-in user's own account. Never includes credentials or lockout state.
@@ -452,6 +708,35 @@ export interface components {
             user_id: string;
         };
         /**
+         * CertificateResponse
+         * @description The certificate's side of the comparison.
+         */
+        CertificateResponse: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Employer */
+            employer: string | null;
+            /** Tax Year */
+            tax_year: number;
+        };
+        /**
+         * ComparisonResponse
+         * @description One row of the side-by-side view.
+         */
+        ComparisonResponse: {
+            /** Differs */
+            differs: boolean;
+            /** Document Value */
+            document_value: string | null;
+            /** Field */
+            field: string;
+            /** Record Value */
+            record_value: string | null;
+        };
+        /**
          * ConfirmationRequest
          * @description UC-06 steps 7-8: corrections to apply, keyed by field name, and the confirmation.
          */
@@ -469,6 +754,12 @@ export interface components {
             /** Consequences Confirmed */
             consequences_confirmed: boolean;
         };
+        /**
+         * DateFormat
+         * @description Date layouts a record file may use; the user confirms one with the mapping.
+         * @enum {string}
+         */
+        DateFormat: "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD" | "DD-MMM-YYYY";
         /**
          * DependencyHealthResponse
          * @description Reachability of one backing store.
@@ -581,10 +872,14 @@ export interface components {
          * @description One invalid request field. The submitted value is deliberately omitted.
          */
         FieldError: {
+            /** Column */
+            column?: number | null;
             /** Location */
             location: string[];
             /** Message */
             message: string;
+            /** Row */
+            row?: number | null;
             /** Type */
             type: string;
         };
@@ -618,11 +913,148 @@ export interface components {
             protection: components["schemas"]["FieldProtection"];
             source_region: components["schemas"]["SourceRegionResponse"] | null;
         };
+        /**
+         * FindingDetailResponse
+         * @description UC-09 step 3: the finding, the records compared, and the certificate beside them.
+         */
+        FindingDetailResponse: {
+            certificate: components["schemas"]["CertificateResponse"] | null;
+            finding: components["schemas"]["FindingResponse"];
+            /** Missing Record Ids */
+            missing_record_ids: string[];
+            /** Records */
+            records: components["schemas"]["RecordResponse"][];
+            thresholds: components["schemas"]["ThresholdsBody"];
+        };
+        /**
+         * FindingResponse
+         * @description A potential discrepancy, its explanation (or the label that it has none) and decision.
+         */
+        FindingResponse: {
+            /** Case Summary */
+            case_summary: {
+                [key: string]: unknown;
+            } | null;
+            /** Comparison */
+            comparison: components["schemas"]["ComparisonResponse"][];
+            /** Confidence */
+            confidence: number;
+            /** Decided At */
+            decided_at: string | null;
+            /** Explained */
+            explained: boolean;
+            /** Explanation */
+            explanation: string | null;
+            /**
+             * Finding Id
+             * Format: uuid
+             */
+            finding_id: string;
+            finding_type: components["schemas"]["FindingType"];
+            match_method: components["schemas"]["MatchMethod"] | null;
+            /** Match Score */
+            match_score: number | null;
+            /** Period */
+            period: string | null;
+            /** Record Ids */
+            record_ids: string[];
+            /** Resolution Reason */
+            resolution_reason: string | null;
+            resolution_status: components["schemas"]["ResolutionStatus"];
+            /** Resolvable */
+            resolvable: boolean;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            severity: components["schemas"]["Severity"];
+        };
+        /**
+         * FindingType
+         * @description The discrepancy classes of FR-REC-03.
+         * @enum {string}
+         */
+        FindingType: "MISSING" | "DUPLICATE" | "INCONSISTENT_AMOUNT" | "TAX_FIELD_MISMATCH" | "UNUSUAL_PATTERN";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * ImportFileFormat
+         * @description The record files UC-07 accepts.
+         * @enum {string}
+         */
+        ImportFileFormat: "CSV" | "XLSX";
+        /**
+         * ImportPreviewResponse
+         * @description UC-07 steps 2-3: the first rows and the proposed mapping, before anything is stored.
+         */
+        ImportPreviewResponse: {
+            proposal: components["schemas"]["MappingBody"];
+            proposal_source: components["schemas"]["MappingSource"];
+            /** Required Fields */
+            required_fields: components["schemas"]["RecordField"][];
+            /** Rows */
+            rows: string[][];
+            transaction_import: components["schemas"]["ImportResponse"];
+        };
+        /**
+         * ImportResponse
+         * @description An import's state and counts; progress while it is being stored (E4.6).
+         */
+        ImportResponse: {
+            /** Accepted Count */
+            accepted_count: number;
+            /** Batch Count */
+            batch_count: number;
+            /** Completed At */
+            completed_at: string | null;
+            /** Failure Reason */
+            failure_reason: string | null;
+            file_format: components["schemas"]["ImportFileFormat"];
+            /** Has Rejected Rows File */
+            has_rejected_rows_file: boolean;
+            /** Headers */
+            headers: string[];
+            /**
+             * Import Id
+             * Format: uuid
+             */
+            import_id: string;
+            mapping: components["schemas"]["MappingBody"] | null;
+            mapping_source: components["schemas"]["MappingSource"] | null;
+            /** Processed Rows */
+            processed_rows: number;
+            /** Rejected Count */
+            rejected_count: number;
+            /** Rejected Rows */
+            rejected_rows: components["schemas"]["RejectedRowResponse"][];
+            /** Source Filename */
+            source_filename: string;
+            status: components["schemas"]["ImportStatus"];
+            /** Total Rows */
+            total_rows: number;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+        };
+        /**
+         * ImportStatus
+         * @description A transaction import from upload to stored records (UC-07).
+         *
+         *     AWAITING_MAPPING  uploaded and previewed; the user has not confirmed a mapping
+         *     IMPORTING         mapping confirmed; the worker is storing rows in batches
+         *     IMPORTED          finished; accepted rows are records, rejected rows are reported
+         *     FAILED            the file could not be imported after its retries
+         *     EXPIRED           left unmapped too long; the uploaded file was deleted
+         *     CANCELLED         stopped by consent withdrawal (UC-03 A2.3)
+         * @enum {string}
+         */
+        ImportStatus: "AWAITING_MAPPING" | "IMPORTING" | "IMPORTED" | "FAILED" | "EXPIRED" | "CANCELLED";
         /**
          * IssueResponse
          * @description A stable reason code; ERROR blocks confirmation, WARNING only flags.
@@ -659,6 +1091,58 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * MappingBody
+         * @description Which column feeds which field, and how the file writes its dates.
+         */
+        MappingBody: {
+            /** Columns */
+            columns: {
+                [key: string]: string;
+            };
+            date_format: components["schemas"]["DateFormat"];
+        };
+        /**
+         * MappingSource
+         * @description Where a proposed mapping came from (UC-07 step 3 and A1.3).
+         * @enum {string}
+         */
+        MappingSource: "SUGGESTED" | "PREVIOUS_IMPORT";
+        /**
+         * MatchClass
+         * @description UC-08 step 7.
+         * @enum {string}
+         */
+        MatchClass: "MATCHED" | "PROBABLE" | "UNMATCHED";
+        /**
+         * MatchMethod
+         * @description Which matcher produced a pair's score (UC-08 post-condition 1).
+         * @enum {string}
+         */
+        MatchMethod: "EXACT" | "FUZZY" | "SEMANTIC";
+        /**
+         * PairedMonthResponse
+         * @description A certified month and the record that paid it.
+         */
+        PairedMonthResponse: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            match_class: components["schemas"]["MatchClass"];
+            match_method: components["schemas"]["MatchMethod"];
+            /** Period */
+            period: string;
+            record: components["schemas"]["RecordResponse"] | null;
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+            /** Score */
+            score: number;
         };
         /**
          * PasswordChangeRequest
@@ -743,6 +1227,38 @@ export interface components {
          */
         ReadinessStatus: "ready" | "not_ready";
         /**
+         * RecordField
+         * @description The system fields a file's columns map onto (UC-07 step 3).
+         * @enum {string}
+         */
+        RecordField: "date" | "description" | "amount" | "category" | "counterparty" | "reference";
+        /**
+         * RecordResponse
+         * @description An imported record as its owner sees it.
+         */
+        RecordResponse: {
+            /** Amount */
+            amount: string;
+            /** Counterparty */
+            counterparty: string | null;
+            /** Description */
+            description: string;
+            /**
+             * Record Date
+             * Format: date
+             */
+            record_date: string;
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+            /** Reference */
+            reference: string | null;
+            /** Row Number */
+            row_number: number;
+        };
+        /**
          * RegistrationRequest
          * @description UC-01 steps 2-3: the registration form.
          */
@@ -763,11 +1279,121 @@ export interface components {
             role: "CITIZEN" | "TAX_PROFESSIONAL";
         };
         /**
+         * RejectedRowResponse
+         * @description UC-07 post-condition 3: a refused row's number and reason, never its values.
+         */
+        RejectedRowResponse: {
+            field: components["schemas"]["RecordField"] | null;
+            /** Reason */
+            reason: string;
+            /** Row Number */
+            row_number: number;
+        };
+        /**
          * RejectionReason
          * @description Why a document entered Rejected; shown to the owner as a stable code.
          * @enum {string}
          */
         RejectionReason: "unreadable_file" | "image_quality_too_low" | "unsupported_document_type" | "ocr_failed" | "masking_failed" | "processing_failed";
+        /**
+         * RerunRequest
+         * @description A2.11: the same choice as an earlier run, with new thresholds.
+         */
+        RerunRequest: {
+            thresholds: components["schemas"]["ThresholdsBody"];
+        };
+        /**
+         * ResolutionStatus
+         * @description UC-09 post-condition 1. ESCALATED stores a case summary only (brief section 1).
+         * @enum {string}
+         */
+        ResolutionStatus: "OPEN" | "RESOLVED" | "ACCEPTED" | "ESCALATED";
+        /**
+         * ResolveRequest
+         * @description UC-09 step 5: a corrected amount for one record, or removing one duplicate copy.
+         */
+        ResolveRequest: {
+            /** Amount */
+            amount?: number | string | null;
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+            /**
+             * Remove
+             * @default false
+             */
+            remove: boolean;
+        };
+        /**
+         * RunReportResponse
+         * @description UC-08 step 11: the run, its findings most severe first, and every paired month.
+         */
+        RunReportResponse: {
+            /** All Matched */
+            all_matched: boolean;
+            /** Findings */
+            findings: components["schemas"]["FindingResponse"][];
+            /** Paired */
+            paired: components["schemas"]["PairedMonthResponse"][];
+            run: components["schemas"]["RunResponse"];
+        };
+        /**
+         * RunRequest
+         * @description UC-08 step 3: the documents and record sets to compare, and the thresholds.
+         */
+        RunRequest: {
+            /** Document Ids */
+            document_ids: string[];
+            /** Import Ids */
+            import_ids: string[];
+            thresholds?: components["schemas"]["ThresholdsBody"];
+        };
+        /**
+         * RunResponse
+         * @description A run's state and counts; ``semantic_available`` False labels the report (E2.6).
+         */
+        RunResponse: {
+            /** Completed At */
+            completed_at: string | null;
+            /** Document Ids */
+            document_ids: string[];
+            /** Entry Count */
+            entry_count: number;
+            /** Failure Reason */
+            failure_reason: string | null;
+            /** Finding Count */
+            finding_count: number;
+            /** Import Ids */
+            import_ids: string[];
+            /** Matched Count */
+            matched_count: number;
+            /** Record Count */
+            record_count: number;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Semantic Available */
+            semantic_available: boolean | null;
+            /** Started At */
+            started_at: string | null;
+            status: components["schemas"]["RunStatus"];
+            thresholds: components["schemas"]["ThresholdsBody"];
+        };
+        /**
+         * RunStatus
+         * @description A reconciliation run (UC-08); the client polls it.
+         * @enum {string}
+         */
+        RunStatus: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
         /**
          * SessionResponse
          * @description A new session. The refresh token is not here: it travels only in an httpOnly cookie.
@@ -788,6 +1414,12 @@ export interface components {
              */
             token_type: "bearer";
         };
+        /**
+         * Severity
+         * @description How much a finding matters; findings are listed most severe first (UC-09 step 1).
+         * @enum {string}
+         */
+        Severity: "HIGH" | "MEDIUM" | "LOW";
         /**
          * ShownValueResponse
          * @description Readable text, or for an identifier only its last four characters.
@@ -813,6 +1445,27 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /**
+         * ThresholdsBody
+         * @description What a run decides with (A2.11); checked as a whole when the run is requested.
+         */
+        ThresholdsBody: {
+            /**
+             * Amount Tolerance
+             * @default 0.1
+             */
+            amount_tolerance: number;
+            /**
+             * Match Threshold
+             * @default 0.85
+             */
+            match_threshold: number;
+            /**
+             * Probable Threshold
+             * @default 0.6
+             */
+            probable_threshold: number;
         };
         /**
          * UserRole
@@ -1744,6 +2397,295 @@ export interface operations {
             };
         };
     };
+    get_finding_api_v1_findings__finding_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The finding's id */
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDetailResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    accept_finding_api_v1_findings__finding_id__acceptance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The finding's id */
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    escalate_finding_api_v1_findings__finding_id__escalation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The finding's id */
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    resolve_finding_api_v1_findings__finding_id__resolution_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The finding's id */
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     read_liveness_api_v1_health_live_get: {
         parameters: {
             query?: never;
@@ -2083,6 +3025,649 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_runs_api_v1_reconciliation_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    request_run_api_v1_reconciliation_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_reconciliation_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The run's id */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunReportResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rerun_api_v1_reconciliation_runs__run_id__reruns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The run's id */
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RerunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_imports_api_v1_transaction_imports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    upload_records_api_v1_transaction_imports_post: {
+        parameters: {
+            query: {
+                filename: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The file itself: CSV or XLSX, at most 20 MB and 50,000 rows. */
+        requestBody: {
+            content: {
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                "text/csv": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreviewResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_import_api_v1_transaction_imports__import_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The import's id */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    confirm_mapping_api_v1_transaction_imports__import_id__mapping_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The import's id */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MappingBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_preview_api_v1_transaction_imports__import_id__preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The import's id */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreviewResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    download_rejected_rows_api_v1_transaction_imports__import_id__rejected_rows_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The import's id */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Service Unavailable */

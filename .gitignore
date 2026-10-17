@@ -13,6 +13,8 @@ __pycache__/
 .import_linter_cache/
 .hypothesis/
 .coverage
+# Local encrypted blob volume (development runs)
+backend/var/
 coverage.json
 htmlcov/
 

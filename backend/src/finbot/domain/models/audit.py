@@ -36,3 +36,45 @@ def document_event(
 ) -> AuditEntry:
     """An audit entry about one document: its id and reason codes, never its content."""
     return AuditEntry(action, occurred_at, actor_id, {"document_id": str(document_id), **extra})
+
+
+def import_event(
+    action: AuditAction,
+    occurred_at: datetime,
+    *,
+    actor_id: UUID,
+    import_id: UUID,
+    **extra: AuditDetailValue,
+) -> AuditEntry:
+    """An audit entry about one transaction import: ids, counts and reason codes only."""
+    return AuditEntry(action, occurred_at, actor_id, {"import_id": str(import_id), **extra})
+
+
+def run_event(
+    action: AuditAction,
+    occurred_at: datetime,
+    *,
+    actor_id: UUID,
+    run_id: UUID,
+    **extra: AuditDetailValue,
+) -> AuditEntry:
+    """An audit entry about one reconciliation run."""
+    return AuditEntry(action, occurred_at, actor_id, {"run_id": str(run_id), **extra})
+
+
+def finding_event(
+    action: AuditAction,
+    occurred_at: datetime,
+    *,
+    actor_id: UUID,
+    run_id: UUID,
+    finding_id: UUID,
+    **extra: AuditDetailValue,
+) -> AuditEntry:
+    """An audit entry about one finding decision (UC-09 post-condition 3)."""
+    return AuditEntry(
+        action,
+        occurred_at,
+        actor_id,
+        {"run_id": str(run_id), "finding_id": str(finding_id), **extra},
+    )

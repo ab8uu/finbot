@@ -35,9 +35,22 @@ class RecordingJobQueue:
 
     def __init__(self) -> None:
         self.enqueued: list[UUID] = []
+        self.imports: list[UUID] = []
+        self.runs: list[UUID] = []
         self.is_unavailable = False
 
     async def enqueue_document_ingestion(self, job_id: UUID) -> None:
+        self._check()
+        self.enqueued.append(job_id)
+
+    async def enqueue_transaction_import(self, job_id: UUID) -> None:
+        self._check()
+        self.imports.append(job_id)
+
+    async def enqueue_reconciliation(self, job_id: UUID) -> None:
+        self._check()
+        self.runs.append(job_id)
+
+    def _check(self) -> None:
         if self.is_unavailable:
             raise ServiceUnavailableError("simulated queue outage")
-        self.enqueued.append(job_id)

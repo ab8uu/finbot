@@ -56,13 +56,13 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: { version: "${{ env.UV_VERSION }}", enable-cache: true }
       - run: uv sync --frozen
-      - name: model weights cache (PaddleOCR and GLiNER, ~1.5 GB)
+      - name: model weights cache (PaddleOCR, GLiNER and BGE-M3, ~3.8 GB)
         uses: actions/cache@v4
         with:
           path: |
             ~/.paddlex
             ~/.cache/huggingface
-          key: models-${{ runner.os }}-${{ hashFiles('backend/src/finbot/services/document_intelligence/ocr_engine.py', 'backend/src/finbot/config.py') }}
+          key: models-${{ runner.os }}-${{ hashFiles('backend/src/finbot/services/document_intelligence/ocr_engine.py', 'backend/src/finbot/infrastructure/embedding/local_embedding_service.py', 'backend/src/finbot/config.py') }}
           restore-keys: models-${{ runner.os }}-
       - name: fetch model weights (no-op when the cache is warm)
         run: uv run python -m finbot.jobs.prepare_models
@@ -135,18 +135,18 @@ jobs:
       - name: apply migrations
         run: uv run alembic upgrade head
         working-directory: backend
-      - name: model weights cache (PaddleOCR and GLiNER, ~1.5 GB)
+      - name: model weights cache (PaddleOCR, GLiNER and BGE-M3, ~3.8 GB)
         uses: actions/cache@v4
         with:
           path: |
             ~/.paddlex
             ~/.cache/huggingface
-          key: models-${{ runner.os }}-${{ hashFiles('backend/src/finbot/services/document_intelligence/ocr_engine.py', 'backend/src/finbot/config.py') }}
+          key: models-${{ runner.os }}-${{ hashFiles('backend/src/finbot/services/document_intelligence/ocr_engine.py', 'backend/src/finbot/infrastructure/embedding/local_embedding_service.py', 'backend/src/finbot/config.py') }}
           restore-keys: models-${{ runner.os }}-
       - name: fetch model weights (no-op when the cache is warm)
         run: uv run python -m finbot.jobs.prepare_models
         working-directory: backend
-      - name: start the worker (email to MailHog, document ingestion)
+      - name: start the worker (email to MailHog, ingestion, imports, reconciliation)
         run: nohup uv run python -m finbot.jobs.worker > worker.log 2>&1 &
         working-directory: backend
       - uses: pnpm/action-setup@v4
