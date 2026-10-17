@@ -31,6 +31,8 @@ DEFAULT_GLINER_REVISION = (
     "f22e62c9cd8b387a32d9784fbad0d6e4b389c241"  # pragma: allowlist secret - a commit id
 )
 MIN_IDENTIFIER_KEY_BYTES = 32
+# The curated corpus UC-12 retrieves from, relative to the backend directory (and /app).
+DEFAULT_KNOWLEDGE_BASE_CORPUS = Path("corpus/income_tax_ordinance_2001.json")
 
 
 class Environment(StrEnum):
@@ -176,6 +178,23 @@ class ModelSettings(BaseSettings):
 
     gliner_model: str = DEFAULT_GLINER_MODEL
     gliner_revision: str | None = DEFAULT_GLINER_REVISION
+    log_level: LogLevel = LogLevel.INFO
+    environment: Environment = Environment.DEVELOPMENT
+
+
+class KnowledgeBaseSettings(BaseSettings):
+    """What publishing the knowledge base needs: the corpus, the database and both stores."""
+
+    model_config = SettingsConfigDict(
+        env_prefix=ENV_PREFIX, env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    database_url: SecretStr
+    qdrant_url: str = "http://localhost:6333"
+    neo4j_uri: str = "bolt://localhost:7687"
+    neo4j_user: str = "neo4j"
+    neo4j_password: SecretStr
+    knowledge_base_corpus: Path = DEFAULT_KNOWLEDGE_BASE_CORPUS
     log_level: LogLevel = LogLevel.INFO
     environment: Environment = Environment.DEVELOPMENT
 

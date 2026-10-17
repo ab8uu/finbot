@@ -120,6 +120,19 @@ services:
     volumes: *model-volumes
     restart: "no"
 
+  publish-knowledge-base:
+    # One-shot: make the curated tax-law corpus the active knowledge base in
+    # PostgreSQL, Qdrant and Neo4j (UC-12). Does nothing when it is unchanged.
+    build: ./backend
+    command: ["python", "-m", "finbot.jobs.publish_knowledge_base"]
+    environment: *finbot-env
+    volumes: *model-volumes
+    depends_on:
+      <<: *depends-on-stores
+      migrate: { condition: service_completed_successfully }
+      prepare-models: { condition: service_completed_successfully }
+    restart: "no"
+
   worker:
     build: ./backend
     command: ["python", "-m", "finbot.jobs.worker"]
@@ -133,6 +146,7 @@ services:
       mailhog: { condition: service_started }
       migrate: { condition: service_completed_successfully }
       prepare-models: { condition: service_completed_successfully }
+      publish-knowledge-base: { condition: service_completed_successfully }
 
 volumes:
   postgres-data:
