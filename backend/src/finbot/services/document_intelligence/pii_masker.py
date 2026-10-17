@@ -23,7 +23,13 @@ from typing import Any
 
 from finbot.interfaces.pii_masker import MaskedSpan, MaskedText, PiiMaskingError, PiiType
 
-DEFAULT_GLINER_MODEL = "urchade/gliner_multi_pii-v1"
+# FinBot's fine-tuned detector (SRS 3.5), pinned: a silently updated model would
+# change what is masked. The pretrained model it was trained from is the fallback.
+DEFAULT_GLINER_MODEL = "ab8u/gliner-finbot-pii"
+DEFAULT_GLINER_REVISION = (
+    "f22e62c9cd8b387a32d9784fbad0d6e4b389c241"  # pragma: allowlist secret - a commit id
+)
+PRETRAINED_GLINER_MODEL = "urchade/gliner_multi_pii-v1"
 DEFAULT_THRESHOLD = 0.3
 # GLiNER silently truncates long inputs, so text is fed to it in bounded chunks.
 MAX_CHUNK_CHARS = 1000
@@ -68,6 +74,7 @@ class GlinerPiiMasker:
         model_name: str = DEFAULT_GLINER_MODEL,
         threshold: float = DEFAULT_THRESHOLD,
         *,
+        revision: str | None = DEFAULT_GLINER_REVISION,
         allow_download: bool = False,
     ) -> None:
         """Nothing loads until the first text arrives.
@@ -76,6 +83,7 @@ class GlinerPiiMasker:
         the network; only the explicit preparation step may ``allow_download``.
         """
         self._model_name = model_name
+        self._revision = revision
         self._threshold = threshold
         self._allow_download = allow_download
         self._lock = threading.Lock()
@@ -113,7 +121,9 @@ class GlinerPiiMasker:
             from gliner import GLiNER  # noqa: PLC0415
 
             self._model = GLiNER.from_pretrained(
-                self._model_name, local_files_only=not self._allow_download
+                self._model_name,
+                revision=self._revision,
+                local_files_only=not self._allow_download,
             )
         return self._model
 

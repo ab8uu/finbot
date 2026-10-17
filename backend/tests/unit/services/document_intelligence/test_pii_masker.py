@@ -146,19 +146,28 @@ def test_long_text_is_fed_to_the_model_in_bounded_chunks() -> None:
 def test_the_model_loads_from_the_local_cache_unless_preparing(
     monkeypatch: pytest.MonkeyPatch, allow_download: bool
 ) -> None:
-    calls: list[tuple[str, bool]] = []
+    calls: list[tuple[str, str | None, bool]] = []
 
     class FakeGliner:
         @staticmethod
-        def from_pretrained(name: str, *, local_files_only: bool) -> ScriptedModel:
-            calls.append((name, local_files_only))
+        def from_pretrained(
+            name: str, *, revision: str | None, local_files_only: bool
+        ) -> ScriptedModel:
+            calls.append((name, revision, local_files_only))
             return ScriptedModel()
 
     monkeypatch.setitem(sys.modules, "gliner", type("module", (), {"GLiNER": FakeGliner}))
 
-    GlinerPiiMasker("some/model", allow_download=allow_download).warm_up()
+    GlinerPiiMasker("some/model", revision="abc123", allow_download=allow_download).warm_up()
 
-    assert calls == [("some/model", not allow_download)]
+    assert calls == [("some/model", "abc123", not allow_download)]
+
+
+def test_the_default_model_is_the_fine_tuned_one_at_a_pinned_revision() -> None:
+    assert (pii_masker.DEFAULT_GLINER_MODEL, len(pii_masker.DEFAULT_GLINER_REVISION)) == (
+        "ab8u/gliner-finbot-pii",
+        40,
+    )
 
 
 def test_module_exports_the_ocr_labels_it_promises() -> None:

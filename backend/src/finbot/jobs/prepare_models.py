@@ -31,8 +31,10 @@ def main() -> None:
         renders_json=settings.environment is not Environment.DEVELOPMENT,
     )
     started = time.perf_counter()
-    GlinerPiiMasker(settings.gliner_model, allow_download=True).warm_up()
-    _logger.info("pii_model_ready", model=settings.gliner_model)
+    GlinerPiiMasker(
+        settings.gliner_model, revision=settings.gliner_revision or None, allow_download=True
+    ).warm_up()
+    _logger.info("pii_model_ready", model=settings.gliner_model, revision=settings.gliner_revision)
     PaddleOcrEngine().warm_up()
     _logger.info("ocr_models_ready")
     LocalEmbeddingService(allow_download=True).warm_up()

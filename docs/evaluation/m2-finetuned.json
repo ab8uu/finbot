@@ -1,0 +1,75 @@
+{
+  "tax_year": 2026,
+  "languages": {
+    "EN": {
+      "fields": {
+        "scored": 49,
+        "correct": 49,
+        "accuracy": 1.0,
+        "wrong": []
+      },
+      "pii_on_certificate": {
+        "identifiers": 4,
+        "masked": 4,
+        "recall": 1.0
+      },
+      "pii_on_samples": {
+        "identifiers": 6,
+        "masked": 6,
+        "recall": 1.0
+      },
+      "spans_masked_on_certificate": 7,
+      "spans_over_masked": 2,
+      "seconds_ocr_per_page": 18.4,
+      "seconds_masking": 1.39
+    },
+    "UR": {
+      "fields": {
+        "scored": 46,
+        "correct": 43,
+        "accuracy": 0.935,
+        "wrong": [
+          "employer_ntn",
+          "tax_year",
+          "issue_date"
+        ]
+      },
+      "pii_on_certificate": {
+        "identifiers": 4,
+        "masked": 4,
+        "recall": 1.0
+      },
+      "pii_on_samples": {
+        "identifiers": 6,
+        "masked": 6,
+        "recall": 1.0
+      },
+      "spans_masked_on_certificate": 5,
+      "spans_over_masked": 2,
+      "seconds_ocr_per_page": 10.9,
+      "seconds_masking": 0.78
+    },
+    "ROMAN_UR": {
+      "fields": {
+        "scored": 49,
+        "correct": 49,
+        "accuracy": 1.0,
+        "wrong": []
+      },
+      "pii_on_certificate": {
+        "identifiers": 4,
+        "masked": 4,
+        "recall": 1.0
+      },
+      "pii_on_samples": {
+        "identifiers": 6,
+        "masked": 6,
+        "recall": 1.0
+      },
+      "spans_masked_on_certificate": 8,
+      "spans_over_masked": 3,
+      "seconds_ocr_per_page": 16.1,
+      "seconds_masking": 1.12
+    }
+  }
+}

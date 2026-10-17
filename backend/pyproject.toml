@@ -68,6 +68,9 @@ fixtures = [
     "playwright>=1.47",
     "pypdf>=6.20.0",
 ]
+training = [
+    "accelerate>=1.1",
+]
 
 [build-system]
 requires = ["hatchling>=1.25"]
@@ -113,6 +116,10 @@ ignore = [
 "src/finbot/domain/enums.py" = ["S105"]
 # Urdu text uses the Arabic full stop on purpose; it is not a mistyped hyphen.
 "scripts/{certificate_template,demo_fixture_manifest,demo_fixture_data}.py" = ["RUF001"]
+"training/gliner/{templates,values,pools}.py" = ["RUF001"]
+# The Colab notebook is interactive: it prints results, asserts preconditions for the
+# person running it and opens files directly. The training modules it calls are fully linted.
+"training/**/*.ipynb" = ["S101", "T201", "E402", "E501", "SIM115", "PTH123"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

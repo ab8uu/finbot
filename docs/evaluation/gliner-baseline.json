@@ -1,0 +1,122 @@
+{
+  "model": "urchade/gliner_multi_pii-v1",
+  "revision": null,
+  "split": "test",
+  "sentences": 600,
+  "threshold": 0.3,
+  "ms_per_sentence": 160.0,
+  "overall": {
+    "precision": 0.7897,
+    "recall": 0.7222,
+    "f1": 0.7544,
+    "coverage": 0.8773,
+    "gold": 1206,
+    "predicted": 1103,
+    "correct": 871,
+    "stray_predictions": 13
+  },
+  "by_language": {
+    "EN": {
+      "precision": 0.733,
+      "recall": 0.6692,
+      "f1": 0.6996,
+      "coverage": 0.9129,
+      "gold": 402,
+      "predicted": 367,
+      "correct": 269,
+      "stray_predictions": 0
+    },
+    "ROMAN_UR": {
+      "precision": 0.644,
+      "recall": 0.5896,
+      "f1": 0.6156,
+      "coverage": 0.8035,
+      "gold": 402,
+      "predicted": 368,
+      "correct": 237,
+      "stray_predictions": 13
+    },
+    "UR": {
+      "precision": 0.9918,
+      "recall": 0.908,
+      "f1": 0.9481,
+      "coverage": 0.9154,
+      "gold": 402,
+      "predicted": 368,
+      "correct": 365,
+      "stray_predictions": 0
+    }
+  },
+  "by_label": {
+    "address": {
+      "precision": 1.0,
+      "recall": 0.9751,
+      "f1": 0.9874,
+      "coverage": 0.9851,
+      "gold": 201,
+      "predicted": 196,
+      "correct": 196,
+      "stray_predictions": 0
+    },
+    "bank account number": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "coverage": 0.0,
+      "gold": 102,
+      "predicted": 0,
+      "correct": 0,
+      "stray_predictions": 0
+    },
+    "email address": {
+      "precision": 0.6863,
+      "recall": 0.6863,
+      "f1": 0.6863,
+      "coverage": 0.6863,
+      "gold": 102,
+      "predicted": 102,
+      "correct": 70,
+      "stray_predictions": 0
+    },
+    "national identity card number": {
+      "precision": 0.205,
+      "recall": 0.3333,
+      "f1": 0.2538,
+      "coverage": 1.0,
+      "gold": 99,
+      "predicted": 161,
+      "correct": 33,
+      "stray_predictions": 0
+    },
+    "person": {
+      "precision": 0.9155,
+      "recall": 0.9428,
+      "f1": 0.9289,
+      "coverage": 0.995,
+      "gold": 402,
+      "predicted": 414,
+      "correct": 379,
+      "stray_predictions": 12
+    },
+    "phone number": {
+      "precision": 1.0,
+      "recall": 0.9902,
+      "f1": 0.9951,
+      "coverage": 0.9902,
+      "gold": 102,
+      "predicted": 101,
+      "correct": 101,
+      "stray_predictions": 0
+    },
+    "tax identification number": {
+      "precision": 0.7132,
+      "recall": 0.4646,
+      "f1": 0.5627,
+      "coverage": 0.9596,
+      "gold": 198,
+      "predicted": 129,
+      "correct": 92,
+      "stray_predictions": 1
+    }
+  }
+}

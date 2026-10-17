@@ -10,3 +10,4 @@ coverage.json
 .coverage
 htmlcov
 .env
+training

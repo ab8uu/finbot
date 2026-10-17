@@ -29,7 +29,7 @@ jobs:
       - name: 2. ruff format --check
         run: uv run ruff format --check .
       - name: 3. mypy --strict
-        run: uv run mypy src scripts tests
+        run: uv run mypy src scripts training tests
       - name: 4. import-linter (architecture contract)
         run: uv run lint-imports
       - name: 5a. bandit
