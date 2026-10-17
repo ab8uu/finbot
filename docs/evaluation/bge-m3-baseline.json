@@ -1,0 +1,54 @@
+{
+  "model": "BAAI/bge-m3",
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "held_out": {
+    "questions": 72,
+    "overall": {
+      "mrr": 0.742,
+      "recall@1": 0.611,
+      "recall@5": 0.903
+    },
+    "by_language": {
+      "EN": {
+        "mrr": 0.889,
+        "recall@1": 0.792,
+        "recall@5": 1.0
+      },
+      "UR": {
+        "mrr": 0.8,
+        "recall@1": 0.667,
+        "recall@5": 1.0
+      },
+      "ROMAN_UR": {
+        "mrr": 0.539,
+        "recall@1": 0.375,
+        "recall@5": 0.708
+      }
+    }
+  },
+  "retrieval_set": {
+    "questions": 57,
+    "overall": {
+      "all_found@5": 0.947,
+      "mrr": 0.85,
+      "recall@5": 0.953
+    },
+    "by_language": {
+      "EN": {
+        "all_found@5": 1.0,
+        "mrr": 0.939,
+        "recall@5": 1.0
+      },
+      "UR": {
+        "all_found@5": 1.0,
+        "mrr": 0.895,
+        "recall@5": 1.0
+      },
+      "ROMAN_UR": {
+        "all_found@5": 0.842,
+        "mrr": 0.716,
+        "recall@5": 0.86
+      }
+    }
+  }
+}
