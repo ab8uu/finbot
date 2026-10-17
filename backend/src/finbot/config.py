@@ -23,7 +23,13 @@ MIN_JWT_SECRET_BYTES = 32
 MIN_BCRYPT_ROUNDS = 4
 MAX_BCRYPT_ROUNDS = 16
 DOCUMENT_MASTER_KEY_BYTES = 32
-DEFAULT_GLINER_MODEL = "urchade/gliner_multi_pii-v1"
+# The fine-tuned PII detector at a pinned revision (SRS 3.5). To fall back to the
+# pretrained model, set FINBOT_GLINER_MODEL=urchade/gliner_multi_pii-v1 and an empty
+# FINBOT_GLINER_REVISION.
+DEFAULT_GLINER_MODEL = "ab8u/gliner-finbot-pii"
+DEFAULT_GLINER_REVISION = (
+    "f22e62c9cd8b387a32d9784fbad0d6e4b389c241"  # pragma: allowlist secret - a commit id
+)
 MIN_IDENTIFIER_KEY_BYTES = 32
 
 
@@ -108,6 +114,7 @@ class Settings(BaseSettings):
     blob_storage_path: Path = Path("var/blobs")
     extraction_confidence_threshold: float = Field(default=0.85, ge=0.0, le=1.0)
     gliner_model: str = DEFAULT_GLINER_MODEL
+    gliner_revision: str | None = DEFAULT_GLINER_REVISION
 
     @field_validator("document_master_key")
     @classmethod
@@ -168,6 +175,7 @@ class ModelSettings(BaseSettings):
     )
 
     gliner_model: str = DEFAULT_GLINER_MODEL
+    gliner_revision: str | None = DEFAULT_GLINER_REVISION
     log_level: LogLevel = LogLevel.INFO
     environment: Environment = Environment.DEVELOPMENT
 

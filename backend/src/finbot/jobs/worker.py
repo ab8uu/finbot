@@ -197,7 +197,7 @@ def build_runners(settings: Settings) -> tuple[WorkerRunners, list[Closer]]:
     clock = SystemClock()
     cipher = AesGcmEnvelopeCipher(settings.document_master_key_bytes)
     blobs = FilesystemBlobStore(settings.blob_storage_path)
-    masker = GlinerPiiMasker(settings.gliner_model)
+    masker = GlinerPiiMasker(settings.gliner_model, revision=settings.gliner_revision or None)
     ingestion = IngestionDependencies(
         unit_of_work=unit_of_work,
         blob_store=blobs,
