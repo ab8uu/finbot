@@ -1,4 +1,6 @@
-# Model adaptation: GLiNER fine-tuning for PII detection
+# Model adaptation
+
+## GLiNER fine-tuning for PII detection
 
 SRS section 3.5 (Table 3.13, *PII detection model*, and *Model adaptation*). Only the local
 PII detector is adapted. The language model is never fine-tuned, and field extraction stays
@@ -68,3 +70,39 @@ The fine-tuned model is adopted only if all of these hold:
 Coverage is checked as well as recall because a model that labels better but masks less would
 be a privacy regression. Whichever model is used, the masker still matches CNIC, NTN, IBAN,
 phone and email by pattern and re-checks the masked text.
+
+## BGE-M3 fine-tuning for retrieval
+
+SRS section 3.5 allows BGE-M3 to be adapted "on pairs of tax questions and the provisions
+that answer them", adopted only if it measurably beats the unmodified model. M4 measured a
+gap: by similarity alone, the pretrained model puts the right provision in its top five for
+71% of held-out Roman Urdu questions, against 100% in English and Urdu.
+
+| Path | What it does |
+|---|---|
+| `bge_m3/questions.py` | Six hand-written questions per provision, each in English, Urdu and Roman Urdu. None appears in the M4 retrieval evaluation set; a test checks this. |
+| `bge_m3/dataset.py` | Builds the pairs and writes `bge_m3/data/{train,validation,test,corpus}.jsonl`. Seeds 0-3 train, 4 validates, 5 tests. Training Roman Urdu questions are added again with common alternative spellings, and every training question is also paired with its provision's topic. |
+| `bge_m3/evaluate.py` | Ranks each question against the provision versions in force on 30 June of its tax year, by similarity alone, and applies the adoption rule. |
+| `bge_m3/finetune.py` | Fine-tunes with in-batch negatives (no text twice in a batch), keeps the checkpoint with the best validation MRR, scores it and writes the verdict. |
+| `bge_m3/finetune_bge_m3.ipynb`, `bge_m3/bundle.py` | The Colab notebook, and the zip it asks for. |
+
+From `backend/`:
+
+```bash
+uv run python -m training.bge_m3.dataset          # regenerate the pairs (byte-identical)
+uv run python -m training.bge_m3.evaluate --local-files-only     --revision 5617a9f61b028005a4858fdac845db406aefb181 --out ../docs/evaluation/bge-m3-baseline.json
+uv run --group training python -m training.bge_m3.finetune --limit 16 --max-steps 2     --local-files-only --output ../dist/bge-m3-smoke   # CPU check of the pipeline
+uv run python -m training.bge_m3.bundle           # writes backend/dist/bge-m3-training.zip
+```
+
+### Adoption rule
+
+On both the held-out test split and the M4 retrieval evaluation questions:
+
+- Roman Urdu recall at 5 must rise;
+- recall at 5 must not fall in English or Urdu;
+- the overall reciprocal rank must not fall.
+
+An adopted model is then pinned in FinBot and re-measured end to end with
+`scripts/evaluate_retrieval.py`. Publishing it creates a new knowledge-base version,
+because an index is tied to the model that embedded it.

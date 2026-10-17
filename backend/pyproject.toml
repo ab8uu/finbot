@@ -72,6 +72,8 @@ fixtures = [
 ]
 training = [
     "accelerate>=1.1",
+    # The sentence-transformers trainer reads its examples as a datasets.Dataset (BGE-M3).
+    "datasets>=3.0",
 ]
 
 [build-system]
@@ -119,6 +121,8 @@ ignore = [
 # Urdu text uses the Arabic full stop on purpose; it is not a mistyped hyphen.
 "scripts/{certificate_template,demo_fixture_manifest,demo_fixture_data}.py" = ["RUF001"]
 "training/gliner/{templates,values,pools}.py" = ["RUF001"]
+# Question seeds: one sentence per line reads better than a sentence split across lines.
+"training/bge_m3/questions.py" = ["RUF001", "E501"]
 # The Colab notebook is interactive: it prints results, asserts preconditions for the
 # person running it and opens files directly. The training modules it calls are fully linted.
 "training/**/*.ipynb" = ["S101", "T201", "E402", "E501", "SIM115", "PTH123"]
@@ -140,7 +144,7 @@ warn_unreachable = true
 
 [[tool.mypy.overrides]]
 # Untyped third-party packages; each is wrapped by one adapter with typed edges.
-module = ["arq.*", "testcontainers.*", "docker.*", "gliner.*", "paddleocr.*", "pypdfium2.*"]
+module = ["arq.*", "testcontainers.*", "docker.*", "gliner.*", "paddleocr.*", "pypdfium2.*", "datasets.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------- pytest
