@@ -19,7 +19,7 @@ Each entry records a choice the brief or the SRS did not fix, or a place where t
 | **Accuracy is measured two ways** | Typed spans (right boundaries and right label) give the F1 the SRS asks to improve. Coverage (every character of the identifier masked, whatever the label) is the privacy view; a CNIC tagged as an NTN is still masked. |
 | **The adoption rule checks coverage as well as recall** | A model that labels better but masks less would be a privacy regression. |
 | **`accelerate` is in a separate `training` dependency group** | Only fine-tuning needs it; the API and the worker do not install it. |
-| **Weights are published to a Hugging Face model repository under the team's account** | FinBot downloads them at a pinned revision, like the other models. The weights were trained on synthetic data only, so the repository can be public. |
+| **Weights are published to a Hugging Face model repository under the team's account (`ab8u/gliner-finbot-pii`)** | FinBot downloads them at a pinned revision, like the other models. The weights were trained on synthetic data only, so the repository can be public. |
 | **Colab receives a zip, not a clone** | The repository is private. `python -m training.gliner.bundle` packs the modules, the data and the baseline. |
 
 ### Dataset (`backend/training/gliner/data`, seed 20261017)
@@ -48,10 +48,45 @@ Each entry records a choice the brief or the SRS did not fix, or a place where t
 
 The pipeline was checked end to end on a CPU (two training steps on 16 sentences): it trains, keeps the best checkpoint, saves it, scores it on the test set and writes the verdict.
 
-### Pending
+### Result: adopted
 
-- **The Colab run.** The result is adopted only if the verdict says so.
-- **Integration.** Point `FINBOT_GLINER_MODEL` at the published repository with a pinned revision, fetch it in `prepare_models` and the CI cache, then re-run the M2 baseline, the real-model tests and the end-to-end journey.
+- **Training:** on Colab, on a Tesla T4. Three epochs, 1,125 steps, keeping the checkpoint with the lowest validation loss.
+- **Published:** `ab8u/gliner-finbot-pii` (public, Apache-2.0, trained on synthetic data only). FinBot loads it at the pinned revision `f22e62c9cd8b387a32d9784fbad0d6e4b389c241`, from the local cache only.
+- **Fallback:** to return to the pretrained model, set `FINBOT_GLINER_MODEL=urchade/gliner_multi_pii-v1` with an empty `FINBOT_GLINER_REVISION`.
+
+**Held-out synthetic test set** (`docs/evaluation/gliner-finetuned.json`). The adoption rule accepts the model: F1 improved, and neither recall nor coverage fell in any language.
+
+| | F1 before | F1 after | Recall before | Recall after | Coverage before | Coverage after |
+|---|---|---|---|---|---|---|
+| Overall | 0.754 | 0.986 | 0.722 | 0.987 | 0.877 | 0.991 |
+| English | 0.700 | 0.998 | 0.669 | 0.998 | 0.913 | 1.000 |
+| Urdu | 0.948 | 0.998 | 0.908 | 0.995 | 0.915 | 0.995 |
+| Roman Urdu | 0.616 | 0.963 | 0.590 | 0.968 | 0.804 | 0.978 |
+
+- **IBANs:** found 98% of the time, against never before.
+- **CNICs and NTNs:** now labelled correctly 99–100% of the time.
+- **Weakest spots:** emails (94%) and Roman Urdu.
+- **Speed:** 8 ms per sentence on the T4.
+
+**Real text the training never saw** (`docs/evaluation/gliner-real-text.json`, `scripts/compare_pii_models.py`). The test set comes from the same generator as the training data, so its scores overstate real-world gains. This second check runs each model on its own, with no patterns, on the recorded OCR of the three demo certificates and the three PII samples: 31 known identifiers and names.
+
+| | F1 pretrained | F1 fine-tuned | Coverage pretrained | Coverage fine-tuned |
+|---|---|---|---|---|
+| Overall | 0.563 | 0.818 | 0.871 | 0.935 |
+| English | 0.364 | 0.870 | 0.818 | 0.909 |
+| Urdu | 0.632 | 0.737 | 0.778 | 0.889 |
+| Roman Urdu | 0.696 | 0.833 | 1.000 | 1.000 |
+
+- **The gains hold on real text, though smaller:** F1 0.56 → 0.82, better in every language.
+- **No more over-masking:** six stray spans for each model.
+- **Urdu OCR text remains the hardest case.**
+
+**With the pattern matcher added, as in production** (`docs/evaluation/m2-finetuned.json`):
+- PII recall on the certificates and samples stays 100% in all three languages.
+- Over-masked spans are 2 / 2 / 3, against 2 / 3 / 3 before.
+- Field extraction is unchanged; it does not use the model.
+
+**Checks run with the fine-tuned model:** the 125 real-model and masking tests, the full unit, contract and integration suite (1,089 tests), and the 8 Playwright journeys with the real worker. All passed.
 
 ## M3 — Transactions and reconciliation: UC-07, UC-08, UC-09 (2026-10-14)
 

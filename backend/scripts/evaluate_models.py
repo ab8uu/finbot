@@ -1,4 +1,4 @@
-"""Measure the local models on the demo fixtures; the baseline for fine-tuning.
+"""Measure the local OCR and PII models on the demo fixtures.
 
 For each language variant of the demo salary certificate this reports:
 
@@ -10,11 +10,13 @@ For each language variant of the demo salary certificate this reports:
 * over-masking - masked spans that cover no known identifier, name or address;
 * time per page for OCR and for masking.
 
-Writes ``docs/evaluation/m2-baseline.json`` and prints a Markdown table.
+Writes ``docs/evaluation/m2-finetuned.json`` (results with the configured, fine-tuned PII model)
+and prints a Markdown table. ``m2-baseline.json`` keeps the pretrained models' numbers.
 The fixtures are few, so these numbers describe the demo set, not general
 accuracy; the fine-tuning evaluation uses a separate held-out set.
 
-Usage (from backend/): uv run python -m scripts.evaluate_models
+Usage (from backend/): uv run python -m scripts.evaluate_models [output.json]
+(an argument writes the results to another file instead)
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ from finbot.services.document_intelligence.pii_masker import GlinerPiiMasker
 
 BACKEND = Path(__file__).resolve().parents[1]
 DEMO = BACKEND / "tests" / "fixtures" / "demo"
-OUTPUT = BACKEND.parent / "docs" / "evaluation" / "m2-baseline.json"
+OUTPUT = BACKEND.parent / "docs" / "evaluation" / "m2-finetuned.json"
 TAX_YEAR = 2026
 VARIANTS = {
     "EN": "salary_certificate_en.pdf",
@@ -166,10 +168,11 @@ def _markdown(results: dict[str, Any]) -> str:
 
 
 def main() -> None:
-    """Evaluate, save the JSON and print the table."""
+    """Evaluate, save the JSON and print the table; an argument names another output file."""
+    output = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT
     results = asyncio.run(evaluate())
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     sys.stdout.write(_markdown(results) + "\n")
 
 

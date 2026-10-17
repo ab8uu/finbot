@@ -65,7 +65,7 @@ Backend (`cd backend`):
 | Regenerate demo fixtures | see `tests/fixtures/demo/README.md` |
 | Fetch model weights (once) | `uv run python -m finbot.jobs.prepare_models` |
 | Real-model tests only | `uv run pytest tests/models` |
-| Model accuracy baseline | `uv run python -m scripts.evaluate_models` |
+| Model accuracy on the demo fixtures | `uv run python -m scripts.evaluate_models` |
 | Reconciliation accuracy and speed | `uv run python -m scripts.evaluate_reconciliation` |
 | GLiNER fine-tuning: dataset, baseline, Colab bundle | see `backend/training/README.md` |
 | Re-record OCR snapshots | `uv run python -m scripts.record_ocr_snapshots` |
