@@ -1,0 +1,137 @@
+{
+  "model": "gliner-finbot-pii/model",
+  "base_model": "urchade/gliner_multi_pii-v1",
+  "training": {
+    "examples": 3000,
+    "validation_examples": 600,
+    "max_steps": 1125,
+    "encoder_lr": 5e-06,
+    "heads_lr": 1e-05,
+    "batch_size": 8,
+    "gpu": "Tesla T4"
+  },
+  "split": "test",
+  "sentences": 600,
+  "threshold": 0.3,
+  "ms_per_sentence": 8.3,
+  "overall": {
+    "precision": 0.9851,
+    "recall": 0.9867,
+    "f1": 0.9859,
+    "coverage": 0.9909,
+    "gold": 1206,
+    "predicted": 1208,
+    "correct": 1190,
+    "stray_predictions": 6
+  },
+  "by_language": {
+    "EN": {
+      "precision": 0.9975,
+      "recall": 0.9975,
+      "f1": 0.9975,
+      "coverage": 1.0,
+      "gold": 402,
+      "predicted": 402,
+      "correct": 401,
+      "stray_predictions": 0
+    },
+    "ROMAN_UR": {
+      "precision": 0.9581,
+      "recall": 0.9677,
+      "f1": 0.9629,
+      "coverage": 0.9776,
+      "gold": 402,
+      "predicted": 406,
+      "correct": 389,
+      "stray_predictions": 6
+    },
+    "UR": {
+      "precision": 1.0,
+      "recall": 0.995,
+      "f1": 0.9975,
+      "coverage": 0.995,
+      "gold": 402,
+      "predicted": 400,
+      "correct": 400,
+      "stray_predictions": 0
+    }
+  },
+  "by_label": {
+    "address": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "coverage": 1.0,
+      "gold": 201,
+      "predicted": 201,
+      "correct": 201,
+      "stray_predictions": 0
+    },
+    "bank account number": {
+      "precision": 0.9901,
+      "recall": 0.9804,
+      "f1": 0.9852,
+      "coverage": 0.9804,
+      "gold": 102,
+      "predicted": 101,
+      "correct": 100,
+      "stray_predictions": 1
+    },
+    "email address": {
+      "precision": 0.9412,
+      "recall": 0.9412,
+      "f1": 0.9412,
+      "coverage": 0.9412,
+      "gold": 102,
+      "predicted": 102,
+      "correct": 96,
+      "stray_predictions": 0
+    },
+    "national identity card number": {
+      "precision": 0.99,
+      "recall": 1.0,
+      "f1": 0.995,
+      "coverage": 1.0,
+      "gold": 99,
+      "predicted": 100,
+      "correct": 99,
+      "stray_predictions": 0
+    },
+    "person": {
+      "precision": 0.9753,
+      "recall": 0.9826,
+      "f1": 0.9789,
+      "coverage": 0.9925,
+      "gold": 402,
+      "predicted": 405,
+      "correct": 395,
+      "stray_predictions": 5
+    },
+    "phone number": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "coverage": 1.0,
+      "gold": 102,
+      "predicted": 102,
+      "correct": 102,
+      "stray_predictions": 0
+    },
+    "tax identification number": {
+      "precision": 1.0,
+      "recall": 0.9949,
+      "f1": 0.9975,
+      "coverage": 1.0,
+      "gold": 198,
+      "predicted": 197,
+      "correct": 197,
+      "stray_predictions": 0
+    }
+  },
+  "verdict": {
+    "adopt": true,
+    "reasons": [],
+    "f1_before": 0.7544,
+    "f1_after": 0.9859
+  }
+}
