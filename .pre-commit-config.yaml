@@ -17,7 +17,7 @@ repos:
         pass_filenames: false
       - id: mypy
         name: mypy --strict
-        entry: uv run --directory backend mypy src scripts tests
+        entry: uv run --directory backend mypy src scripts training tests
         language: system
         types: [python]
         pass_filenames: false
