@@ -24,22 +24,11 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
-from finbot.domain.models.knowledge_base import Amendment, ProvisionVersion, Topic
+from finbot.domain.models.knowledge_base import Amendment, Provision, ProvisionVersion, Topic
 
 
 class CorpusError(ValueError):
     """The corpus breaks a rule retrieval depends on; it must not be published."""
-
-
-@dataclass(frozen=True, slots=True)
-class CorpusProvision:
-    """A provision, the topics it is indexed under and the provisions it cites."""
-
-    provision_id: str
-    heading: str
-    topics: tuple[str, ...]
-    cites: tuple[str, ...]
-    versions: tuple[ProvisionVersion, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,7 +41,7 @@ class Corpus:
     coverage_start: date
     coverage_end: date
     topics: tuple[Topic, ...]
-    provisions: tuple[CorpusProvision, ...]
+    provisions: tuple[Provision, ...]
 
     @property
     def versions(self) -> tuple[ProvisionVersion, ...]:
@@ -98,7 +87,7 @@ def _parse(data: Mapping[str, Any], digest: str) -> Corpus:
 
 def _provision(
     item: Mapping[str, Any], sources: Mapping[str, Any], amendments: Mapping[str, Amendment]
-) -> CorpusProvision:
+) -> Provision:
     versions = []
     for version in item["versions"]:
         source_key = version["source_key"]
@@ -128,7 +117,7 @@ def _provision(
                 supersedes=version.get("supersedes"),
             )
         )
-    return CorpusProvision(
+    return Provision(
         provision_id=item["provision_id"],
         heading=item["heading"],
         topics=tuple(item["topics"]),
@@ -161,7 +150,7 @@ def _check(corpus: Corpus) -> None:
         raise CorpusError(f"topics with no provision: {sorted(unused)}")
 
 
-def _check_versions(corpus: Corpus, provision: CorpusProvision) -> None:
+def _check_versions(corpus: Corpus, provision: Provision) -> None:
     previous: ProvisionVersion | None = None
     for version in provision.versions:
         if not version.text.strip():

@@ -87,6 +87,21 @@ class ProvisionVersion:
 
 
 @dataclass(frozen=True, slots=True)
+class Provision:
+    """A stable piece of law, its dated versions, its topics and the provisions it cites."""
+
+    provision_id: str
+    heading: str
+    topics: tuple[str, ...]
+    cites: tuple[str, ...]
+    versions: tuple[ProvisionVersion, ...]
+
+    def version_on(self, day: date) -> ProvisionVersion | None:
+        """The version in force on ``day``, if any."""
+        return next((version for version in self.versions if version.in_force_on(day)), None)
+
+
+@dataclass(frozen=True, slots=True)
 class KnowledgeBaseVersion:
     """One published snapshot of the corpus (SRS class diagram, KnowledgeBaseVersion).
 
