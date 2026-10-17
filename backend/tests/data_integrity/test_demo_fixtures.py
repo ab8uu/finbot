@@ -263,3 +263,21 @@ def test_demo_calculation_differs_between_the_two_tax_years() -> None:
     expected = _json("manifest.json")["calculation"]["expected"]
 
     assert len({Decimal(item["expected_tax"]) for item in expected}) == len(expected)
+
+
+def test_demo_provisions_are_word_for_word_the_knowledge_base_versions() -> None:
+    corpus_file = FIXTURES.parents[2] / "corpus" / "income_tax_ordinance_2001.json"
+    knowledge_base = json.loads(corpus_file.read_text(encoding="utf-8"))
+    versions = {
+        version["version_id"]: version
+        for provision in knowledge_base["provisions"]
+        for version in provision["versions"]
+    }
+
+    for demo in _json("corpus/provisions.json")["provisions"]:
+        version = versions[demo["provision_id"]]
+        assert (demo["text"], demo["section_ref"]) == (version["text"], version["section_ref"])
+        assert (demo["effective_from"], demo["effective_to"]) == (
+            version["effective_from"],
+            version["effective_to"],
+        )

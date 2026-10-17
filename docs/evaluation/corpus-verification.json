@@ -1,0 +1,268 @@
+{
+  "sources": {
+    "ito_2025_07_31": {
+      "title": "Income Tax Ordinance, 2001 (amended up to 31.07.2025)",
+      "sha256": "3eb83defefad0930b5d35dbbf6f3961f967a9330114f70058dac2f096a0b6812"
+    },
+    "ito_2026_06_30": {
+      "title": "Income Tax Ordinance, 2001 (amended up to 30.06.2026)",
+      "sha256": "1b611d31c667107a65d3d47a97e163df2ee8ba403952930f527db11d40b32c8b"
+    }
+  },
+  "failed": [],
+  "versions": {
+    "ITO2001-S4-TAX-ON-TAXABLE-INCOME": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 2,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 2,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S4AB-SURCHARGE-TY2026": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 1,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S4AB-SURCHARGE-TY2027": {
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 2,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S9-TAXABLE-INCOME": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 1,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 1,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S10-TOTAL-INCOME": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 2,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 2,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S11-HEADS-OF-INCOME": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S12-SALARY": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 1,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 1,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S13-PERQUISITES": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": [
+          "1insertedbythefinanceact2002chapteriiitaxontaxableincome51"
+        ]
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": [
+          "1insertedbythefinanceact2002chapteriiitaxontaxableincome52"
+        ]
+      }
+    },
+    "ITO2001-S61-1-CHARITABLE-DONATIONS": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S63-1-PENSION-FUND": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": [
+          "computethetaxpayablebythetaxpayerfortherelevanttaxyearsandtheprovisionsofthisordinanceshallsofarasmayapplyaccordingly2theamountofapersonstaxcreditallowedundersubsection1forataxyearshallbecomputedaccordingtothefollowingformulanamelyabxcwhereaistheamountoftaxassessedtothepersonforthetaxyearbeforeallowanceofanytaxcreditunderthispartbisthepersonstaxableincomeforthetaxyearandcisthelesserofathetotalcostofacquiringtheshares4orsukuksorthetotalcontributionorpremiumpaidbythepersonreferredtoinsubsection1intheyearb4twentypercentofthepersonstaxableincomefortheyearorc444twomillionrupees3whereaapersonhasbeenallowedataxcreditundersubsection1inataxyearinrespectofthepurchaseofashareandbthepersonhasmadeadisposalofthesharewithin4twentyfourmonthsofthedateofacquisitiontheamountoftaxpayablebythepersonforthetaxyearinwhichthesharesweredisposedofshallbeincreasedbytheamountofthecreditallowed1insertedbythefinanceact20162section62aomittedbythefinanceact2022theomittedsectionreadasfollows62ataxcreditforinvestmentinhealthinsurance1aresidentperson2otherthanacompanyshallbeentitledtoataxcreditforataxyearinrespectofanyhealthinsurancepremiumorcontributionpaidtoanyinsurancecompanyregisteredbythesecuritiesandexchangecommissionofpakistanundertheinsuranceordinance2000xxxixof2000providedtheresidentperson2isderivingincomechargeabletotaxundertheheadsalaryorincomefrombusiness2theamountofapersonstaxcreditallowedundersubsection1forataxyearshallbecomputedaccordingtothefollowingformulanamelyabxcwhereaistheamountoftaxassessedtothepersonforthetaxyearbeforeallowanceoftaxcreditunderthissectionbisthepersonstaxableincomeforthetaxyearandcisthelesserofathetotalcontributionorpremiumpaidbythepersonreferredtoinsubsection1intheyearafivepercentofthepersonstaxableincomefortheyearandbonehundred2andfiftythousandrupees3section63substitutedbythefinanceact2005theoriginalsection63readasfollows63retirementannuityscheme1subjecttosubsection3aresidentindividualderivingincomechargeabletotaxundertheheadsalaryortheheadincomefrombusinessshallbeentitledtoataxcreditforataxyearinrespectofanycontributionorpremiumpaidintheyearbythepersonunderacontractofannuityschemeapprovedbysecuritiesandexchangecommissionofchapteriiitaxontaxableincome123"
+        ]
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S74-1-TAX-YEAR": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S114-1-RETURN-OF-INCOME": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 3,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 3,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S118-RETURN-DUE-DATE": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 5,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": [
+          "1insertedbythefinanceact20032theexpressionsorastatementrequiredundersubsection4ofsection115omittedthroughfinanceact2020dated30thjune20203insertedbythefinanceact20134addedthefinanceact20185substitutedbyfinanceact20156substitutedbyfinanceact20157insertedbythesro791i2015dated10082015notificationinexerciseofthepowersconferredbytheprovisotosubsection2aofsection118oftheincometaxordinance2001xlixof2001thefederalgovernmentispleasedtodirectthatallindividualsearningtaxablesalaryincomeshallbeliabletofiletheirincometaxreturnselectronicallyfromtaxyear2015onwardstheconditionoffivehundredthousandrupeesormoreasprovidedinthesaidsubsectionshallnotbeapplicableuntilfurtherorders8subsection3substitutedbythefinanceact2010thesubstitutedsubsection3readasfollows3areturnofincomeforanypersonotherthanacompanyanemployercertificateofanindividualorastatementrequiredundersubsection4ofsection115shallbefurnishedonorbeforethethirtiethdayofseptembernextfollowingtheendofthetaxyeartowhichthereturncertificateorstatementrelates9thewordsandcommaanannualstatementofdeductionofincometaxfromsalaryfiledbytheemployerofanindividualomittedbythefinanceact201310theexpressionsorastatementrequiredundersubsection4ofsection115omittedthroughfinanceact2020dated30thjune2020chapterxprocedure2391"
+        ]
+      }
+    },
+    "ITO2001-S149-1-SALARY-WITHHOLDING": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S150-DIVIDENDS": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 4,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S156-PRIZES": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 2,
+        "other_source_runs_skipped": [
+          "1addedbythefinanceact20212subsection2omittedbythefinanceact2010theomittedsubsection2readasfollows2thetaxdeductedundersubsection1shallbeafinaltaxontheincomefromproperty3subsection3substitutedbythefinanceact2006thesubstitutedsubsection3readasfollows3inthissectionprescribedpersonmeansthefederalgovernmentaprovincialgovernmentlocalauthorityacompanyanonprofitorganisationoradiplomaticmissionofaforeignstate4thewordslocalauthoritysubstitutedbythefinanceact20085insertedbythefinanceact20136thewordoromittedbythefinanceact20137insertedbythefinanceact20138insertedbythefinanceact20139thewordscentralboardofrevenuesubstitutedbythefinanceact200710insertedbythefinanceact200211insertedbythefinanceact2003chapterxprocedure333"
+        ]
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 2,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S164-1-WITHHOLDING-CERTIFICATE": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 5,
+        "other_source_runs_skipped": []
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 5,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 5,
+        "other_source_runs_skipped": [
+          "1thewordstaxunderdivisioniiofthispartomittedbythefinanceact20032insertedbythefinanceact20023insertedbythefinanceact20034substitutedforthewordsfigureandcommadivisioniidivisioniiibythefinanceact20035insertedbythefinanceact20026insertedbythefinanceact20027insertedbythefinanceact20038insertedbythefinanceact20029insertedbythefinanceact201810insertedbythefinanceact2003chapterxprocedure3481"
+        ]
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 6,
+        "other_source_runs_skipped": []
+      }
+    },
+    "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": [
+          "1providedthatwherethetaxableincomeexceedseighthundredthousandrupeestheminimumtaxpayableshallbetwothousandrupeesratesoftaxforassociationofpersons2theratesoftaximposedonthetaxableincomeofeveryassociationofpersonsshallbeassetoutinthefollowingtablenamelytablesnotaxableincomerateoftax1231wherethetaxableincomedoesnotexceedrs40000002wherethetaxableincomeexceedsrs400000butdoesnotexceedrs12000005oftheamountexceedingrs4000003wherethetaxableincomeexceedsrs1200000butdoesnotexceedrs2400000rs4000010oftheamountexceedingrs12000004wherethetaxableincomeexceedsrs2400000butdoesnotexceedrs3600000rs16000015oftheamountexceedingrs24000005wherethetaxableincomeexceedsrs3600000butdoesnotexceedrs4800000rs34000020oftheamountexceedingrs36000006wherethetaxableincomeexceedsrs4800000butdoesnotexceedrs6000000rs58000025oftheamountexceedingrs48000007wherethetaxableincomeexceedsrs6000000rs88000030oftheamountexceedingrs60000001tablesubstitutedbythefinanceact2023thesubstitutedtablereadasfollowstablestaxableincomerateoftax1231wheretaxableincomedoesnotexceedrs60000002wheretaxableincomeexceedsrs600000butdoesnotexceedrs8000005oftheamountexceedingrs6000003wheretaxableincomeexceedsrs800000butdoesnotexceedrs1200000rs10000125oftheamountexceedingrs8000004wheretaxableincomeexceedsrs1200000butdoesnotexceedrs2400000rs60000175oftheamountexceedingrs12000005wheretaxableincomeexceedsrs2400000butdoesnotexceedrs3000000rs270000225oftheamountexceedingrs24000006wheretaxableincomeexceedsrs3000000butdoesnotexceedrs4000000rs405000275oftheamountexceedingrs30000007wheretaxableincomeexceedsrs4000000butdoesnotexceedrs6000000rs680000325oftheamountexceedingrs40000008wheretaxableincomeexceedsrs6000000rs133000035oftheamountexceedingrs6000000firstscheduleparti4901tablestaxableincomerateoftax123"
+        ]
+      },
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": [
+          "1providedthatwherethetaxableincomeexceedseighthundredthousandrupeestheminimumtaxpayableshallbetwothousandrupeesratesoftaxforassociationofpersons2theratesoftaximposedonthetaxableincomeofeveryassociationofpersonsshallbeassetoutinthefollowingtablenamelytablesnotaxableincomerateoftax1231wherethetaxableincomedoesnotexceedrs40000002wherethetaxableincomeexceedsrs400000butdoesnotexceedrs12000005oftheamountexceedingrs4000003wherethetaxableincomeexceedsrs1200000butdoesnotexceedrs2400000rs4000010oftheamountexceedingrs12000004wherethetaxableincomeexceedsrs2400000butdoesnotexceedrs3600000rs16000015oftheamountexceedingrs24000005wherethetaxableincomeexceedsrs3600000butdoesnotexceedrs4800000rs34000020oftheamountexceedingrs36000006wherethetaxableincomeexceedsrs4800000butdoesnotexceedrs6000000rs58000025oftheamountexceedingrs48000007wherethetaxableincomeexceedsrs6000000rs88000030oftheamountexceedingrs60000001tablesubstitutedbythefinanceact2023thesubstitutedtablereadasfollowstablestaxableincomerateoftax1231wheretaxableincomedoesnotexceedrs60000002wheretaxableincomeexceedsrs600000butdoesnotexceedrs8000005oftheamountexceedingrs6000003wheretaxableincomeexceedsrs800000butdoesnotexceedrs1200000rs10000125oftheamountexceedingrs8000004wheretaxableincomeexceedsrs1200000butdoesnotexceedrs2400000rs60000175oftheamountexceedingrs12000005wheretaxableincomeexceedsrs2400000butdoesnotexceedrs3000000rs270000225oftheamountexceedingrs24000006wheretaxableincomeexceedsrs3000000butdoesnotexceedrs4000000rs405000275oftheamountexceedingrs30000007wheretaxableincomeexceedsrs4000000butdoesnotexceedrs6000000rs680000325oftheamountexceedingrs40000008wheretaxableincomeexceedsrs6000000rs133000035oftheamountexceedingrs6000000firstscheduleparti5061tablestaxableincomerateoftax123"
+        ]
+      }
+    },
+    "ITO2001-SCH1-P1-DIV1-CL2-TY2026": {
+      "ito_2025_07_31": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": [
+          "121tablesubstitutedbythefinanceact2023thesubstitutedtablereadasfollowstablestaxableincomerateoftax1231wheretaxableincomedoesnotexceedrs600000rs02wheretaxableincomeexceedsrs600000butdoesnotexceedrs120000025oftheamountexceedingrs6000003wheretaxableincomeexceedsrs1200000butdoesnotexceedrs2400000rs15000125oftheamountexceedingrs12000004wheretaxableincomeexceedsrs2400000butdoesnotexceedrs3600000rs16500020oftheamountexceedingrs24000005wheretaxableincomeexceedsrs3600000butdoesnotexceedrs6000000rs40500025oftheamountexceedingrs36000006wheretaxableincomeexceedsrs6000000butdoesnotexceedrs12000000rs1005000325oftheamountexceedingrs60000007wheretaxableincomeexceedsrs12000000rs295500035oftheamountexceedingrs120000002tablesubstitutedbythefinanceact2024thesubstitutedtablereadasfollowsstaxableincomerateoftax1231wheretaxableincomedoesnotexceedrs60000002wheretaxableincomeexceedsrs600000butdoesnotexceedrs120000025oftheamountexceedingrs6000003wheretaxableincomeexceedsrs1200000butdoesnotexceedrs2400000rs15000125oftheamountexceedingrs12000004wheretaxableincomeexceedsrs2400000butdoesnotexceedrs3600000rs165000225oftheamountexceedingrs24000005wheretaxableincomeexceedsrs3600000butdoesnotexceedrs6000000rs435000275oftheamountexceedingrs36000006wheretaxableincomeexceedsrs6000000rs109500035oftheamountexceedingrs6000000firstscheduleparti4921tablestaxableincomerateoftax123"
+        ]
+      }
+    },
+    "ITO2001-SCH1-P1-DIV1-CL2-TY2027": {
+      "ito_2026_06_30": {
+        "verified": true,
+        "footnote_markers_skipped": 0,
+        "other_source_runs_skipped": [
+          "121tablesubstitutedbythefinanceact2023thesubstitutedtablereadasfollowstablestaxableincomerateoftax1231wheretaxableincomedoesnotexceedrs600000rs02wheretaxableincomeexceedsrs600000butdoesnotexceedrs120000025oftheamountexceedingrs6000003wheretaxableincomeexceedsrs1200000butdoesnotexceedrs2400000rs15000125oftheamountexceedingrs12000004wheretaxableincomeexceedsrs2400000butdoesnotexceedrs3600000rs16500020oftheamountexceedingrs24000005wheretaxableincomeexceedsrs3600000butdoesnotexceedrs6000000rs40500025oftheamountexceedingrs36000006wheretaxableincomeexceedsrs6000000butdoesnotexceedrs12000000rs1005000325oftheamountexceedingrs60000007wheretaxableincomeexceedsrs12000000rs295500035oftheamountexceedingrs120000002tablesubstitutedbythefinanceact2024thesubstitutedtablereadasfollowsstaxableincomerateoftax1231wheretaxableincomedoesnotexceedrs60000002wheretaxableincomeexceedsrs600000butdoesnotexceedrs120000025oftheamountexceedingrs6000003wheretaxableincomeexceedsrs1200000butdoesnotexceedrs2400000rs15000125oftheamountexceedingrs12000004wheretaxableincomeexceedsrs2400000butdoesnotexceedrs3600000rs165000225oftheamountexceedingrs24000005wheretaxableincomeexceedsrs3600000butdoesnotexceedrs6000000rs435000275oftheamountexceedingrs36000006wheretaxableincomeexceedsrs6000000rs109500035oftheamountexceedingrs6000000firstscheduleparti50812tablesnotaxableincomerateoftax123",
+          "1tablesubstitutedbythefinanceact2025thesubstitutedtablereadasfollowsstaxableincomerateoftax1231wheretaxableincomedoesnotexceedrs60000002wheretaxableincomeexceedsrs600000butdoesnotexceedrs12000005oftheamountexceedingrs6000003wheretaxableincomeexceedsrs1200000butdoesnotexceedrs2200000rs3000015oftheamountexceedingrs12000004wheretaxableincomeexceedsrs2200000butdoesnotexceedrs3200000rs18000025oftheamountexceedingrs22000005wheretaxableincomeexceedsrs3200000butdoesnotexceedrs4100000rs43000030oftheamountexceedingrs32000006wheretaxableincomeexceedsrs4100000rs70000035oftheamountexceedingrs41000002tablesubstitutedbythefinanceact2026thesubstitutedtablereadasfollowstablestaxableincomerateoftax1231wheretaxableincomedoesnotexceedrs60000002wheretaxableincomeexceedsrs600000butdoesnotexceedrs12000001oftheamountexceedingrs6000003wheretaxableincomeexceedsrs1200000butdoesnotexceedrs2200000rs600011oftheamountexceedingrs12000004wheretaxableincomeexceedsrs2200000butdoesnotexceedrs3200000rs11600023oftheamountexceedingrs22000005wheretaxableincomeexceedsrs3200000butdoesnotexceedrs4100000rs34600030oftheamountexceedingrs32000006wheretaxableincomeexceedsrs4100000rs61600035oftheamountexceedingrs4100000firstscheduleparti509"
+        ]
+      }
+    }
+  }
+}
