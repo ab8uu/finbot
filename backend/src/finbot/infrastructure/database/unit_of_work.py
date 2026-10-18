@@ -23,6 +23,9 @@ from finbot.infrastructure.database.repositories.document_repository import (
     SqlDocumentRepository,
 )
 from finbot.infrastructure.database.repositories.job_repository import SqlJobRepository
+from finbot.infrastructure.database.repositories.knowledge_base_repository import (
+    SqlKnowledgeBaseRepository,
+)
 from finbot.infrastructure.database.repositories.reconciliation_repository import (
     SqlReconciliationRepository,
 )
@@ -79,6 +82,11 @@ class SqlAlchemyUnitOfWork:
     def reconciliation(self) -> SqlReconciliationRepository:
         """Reconciliation runs, matches and findings."""
         return SqlReconciliationRepository(self._require_session())
+
+    @property
+    def knowledge_base(self) -> SqlKnowledgeBaseRepository:
+        """Knowledge-base versions and retrieved evidence."""
+        return SqlKnowledgeBaseRepository(self._require_session())
 
     async def __aenter__(self) -> Self:
         """Open the session; the transaction begins on first use."""

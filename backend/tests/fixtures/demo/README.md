@@ -8,7 +8,7 @@ Every file here is **synthetic** (SRS §3.3, NFR-PRI-04). The demo path in brief
 | `documents/salary_certificate_ur.png` | Same certificate in Urdu (RTL) | M2 masking and extraction tests |
 | `documents/salary_certificate_roman_ur.jpg` | Same certificate in Roman Urdu | M2 masking and extraction tests |
 | `transactions/bank_statement_ty2026.csv` | Bank export with planted discrepancies | UC-07/08/09 (M3), e2e |
-| `corpus/provisions.json` | Real FBR provisions, cited to the source PDF | UC-12 (M4), UC-10/11 (M5) |
+| `corpus/provisions.json` | Real FBR provisions, cited to the source PDF; word for word the same versions as the knowledge base (`backend/corpus/`), which a test checks | UC-12 (M4), UC-10/11 (M5) |
 | `questions.json` | Demo questions in three languages, plus one the system cannot support | UC-10 (M5), e2e |
 | `pii_samples.json` | Text holding every identifier type, in three languages | The no-PII-leaves test (M2/M5) |
 | `manifest.json` | Ground truth: field values, regions, planted discrepancies, expected tax | All of the above |

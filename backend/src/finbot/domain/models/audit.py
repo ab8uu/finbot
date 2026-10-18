@@ -78,3 +78,15 @@ def finding_event(
         actor_id,
         {"run_id": str(run_id), "finding_id": str(finding_id), **extra},
     )
+
+
+def retrieval_event(
+    action: AuditAction,
+    occurred_at: datetime,
+    *,
+    actor_id: UUID,
+    retrieval_id: UUID,
+    **extra: AuditDetailValue,
+) -> AuditEntry:
+    """An audit entry about one evidence retrieval (UC-12 post-condition 3): ids and dates only."""
+    return AuditEntry(action, occurred_at, actor_id, {"retrieval_id": str(retrieval_id), **extra})

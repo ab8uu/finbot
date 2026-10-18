@@ -76,6 +76,9 @@ class AuditAction(StrEnum):
     FINDING_RECHECKED = "finding.rechecked"
     FINDING_ACCEPTED = "finding.accepted"
     FINDING_ESCALATED = "finding.escalated"
+    KNOWLEDGE_BASE_PUBLISHED = "knowledge_base.published"
+    EVIDENCE_RETRIEVED = "evidence.retrieved"
+    EVIDENCE_RETRIEVAL_DECLINED = "evidence.retrieval_declined"
 
 
 class LoginFailureReason(StrEnum):
@@ -251,3 +254,61 @@ class ResolutionStatus(StrEnum):
     RESOLVED = "RESOLVED"
     ACCEPTED = "ACCEPTED"
     ESCALATED = "ESCALATED"
+
+
+class KnowledgeBaseStatus(StrEnum):
+    """A published knowledge-base version (SRS class diagram, KnowledgeBaseVersion).
+
+    DRAFT     being written to the vector index and the graph; never retrieved from
+    ACTIVE    the one version retrieval reads (UC-12 pre-condition 1)
+    RETIRED   replaced by a newer version; kept so past evidence stays traceable
+    """
+
+    DRAFT = "DRAFT"
+    ACTIVE = "ACTIVE"
+    RETIRED = "RETIRED"
+
+
+class EffectiveDateSource(StrEnum):
+    """Which of UC-12 A1.1's four rules resolved the effective date, in priority order."""
+
+    TRANSACTION_DATE = "TRANSACTION_DATE"
+    SELECTED_TAX_YEAR = "SELECTED_TAX_YEAR"
+    DOCUMENT_TAX_YEAR = "DOCUMENT_TAX_YEAR"
+    CURRENT_TAX_YEAR = "CURRENT_TAX_YEAR"
+
+
+class RetrievalMode(StrEnum):
+    """How evidence was found (UC-12 E2.3 and E3.4); stored so it can be said later."""
+
+    FULL = "FULL"
+    DEGRADED_NO_VECTOR = "DEGRADED_NO_VECTOR"
+    DEGRADED_NO_GRAPH = "DEGRADED_NO_GRAPH"
+
+
+class RetrievalPurpose(StrEnum):
+    """The use case that included UC-12."""
+
+    QUESTION = "QUESTION"
+    CALCULATION = "CALCULATION"
+    NOTICE = "NOTICE"
+
+
+class EvidenceRoute(StrEnum):
+    """Why a provision is in an evidence set.
+
+    VECTOR           its text is semantically close to the question (low level)
+    TOPIC            it belongs to a topic the question is about (high level)
+    CROSS_REFERENCE  a retrieved provision cites it (graph traversal, UC-12 step 4)
+    """
+
+    VECTOR = "VECTOR"
+    TOPIC = "TOPIC"
+    CROSS_REFERENCE = "CROSS_REFERENCE"
+
+
+class RetrievalDeclineReason(StrEnum):
+    """UC-12 E4.1: why no knowledge-base version can answer for the effective date."""
+
+    NO_ACTIVE_KNOWLEDGE_BASE = "no_active_knowledge_base"
+    DATE_OUTSIDE_COVERAGE = "date_outside_coverage"

@@ -194,11 +194,12 @@ def build_questions() -> dict[str, Any]:
             "tax_year": data.TAX_YEAR,
             "expected_support_status": "ESCALATED",
             "expected_outcome": "ESCALATED_UNSUPPORTED",
-            "why": "Retrieval returns the salary provisions, but none of them supports any "
-            "claim about a school-fee deduction, so no generated answer may be shown.",
+            "why": "Retrieval returns the salary provisions, but they are tax law: none says "
+            "when an employer may reduce pay, and the Income Tax Ordinance does not address it, "
+            "so no generated answer may be shown.",
             "variants": {
-                "EN": "Can I deduct my child's school fees from my salary income for tax year "
-                "2026?",
+                "EN": "My employer cut my salary in tax year 2026 without any notice. Is my "
+                "employer allowed to do that?",
             },
         },
     }

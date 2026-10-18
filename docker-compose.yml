@@ -61,7 +61,7 @@ services:
       retries: 20
 
   qdrant:
-    image: qdrant/qdrant:v1.11.0
+    image: qdrant/qdrant:v1.19.1
     ports: ["6333:6333", "6334:6334"]
     volumes: [qdrant-data:/qdrant/storage]
     healthcheck:
@@ -120,10 +120,30 @@ services:
     volumes: *model-volumes
     restart: "no"
 
+  publish-knowledge-base:
+    # One-shot: make the curated tax-law corpus the active knowledge base in
+    # PostgreSQL, Qdrant and Neo4j (UC-12). Does nothing when it is unchanged.
+    build: ./backend
+    command: ["python", "-m", "finbot.jobs.publish_knowledge_base"]
+    environment:
+      <<: *finbot-env
+      # Models come from the volume prepare-models filled; nothing may reach the Hub.
+      HF_HUB_OFFLINE: "1"
+    volumes: *model-volumes
+    depends_on:
+      <<: *depends-on-stores
+      migrate: { condition: service_completed_successfully }
+      prepare-models: { condition: service_completed_successfully }
+    restart: "no"
+
   worker:
     build: ./backend
     command: ["python", "-m", "finbot.jobs.worker"]
-    environment: *finbot-env
+    environment:
+      <<: *finbot-env
+      # Even with local-only loading, sentence-transformers asks the Hugging Face Hub
+      # about cached models unless told it is offline. prepare-models alone downloads.
+      HF_HUB_OFFLINE: "1"
     volumes:
       - blob-data:/data/blobs
       - hf-cache:/home/finbot/.cache
@@ -133,6 +153,7 @@ services:
       mailhog: { condition: service_started }
       migrate: { condition: service_completed_successfully }
       prepare-models: { condition: service_completed_successfully }
+      publish-knowledge-base: { condition: service_completed_successfully }
 
 volumes:
   postgres-data:

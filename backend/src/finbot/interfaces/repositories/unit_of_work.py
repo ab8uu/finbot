@@ -15,6 +15,7 @@ from finbot.interfaces.repositories.audit_repository import IAuditRepository
 from finbot.interfaces.repositories.document_repository import IDocumentRepository
 from finbot.interfaces.repositories.email_token_repository import IEmailTokenRepository
 from finbot.interfaces.repositories.job_repository import IJobRepository
+from finbot.interfaces.repositories.knowledge_base_repository import IKnowledgeBaseRepository
 from finbot.interfaces.repositories.reconciliation_repository import IReconciliationRepository
 from finbot.interfaces.repositories.session_repository import ISessionRepository
 from finbot.interfaces.repositories.transaction_repository import ITransactionRepository
@@ -62,6 +63,11 @@ class IUnitOfWork(Protocol):
     @property
     def reconciliation(self) -> IReconciliationRepository:
         """Reconciliation runs, matches and findings."""
+        ...
+
+    @property
+    def knowledge_base(self) -> IKnowledgeBaseRepository:
+        """Knowledge-base versions and retrieved evidence."""
         ...
 
     async def commit(self) -> None:

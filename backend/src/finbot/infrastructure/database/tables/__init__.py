@@ -12,6 +12,7 @@ _TABLE_MODULES = (
     "finbot.infrastructure.database.tables.job",
     "finbot.infrastructure.database.tables.transaction",
     "finbot.infrastructure.database.tables.reconciliation",
+    "finbot.infrastructure.database.tables.knowledge_base",
 )
 
 

@@ -9,6 +9,8 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 COPY alembic ./alembic
 COPY alembic.ini ./
+# The curated tax-law corpus the knowledge base is published from (UC-12).
+COPY corpus ./corpus
 RUN uv sync --frozen --no-dev
 
 FROM python:3.12.13-slim AS runtime

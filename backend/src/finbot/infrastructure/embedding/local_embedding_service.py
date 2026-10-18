@@ -14,6 +14,7 @@ Encoding is CPU-bound, so it runs in a thread and never blocks the event loop.
 from __future__ import annotations
 
 import asyncio
+import copy
 import threading
 from typing import Any
 
@@ -36,7 +37,17 @@ MODEL_FILES = (
 )
 # Narrations are short; capping the sequence keeps a stray long cell from dominating a batch.
 MAX_SEQUENCE_TOKENS = 128
+# Provision excerpts run to a few hundred tokens; questions are shorter.
+PROVISION_SEQUENCE_TOKENS = 512
 ENCODE_BATCH = 32
+
+
+class _SharedModel:
+    """One loaded model and the lock that serialises its use, shared by every view of it."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.model: Any = None
 
 
 class LocalEmbeddingService:
@@ -48,17 +59,33 @@ class LocalEmbeddingService:
         revision: str = BGE_M3_REVISION,
         *,
         allow_download: bool = False,
+        max_sequence_tokens: int = MAX_SEQUENCE_TOKENS,
     ) -> None:
         """Nothing loads until the first texts arrive (or ``warm_up``)."""
         self._model_name = model_name
         self._revision = revision
         self._allow_download = allow_download
-        self._lock = threading.Lock()
-        self._model: Any = None
+        self._max_sequence_tokens = max_sequence_tokens
+        self._shared = _SharedModel()
+
+    @property
+    def model_id(self) -> str:
+        """The model and the revision it is pinned to, as recorded with an index built by it."""
+        return f"{self._model_name}@{self._revision}"
+
+    def with_max_sequence_tokens(self, tokens: int) -> LocalEmbeddingService:
+        """The same loaded model, truncating texts at a different length.
+
+        Retrieval embeds provision text, which is longer than the narrations
+        reconciliation compares; sharing the model keeps one 2 GB copy in memory.
+        """
+        view = copy.copy(self)
+        view._max_sequence_tokens = tokens
+        return view
 
     def warm_up(self) -> None:
         """Fetch (when allowed) and load the model now."""
-        with self._lock:
+        with self._shared.lock:
             self._load()
 
     async def embed(self, texts: list[str]) -> list[Vector]:
@@ -68,8 +95,9 @@ class LocalEmbeddingService:
         return await asyncio.to_thread(self._encode, texts)
 
     def _encode(self, texts: list[str]) -> list[Vector]:
-        with self._lock:
+        with self._shared.lock:
             model = self._load()
+            model.max_seq_length = self._max_sequence_tokens
             try:
                 vectors = model.encode(
                     texts,
@@ -85,8 +113,8 @@ class LocalEmbeddingService:
         return [tuple(float(value) for value in row) for row in vectors]
 
     def _load(self) -> Any:  # noqa: ANN401 - sentence-transformers models are loosely typed
-        if self._model is not None:
-            return self._model
+        if self._shared.model is not None:
+            return self._shared.model
         try:
             if self._allow_download:
                 from huggingface_hub import snapshot_download  # noqa: PLC0415
@@ -103,6 +131,5 @@ class LocalEmbeddingService:
             raise EmbeddingUnavailableError(
                 f"embedding model not available ({type(error).__name__})"
             ) from None
-        model.max_seq_length = MAX_SEQUENCE_TOKENS
-        self._model = model
+        self._shared.model = model
         return model

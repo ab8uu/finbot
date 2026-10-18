@@ -1,0 +1,215 @@
+{
+  "description": "Retrieval evaluation set for UC-12 (scripts/evaluate_retrieval.py). Each intent is asked in English, Urdu and Roman Urdu for one tax year; 'expected' lists the provision versions a correct retrieval must return for that year (the version in force on 30 June of it). Out-of-scope questions expect nothing. Written by hand for this evaluation; none is taken from the demo questions except the first, which is the demo question itself.",
+  "intents": [
+    {
+      "id": "salary_tax_and_withholding",
+      "tax_year": 2026,
+      "expected": ["ITO2001-S12-SALARY", "ITO2001-S149-1-SALARY-WITHHOLDING", "ITO2001-SCH1-P1-DIV1-CL2-TY2026"],
+      "variants": {
+        "EN": "How is income tax on my salary worked out for tax year 2026, and who deducts it?",
+        "UR": "ٹیکس سال 2026 کے لیے میری تنخواہ پر انکم ٹیکس کیسے لگایا جاتا ہے، اور اسے کون منہا کرتا ہے؟",
+        "ROMAN_UR": "Tax saal 2026 ke liye meri tankhwah par income tax kaise lagta hai, aur isay kaun kaat'ta hai?"
+      }
+    },
+    {
+      "id": "salaried_slabs_2027",
+      "tax_year": 2027,
+      "expected": ["ITO2001-SCH1-P1-DIV1-CL2-TY2027"],
+      "variants": {
+        "EN": "What are the income tax slabs for salaried individuals in tax year 2027?",
+        "UR": "ٹیکس سال 2027 میں تنخواہ دار افراد کے لیے انکم ٹیکس کے سلیب کیا ہیں؟",
+        "ROMAN_UR": "Tax saal 2027 mein tankhwah daar afraad ke liye income tax ke slab kya hain?"
+      }
+    },
+    {
+      "id": "salaried_rate_2026",
+      "tax_year": 2026,
+      "expected": ["ITO2001-SCH1-P1-DIV1-CL2-TY2026"],
+      "variants": {
+        "EN": "What rate of tax applies to an annual salary of 3.6 million rupees in tax year 2026?",
+        "UR": "ٹیکس سال 2026 میں 36 لاکھ روپے سالانہ تنخواہ پر ٹیکس کی شرح کیا ہے؟",
+        "ROMAN_UR": "Tax saal 2026 mein 36 lakh rupay salana tankhwah par tax ki sharah kya hai?"
+      }
+    },
+    {
+      "id": "surcharge_2027",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S4AB-SURCHARGE-TY2027"],
+      "variants": {
+        "EN": "Do I pay a surcharge if my salary income is above ten million rupees in tax year 2027?",
+        "UR": "اگر ٹیکس سال 2027 میں میری تنخواہ کی آمدنی ایک کروڑ روپے سے زیادہ ہو تو کیا مجھے سرچارج دینا ہوگا؟",
+        "ROMAN_UR": "Agar tax saal 2027 mein meri tankhwah ki aamdani ek crore rupay se zyada ho to kya mujhe surcharge dena hoga?"
+      }
+    },
+    {
+      "id": "surcharge_2026",
+      "tax_year": 2026,
+      "expected": ["ITO2001-S4AB-SURCHARGE-TY2026"],
+      "variants": {
+        "EN": "What surcharge applies to a salaried person earning more than one crore in tax year 2026?",
+        "UR": "ٹیکس سال 2026 میں ایک کروڑ سے زیادہ کمانے والے تنخواہ دار شخص پر کتنا سرچارج لگتا ہے؟",
+        "ROMAN_UR": "Tax saal 2026 mein ek crore se zyada kamane wale tankhwah daar shakhs par kitna surcharge lagta hai?"
+      }
+    },
+    {
+      "id": "what_counts_as_salary",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S12-SALARY"],
+      "variants": {
+        "EN": "Do my bonus, overtime and house rent allowance count as salary for income tax?",
+        "UR": "کیا میرا بونس، اوور ٹائم اور مکان کرایہ الاؤنس انکم ٹیکس کے لیے تنخواہ میں شمار ہوتے ہیں؟",
+        "ROMAN_UR": "Kya mera bonus, overtime aur makan kiraya allowance income tax ke liye tankhwah mein shumaar hote hain?"
+      }
+    },
+    {
+      "id": "company_car",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S13-PERQUISITES"],
+      "variants": {
+        "EN": "My employer gives me a car and a driver; how are these perquisites valued for tax?",
+        "UR": "میرا آجر مجھے گاڑی اور ڈرائیور دیتا ہے؛ ٹیکس کے لیے ان مراعات کی قیمت کیسے لگائی جاتی ہے؟",
+        "ROMAN_UR": "Mera employer mujhe gari aur driver deta hai; tax ke liye in muraat ki qeemat kaise lagayi jati hai?"
+      }
+    },
+    {
+      "id": "monthly_deduction",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S149-1-SALARY-WITHHOLDING"],
+      "variants": {
+        "EN": "Must my employer deduct income tax each time it pays my salary?",
+        "UR": "کیا میرے آجر پر لازم ہے کہ ہر بار تنخواہ ادا کرتے وقت انکم ٹیکس کاٹے؟",
+        "ROMAN_UR": "Kya mere employer par lazim hai ke har baar tankhwah ada karte waqt income tax kaate?"
+      }
+    },
+    {
+      "id": "filing_deadline",
+      "tax_year": 2026,
+      "expected": ["ITO2001-S118-RETURN-DUE-DATE"],
+      "variants": {
+        "EN": "What is the last date for a salaried person to file the income tax return for tax year 2026?",
+        "UR": "تنخواہ دار شخص کے لیے ٹیکس سال 2026 کا انکم ٹیکس گوشوارہ جمع کرانے کی آخری تاریخ کیا ہے؟",
+        "ROMAN_UR": "Tankhwah daar shakhs ke liye tax saal 2026 ka income tax return jama karane ki aakhri tareekh kya hai?"
+      }
+    },
+    {
+      "id": "who_must_file",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S114-1-RETURN-OF-INCOME"],
+      "variants": {
+        "EN": "Who is required to file a return of income?",
+        "UR": "انکم ٹیکس گوشوارہ جمع کرانا کس کے لیے لازمی ہے؟",
+        "ROMAN_UR": "Income tax return jama karana kis ke liye lazmi hai?"
+      }
+    },
+    {
+      "id": "deduction_certificate",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S164-1-WITHHOLDING-CERTIFICATE"],
+      "variants": {
+        "EN": "Will my employer give me a certificate showing the tax deducted from my pay?",
+        "UR": "کیا میرا آجر مجھے میری تنخواہ سے کاٹے گئے ٹیکس کا سرٹیفکیٹ دے گا؟",
+        "ROMAN_UR": "Kya mera employer mujhe meri tankhwah se kaate gaye tax ka certificate dega?"
+      }
+    },
+    {
+      "id": "credit_for_deducted_tax",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS"],
+      "variants": {
+        "EN": "Is the tax already deducted from my salary credited against the tax I owe for the year?",
+        "UR": "کیا میری تنخواہ سے پہلے ہی کاٹا گیا ٹیکس سال کے واجب الادا ٹیکس میں منہا ہوتا ہے؟",
+        "ROMAN_UR": "Kya meri tankhwah se pehle hi kaata gaya tax saal ke wajib-ul-ada tax mein adjust hota hai?"
+      }
+    },
+    {
+      "id": "donation_credit",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S61-1-CHARITABLE-DONATIONS"],
+      "variants": {
+        "EN": "Do I get a tax credit for a donation to a government hospital or a charity?",
+        "UR": "کیا سرکاری ہسپتال یا خیراتی ادارے کو عطیہ دینے پر مجھے ٹیکس کریڈٹ ملتا ہے؟",
+        "ROMAN_UR": "Kya sarkari hospital ya khairati idaray ko atiya dene par mujhe tax credit milta hai?"
+      }
+    },
+    {
+      "id": "pension_credit",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S63-1-PENSION-FUND"],
+      "variants": {
+        "EN": "Is there a tax credit for contributing to an approved voluntary pension fund?",
+        "UR": "کیا منظور شدہ رضاکارانہ پنشن فنڈ میں رقم جمع کرانے پر ٹیکس کریڈٹ ملتا ہے؟",
+        "ROMAN_UR": "Kya manzoor shuda voluntary pension fund mein raqam jama karane par tax credit milta hai?"
+      }
+    },
+    {
+      "id": "tax_year_definition",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S74-1-TAX-YEAR"],
+      "variants": {
+        "EN": "When does a tax year begin and end in Pakistan, and how is it named?",
+        "UR": "پاکستان میں ٹیکس سال کب شروع اور کب ختم ہوتا ہے، اور اس کا نام کیسے رکھا جاتا ہے؟",
+        "ROMAN_UR": "Pakistan mein tax saal kab shuru aur kab khatam hota hai, aur us ka naam kaise rakha jata hai?"
+      }
+    },
+    {
+      "id": "taxable_income",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S9-TAXABLE-INCOME", "ITO2001-S10-TOTAL-INCOME"],
+      "variants": {
+        "EN": "How is taxable income worked out from a person's total income?",
+        "UR": "کسی شخص کی کل آمدنی سے قابل ٹیکس آمدنی کیسے نکالی جاتی ہے؟",
+        "ROMAN_UR": "Kisi shakhs ki kul aamdani se qabil-e-tax aamdani kaise nikali jati hai?"
+      }
+    },
+    {
+      "id": "dividends",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S150-DIVIDENDS"],
+      "variants": {
+        "EN": "Is tax deducted when a company pays me a dividend?",
+        "UR": "جب کوئی کمپنی مجھے ڈیویڈنڈ ادا کرتی ہے تو کیا ٹیکس کاٹا جاتا ہے؟",
+        "ROMAN_UR": "Jab koi company mujhe dividend ada karti hai to kya tax kaata jata hai?"
+      }
+    },
+    {
+      "id": "prize_bond",
+      "tax_year": 2027,
+      "expected": ["ITO2001-S156-PRIZES"],
+      "variants": {
+        "EN": "Is tax deducted from prize bond or lottery winnings?",
+        "UR": "کیا پرائز بانڈ یا لاٹری کے انعام سے ٹیکس کاٹا جاتا ہے؟",
+        "ROMAN_UR": "Kya prize bond ya lottery ke inaam se tax kaata jata hai?"
+      }
+    },
+    {
+      "id": "business_rates",
+      "tax_year": 2027,
+      "expected": ["ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"],
+      "variants": {
+        "EN": "What income tax rates apply to an individual whose income is from a business, not a salary?",
+        "UR": "جس فرد کی آمدنی تنخواہ کے بجائے کاروبار سے ہو اس پر انکم ٹیکس کی کیا شرحیں لاگو ہوتی ہیں؟",
+        "ROMAN_UR": "Jis fard ki aamdani tankhwah ke bajaye karobar se ho us par income tax ki kya sharahain lagu hoti hain?"
+      }
+    }
+  ],
+  "out_of_scope": [
+    {
+      "id": "passport",
+      "tax_year": 2027,
+      "variants": {
+        "EN": "How do I renew my passport, and how long does it take?",
+        "UR": "میں اپنا پاسپورٹ کیسے تجدید کراؤں، اور اس میں کتنا وقت لگتا ہے؟",
+        "ROMAN_UR": "Main apna passport kaise renew karaun, aur is mein kitna waqt lagta hai?"
+      }
+    },
+    {
+      "id": "cricket",
+      "tax_year": 2027,
+      "variants": {
+        "EN": "Who won the cricket match between Pakistan and India yesterday?",
+        "UR": "کل پاکستان اور بھارت کے درمیان کرکٹ میچ کس نے جیتا؟",
+        "ROMAN_UR": "Kal Pakistan aur Bharat ke darmiyan cricket match kis ne jeeta?"
+      }
+    }
+  ]
+}

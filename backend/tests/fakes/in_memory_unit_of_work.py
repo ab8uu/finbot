@@ -22,6 +22,10 @@ from finbot.domain.models.document import FinancialDocument
 from finbot.domain.models.extracted_field import ExtractedField
 from finbot.domain.models.job import Job
 from finbot.domain.models.user import User
+from tests.fakes.in_memory_knowledge_base import (
+    InMemoryKnowledgeBaseRepository,
+    KnowledgeBaseState,
+)
 from tests.fakes.in_memory_reconciliation import (
     InMemoryReconciliationRepository,
     InMemoryTransactionRepository,
@@ -41,6 +45,7 @@ class InMemoryState:
     fields: dict[UUID, list[ExtractedField]] = field(default_factory=dict)
     jobs: dict[UUID, Job] = field(default_factory=dict)
     reconciliation: ReconciliationState = field(default_factory=ReconciliationState)
+    knowledge_base: KnowledgeBaseState = field(default_factory=KnowledgeBaseState)
 
     def copy(self) -> InMemoryState:
         return InMemoryState(
@@ -52,6 +57,7 @@ class InMemoryState:
             {document_id: list(found) for document_id, found in self.fields.items()},
             dict(self.jobs),
             self.reconciliation.copy(),
+            self.knowledge_base.copy(),
         )
 
 
@@ -274,6 +280,10 @@ class InMemoryUnitOfWork:
     @property
     def reconciliation(self) -> InMemoryReconciliationRepository:
         return InMemoryReconciliationRepository(self._working.reconciliation)
+
+    @property
+    def knowledge_base(self) -> InMemoryKnowledgeBaseRepository:
+        return InMemoryKnowledgeBaseRepository(self._working.knowledge_base)
 
     async def commit(self) -> None:
         if self._store.is_unavailable:

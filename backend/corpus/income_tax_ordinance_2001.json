@@ -1,0 +1,505 @@
+{
+  "corpus_id": "ito-2001-salaried-individuals",
+  "label": "Income Tax Ordinance, 2001: salaried individuals, tax years 2026 and 2027",
+  "description": "The curated knowledge base FinBot retrieves from (UC-12). Text is copied from the two FBR consolidated editions of the Income Tax Ordinance, 2001 listed under sources. Only PDF-extraction artifacts (split digits and words, page headers) and editorial footnote markers such as '1[' and ']' were removed; nothing is paraphrased. An excerpt leaves out text, marked with an ellipsis, but never changes it. Where a provision's text is identical in both editions, its version runs from the start of the coverage period: the corpus vouches only for the dates it covers, not for when the text was first enacted. scripts/verify_corpus.py checks every version against the editions it cites.",
+  "coverage": {
+    "start": "2025-07-01",
+    "end": "2027-06-30",
+    "why": "Tax years 2026 and 2027. The 30.06.2026 edition carries the Finance Act, 2026, which set the law for tax year 2027; no edition yet covers tax year 2028."
+  },
+  "sources": {
+    "ito_2025_07_31": {
+      "title": "Income Tax Ordinance, 2001 (amended up to 31.07.2025)",
+      "url": "https://download1.fbr.gov.pk/Docs/2025881983148210Income-Tax-Ordinance,-2001-Amended-upto-31.07.2025.pdf",
+      "listed_at": "https://www.fbr.gov.pk/Categ/Income-Tax-Ordinance/326/1000",
+      "sha256": "3eb83defefad0930b5d35dbbf6f3961f967a9330114f70058dac2f096a0b6812"
+    },
+    "ito_2026_06_30": {
+      "title": "Income Tax Ordinance, 2001 (amended up to 30.06.2026)",
+      "url": "https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf",
+      "listed_at": "https://www.fbr.gov.pk/Categ/Income-Tax-Ordinance/326/1000",
+      "sha256": "1b611d31c667107a65d3d47a97e163df2ee8ba403952930f527db11d40b32c8b"
+    }
+  },
+  "amendments": [
+    {
+      "amendment_id": "FINANCE-ACT-2025",
+      "title": "Finance Act, 2025",
+      "effective_date": "2025-07-01"
+    },
+    {
+      "amendment_id": "FINANCE-ACT-2026",
+      "title": "Finance Act, 2026",
+      "effective_date": "2026-07-01"
+    }
+  ],
+  "topics": [
+    {
+      "topic_id": "salary_income",
+      "label": "Salary income",
+      "description": "What counts as salary, and how an employee's pay, allowances and perquisites are taxed under the head Salary. تنخواہ کی آمدنی پر ٹیکس۔ Tankhwah ki aamdani par tax.",
+      "aliases": ["salary", "salaries", "wages", "employee", "تنخواہ", "تنخواه", "tankhwah", "tankhwa", "tankhah"]
+    },
+    {
+      "topic_id": "salary_withholding",
+      "label": "Tax deducted from salary",
+      "description": "The employer's duty to deduct income tax from salary at the time of payment. آجر تنخواہ سے ٹیکس منہا کرتا ہے۔ Employer tankhwah se tax kaat'ta hai.",
+      "aliases": ["deduct", "withhold", "employer", "منہا", "کٹوتی", "کاٹ", "kaat", "katoti", "katauti"]
+    },
+    {
+      "topic_id": "salaried_individual_rates",
+      "label": "Tax rates for salaried individuals",
+      "description": "The slabs and rates of income tax for an individual whose income is mainly salary. تنخواہ دار افراد کے لیے ٹیکس کی شرح اور سلیب۔ Tankhwah daar afraad ke liye tax ki sharah aur slab.",
+      "aliases": ["tax rate", "rates of tax", "slab", "rate card", "how much tax", "شرح", "سلیب", "sharah", "kitna tax"]
+    },
+    {
+      "topic_id": "surcharge",
+      "label": "Surcharge on high incomes",
+      "description": "The surcharge payable on income tax when taxable income exceeds ten million rupees. ایک کروڑ سے زیادہ آمدنی پر سرچارج۔ Ek crore se zyada aamdani par surcharge.",
+      "aliases": ["surcharge", "سرچارج", "ten million", "crore", "کروڑ"]
+    },
+    {
+      "topic_id": "taxable_income",
+      "label": "Taxable and total income",
+      "description": "How income tax is charged on taxable income, how taxable and total income are worked out, and the heads of income. قابل ٹیکس آمدنی اور کل آمدنی۔ Qabil-e-tax aamdani aur kul aamdani.",
+      "aliases": ["taxable income", "total income", "heads of income", "head of income", "قابل ٹیکس آمدنی", "کل آمدنی", "qabil-e-tax", "kul aamdani"]
+    },
+    {
+      "topic_id": "tax_year",
+      "label": "The tax year",
+      "description": "What a tax year is: the twelve months ending on 30 June, named for the calendar year it ends in. ٹیکس سال کیا ہے۔ Tax saal kya hai.",
+      "aliases": ["tax year start", "tax year begin", "tax year end", "normal tax year", "ٹیکس سال کب", "tax saal kab"]
+    },
+    {
+      "topic_id": "tax_credits",
+      "label": "Tax credits for donations and pension contributions",
+      "description": "Tax credits for charitable donations and for contributions to an approved pension fund. عطیات اور پنشن فنڈ پر ٹیکس کریڈٹ۔ Atiyat aur pension fund par tax credit.",
+      "aliases": ["donation", "charitable", "charity", "pension", "tax credit", "عطیہ", "عطیات", "پنشن", "atiya", "atiyat", "khairat"]
+    },
+    {
+      "topic_id": "return_filing",
+      "label": "Filing the income tax return",
+      "description": "Who must file a return of income, how it is filed and its due date. انکم ٹیکس گوشوارہ کون اور کب جمع کرائے۔ Income tax return kaun aur kab jama karaye.",
+      "aliases": ["return", "filing", "due date", "deadline", "گوشوارہ", "ریٹرن", "goshwara", "jama kar"]
+    },
+    {
+      "topic_id": "withholding_certificates",
+      "label": "Withholding certificates and credit for tax deducted",
+      "description": "The certificate of tax deducted at source and how tax already deducted is credited against the tax due. کاٹے گئے ٹیکس کا سرٹیفکیٹ اور اس کا کریڈٹ۔ Kaate gaye tax ka certificate aur us ka credit.",
+      "aliases": ["certificate", "credit for tax", "adjust", "refund", "سرٹیفکیٹ", "ایڈجسٹ", "ریفنڈ"]
+    },
+    {
+      "topic_id": "dividend_withholding",
+      "label": "Tax on dividends",
+      "description": "Tax deducted from dividends paid to shareholders. منافع منقسمہ پر ٹیکس۔ Dividend par tax.",
+      "aliases": ["dividend", "منافع منقسمہ", "ڈیویڈنڈ", "shares"]
+    },
+    {
+      "topic_id": "prizes_winnings",
+      "label": "Tax on prizes and winnings",
+      "description": "Tax deducted from prize bonds, lotteries, raffles and other prizes. انعامی بانڈ اور انعامات پر ٹیکس۔ Prize bond aur inaam par tax.",
+      "aliases": ["prize", "lottery", "raffle", "انعام", "پرائز بانڈ", "inaam"]
+    },
+    {
+      "topic_id": "non_salaried_rates",
+      "label": "Tax rates for business individuals and associations of persons",
+      "description": "The slabs and rates of income tax for individuals who are not salaried, such as people in business, and for associations of persons. کاروباری افراد کے لیے ٹیکس کی شرح۔ Karobari afraad ke liye tax ki sharah.",
+      "aliases": ["business", "non-salaried", "association of persons", "freelance", "کاروبار", "karobar"]
+    },
+    {
+      "topic_id": "perquisites",
+      "label": "Perquisites provided by the employer",
+      "description": "How the value of perquisites an employer provides, such as a car or domestic staff, is added to salary. آجر کی دی گئی مراعات کی قیمت۔ Employer ki di gayi muraat ki qeemat.",
+      "aliases": ["perquisite", "perk", "company car", "housekeeper", "مراعات", "muraat"]
+    }
+  ],
+  "provisions": [
+    {
+      "provision_id": "ITO2001-S4",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Tax on taxable income",
+      "topics": ["taxable_income"],
+      "cites": ["ITO2001-SCH1-P1-DIV1-CL1", "ITO2001-SCH1-P1-DIV1-CL2"],
+      "versions": [
+        {
+          "version_id": "ITO2001-S4-TAX-ON-TAXABLE-INCOME",
+          "section_ref": "Section 4(1)-(2)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "4. Tax on taxable income.— (1) Subject to this Ordinance, income tax shall be imposed for each tax year, at the rate or rates specified in Division I or II of Part I of the First Schedule, as the case may be, on every person who has taxable income for the year.\n(2) The income tax payable by a taxpayer for a tax year shall be computed by applying the rate or rates of tax applicable to the taxpayer under this Ordinance to the taxable income of the taxpayer for the year, and from the resulting amount shall be subtracted any tax credits allowed to the taxpayer for the year."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S4AB",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Surcharge",
+      "topics": ["surcharge"],
+      "cites": ["ITO2001-SCH1-P1-DIV1-CL1", "ITO2001-SCH1-P1-DIV1-CL2"],
+      "versions": [
+        {
+          "version_id": "ITO2001-S4AB-SURCHARGE-TY2026",
+          "section_ref": "Section 4(4AB), with the proviso added by the Finance Act, 2025",
+          "effective_from": "2025-07-01",
+          "effective_to": "2026-06-30",
+          "source_key": "ito_2025_07_31",
+          "verified_in": ["ito_2025_07_31"],
+          "amended_by": "FINANCE-ACT-2025",
+          "is_excerpt": false,
+          "text": "(4AB) Subject to this Ordinance, a surcharge shall be payable by every individual and association of persons at the rate of ten percent of the income tax imposed under Division I of Part I of the First Schedule where the taxable income exceeds rupees ten million:\nProvided that in case of an individual deriving income chargeable under the head “Salary”, a surcharge shall be payable at the rate of nine percent of the income tax imposed under Division I of Part I of the First Schedule where the taxable income exceeds rupees ten million in a tax year."
+        },
+        {
+          "version_id": "ITO2001-S4AB-SURCHARGE-TY2027",
+          "section_ref": "Section 4AB, with the proviso as substituted by the Finance Act, 2026",
+          "effective_from": "2026-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2026_06_30"],
+          "amended_by": "FINANCE-ACT-2026",
+          "supersedes": "ITO2001-S4AB-SURCHARGE-TY2026",
+          "is_excerpt": false,
+          "text": "4AB Subject to this Ordinance, a surcharge shall be payable by every individual and association of persons at the rate of ten percent of the income tax imposed under Division I of Part I of the First Schedule where the taxable income exceeds rupees ten million:\nProvided that in case of an individual deriving income chargeable under the head “Salary”, no surcharge shall be payable."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S9",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Taxable income",
+      "topics": ["taxable_income"],
+      "cites": ["ITO2001-S10"],
+      "versions": [
+        {
+          "version_id": "ITO2001-S9-TAXABLE-INCOME",
+          "section_ref": "Section 9",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": false,
+          "text": "9. Taxable income.—The taxable income of a person for a tax year shall be the total income under clause (a) of section 10 of the person for the year reduced (but not below zero) by the total of any deductible allowances under Part IX of this Chapter of the person for the year."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S10",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Total income",
+      "topics": ["taxable_income"],
+      "cites": ["ITO2001-S11"],
+      "versions": [
+        {
+          "version_id": "ITO2001-S10-TOTAL-INCOME",
+          "section_ref": "Section 10",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": false,
+          "text": "10. Total Income.— The total income of a person for a tax year shall be the sum of the —\n(a) person’s income under all heads of income for the year; and\n(b) person’s income exempt from tax under any of the provisions of this Ordinance."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S11",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Heads of income",
+      "topics": ["taxable_income"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S11-HEADS-OF-INCOME",
+          "section_ref": "Section 11(1)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "11. Heads of income.— (1) For the purposes of the imposition of tax and the computation of total income, all income shall be classified under the following heads, namely: —\n(a) Salary;\n(b) Income from Property;\n(c) Income from Business;\n(d) Capital Gains; and\n(e) Income from Other Sources."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S12",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Salary",
+      "topics": ["salary_income"],
+      "cites": ["ITO2001-S11"],
+      "versions": [
+        {
+          "version_id": "ITO2001-S12-SALARY",
+          "section_ref": "Section 12(1)-(2)(c)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "12. Salary.— (1) Any salary received by an employee in a tax year, other than salary that is exempt from tax under this Ordinance, shall be chargeable to tax in that year under the head “Salary”.\n(2) Salary means any amount received by an employee from any employment, whether of a revenue or capital nature, including —\n(a) any pay, wages or other remuneration provided to an employee, including leave pay, payment in lieu of leave, overtime payment, bonus, commission, fees, gratuity or work condition supplements (such as for unpleasant or dangerous working conditions);\n(b) any perquisite, whether convertible to money or not;\n(c) the amount of any allowance provided by an employer to an employee including a cost of living, subsistence, rent, utilities, education, entertainment or travel allowance, but shall not include any allowance solely expended in the performance of the employee’s duties of employment."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S13",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Value of perquisites",
+      "topics": ["perquisites", "salary_income"],
+      "cites": ["ITO2001-S12"],
+      "versions": [
+        {
+          "version_id": "ITO2001-S13-PERQUISITES",
+          "section_ref": "Section 13(1)-(2)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "13. Value of perquisites.— (1) For the purposes of computing the income of an employee for a tax year chargeable to tax under the head “Salary”, the value of any perquisite provided by an employer to the employee in that year that is included in the employee’s salary under section 12 shall be determined in accordance with this section.\n(2) This section shall not apply to any amount referred to in clause (c) or (d) of sub-section (2) of section 12."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S61",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Charitable donations",
+      "topics": ["tax_credits"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S61-1-CHARITABLE-DONATIONS",
+          "section_ref": "Section 61(1)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "61. Charitable donations.—(1) A person shall be entitled to a tax credit in respect of any sum paid, or any property given by the person in the tax year as a donation, voluntary contribution or subscription to —\n(a) any board of education or any university in Pakistan established by, or under, a Federal or a Provincial law;\n(b) any educational institution, hospital or relief fund established or run in Pakistan by Federal Government or a Provincial Government or a Local Government; or\n(c) any non-profit organization or any person eligible for tax credit under section 100C of this Ordinance; or\n(d) entities, organizations and funds mentioned in the Thirteenth Schedule to this Ordinance."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S63",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Contribution to an Approved Pension Fund",
+      "topics": ["tax_credits"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S63-1-PENSION-FUND",
+          "section_ref": "Section 63(1)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "63. Contribution to an Approved Pension Fund.— (1) An eligible person as defined in sub-section (19A) of section 2 deriving income chargeable to tax under the head “Salary” or the head “Income from Business” shall be entitled to a tax credit for a tax year in respect of any contribution or premium paid in the year by the person in approved pension fund under the Voluntary Pension System Rules, 2005."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S74",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Tax year",
+      "topics": ["tax_year"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S74-1-TAX-YEAR",
+          "section_ref": "Section 74(1)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "74. Tax year.— (1) For the purpose of this Ordinance and subject to this section, the tax year shall be a period of twelve months ending on the 30th day of June (hereinafter referred to as ‘normal tax year’) and shall, subject to sub-section (3), be denoted by the calendar year in which the said date falls."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S114",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Return of income",
+      "topics": ["return_filing"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S114-1-RETURN-OF-INCOME",
+          "section_ref": "Section 114(1)(a)-(ab)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "114. Return of income. — (1) Subject to this Ordinance, the following persons are required to furnish a return of income for a tax year, namely:–\n(a) every company;\n(ab) every person (other than a company) whose taxable income for the year exceeds the maximum amount that is not chargeable to tax under this Ordinance for the year; or …"
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S118",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Method of furnishing returns and other documents",
+      "topics": ["return_filing"],
+      "cites": ["ITO2001-S114"],
+      "versions": [
+        {
+          "version_id": "ITO2001-S118-RETURN-DUE-DATE",
+          "section_ref": "Section 118(2A) and (3)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "118. Method of furnishing returns and other documents. — …\n(2A) Where salary income for the tax year is five hundred thousand rupees or more, the taxpayer shall file return of income electronically in the prescribed form and it shall be accompanied by the proof of deduction or payment of tax and wealth statement as required under section 116 or a foreign income and assets statement under 116A, if applicable …\n(3) A return of income for any person (other than a company) shall be furnished as per the following schedule, namely:—\n(a) in the case of a return required to be filed through e-portal in the case of a salaried individual, on or before the 30th day of September next following the end of the tax year to which the statement or return relates; or\n(b) in the case of a return of income for any person (other than a company), as described under clause (a), on or before the 30th day of September next following the end of the tax year to which the return relates."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S149",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Salary (deduction of tax at source)",
+      "topics": ["salary_withholding"],
+      "cites": ["ITO2001-SCH1-P1-DIV1-CL2", "ITO2001-S4AB", "ITO2001-S61", "ITO2001-S63"],
+      "versions": [
+        {
+          "version_id": "ITO2001-S149-1-SALARY-WITHHOLDING",
+          "section_ref": "Section 149(1)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "149. Salary.— (1) Every person responsible for paying salary to an employee shall, at the time of payment, deduct tax from the amount paid at the employee’s average rate of tax computed at the rates specified in Division I of Part I of the First Schedule on the estimated income of the employee chargeable under the head “Salary” for the tax year in which the payment is made including tax under section 4AB after making adjustment of tax withheld from employee under other heads and tax credit admissible under section 61 and 63 during the tax year after obtaining documentary evidence, as may be necessary."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S150",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Dividends",
+      "topics": ["dividend_withholding"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S150-DIVIDENDS",
+          "section_ref": "Section 150",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": false,
+          "text": "150. Dividends. — Every person paying a dividend shall deduct tax from the gross amount of the dividend paid or collect tax from the amount of dividend in specie at the rate specified in Division I of Part III of the First Schedule."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S156",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Prizes and winnings",
+      "topics": ["prizes_winnings"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S156-PRIZES",
+          "section_ref": "Section 156(1)-(2)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "156. Prizes and winnings.—(1) Every person paying prize on a prize bond, or winnings from a raffle, lottery, prize on winning a quiz, prize offered by companies for promotion of sale, or cross-word puzzle shall deduct tax from the gross amount paid at the rate specified in Division VI of Part III of the First Schedule.\n(2) Where a prize, referred to in sub-section (1), is not in cash, the person while giving the prize shall collect tax on the fair market value of the prize."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S164",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Certificate of collection or deduction of tax",
+      "topics": ["withholding_certificates"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
+          "section_ref": "Section 164(1)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "164. Certificate of collection or deduction of tax.—(1) Every person collecting tax under Division II of this Part or deducting tax from a payment under Division III of this Part or deducting or collecting tax under Chapter XII shall, at the time of collection or deduction of the tax, furnish to the person from whom the tax has been collected or to whom the payment from which tax has been deducted has been made, copies of the Computerized Payment Receipt (CPR) or any other equivalent document along with a certificate setting out the amount of tax collected or deducted and such other particulars as may be prescribed …"
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-S168",
+      "source_title": "Income Tax Ordinance, 2001",
+      "heading": "Credit for tax collected or deducted",
+      "topics": ["withholding_certificates"],
+      "cites": [],
+      "versions": [
+        {
+          "version_id": "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS",
+          "section_ref": "Section 168(1)-(2)",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "168. Credit for tax collected or deducted. — (1) For the purposes of this Ordinance —\n(a) the amount of any tax deducted from a payment under Division III of this Part or Chapter XII shall be treated as income derived by the person to whom the payment was made; and\n(b) the amount of any tax collected under Division II of this Part or Chapter XII or deducted under Division III of this Part or Chapter XII shall be treated as tax paid by the person from whom the tax was collected or deducted.\n(2) Subject to sub-sections (2A), (2B), (3) and (4), where an amount of tax has been collected from a person under Division II of this Part or Chapter XII or deducted from a payment made to a person under Division III of this Part or Chapter XII, the person shall be allowed a tax credit for that tax in computing the tax due by the person on the taxable income of the person for the tax year in which the tax was collected or deducted."
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-SCH1-P1-DIV1-CL1",
+      "source_title": "Income Tax Ordinance, 2001 — First Schedule",
+      "heading": "Rates of tax for individuals and associations of persons other than salaried individuals",
+      "topics": ["non_salaried_rates"],
+      "cites": ["ITO2001-SCH1-P1-DIV1-CL2"],
+      "versions": [
+        {
+          "version_id": "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED",
+          "section_ref": "First Schedule, Part I, Division I, clause (1) — Table as substituted by the Finance Act, 2024",
+          "effective_from": "2025-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2025_07_31", "ito_2026_06_30"],
+          "is_excerpt": true,
+          "text": "(1) Subject to clause (2), the rates of tax imposed on income of every individual and association of persons except a salaried individual shall be as set out in the following Table, namely:—\n1. Where taxable income does not exceed Rs. 600,000/- : 0%\n2. Where taxable income exceeds Rs. 600,000 but does not exceed Rs. 1,200,000 : 15% of the amount exceeding Rs. 600,000\n3. Where taxable income exceeds Rs. 1,200,000 but does not exceed Rs. 1,600,000 : Rs. 90,000 + 20% of the amount exceeding Rs. 1,200,000\n4. Where taxable income exceeds Rs. 1,600,000 but does not exceed Rs. 3,200,000 : Rs. 170,000 + 30% of the amount exceeding Rs. 1,600,000\n5. Where taxable income exceeds Rs. 3,200,000 but does not exceed Rs. 5,600,000 : Rs. 650,000 + 40% of the amount exceeding Rs. 3,200,000\n6. Where taxable income exceeds Rs. 5,600,000 : Rs. 1,610,000 + 45% of the amount exceeding Rs. 5,600,000 …"
+        }
+      ]
+    },
+    {
+      "provision_id": "ITO2001-SCH1-P1-DIV1-CL2",
+      "source_title": "Income Tax Ordinance, 2001 — First Schedule",
+      "heading": "Rates of tax for salaried individuals",
+      "topics": ["salaried_individual_rates"],
+      "cites": ["ITO2001-S12"],
+      "versions": [
+        {
+          "version_id": "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
+          "section_ref": "First Schedule, Part I, Division I, clause (2) — Table as substituted by the Finance Act, 2025",
+          "effective_from": "2025-07-01",
+          "effective_to": "2026-06-30",
+          "source_key": "ito_2025_07_31",
+          "verified_in": ["ito_2025_07_31"],
+          "amended_by": "FINANCE-ACT-2025",
+          "is_excerpt": true,
+          "text": "(2) Where the income of an individual chargeable under the head “salary” exceeds seventy-five per cent of his taxable income, the rates of tax to be applied shall be as set out in the following table, namely:—\n1. Where taxable income does not exceed Rs. 600,000/- : 0%\n2. Where taxable income exceeds Rs. 600,000/- but does not exceed Rs. 1,200,000/- : 1% of the amount exceeding Rs. 600,000/-\n3. Where taxable income exceeds Rs. 1,200,000/- but does not exceed Rs. 2,200,000/- : Rs. 6,000 + 11% of the amount exceeding Rs. 1,200,000/-\n4. Where taxable income exceeds Rs. 2,200,000/- but does not exceed Rs. 3,200,000/- : Rs. 116,000 + 23% of the amount exceeding Rs. 2,200,000/-\n5. Where taxable income exceeds Rs. 3,200,000/- but does not exceed Rs. 4,100,000/- : Rs. 346,000 + 30% of the amount exceeding Rs. 3,200,000/-\n6. Where taxable income exceeds Rs. 4,100,000/- : Rs. 616,000/- + 35% of the amount exceeding Rs. 4,100,000/-"
+        },
+        {
+          "version_id": "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+          "section_ref": "First Schedule, Part I, Division I, clause (2) — Table as substituted by the Finance Act, 2026",
+          "effective_from": "2026-07-01",
+          "effective_to": null,
+          "source_key": "ito_2026_06_30",
+          "verified_in": ["ito_2026_06_30"],
+          "amended_by": "FINANCE-ACT-2026",
+          "supersedes": "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
+          "is_excerpt": true,
+          "text": "(2) Where the income of an individual chargeable under the head “salary” exceeds seventy-five per cent of his taxable income, the rates of tax to be applied shall be as set out in the following table, namely:—\n1. Where taxable income does not exceed Rs. 600,000/- : 0%\n2. Where taxable income exceeds Rs. 600,000 but does not exceed Rs. 1,200,000/- : 1% of the amount exceeding Rs. 600,000/-\n3. Where taxable income exceeds Rs. 1,200,000/- but does not exceed Rs. 2,200,000/- : Rs. 6,000 + 11% of the amount exceeding Rs. 1,200,000/-\n4. Where taxable income exceeds Rs. 2,200,000/- but does not exceed Rs. 3,200,000/- : Rs. 116,000 + 20% of the amount exceeding Rs. 2,200,000/-\n5. Where taxable income exceeds Rs. 3,200,000/- but does not exceed Rs. 4,100,000/- : Rs. 316,000 + 25% of the amount exceeding Rs. 3,200,000/-\n6. Where taxable income exceeds Rs. 4,100,000/- but does not exceed Rs. 5,600,000/- : Rs. 541,000 + 29% of the amount exceeding Rs. 4,100,000/-\n7. Where taxable income exceeds Rs. 5,600,000/- but does not exceed Rs. 7,000,000/- : Rs. 976,000 + 32% of the amount exceeding Rs. 5,600,000/-\n8. Where taxable income exceeds Rs. 7,000,000/- : Rs. 1,424,000/- + 35% of the amount exceeding Rs. 7,000,000/-"
+        }
+      ]
+    }
+  ]
+}
