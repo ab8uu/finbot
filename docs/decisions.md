@@ -2,6 +2,70 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## BGE-M3 fine-tuning (SRS 3.5, Model adaptation) — 2026-10-18
+
+### Why
+
+M4 measured a Roman Urdu gap in the pretrained BGE-M3. By similarity alone, the right provision was in the top five for 71% of held-out Roman Urdu questions, against 100% in English and Urdu. SRS 3.5 allows BGE-M3 to be adapted "on pairs of tax questions and the provisions that answer them", adopted only if it measurably beats the unmodified model. The team accepted the recommendation to fine-tune.
+
+### Choices
+
+| Choice | Reason |
+|---|---|
+| **Six hand-written questions per provision, in all three languages** (`training/bge_m3/questions.py`) | No user question exists, and none may be used. Seed *i* asks the same thing in each language, so seeds 0–3 train, seed 4 validates and seed 5 tests, and a test question is unseen in every language. None is an M4 evaluation question; a test checks this. |
+| **The positive is exactly the text the index embeds** | A test compares the training corpus with the application's `version_text`, so training and retrieval cannot drift apart. A question's tax year picks the version in force. |
+| **Roman Urdu spellings varied in training only** | Roman Urdu has no fixed spelling ("tankhwah", "tankhwa", "tankhah"). Each training question is repeated twice with common alternatives; validation and test keep the questions as written. |
+| **Questions are also paired with their topic** | Retrieval matches questions to topics as well as provisions. |
+| **In-batch negatives, never the same text twice in a batch** | Every other provision in a batch is a wrong answer. A duplicate would count a right answer as wrong. |
+| **One model for retrieval and reconciliation** | The fine-tuned model matches reconciliation's narrations at least as well as the pretrained one (below), so the worker keeps holding a single 2.2 GB copy. |
+
+### Result: adopted
+
+- **Training:** on Colab, on a Tesla T4. Published as `ab8u/bge-m3-finbot-retrieval` (public, MIT, no personal data), pinned at revision `1a1569bfef35b66ac7df16e2f1f78722028a0cda`.
+- **Local check:** re-scoring the published weights locally reproduces the Colab report exactly (`docs/evaluation/bge-m3-finetuned.json`; the baseline is `bge-m3-baseline.json`).
+- **The adoption rule passes on both question sets.**
+
+| By similarity alone (top five) | EN | UR | Roman UR | MRR |
+|---|---|---|---|---|
+| Held-out test questions, pretrained | 1.00 | 1.00 | 0.71 | 0.74 |
+| Held-out test questions, fine-tuned | 1.00 | 1.00 | **0.83** | **0.86** |
+| M4 evaluation questions, pretrained | 1.00 | 1.00 | 0.84 | 0.85 |
+| M4 evaluation questions, fine-tuned | 1.00 | 1.00 | **0.89** | **0.94** |
+
+### The relevance floors had to move with the model
+
+- **The fine-tuned model separates better but scores lower.** Wrong provisions fall further than right ones, but right ones fall too, so the 0.5 floors calibrated on the pretrained model shut out good matches.
+- **Measured on the training data's validation questions, not the evaluation set:**
+  - right answers' 10th percentile: 0.50 in English, 0.41 in Urdu, 0.33 in Roman Urdu;
+  - the best wrong answer's median: 0.47, 0.44 and 0.32.
+- **`ITEM_FLOOR` and `TOPIC_FLOOR` are now 0.45.**
+- **`SCOPE_FLOOR` stays at 0.45:** out-of-scope questions still score at most 0.44 on both models.
+- These floors belong to the model. Changing the model means setting them again.
+
+### End to end (`docs/evaluation/m4-retrieval.json`; pretrained: `m4-retrieval-pretrained.json`)
+
+| Graph-enhanced retrieval | Pretrained | Fine-tuned |
+|---|---|---|
+| All found: EN / UR / Roman UR | 1.00 / 1.00 / 0.95 | 1.00 / 0.95 / 0.95 |
+| Same set in all three languages | 0.05 | **0.32** |
+| Precision | 0.27 | **0.34** |
+| MRR | 0.80 | 0.76 |
+| Version-correct, out of scope rejected | 1.00, 1.00 | 1.00, 1.00 |
+
+- **The fallbacks gain most.** With the graph down (E3.4), all-found rises from 0.79 to 0.86, and Roman Urdu from 0.37 to 0.74. Plain RAG returns a version not in force for 8% of results instead of 13%.
+- **The cost.** Graph-enhanced retrieval now misses section 168 for the Urdu question as well as the Roman Urdu one (55 of 57 questions instead of 56), and its MRR falls from 0.80 to 0.76.
+- **Why it is still adopted:**
+  - the SRS rule is met at the model level;
+  - the three languages now agree six times as often, which is what the demo's equivalence check needs;
+  - every degraded mode improves.
+- **Reconciliation** (`docs/evaluation/m3-reconciliation.json`; pretrained: `m3-reconciliation-pretrained.json`): F1 rises from 0.872 to 0.882 (recall 0.772 to 0.789, precision still 1.000). The demo's planted findings are unchanged.
+- **Publishing.** The next publication creates a new knowledge-base version on its own, because the version records the model its index was embedded with.
+
+### Known limits
+
+- **The evaluation questions and the training seeds have one author.** They share no question, but they may share habits of phrasing. Real users' Roman Urdu will vary more.
+- **Section 168 (credit for tax already deducted) is still missed** in Urdu and Roman Urdu.
+
 ## M4 — Knowledge base and retrieval: UC-12 (2026-10-17)
 
 ### Choices approved before building

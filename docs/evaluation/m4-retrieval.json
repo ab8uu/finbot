@@ -4,51 +4,188 @@
   "setups": {
     "plain_rag": {
       "overall": {
-        "recall": 0.942,
-        "all_found": 0.912,
-        "mrr": 0.806,
-        "precision": 0.211,
-        "version_correct": 0.873,
+        "recall": 0.965,
+        "all_found": 0.947,
+        "mrr": 0.921,
+        "precision": 0.218,
+        "version_correct": 0.917,
         "out_of_scope_rejected": 0.0
       },
       "by_language": {
         "EN": {
           "recall": 0.982,
           "all_found": 0.947,
-          "mrr": 0.904,
+          "mrr": 0.974,
           "precision": 0.221,
-          "version_correct": 0.895,
+          "version_correct": 0.914,
           "out_of_scope_rejected": 0.0
         },
         "UR": {
-          "recall": 0.982,
-          "all_found": 0.947,
-          "mrr": 0.86,
-          "precision": 0.221,
-          "version_correct": 0.876,
+          "recall": 1.0,
+          "all_found": 1.0,
+          "mrr": 0.974,
+          "precision": 0.232,
+          "version_correct": 0.924,
           "out_of_scope_rejected": 0.0
         },
         "ROMAN_UR": {
-          "recall": 0.86,
-          "all_found": 0.842,
-          "mrr": 0.655,
-          "precision": 0.189,
-          "version_correct": 0.848,
+          "recall": 0.912,
+          "all_found": 0.895,
+          "mrr": 0.816,
+          "precision": 0.2,
+          "version_correct": 0.914,
           "out_of_scope_rejected": 0.0
         }
       },
       "same_set_in_all_languages": 0.211,
-      "expected_found_in_all_languages": 0.842,
-      "ms_per_question": 356.0,
+      "expected_found_in_all_languages": 0.895,
+      "ms_per_question": 309.5,
       "misses": [
         {
           "intent": "salary_tax_and_withholding",
           "language": "EN",
           "returned": [
             "ITO2001-S149-1-SALARY-WITHHOLDING",
-            "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
-            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED",
+            "ITO2001-S4-TAX-ON-TAXABLE-INCOME",
             "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
+            "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+            "ITO2001-S9-TAXABLE-INCOME"
+          ]
+        },
+        {
+          "intent": "salary_tax_and_withholding",
+          "language": "ROMAN_UR",
+          "returned": [
+            "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
+            "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+            "ITO2001-S4-TAX-ON-TAXABLE-INCOME",
+            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED",
+            "ITO2001-S9-TAXABLE-INCOME"
+          ]
+        },
+        {
+          "intent": "credit_for_deducted_tax",
+          "language": "ROMAN_UR",
+          "returned": [
+            "ITO2001-S149-1-SALARY-WITHHOLDING",
+            "ITO2001-S4-TAX-ON-TAXABLE-INCOME",
+            "ITO2001-S12-SALARY",
+            "ITO2001-S13-PERQUISITES",
+            "ITO2001-S74-1-TAX-YEAR"
+          ]
+        },
+        {
+          "intent": "passport",
+          "language": "EN",
+          "returned": [
+            "ITO2001-S118-RETURN-DUE-DATE",
+            "ITO2001-S74-1-TAX-YEAR",
+            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
+            "ITO2001-S114-1-RETURN-OF-INCOME",
+            "ITO2001-S4-TAX-ON-TAXABLE-INCOME"
+          ]
+        },
+        {
+          "intent": "passport",
+          "language": "UR",
+          "returned": [
+            "ITO2001-S118-RETURN-DUE-DATE",
+            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
+            "ITO2001-S74-1-TAX-YEAR",
+            "ITO2001-S114-1-RETURN-OF-INCOME",
+            "ITO2001-S4-TAX-ON-TAXABLE-INCOME"
+          ]
+        },
+        {
+          "intent": "passport",
+          "language": "ROMAN_UR",
+          "returned": [
+            "ITO2001-S118-RETURN-DUE-DATE",
+            "ITO2001-S74-1-TAX-YEAR",
+            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
+            "ITO2001-S114-1-RETURN-OF-INCOME",
+            "ITO2001-S4-TAX-ON-TAXABLE-INCOME"
+          ]
+        },
+        {
+          "intent": "cricket",
+          "language": "EN",
+          "returned": [
+            "ITO2001-S156-PRIZES",
+            "ITO2001-S61-1-CHARITABLE-DONATIONS",
+            "ITO2001-S149-1-SALARY-WITHHOLDING",
+            "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS",
+            "ITO2001-S13-PERQUISITES"
+          ]
+        },
+        {
+          "intent": "cricket",
+          "language": "UR",
+          "returned": [
+            "ITO2001-S156-PRIZES",
+            "ITO2001-S12-SALARY",
+            "ITO2001-S13-PERQUISITES",
+            "ITO2001-S61-1-CHARITABLE-DONATIONS",
+            "ITO2001-S149-1-SALARY-WITHHOLDING"
+          ]
+        },
+        {
+          "intent": "cricket",
+          "language": "ROMAN_UR",
+          "returned": [
+            "ITO2001-S61-1-CHARITABLE-DONATIONS",
+            "ITO2001-S13-PERQUISITES",
+            "ITO2001-S156-PRIZES",
+            "ITO2001-S149-1-SALARY-WITHHOLDING",
+            "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS"
+          ]
+        }
+      ]
+    },
+    "dated_vector": {
+      "overall": {
+        "recall": 0.886,
+        "all_found": 0.86,
+        "mrr": 0.912,
+        "precision": 0.716,
+        "version_correct": 1.0,
+        "out_of_scope_rejected": 1.0
+      },
+      "by_language": {
+        "EN": {
+          "recall": 0.965,
+          "all_found": 0.947,
+          "mrr": 0.974,
+          "precision": 0.649,
+          "version_correct": 1.0,
+          "out_of_scope_rejected": 1.0
+        },
+        "UR": {
+          "recall": 0.912,
+          "all_found": 0.895,
+          "mrr": 0.947,
+          "precision": 0.789,
+          "version_correct": 1.0,
+          "out_of_scope_rejected": 1.0
+        },
+        "ROMAN_UR": {
+          "recall": 0.781,
+          "all_found": 0.737,
+          "mrr": 0.816,
+          "precision": 0.711,
+          "version_correct": 1.0,
+          "out_of_scope_rejected": 1.0
+        }
+      },
+      "same_set_in_all_languages": 0.316,
+      "expected_found_in_all_languages": 0.737,
+      "ms_per_question": 327.4,
+      "misses": [
+        {
+          "intent": "salary_tax_and_withholding",
+          "language": "EN",
+          "returned": [
+            "ITO2001-S149-1-SALARY-WITHHOLDING",
             "ITO2001-S4-TAX-ON-TAXABLE-INCOME"
           ]
         },
@@ -56,213 +193,39 @@
           "intent": "salary_tax_and_withholding",
           "language": "UR",
           "returned": [
-            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED",
-            "ITO2001-S149-1-SALARY-WITHHOLDING",
-            "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
-            "ITO2001-S12-SALARY",
-            "ITO2001-S4AB-SURCHARGE-TY2027"
+            "ITO2001-S149-1-SALARY-WITHHOLDING"
           ]
         },
         {
           "intent": "salary_tax_and_withholding",
           "language": "ROMAN_UR",
           "returned": [
-            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED",
-            "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
-            "ITO2001-S4AB-SURCHARGE-TY2027",
-            "ITO2001-S4-TAX-ON-TAXABLE-INCOME",
             "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
           ]
         },
         {
           "intent": "monthly_deduction",
           "language": "ROMAN_UR",
-          "returned": [
-            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
-            "ITO2001-S118-RETURN-DUE-DATE",
-            "ITO2001-S114-1-RETURN-OF-INCOME",
-            "ITO2001-S4-TAX-ON-TAXABLE-INCOME",
-            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"
-          ]
-        },
-        {
-          "intent": "credit_for_deducted_tax",
-          "language": "ROMAN_UR",
-          "returned": [
-            "ITO2001-S4AB-SURCHARGE-TY2026",
-            "ITO2001-S4AB-SURCHARGE-TY2027",
-            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED",
-            "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
-            "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
-          ]
-        },
-        {
-          "intent": "passport",
-          "language": "EN",
-          "returned": [
-            "ITO2001-S118-RETURN-DUE-DATE",
-            "ITO2001-S74-1-TAX-YEAR",
-            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
-            "ITO2001-S114-1-RETURN-OF-INCOME",
-            "ITO2001-S156-PRIZES"
-          ]
-        },
-        {
-          "intent": "passport",
-          "language": "UR",
-          "returned": [
-            "ITO2001-S118-RETURN-DUE-DATE",
-            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
-            "ITO2001-S74-1-TAX-YEAR",
-            "ITO2001-S114-1-RETURN-OF-INCOME",
-            "ITO2001-S156-PRIZES"
-          ]
-        },
-        {
-          "intent": "passport",
-          "language": "ROMAN_UR",
-          "returned": [
-            "ITO2001-S74-1-TAX-YEAR",
-            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
-            "ITO2001-S114-1-RETURN-OF-INCOME",
-            "ITO2001-S118-RETURN-DUE-DATE",
-            "ITO2001-S156-PRIZES"
-          ]
-        },
-        {
-          "intent": "cricket",
-          "language": "EN",
-          "returned": [
-            "ITO2001-S61-1-CHARITABLE-DONATIONS",
-            "ITO2001-S156-PRIZES",
-            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED",
-            "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS",
-            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE"
-          ]
-        },
-        {
-          "intent": "cricket",
-          "language": "UR",
-          "returned": [
-            "ITO2001-S61-1-CHARITABLE-DONATIONS",
-            "ITO2001-S156-PRIZES",
-            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED",
-            "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS",
-            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE"
-          ]
-        },
-        {
-          "intent": "cricket",
-          "language": "ROMAN_UR",
-          "returned": [
-            "ITO2001-S61-1-CHARITABLE-DONATIONS",
-            "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS",
-            "ITO2001-S156-PRIZES",
-            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
-            "ITO2001-S13-PERQUISITES"
-          ]
-        }
-      ]
-    },
-    "dated_vector": {
-      "overall": {
-        "recall": 0.789,
-        "all_found": 0.789,
-        "mrr": 0.722,
-        "precision": 0.277,
-        "version_correct": 1.0,
-        "out_of_scope_rejected": 1.0
-      },
-      "by_language": {
-        "EN": {
-          "recall": 1.0,
-          "all_found": 1.0,
-          "mrr": 0.939,
-          "precision": 0.318,
-          "version_correct": 1.0,
-          "out_of_scope_rejected": 1.0
-        },
-        "UR": {
-          "recall": 1.0,
-          "all_found": 1.0,
-          "mrr": 0.895,
-          "precision": 0.296,
-          "version_correct": 1.0,
-          "out_of_scope_rejected": 1.0
-        },
-        "ROMAN_UR": {
-          "recall": 0.368,
-          "all_found": 0.368,
-          "mrr": 0.333,
-          "precision": 0.219,
-          "version_correct": 1.0,
-          "out_of_scope_rejected": 1.0
-        }
-      },
-      "same_set_in_all_languages": 0.0,
-      "expected_found_in_all_languages": 0.368,
-      "ms_per_question": 366.7,
-      "misses": [
-        {
-          "intent": "salary_tax_and_withholding",
-          "language": "ROMAN_UR",
-          "returned": []
-        },
-        {
-          "intent": "salaried_rate_2026",
-          "language": "ROMAN_UR",
-          "returned": []
-        },
-        {
-          "intent": "company_car",
-          "language": "ROMAN_UR",
-          "returned": []
-        },
-        {
-          "intent": "monthly_deduction",
-          "language": "ROMAN_UR",
-          "returned": [
-            "ITO2001-S164-1-WITHHOLDING-CERTIFICATE",
-            "ITO2001-S118-RETURN-DUE-DATE",
-            "ITO2001-S114-1-RETURN-OF-INCOME",
-            "ITO2001-S4-TAX-ON-TAXABLE-INCOME",
-            "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"
-          ]
-        },
-        {
-          "intent": "filing_deadline",
-          "language": "ROMAN_UR",
-          "returned": []
-        },
-        {
-          "intent": "who_must_file",
-          "language": "ROMAN_UR",
-          "returned": []
-        },
-        {
-          "intent": "deduction_certificate",
-          "language": "ROMAN_UR",
           "returned": []
         },
         {
           "intent": "credit_for_deducted_tax",
-          "language": "ROMAN_UR",
-          "returned": []
+          "language": "UR",
+          "returned": [
+            "ITO2001-S149-1-SALARY-WITHHOLDING"
+          ]
         },
         {
-          "intent": "donation_credit",
-          "language": "ROMAN_UR",
-          "returned": []
-        },
-        {
-          "intent": "tax_year_definition",
+          "intent": "credit_for_deducted_tax",
           "language": "ROMAN_UR",
           "returned": []
         },
         {
           "intent": "taxable_income",
           "language": "ROMAN_UR",
-          "returned": []
+          "returned": [
+            "ITO2001-S10-TOTAL-INCOME"
+          ]
         },
         {
           "intent": "business_rates",
@@ -273,10 +236,10 @@
     },
     "graph_no_aliases": {
       "overall": {
-        "recall": 0.906,
+        "recall": 0.915,
         "all_found": 0.895,
-        "mrr": 0.749,
-        "precision": 0.284,
+        "mrr": 0.776,
+        "precision": 0.481,
         "version_correct": 1.0,
         "out_of_scope_rejected": 1.0
       },
@@ -284,31 +247,31 @@
         "EN": {
           "recall": 1.0,
           "all_found": 1.0,
-          "mrr": 0.833,
-          "precision": 0.302,
+          "mrr": 0.842,
+          "precision": 0.47,
           "version_correct": 1.0,
           "out_of_scope_rejected": 1.0
         },
         "UR": {
-          "recall": 1.0,
-          "all_found": 1.0,
-          "mrr": 0.851,
-          "precision": 0.26,
+          "recall": 0.947,
+          "all_found": 0.947,
+          "mrr": 0.816,
+          "precision": 0.477,
           "version_correct": 1.0,
           "out_of_scope_rejected": 1.0
         },
         "ROMAN_UR": {
-          "recall": 0.719,
-          "all_found": 0.684,
-          "mrr": 0.561,
-          "precision": 0.291,
+          "recall": 0.798,
+          "all_found": 0.737,
+          "mrr": 0.671,
+          "precision": 0.495,
           "version_correct": 1.0,
           "out_of_scope_rejected": 1.0
         }
       },
-      "same_set_in_all_languages": 0.0,
-      "expected_found_in_all_languages": 0.684,
-      "ms_per_question": 580.4,
+      "same_set_in_all_languages": 0.474,
+      "expected_found_in_all_languages": 0.737,
+      "ms_per_question": 455.5,
       "misses": [
         {
           "intent": "salary_tax_and_withholding",
@@ -319,9 +282,20 @@
           ]
         },
         {
-          "intent": "deduction_certificate",
+          "intent": "monthly_deduction",
           "language": "ROMAN_UR",
           "returned": []
+        },
+        {
+          "intent": "credit_for_deducted_tax",
+          "language": "UR",
+          "returned": [
+            "ITO2001-S149-1-SALARY-WITHHOLDING",
+            "ITO2001-S63-1-PENSION-FUND",
+            "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+            "ITO2001-S61-1-CHARITABLE-DONATIONS",
+            "ITO2001-S4AB-SURCHARGE-TY2027"
+          ]
         },
         {
           "intent": "credit_for_deducted_tax",
@@ -329,14 +303,12 @@
           "returned": []
         },
         {
-          "intent": "donation_credit",
-          "language": "ROMAN_UR",
-          "returned": []
-        },
-        {
           "intent": "taxable_income",
           "language": "ROMAN_UR",
-          "returned": []
+          "returned": [
+            "ITO2001-S11-HEADS-OF-INCOME",
+            "ITO2001-S10-TOTAL-INCOME"
+          ]
         },
         {
           "intent": "business_rates",
@@ -347,10 +319,10 @@
     },
     "graph_enhanced": {
       "overall": {
-        "recall": 0.982,
-        "all_found": 0.982,
-        "mrr": 0.804,
-        "precision": 0.266,
+        "recall": 0.965,
+        "all_found": 0.965,
+        "mrr": 0.759,
+        "precision": 0.337,
         "version_correct": 1.0,
         "out_of_scope_rejected": 1.0
       },
@@ -358,41 +330,52 @@
         "EN": {
           "recall": 1.0,
           "all_found": 1.0,
-          "mrr": 0.829,
-          "precision": 0.299,
+          "mrr": 0.781,
+          "precision": 0.358,
           "version_correct": 1.0,
           "out_of_scope_rejected": 1.0
         },
         "UR": {
-          "recall": 1.0,
-          "all_found": 1.0,
-          "mrr": 0.833,
-          "precision": 0.241,
+          "recall": 0.947,
+          "all_found": 0.947,
+          "mrr": 0.754,
+          "precision": 0.336,
           "version_correct": 1.0,
           "out_of_scope_rejected": 1.0
         },
         "ROMAN_UR": {
           "recall": 0.947,
           "all_found": 0.947,
-          "mrr": 0.75,
-          "precision": 0.258,
+          "mrr": 0.741,
+          "precision": 0.318,
           "version_correct": 1.0,
           "out_of_scope_rejected": 1.0
         }
       },
-      "same_set_in_all_languages": 0.053,
+      "same_set_in_all_languages": 0.316,
       "expected_found_in_all_languages": 0.947,
-      "ms_per_question": 524.1,
+      "ms_per_question": 411.4,
       "misses": [
+        {
+          "intent": "credit_for_deducted_tax",
+          "language": "UR",
+          "returned": [
+            "ITO2001-S149-1-SALARY-WITHHOLDING",
+            "ITO2001-S12-SALARY",
+            "ITO2001-S13-PERQUISITES",
+            "ITO2001-S11-HEADS-OF-INCOME",
+            "ITO2001-S63-1-PENSION-FUND"
+          ]
+        },
         {
           "intent": "credit_for_deducted_tax",
           "language": "ROMAN_UR",
           "returned": [
             "ITO2001-S12-SALARY",
-            "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+            "ITO2001-S149-1-SALARY-WITHHOLDING",
             "ITO2001-S13-PERQUISITES",
-            "ITO2001-S11-HEADS-OF-INCOME",
-            "ITO2001-S149-1-SALARY-WITHHOLDING"
+            "ITO2001-SCH1-P1-DIV1-CL2-TY2027",
+            "ITO2001-S4AB-SURCHARGE-TY2027"
           ]
         }
       ]
@@ -434,7 +417,7 @@
       },
       "same_set_in_all_languages": 0.526,
       "expected_found_in_all_languages": 0.842,
-      "ms_per_question": 49.0,
+      "ms_per_question": 22.2,
       "misses": [
         {
           "intent": "salary_tax_and_withholding",
@@ -508,6 +491,6 @@
     "ITO2001-S149-1-SALARY-WITHHOLDING",
     "ITO2001-SCH1-P1-DIV1-CL2-TY2026",
     "ITO2001-S13-PERQUISITES",
-    "ITO2001-S4AB-SURCHARGE-TY2026"
+    "ITO2001-S11-HEADS-OF-INCOME"
   ]
 }

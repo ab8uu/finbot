@@ -1,0 +1,54 @@
+{
+  "model": "ab8u/bge-m3-finbot-retrieval",
+  "revision": "1a1569bfef35b66ac7df16e2f1f78722028a0cda",
+  "held_out": {
+    "questions": 72,
+    "overall": {
+      "mrr": 0.861,
+      "recall@1": 0.792,
+      "recall@5": 0.944
+    },
+    "by_language": {
+      "EN": {
+        "mrr": 0.938,
+        "recall@1": 0.875,
+        "recall@5": 1.0
+      },
+      "UR": {
+        "mrr": 0.899,
+        "recall@1": 0.833,
+        "recall@5": 1.0
+      },
+      "ROMAN_UR": {
+        "mrr": 0.747,
+        "recall@1": 0.667,
+        "recall@5": 0.833
+      }
+    }
+  },
+  "retrieval_set": {
+    "questions": 57,
+    "overall": {
+      "all_found@5": 0.965,
+      "mrr": 0.94,
+      "recall@5": 0.971
+    },
+    "by_language": {
+      "EN": {
+        "all_found@5": 1.0,
+        "mrr": 0.974,
+        "recall@5": 1.0
+      },
+      "UR": {
+        "all_found@5": 1.0,
+        "mrr": 0.974,
+        "recall@5": 1.0
+      },
+      "ROMAN_UR": {
+        "all_found@5": 0.895,
+        "mrr": 0.874,
+        "recall@5": 0.912
+      }
+    }
+  }
+}
