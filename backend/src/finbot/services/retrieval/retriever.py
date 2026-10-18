@@ -61,13 +61,16 @@ DEFAULT_TOP_K = 5
 # How many in-force versions get a similarity rank; more than the curated corpus holds.
 VECTOR_CANDIDATES = 50
 TOPIC_CANDIDATES = 50
-# Cosine similarities, set on the retrieval evaluation (docs/evaluation/m4-retrieval.json):
-# a provision this close is relevant on its own wording ...
-ITEM_FLOOR = 0.5
-# ... one of the three closest topics this close is a topic the question is about ...
-TOPIC_FLOOR = 0.5
+# Cosine similarities for FinBot's fine-tuned BGE-M3. They belong to that model: another
+# model scores on another scale, so they must be set again for it (docs/decisions.md).
+# A provision this close is relevant on its own wording, and one of the three closest
+# topics this close is a topic the question is about. Both were set from the BGE-M3
+# training data's validation questions, not from the retrieval evaluation set.
+ITEM_FLOOR = 0.45
+TOPIC_FLOOR = 0.45
 CLOSEST_TOPICS = 3
-# ... and a question with no provision this close, naming no topic, is out of scope.
+# A question with no provision this close, naming no topic, is out of scope. Kept from
+# the pretrained model: out-of-scope questions still score at most 0.44 on both models.
 SCOPE_FLOOR = 0.45
 # How many of the best provisions have their citations followed.
 CITATION_SEEDS = 3

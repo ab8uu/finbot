@@ -1,5 +1,10 @@
 """IEmbeddingService on a local BGE-M3, through sentence-transformers.
 
+The model is FinBot's fine-tuned BGE-M3 (SRS 3.5): trained on tax questions
+in English, Urdu and Roman Urdu for retrieval, and measured to match
+reconciliation's narrations at least as well as the pretrained model
+(docs/decisions.md). One model serves both, so the worker holds one copy.
+
 The model runs inside the worker, so no text leaves the machine; the caller
 masks every text first anyway, so moving to a hosted model later would not
 change what such a model could see (brief section 8). The revision is pinned:
@@ -21,19 +26,26 @@ from typing import Any
 from finbot.interfaces.embedding_service import EmbeddingUnavailableError, Vector
 
 BGE_M3 = "BAAI/bge-m3"
-# A Hugging Face commit id, not a credential.
+# Hugging Face commit ids, not credentials.
 BGE_M3_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"  # pragma: allowlist secret
+# BGE-M3 fine-tuned on FinBot's tax questions (SRS 3.5; training/bge_m3), for retrieval.
+FINBOT_BGE_M3 = "ab8u/bge-m3-finbot-retrieval"
+FINBOT_BGE_M3_REVISION = "1a1569bfef35b66ac7df16e2f1f78722028a0cda"  # pragma: allowlist secret
+# What either repository needs for sentence-transformers; a pattern a repository lacks
+# is skipped. The pretrained one ships PyTorch weights, the fine-tuned one safetensors.
 MODEL_FILES = (
     "config.json",
     "config_sentence_transformers.json",
     "modules.json",
     "sentence_bert_config.json",
     "1_Pooling/config.json",
+    "2_Normalize/config.json",
     "tokenizer.json",
     "tokenizer_config.json",
     "special_tokens_map.json",
     "sentencepiece.bpe.model",
     "pytorch_model.bin",
+    "model.safetensors",
 )
 # Narrations are short; capping the sequence keeps a stray long cell from dominating a batch.
 MAX_SEQUENCE_TOKENS = 128
@@ -55,8 +67,8 @@ class LocalEmbeddingService:
 
     def __init__(
         self,
-        model_name: str = BGE_M3,
-        revision: str = BGE_M3_REVISION,
+        model_name: str = FINBOT_BGE_M3,
+        revision: str = FINBOT_BGE_M3_REVISION,
         *,
         allow_download: bool = False,
         max_sequence_tokens: int = MAX_SEQUENCE_TOKENS,

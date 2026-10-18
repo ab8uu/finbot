@@ -87,12 +87,13 @@ async def test_an_amended_version_says_what_it_replaced(stores: Stores) -> None:
 async def test_a_provision_under_a_close_topic_is_returned_though_its_text_is_not(
     stores: Stores,
 ) -> None:
-    text = stores.ask("q-topic", {"surcharge": 0.8, SURCHARGE_2027: 0.46})
+    # Section 12 keeps the question in scope; the surcharge is close only by topic.
+    text = stores.ask("q-topic", {"surcharge": 0.8, SURCHARGE_2027: 0.3, S12: 0.46})
 
     found = await _retrieve(stores, text, TY2027)
 
-    assert _ids(found)[0] == SURCHARGE_2027
-    assert found.evidence[0].routes == (EvidenceRoute.TOPIC,)
+    surcharge = next(e for e in found.evidence if e.provision.version_id == SURCHARGE_2027)
+    assert surcharge.routes == (EvidenceRoute.TOPIC,)
 
 
 async def test_a_topic_named_in_the_question_counts_even_with_no_close_similarity(
