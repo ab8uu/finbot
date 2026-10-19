@@ -41,6 +41,8 @@ dependencies = [
     "sentence-transformers>=3.2",
     # M4 retrieval (UC-12): the vector index's client; the server is pinned in compose.
     "qdrant-client>=1.19",
+    # M5 language model (UC-10, UC-11): Gemini, reached only through ILlmService.
+    "google-genai>=2.28,<3",
 ]
 
 [dependency-groups]
