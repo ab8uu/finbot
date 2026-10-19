@@ -79,6 +79,16 @@ class AuditAction(StrEnum):
     KNOWLEDGE_BASE_PUBLISHED = "knowledge_base.published"
     EVIDENCE_RETRIEVED = "evidence.retrieved"
     EVIDENCE_RETRIEVAL_DECLINED = "evidence.retrieval_declined"
+    TAX_QUESTION_ASKED = "tax_question.asked"
+    TAX_QUESTION_ANSWERED = "tax_question.answered"
+    TAX_QUESTION_ESCALATED = "tax_question.escalated"
+    TAX_QUESTION_FAILED = "tax_question.failed"
+    TAX_CALCULATION_REQUESTED = "tax_calculation.requested"
+    TAX_CALCULATION_COMPLETED = "tax_calculation.completed"
+    TAX_CALCULATION_DECLINED = "tax_calculation.declined"
+    TAX_CALCULATION_FAILED = "tax_calculation.failed"
+    RULE_VERSION_BLOCKED = "rule.version_blocked"
+    TAX_CONTENT_CLEARED = "tax.content_cleared"
 
 
 class LoginFailureReason(StrEnum):
@@ -137,6 +147,8 @@ class JobType(StrEnum):
     DOCUMENT_INGESTION = "DOCUMENT_INGESTION"
     TRANSACTION_IMPORT = "TRANSACTION_IMPORT"
     RECONCILIATION = "RECONCILIATION"
+    TAX_QUERY = "TAX_QUERY"
+    TAX_CALCULATION = "TAX_CALCULATION"
 
 
 class JobStatus(StrEnum):
@@ -312,3 +324,49 @@ class RetrievalDeclineReason(StrEnum):
 
     NO_ACTIVE_KNOWLEDGE_BASE = "no_active_knowledge_base"
     DATE_OUTSIDE_COVERAGE = "date_outside_coverage"
+
+
+class QueryLanguage(StrEnum):
+    """The language a question was asked in (UC-10 step 1); the answer is written in it."""
+
+    EN = "EN"
+    UR = "UR"
+    ROMAN_UR = "ROMAN_UR"
+
+
+class SupportStatus(StrEnum):
+    """The verification verdict (rule R3). Binary: there is no "shown with a warning"."""
+
+    SUPPORTED = "SUPPORTED"
+    ESCALATED = "ESCALATED"
+
+
+class QueryOutcome(StrEnum):
+    """What the user actually received (UC-10 post-condition 2) - not the verdict.
+
+    ANSWERED               a verified answer with citations
+    ESCALATED_UNSUPPORTED  verification failed: evidence and a case summary, no answer (A2.6)
+    OUT_OF_SCOPE           no relevant law, or none for the date: escalation offered (E1.3)
+    EVIDENCE_ONLY          the language model was unavailable: evidence, no explanation (E2.4)
+    DEGRADED_RETRIEVAL     a verified answer found while a store was down (UC-12 E2.3, E3.4)
+    """
+
+    ANSWERED = "ANSWERED"
+    ESCALATED_UNSUPPORTED = "ESCALATED_UNSUPPORTED"
+    OUT_OF_SCOPE = "OUT_OF_SCOPE"
+    EVIDENCE_ONLY = "EVIDENCE_ONLY"
+    DEGRADED_RETRIEVAL = "DEGRADED_RETRIEVAL"
+
+
+class CalculationOutcome(StrEnum):
+    """What a calculation request produced (UC-11).
+
+    CALCULATED   the rule's result with its steps, citations and a verified explanation
+    UNEXPLAINED  the rule's result with its steps and citations; the explanation was not
+                 verified or the model was unavailable, so none is shown (R3)
+    DECLINED     no tested rule covers the scenario, or its law was not in force (E1.3)
+    """
+
+    CALCULATED = "CALCULATED"
+    UNEXPLAINED = "UNEXPLAINED"
+    DECLINED = "DECLINED"

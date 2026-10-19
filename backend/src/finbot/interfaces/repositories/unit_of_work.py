@@ -18,6 +18,7 @@ from finbot.interfaces.repositories.job_repository import IJobRepository
 from finbot.interfaces.repositories.knowledge_base_repository import IKnowledgeBaseRepository
 from finbot.interfaces.repositories.reconciliation_repository import IReconciliationRepository
 from finbot.interfaces.repositories.session_repository import ISessionRepository
+from finbot.interfaces.repositories.tax_repository import ITaxRepository
 from finbot.interfaces.repositories.transaction_repository import ITransactionRepository
 from finbot.interfaces.repositories.user_repository import IUserRepository
 
@@ -68,6 +69,11 @@ class IUnitOfWork(Protocol):
     @property
     def knowledge_base(self) -> IKnowledgeBaseRepository:
         """Knowledge-base versions and retrieved evidence."""
+        ...
+
+    @property
+    def tax(self) -> ITaxRepository:
+        """Tax questions, calculations and verification results."""
         ...
 
     async def commit(self) -> None:
