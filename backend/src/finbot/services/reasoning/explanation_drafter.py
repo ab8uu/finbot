@@ -1,0 +1,183 @@
+"""UC-10 step 4 and UC-11 step 9: draft an explanation from the evidence - the only LLM caller here.
+
+The drafter gives the model the masked question (or a rule's result), the
+retrieved evidence, and strict instructions: cite the evidence for every
+claim, state no figure the evidence or the rule's working does not contain,
+calculate nothing (R2), and say so when the evidence does not answer. Each
+claim comes with a verification question, which verification then answers
+from the evidence alone (the planning step of Chain-of-Verification, done in
+the same call to stay inside the free tier's daily quota - docs/decisions.md).
+
+A draft is never shown as it is. Only verification decides what reaches the user.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+
+from finbot.domain.enums import QueryLanguage
+from finbot.domain.models.explanation import Claim, Draft, evidence_listing
+from finbot.domain.models.knowledge_base import RetrievedEvidence
+from finbot.interfaces.llm_service import ILlmService, LlmUnavailableError
+
+MAX_DRAFT_TOKENS = 2048
+TEMPERATURE = 0.0
+HISTORY_TURNS = 3
+LANGUAGE_NAMES = {
+    QueryLanguage.EN: "English",
+    QueryLanguage.UR: "Urdu, written in Urdu script",
+    QueryLanguage.ROMAN_UR: "Roman Urdu (Urdu written in Latin letters, as Pakistanis text it)",
+}
+DRAFT_SCHEMA: Mapping[str, Any] = {
+    "type": "object",
+    "properties": {
+        "answer": {"type": "string"},
+        "claims": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "claim": {"type": "string"},
+                    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+                    "verification_question": {"type": "string"},
+                },
+                "required": ["claim", "evidence_ids", "verification_question"],
+            },
+        },
+    },
+    "required": ["answer", "claims"],
+}
+_PREAMBLE = (
+    "You are FinBot's drafter. FinBot explains Pakistan's Income Tax Ordinance, 2001 to"
+    " taxpayers. It gives decision support, not legal advice."
+)
+_ANSWER_RULES = (
+    "Answer the question using ONLY the evidence below. Rules:",
+    "1. Split the answer into short factual claims. Every claim must cite the ids of the"
+    " evidence that states it.",
+    "2. Never state an amount, rate or date that is not written in the evidence. Do not calculate.",
+    "3. If the evidence does not answer the question, say so in the answer and return no claims.",
+)
+_CALCULATION_RULES = (
+    "FinBot's tested tax rule has calculated the figures below. Explain to the taxpayer, using"
+    " ONLY the evidence and these figures, which provisions the calculation applies and how the"
+    " result follows from them. Rules:",
+    "1. Split the explanation into short factual claims. Every claim must cite the ids of the"
+    " evidence it relies on.",
+    "2. Use only figures shown in the calculation or written in the evidence. Do not calculate"
+    " anything new.",
+)
+_QUESTION_RULE = (
+    "{n}. For each claim, write one verification question in English that the evidence{also}"
+    " alone can answer, and whose answer would confirm or refute the claim."
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Exchange:
+    """An earlier question in the conversation and the verified answer it received (A3.8)."""
+
+    question: str
+    answer: str
+
+
+@dataclass(frozen=True, slots=True)
+class WorkingLine:
+    """One line of a rule's working, as the drafter shows it."""
+
+    description: str
+    amount: str
+
+
+class ExplanationDrafter:
+    """Stateless; one instance serves every request."""
+
+    def __init__(self, llm: ILlmService) -> None:
+        """The model is reached only through the interface."""
+        self._llm = llm
+
+    async def draft_answer(
+        self,
+        question: str,
+        *,
+        language: QueryLanguage,
+        tax_year: int,
+        effective_date: date,
+        evidence: Sequence[RetrievedEvidence],
+        history: Sequence[Exchange] = (),
+    ) -> Draft:
+        """A cited answer to a masked question, or ``LlmUnavailableError``."""
+        lines = [
+            _PREAMBLE,
+            "",
+            *_ANSWER_RULES,
+            f"4. Write the answer and the claims in {LANGUAGE_NAMES[language]}.",
+            _QUESTION_RULE.format(n=5, also=""),
+        ]
+        if history:
+            lines += [
+                "",
+                "Earlier in this conversation, for context only; answer only the new question:",
+            ]
+            for turn in history[-HISTORY_TURNS:]:
+                lines += [f"Q: {turn.question}", f"A: {turn.answer}"]
+        lines += [
+            "",
+            f"Tax year: {tax_year} (the law in force on {effective_date.isoformat()})",
+            "",
+            "Evidence:",
+            evidence_listing(evidence),
+            "",
+            f"Question: {question}",
+        ]
+        return await self._draft("\n".join(lines))
+
+    async def draft_calculation(
+        self,
+        *,
+        rule_name: str,
+        tax_year: int,
+        working: Sequence[WorkingLine],
+        evidence: Sequence[RetrievedEvidence],
+        language: QueryLanguage = QueryLanguage.EN,
+    ) -> Draft:
+        """How a rule's result follows from the law, or ``LlmUnavailableError``."""
+        lines = [
+            _PREAMBLE,
+            "",
+            *_CALCULATION_RULES,
+            f"3. Write the explanation and the claims in {LANGUAGE_NAMES[language]}.",
+            _QUESTION_RULE.format(n=4, also=" and the calculation"),
+            "",
+            f"Calculation ({rule_name}, tax year {tax_year}):",
+            *(f"- {line.description}: Rs. {line.amount}" for line in working),
+            "",
+            "Evidence:",
+            evidence_listing(evidence),
+        ]
+        return await self._draft("\n".join(lines))
+
+    async def _draft(self, prompt: str) -> Draft:
+        response = await self._llm.complete(
+            prompt,
+            max_tokens=MAX_DRAFT_TOKENS,
+            temperature=TEMPERATURE,
+            response_schema=DRAFT_SCHEMA,
+        )
+        data = response.data or {}
+        try:
+            claims = tuple(
+                Claim(
+                    text=str(item["claim"]).strip(),
+                    evidence_refs=tuple(str(ref).strip() for ref in item.get("evidence_ids", [])),
+                    verification_question=str(item.get("verification_question", "")).strip(),
+                )
+                for item in data.get("claims", [])
+            )
+            answer = str(data["answer"]).strip()
+        except (KeyError, TypeError, AttributeError) as error:
+            raise LlmUnavailableError(f"the draft did not follow the schema ({error!r})") from None
+        return Draft(answer=answer, claims=claims, model=response.model)
