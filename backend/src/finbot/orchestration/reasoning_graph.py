@@ -1,6 +1,7 @@
 """The question and calculation graphs: UC-10 and UC-11 (brief section 2).
 
-Question (UC-10):        prepare -> route -> retrieve -> draft -> verify -> record
+Question (UC-10):        prepare -> route -> translate -> retrieve -> draft -> verify
+                               -> record
 Calculation (UC-11):     start -> retrieve -> select_rule -> execute -> cross_check
                                -> explain -> verify -> record
 
@@ -36,6 +37,7 @@ from finbot.orchestration.nodes.reasoning.question import (
     RecordAnswer,
     RetrieveForQuestion,
     RouteQuestion,
+    TranslateQuestion,
     VerifyAnswer,
 )
 from finbot.orchestration.reasoning_state import CalculationState, QuestionState
@@ -67,13 +69,15 @@ def build_question_graph(dependencies: ReasoningDependencies) -> QuestionGraph:
     graph = StateGraph(QuestionState)
     graph.add_node("prepare", PrepareQuestion(dependencies))
     graph.add_node("route", RouteQuestion())
+    graph.add_node("translate", TranslateQuestion(dependencies.translator))
     graph.add_node("retrieve", RetrieveForQuestion(dependencies))
     graph.add_node("draft", DraftAnswer(dependencies))
     graph.add_node("verify", VerifyAnswer(dependencies))
     graph.add_node(RECORD, RecordAnswer(dependencies))
     graph.add_edge(START, "prepare")
     graph.add_edge("prepare", "route")
-    _chain(graph, ["route", "retrieve", "draft", "verify"])
+    graph.add_edge("route", "translate")
+    _chain(graph, ["translate", "retrieve", "draft", "verify"])
     return graph.compile(name="tax_question")
 
 

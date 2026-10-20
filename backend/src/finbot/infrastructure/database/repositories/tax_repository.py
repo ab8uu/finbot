@@ -210,6 +210,7 @@ def _copy_query(query: TaxQuery, row: tables.TaxQuery) -> None:
     row.sealed_question = query.sealed_question
     row.wrapped_question_key = query.wrapped_key
     row.wants_calculation = query.wants_calculation
+    row.question_english = query.question_english
     row.answer_text = query.answer_text
     row.language = query.language
     row.tax_year = query.tax_year
@@ -237,6 +238,7 @@ def _to_query(row: tables.TaxQuery, citations: Sequence[UUID]) -> TaxQuery:
         sealed_question=row.sealed_question,
         wrapped_key=row.wrapped_question_key,
         wants_calculation=row.wants_calculation,
+        question_english=row.question_english,
         language=row.language,
         tax_year=row.tax_year,
         answer_text=row.answer_text,

@@ -5,7 +5,11 @@
 2. Execution, factored: the model answers every claim's verification question
    from the evidence (and, for a calculation, the rule's working) alone - it
    never sees the draft, so the answers cannot simply agree with it.
-3. Cross-check: each claim is compared with its verified answer.
+3. Cross-check: each claim is compared with its verified answer and the
+   evidence that answer was read from. Measured on the real model, an answer
+   to a narrow question ("who deducts?") cannot confirm the rest of a fuller
+   claim ("...at the time of payment, at the average rate"), so a correct
+   claim failed; reading the evidence too keeps the check strict without that.
 
 SUPPORTED needs every check to pass, every claim to be consistent with its
 answer, and confidence at or above ``CONFIDENT_THRESHOLD`` (FR-VER-03);
@@ -104,7 +108,7 @@ class VerificationService:
             return _escalated(failures)
         try:
             answers = await self._answer(draft, evidence, working)
-            checks = await self._cross_check(draft, answers)
+            checks = await self._cross_check(draft, answers, evidence, working)
         except LlmUnavailableError:
             return _escalated([VERIFIER_UNAVAILABLE])
         consistent = sum(check.consistent for check in checks)
@@ -160,19 +164,37 @@ class VerificationService:
         by_index = _by_index(response.data, "answers", "answer")
         return [str(by_index.get(i, _UNANSWERED)) for i in range(len(draft.claims))]
 
-    async def _cross_check(self, draft: Draft, answers: list[str]) -> tuple[ClaimCheck, ...]:
+    async def _cross_check(
+        self,
+        draft: Draft,
+        answers: list[str],
+        evidence: Sequence[RetrievedEvidence],
+        working: Sequence[str],
+    ) -> tuple[ClaimCheck, ...]:
         pairs = "\n".join(
             f"{i}. Claim: {claim.text}\n   Verified answer: {answer}"
             for i, (claim, answer) in enumerate(zip(draft.claims, answers, strict=True))
         )
+        calculation = (
+            ["", "Calculation by FinBot's tested rule:", *(f"- {line}" for line in working)]
+            if working
+            else []
+        )
         prompt = "\n".join(
             [
-                "For each claim, decide whether the verified answer (taken from the law) fully"
-                " supports it. A claim is consistent only if the verified answer states the same"
-                " thing; if the answer contradicts it, does not cover it, or says the evidence"
-                " does not say, it is not consistent. Claims may be in Urdu or Roman Urdu; judge"
-                " their meaning.",
+                "For each claim, decide whether the law below supports every part of it. Each"
+                " claim comes with a verified answer, read from the same law by someone who"
+                " never saw the claim. A claim is consistent only if the evidence (or the"
+                " calculation) states everything the claim says; if anything in the claim"
+                " contradicts the evidence or is not stated in it, or the verified answer says"
+                " the evidence does not say, it is not consistent. Claims may be in Urdu or"
+                " Roman Urdu; judge their meaning.",
                 "",
+                "Evidence:",
+                evidence_listing(evidence),
+                *calculation,
+                "",
+                "Claims:",
                 pairs,
             ]
         )

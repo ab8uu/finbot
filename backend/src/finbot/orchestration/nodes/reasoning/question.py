@@ -3,7 +3,11 @@
 ``PrepareQuestion`` unseals and masks the question and destroys the sealed
 copy before anything else runs (step 2, UC-05); every later node sees only
 the masked text. ``RouteQuestion`` reads its language, tax year and whether
-it asks for a figure (A1.2). ``RetrieveForQuestion`` includes UC-12; nothing
+it asks for a figure (A1.2). ``TranslateQuestion`` puts an Urdu or Roman
+Urdu question into English, so that everything after it - retrieval,
+drafting, verification, and therefore the citations and the verdict - is
+the same whichever language it was asked in; only the answer's prose comes
+back in the user's language. ``RetrieveForQuestion`` includes UC-12; nothing
 relevant found, or no knowledge base for the date, ends the question as out
 of scope with a case summary (E1.3). ``DraftAnswer`` asks the model for a
 cited answer, and an unreachable model ends it with the evidence alone
@@ -47,6 +51,7 @@ from finbot.orchestration.nodes.reasoning.records import (
 )
 from finbot.orchestration.reasoning_state import QuestionState
 from finbot.services.reasoning.explanation_drafter import HISTORY_TURNS, Exchange
+from finbot.services.reasoning.question_translator import QuestionTranslator
 from finbot.services.reasoning.router import route
 
 # What an earlier question that got no answer contributes to the context (A3.8).
@@ -122,6 +127,25 @@ class RouteQuestion:
         return {"route": route(_masked(query), selected_tax_year=query.tax_year)}
 
 
+class TranslateQuestion:
+    """UC-10 step 2: one question, reasoned on in one language whatever it was asked in."""
+
+    def __init__(self, translator: QuestionTranslator) -> None:
+        """The translator reaches the model through ``ILlmService``."""
+        self._translator = translator
+
+    async def __call__(self, state: QuestionState) -> QuestionState:
+        """The masked question in English; untranslated if no model answers."""
+        masked = _masked(state["query"])
+        try:
+            english = await self._translator.to_english(masked, state["route"].language)
+        except LlmUnavailableError as error:
+            # Retrieval still runs; drafting will meet the same outage and show the evidence.
+            _logger.warning("tax_question_translation_unavailable", reason=str(error))
+            english = masked
+        return {"english": english}
+
+
 class RetrieveForQuestion:
     """UC-10 step 3: the law in force on the date that matters (UC-12)."""
 
@@ -134,7 +158,7 @@ class RetrieveForQuestion:
         query, routed = state["query"], state["route"]
         request = RetrievalRequest(
             user_id=query.user_id,
-            masked_query=_masked(query),
+            masked_query=state["english"],
             purpose=RetrievalPurpose.QUESTION,
             selected_tax_year=routed.tax_year,
         )
@@ -150,9 +174,11 @@ class RetrieveForQuestion:
                     effective_date=day.value,
                     effective_date_source=day.source,
                     wants_calculation=routed.wants_calculation,
+                    question_english=state["english"],
                     escalation_payload=case_summary(
                         declined.reason.value,
                         question=_masked(query),
+                        question_english=state["english"],
                         tax_year=tax_year_of(day.value),
                         effective_date=day.value.isoformat(),
                     ),
@@ -169,9 +195,11 @@ class RetrieveForQuestion:
                     effective_date_source=day.source,
                     retrieval_mode=retrieved.mode,
                     wants_calculation=routed.wants_calculation,
+                    question_english=state["english"],
                     escalation_payload=case_summary(
                         NO_RELEVANT_EVIDENCE,
                         question=_masked(query),
+                        question_english=state["english"],
                         tax_year=tax_year_of(day.value),
                         effective_date=day.value.isoformat(),
                     ),
@@ -189,11 +217,11 @@ class DraftAnswer:
 
     async def __call__(self, state: QuestionState) -> QuestionState:
         """The draft; never shown until verified."""
-        query, routed, retrieved = state["query"], state["route"], state["retrieval"]
+        routed, retrieved = state["route"], state["retrieval"]
         day = retrieved.effective_date.value
         try:
             draft = await self._deps.drafter.draft_answer(
-                _masked(query),
+                state["english"],
                 language=routed.language,
                 tax_year=tax_year_of(day),
                 effective_date=day,
@@ -241,6 +269,7 @@ class VerifyAnswer:
                     evidence=retrieved.evidence,
                     verification=verdict,
                     question=_masked(query),
+                    question_english=state["english"],
                     tax_year=tax_year_of(day),
                     effective_date=day.isoformat(),
                 ),
@@ -343,5 +372,6 @@ def _base(
         retrieval_mode=retrieved.mode,
         escalation_payload=escalation_payload,
         wants_calculation=routed.wants_calculation,
+        question_english=state["english"],
         citations=citations,
     )

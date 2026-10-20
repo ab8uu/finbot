@@ -80,6 +80,8 @@ class TaxQuery:
     escalation_payload: Mapping[str, Any] | None = None
     # UC-10 A1.2: the question asks for a figure, so the calculation is offered.
     wants_calculation: bool = False
+    # The masked question as FinBot reasoned on it, in English.
+    question_english: str | None = None
     citations: tuple[UUID, ...] = ()
     completed_at: datetime | None = None
     failure_reason: str | None = None
@@ -127,6 +129,7 @@ class TaxQuery:
             retrieval_mode=result.retrieval_mode,
             escalation_payload=result.escalation_payload,
             wants_calculation=result.wants_calculation,
+            question_english=result.question_english,
             citations=result.citations,
         )
 
@@ -157,6 +160,7 @@ class QueryResult:
     retrieval_mode: RetrievalMode | None = None
     escalation_payload: Mapping[str, Any] | None = None
     wants_calculation: bool = False
+    question_english: str | None = None
     # What the user is shown, in order: an answer's citations, or the evidence found
     # when no answer could be given (E2.4, A2.6). ``outcome`` says which.
     citations: tuple[UUID, ...] = ()

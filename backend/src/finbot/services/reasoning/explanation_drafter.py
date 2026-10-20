@@ -82,7 +82,8 @@ _CALCULATION_RULES = (
 _EVIDENCE_IDS = re.compile(r"\s*[\[(]\s*E\d+(?:\s*[,;]\s*E\d+)*\s*[\])]")
 _QUESTION_RULE = (
     "{n}. For each claim, write one verification question in English that the evidence{also}"
-    " alone can answer, and whose answer would confirm or refute the claim."
+    " alone can answer, and whose answer would confirm or refute every part of the claim: ask"
+    " about all of its details (who, what, when, how much), not just one of them."
 )
 
 
@@ -124,7 +125,8 @@ class ExplanationDrafter:
             _PREAMBLE,
             "",
             *_ANSWER_RULES,
-            f"5. Write the answer and the claims in {LANGUAGE_NAMES[language]}.",
+            f"5. Write the answer in {LANGUAGE_NAMES[language]}, for the taxpayer who asked;"
+            " write the claims in English.",
             _QUESTION_RULE.format(n=6, also=""),
         ]
         if history:

@@ -108,6 +108,7 @@ class TaxQuery(TimestampsMixin, Base):
     sealed_question: Mapped[bytes | None] = mapped_column(LargeBinary)
     wrapped_question_key: Mapped[bytes | None] = mapped_column(LargeBinary)
     wants_calculation: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    question_english: Mapped[str | None] = mapped_column(Text)
     answer_text: Mapped[str | None] = mapped_column(Text)
     language: Mapped[QueryLanguage | None] = mapped_column(query_language_enum)
     tax_year: Mapped[int | None] = mapped_column(Integer)

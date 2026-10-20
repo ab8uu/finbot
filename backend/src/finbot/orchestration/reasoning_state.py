@@ -27,6 +27,8 @@ class QuestionState(TypedDict, total=False):
     query: TaxQuery
     history: tuple[Exchange, ...]
     route: Route
+    # The masked question in English: what retrieval, drafting and verification read.
+    english: str
     retrieval: RetrievalOutcome
     draft: Draft
     verification: VerificationOutcome

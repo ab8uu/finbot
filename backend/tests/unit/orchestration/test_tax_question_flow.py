@@ -321,3 +321,52 @@ async def test_with_both_stores_down_the_question_is_retried_then_failed(
     query = m5.query(asked.query_id)
     assert (query.status, query.failure_reason) == (RunStatus.FAILED, "retrieval_unavailable")
     assert query.question_text is not None
+
+
+DEMO = {
+    QueryLanguage.EN: "How is income tax on my salary worked out, and who deducts it?",
+    QueryLanguage.UR: "میری تنخواہ پر انکم ٹیکس کیسے لگتا ہے، اور اسے کون منہا کرتا ہے؟",
+    QueryLanguage.ROMAN_UR: (
+        "Meri tankhwah par income tax kaise lagta hai, aur isay kaun kaat ta hai?"
+    ),
+}
+
+
+async def test_one_question_in_three_languages_cites_the_same_law_with_the_same_verdict(
+    harness: Harness, stores: Stores, user: User
+) -> None:
+    m5 = ReasoningHarness(harness, stores)
+    english = DEMO[QueryLanguage.EN]
+    stores.ask(english, WEIGHTS)
+    outcomes = []
+    for language, question in DEMO.items():
+        if language is not QueryLanguage.EN:
+            m5.llm.queue("english", {"english": english})
+        m5.llm.queue("answer", draft_reply("Jawab", CLAIM))
+        m5.llm.queue("answers", answers_reply("The person paying the salary, at payment."))
+        m5.llm.queue("verdicts", verdicts_reply(True))
+
+        query = await m5.ask(user, question, tax_year=2026)
+
+        assert (query.language, query.question_english) == (language, english)
+        outcomes.append((m5.evidence_versions(query.citations), query.support_status))
+        assert f"Question: {english}" in m5.llm.prompts[-3]
+
+    assert outcomes[0] == outcomes[1] == outcomes[2]
+    assert outcomes[0][1] is SupportStatus.SUPPORTED
+    embedded = {text for call in stores.embeddings.calls for text in call}
+    assert embedded == {english}
+
+
+async def test_without_a_model_an_urdu_question_is_searched_as_asked(
+    harness: Harness, stores: Stores, user: User
+) -> None:
+    m5 = ReasoningHarness(harness, stores)
+    question = DEMO[QueryLanguage.ROMAN_UR]
+    stores.ask(question, WEIGHTS)
+    m5.llm.unavailable = True
+
+    query = await m5.ask(user, question)
+
+    assert (query.outcome, query.question_english) == (QueryOutcome.EVIDENCE_ONLY, question)
+    assert query.citations

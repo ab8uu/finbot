@@ -66,6 +66,7 @@ def upgrade() -> None:
         sa.Column("sealed_question", sa.LargeBinary(), nullable=True),
         sa.Column("wrapped_question_key", sa.LargeBinary(), nullable=True),
         sa.Column("wants_calculation", sa.Boolean(), nullable=False),
+        sa.Column("question_english", sa.Text(), nullable=True),
         sa.Column("answer_text", sa.Text(), nullable=True),
         sa.Column(
             "language", sa.Enum("EN", "UR", "ROMAN_UR", name="query_language"), nullable=True
