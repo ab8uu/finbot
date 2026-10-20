@@ -43,7 +43,7 @@ from finbot.infrastructure.email.smtp_sender import SmtpEmailSender, SmtpSetting
 from finbot.infrastructure.embedding.local_embedding_service import LocalEmbeddingService
 from finbot.infrastructure.graph.neo4j_knowledge_graph import Neo4jKnowledgeGraph
 from finbot.infrastructure.llm.gemini_llm_service import GeminiLlmService
-from finbot.infrastructure.llm.recorded_llm_service import RecordedLlmService
+from finbot.infrastructure.llm.recorded_llm_service import RecordedLlmService, RecordingMode
 from finbot.infrastructure.llm.unconfigured_llm_service import UnconfiguredLlmService
 from finbot.infrastructure.llm.vllm_llm_service import VllmLlmService
 from finbot.infrastructure.logging import configure_logging, get_logger
@@ -245,16 +245,24 @@ def build_llm(settings: Settings) -> tuple[ILlmService, list[Closer]]:
     if settings.llm_provider is LlmProvider.VLLM:
         vllm = VllmLlmService(settings.vllm_base_url, settings.vllm_model)
         return vllm, [vllm.close]
-    if settings.llm_provider is LlmProvider.RECORDED:
-        return RecordedLlmService(settings.llm_recordings_path), []
+    gemini: ILlmService
     if settings.gemini_api_key is None or not settings.gemini_api_key.get_secret_value():
+        gemini = UnconfiguredLlmService("FINBOT_GEMINI_API_KEY is not set")
+    else:
+        gemini = GeminiLlmService(
+            settings.gemini_api_key.get_secret_value(),
+            settings.gemini_models,
+            requests_per_minute=settings.gemini_requests_per_minute,
+        )
+    if settings.llm_provider is LlmProvider.RECORDED:
+        recording = settings.llm_record
+        return RecordedLlmService(
+            settings.llm_recordings_path,
+            mode=RecordingMode.RECORD if recording else RecordingMode.REPLAY,
+            delegate=gemini if recording else None,
+        ), []
+    if isinstance(gemini, UnconfiguredLlmService):
         _logger.warning("llm_not_configured", provider=settings.llm_provider.value)
-        return UnconfiguredLlmService("FINBOT_GEMINI_API_KEY is not set"), []
-    gemini = GeminiLlmService(
-        settings.gemini_api_key.get_secret_value(),
-        settings.gemini_models,
-        requests_per_minute=settings.gemini_requests_per_minute,
-    )
     return gemini, []
 
 

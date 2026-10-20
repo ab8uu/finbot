@@ -139,6 +139,9 @@ class Settings(BaseSettings):
     vllm_base_url: str = "http://localhost:8001/v1"
     vllm_model: str = "Qwen/Qwen3-8B-Instruct"
     llm_recordings_path: Path = DEFAULT_LLM_RECORDINGS
+    # With the recorded provider: ask Gemini for any prompt not yet recorded, and save
+    # its reply. How the end-to-end recordings are made (README, "Recording replies").
+    llm_record: bool = False
     # UC-11 E3.3: the Platform Admin seeded at deployment is emailed when a rule
     # version fails its own worked cases. Empty means nobody is emailed.
     admin_email: str | None = None

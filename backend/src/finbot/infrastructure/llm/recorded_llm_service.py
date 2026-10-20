@@ -10,7 +10,8 @@ prompt and schema, and replayed here.
   ``LlmUnavailableError`` (and logs the key), so a changed prompt shows up
   as a failing test until it is recorded again.
 * ``record`` - answer from the file when possible, otherwise ask the real
-  model and save its reply. Used by ``scripts/record_llm_replies.py``.
+  model and save its reply. The worker records this way when
+  ``FINBOT_LLM_RECORD`` is set, while the end-to-end suite runs once.
 
 Prompts hold masked text and public law only, so a recording holds nothing
 personal.

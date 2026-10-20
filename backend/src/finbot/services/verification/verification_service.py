@@ -140,8 +140,10 @@ class VerificationService:
         source = "the evidence and the calculation" if working else "the evidence"
         prompt = "\n".join(
             [
-                f"Answer each question using ONLY {source} below, in English. Quote the figures"
-                f' exactly as written. If {source} does not answer a question, say "{_UNANSWERED}"'
+                f"Answer each question completely, using ONLY {source} below, in English and in"
+                " the evidence's own words: include every condition and detail the evidence"
+                " gives. Quote the figures exactly as written. If"
+                f' {source} does not answer a question, say "{_UNANSWERED}"'
                 " Cite the evidence ids you used.",
                 "",
                 "Evidence:",

@@ -13,6 +13,7 @@ A draft is never shown as it is. Only verification decides what reaches the user
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -56,10 +57,14 @@ _PREAMBLE = (
 )
 _ANSWER_RULES = (
     "Answer the question using ONLY the evidence below. Rules:",
-    "1. Split the answer into short factual claims. Every claim must cite the ids of the"
-    " evidence that states it.",
+    "1. Answer every part of the question, using every provision in the evidence that answers"
+    " part of it and no other. Split the answer into short factual claims, one fact each."
+    " Every claim must cite the ids of the evidence that states it; when several do, cite the"
+    " provision that lays the rule down (for rates of tax, the rate table).",
     "2. Never state an amount, rate or date that is not written in the evidence. Do not calculate.",
     "3. If the evidence does not answer the question, say so in the answer and return no claims.",
+    "4. Write the answer as plain prose for the taxpayer, without evidence ids: the ids go"
+    " only in the claims.",
 )
 _CALCULATION_RULES = (
     "FinBot's tested tax rule has calculated the figures below. Explain to the taxpayer, using"
@@ -69,7 +74,12 @@ _CALCULATION_RULES = (
     " evidence it relies on.",
     "2. Use only figures shown in the calculation or written in the evidence. Do not calculate"
     " anything new.",
+    "3. Write the explanation as plain prose for the taxpayer, without evidence ids: the ids"
+    " go only in the claims.",
 )
+# A model may still write "[E1]" or "(E2, E3)" into the prose; the user sees the
+# citations listed instead, so the ids are removed before anything checks the text.
+_EVIDENCE_IDS = re.compile(r"\s*[\[(]\s*E\d+(?:\s*[,;]\s*E\d+)*\s*[\])]")
 _QUESTION_RULE = (
     "{n}. For each claim, write one verification question in English that the evidence{also}"
     " alone can answer, and whose answer would confirm or refute the claim."
@@ -114,8 +124,8 @@ class ExplanationDrafter:
             _PREAMBLE,
             "",
             *_ANSWER_RULES,
-            f"4. Write the answer and the claims in {LANGUAGE_NAMES[language]}.",
-            _QUESTION_RULE.format(n=5, also=""),
+            f"5. Write the answer and the claims in {LANGUAGE_NAMES[language]}.",
+            _QUESTION_RULE.format(n=6, also=""),
         ]
         if history:
             lines += [
@@ -149,8 +159,8 @@ class ExplanationDrafter:
             _PREAMBLE,
             "",
             *_CALCULATION_RULES,
-            f"3. Write the explanation and the claims in {LANGUAGE_NAMES[language]}.",
-            _QUESTION_RULE.format(n=4, also=" and the calculation"),
+            f"4. Write the explanation and the claims in {LANGUAGE_NAMES[language]}.",
+            _QUESTION_RULE.format(n=5, also=" and the calculation"),
             "",
             f"Calculation ({rule_name}, tax year {tax_year}):",
             *(f"- {line.description}: Rs. {line.amount}" for line in working),
@@ -177,7 +187,7 @@ class ExplanationDrafter:
                 )
                 for item in data.get("claims", [])
             )
-            answer = str(data["answer"]).strip()
+            answer = _EVIDENCE_IDS.sub("", str(data["answer"])).strip()
         except (KeyError, TypeError, AttributeError) as error:
             raise LlmUnavailableError(f"the draft did not follow the schema ({error!r})") from None
         return Draft(answer=answer, claims=claims, model=response.model)

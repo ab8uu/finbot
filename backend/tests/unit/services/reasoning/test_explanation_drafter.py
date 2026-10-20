@@ -85,3 +85,13 @@ async def test_a_draft_that_ignores_the_schema_is_treated_as_no_model() -> None:
 
     with pytest.raises(LlmUnavailableError):
         await _answer(llm)
+
+
+async def test_evidence_ids_written_into_the_prose_are_removed() -> None:
+    llm = ScriptedLlm(
+        {"answer": [draft_reply("Salary is taxed [E1]. Your employer deducts it (E2, E5).")]}
+    )
+
+    draft = await _answer(llm)
+
+    assert draft.answer == "Salary is taxed. Your employer deducts it."  # type: ignore[attr-defined]

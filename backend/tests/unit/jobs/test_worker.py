@@ -169,8 +169,12 @@ async def test_build_runners_wires_every_job_without_loading_models() -> None:
         ({"gemini_api_key": "k" * 39}, GeminiLlmService),
         ({"llm_provider": LlmProvider.VLLM}, VllmLlmService),
         ({"llm_provider": LlmProvider.RECORDED}, RecordedLlmService),
+        (
+            {"llm_provider": LlmProvider.RECORDED, "llm_record": True, "gemini_api_key": "k" * 39},
+            RecordedLlmService,
+        ),
     ],
-    ids=["no-key", "gemini", "vllm", "recorded"],
+    ids=["no-key", "gemini", "vllm", "recorded", "recording"],
 )
 async def test_the_configured_language_model_is_built(
     changes: dict[str, Any], kind: type[object]
