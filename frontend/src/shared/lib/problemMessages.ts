@@ -23,6 +23,8 @@ const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
   'reconciliation.run_not_found': 'This reconciliation does not exist.',
   'finding.not_found': 'This finding does not exist.',
   'finding.invalid_state': 'A decision has already been recorded for this finding.',
+  'tax_query.not_found': 'This question or conversation does not exist.',
+  'tax_calculation.not_found': 'This calculation does not exist.',
 };
 
 const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {

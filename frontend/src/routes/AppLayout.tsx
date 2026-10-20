@@ -36,6 +36,8 @@ export function AppLayout() {
                 <Link to="/documents">Documents</Link>
                 <Link to="/transactions">Transactions</Link>
                 <Link to="/reconciliation">Reconciliation</Link>
+                <Link to="/ask">Ask</Link>
+                <Link to="/calculate">Calculate</Link>
                 <Link to="/profile">{account.full_name}</Link>
                 <button
                   type="button"

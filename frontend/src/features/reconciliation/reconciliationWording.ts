@@ -108,15 +108,7 @@ export const COMPARISON_FIELD_TEXT: Readonly<Record<string, string>> = {
   total_net_paid: 'Total net pay',
 };
 
-const THOUSANDS = /\B(?=(\d{3})+(?!\d))/g;
-
-/** ``261166.00`` as ``Rs 261,166.00``, by string, so no amount ever passes through a float. */
-export function formatMoney(amount: string): string {
-  const negative = amount.startsWith('-');
-  const [whole = '0', fraction = '00'] = (negative ? amount.slice(1) : amount).split('.');
-  const text = `${whole.replace(THOUSANDS, ',')}.${fraction.padEnd(2, '0').slice(0, 2)}`;
-  return `Rs ${negative ? '-' : ''}${text}`;
-}
+export { formatMoney } from '../../shared/lib/money';
 
 const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const DAY = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
