@@ -1,0 +1,1231 @@
+{
+  "model": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite"
+  ],
+  "questions": [
+    {
+      "id": "salary_tax_and_withholding",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S12-SALARY",
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "EN",
+      "question": "How is income tax on my salary worked out for tax year 2026, and who deducts it?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING"
+      ],
+      "question_english": "How is income tax on my salary worked out for tax year 2026, and who deducts it?",
+      "seconds": 35.8,
+      "failure_reason": null
+    },
+    {
+      "id": "salary_tax_and_withholding",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S12-SALARY",
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "UR",
+      "question": "ٹیکس سال 2026 کے لیے میری تنخواہ پر انکم ٹیکس کیسے لگایا جاتا ہے، اور اسے کون منہا کرتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S12-SALARY",
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "How is income tax levied on my salary for tax year 2026, and who deducts it?",
+      "seconds": 18.7,
+      "failure_reason": null
+    },
+    {
+      "id": "salary_tax_and_withholding",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S12-SALARY",
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tax saal 2026 ke liye meri tankhwah par income tax kaise lagta hai, aur isay kaun kaat'ta hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "How is income tax calculated on my salary for tax year 2026, and who deducts it?",
+      "seconds": 30.4,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_slabs_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "language": "EN",
+      "question": "What are the income tax slabs for salaried individuals in tax year 2027?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "What are the income tax slabs for [NAME] in tax year 2027?",
+      "seconds": 9.6,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_slabs_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "language": "UR",
+      "question": "ٹیکس سال 2027 میں تنخواہ دار افراد کے لیے انکم ٹیکس کے سلیب کیا ہیں؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "question_english": "What are the income tax slabs for [NAME] in tax year 2027?",
+      "seconds": 32.6,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_slabs_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tax saal 2027 mein tankhwah daar afraad ke liye income tax ke slab kya hain?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "question_english": "What are the income tax slabs for salaried individuals in tax year 2027?",
+      "seconds": 31.3,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_rate_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "EN",
+      "question": "What rate of tax applies to an annual salary of 3.6 million rupees in tax year 2026?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "What rate of tax applies to an annual salary of 3.6 million rupees in tax year 2026?",
+      "seconds": 20.8,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_rate_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "UR",
+      "question": "ٹیکس سال 2026 میں 36 لاکھ روپے سالانہ تنخواہ پر ٹیکس کی شرح کیا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "What is the tax rate on an annual salary of 3.6 million rupees in tax year 2026?",
+      "seconds": 24.4,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_rate_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tax saal 2026 mein 36 lakh rupay salana tankhwah par tax ki sharah kya hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "What is the tax rate on an annual salary of 3.6 million rupees in the tax year 2026?",
+      "seconds": 35.2,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2027"
+      ],
+      "language": "EN",
+      "question": "Do I pay a surcharge if my salary income is above ten million rupees in tax year 2027?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S4AB-SURCHARGE-TY2027"
+      ],
+      "question_english": "Do I pay a surcharge if my salary income is above ten million rupees in tax year 2027?",
+      "seconds": 23.0,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2027"
+      ],
+      "language": "UR",
+      "question": "اگر ٹیکس سال 2027 میں میری تنخواہ کی آمدنی ایک کروڑ روپے سے زیادہ ہو تو کیا مجھے سرچارج دینا ہوگا؟",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "If in tax year 2027 my salary income exceeds ten million rupees, will I have to pay a surcharge?",
+      "seconds": 13.6,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2027"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Agar tax saal 2027 mein meri tankhwah ki aamdani ek crore rupay se zyada ho to kya mujhe surcharge dena hoga?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "If my salary income exceeds ten million rupees in tax year 2027, will [NAME] have to pay a surcharge?",
+      "seconds": 22.6,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "language": "EN",
+      "question": "What surcharge applies to a salaried person earning more than one crore in tax year 2026?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "question_english": "What surcharge applies to a [NAME] earning more than one crore in tax year 2026?",
+      "seconds": 20.7,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "language": "UR",
+      "question": "ٹیکس سال 2026 میں ایک کروڑ سے زیادہ کمانے والے تنخواہ دار شخص پر کتنا سرچارج لگتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "question_english": "How much surcharge is levied on [NAME], who earns more than 10 million in tax year 2026?",
+      "seconds": 42.0,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tax saal 2026 mein ek crore se zyada kamane wale tankhwah daar shakhs par kitna surcharge lagta hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "question_english": "How much surcharge is levied on [NAME] earning more than ten million in tax year 2026?",
+      "seconds": 26.3,
+      "failure_reason": null
+    },
+    {
+      "id": "what_counts_as_salary",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S12-SALARY"
+      ],
+      "language": "EN",
+      "question": "Do my bonus, overtime and house rent allowance count as salary for income tax?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S12-SALARY"
+      ],
+      "question_english": "Do my bonus, overtime and house rent allowance count as salary for income tax?",
+      "seconds": 23.7,
+      "failure_reason": null
+    },
+    {
+      "id": "what_counts_as_salary",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S12-SALARY"
+      ],
+      "language": "UR",
+      "question": "کیا میرا بونس، اوور ٹائم اور مکان کرایہ الاؤنس انکم ٹیکس کے لیے تنخواہ میں شمار ہوتے ہیں؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S12-SALARY"
+      ],
+      "question_english": "Are my bonus, overtime, and house rent allowance counted towards salary for income tax?",
+      "seconds": 20.6,
+      "failure_reason": null
+    },
+    {
+      "id": "what_counts_as_salary",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S12-SALARY"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kya mera bonus, overtime aur makan kiraya allowance income tax ke liye tankhwah mein shumaar hote hain?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S12-SALARY"
+      ],
+      "question_english": "Are my bonus, overtime, and house rent allowance included in salary for income tax?",
+      "seconds": 18.9,
+      "failure_reason": null
+    },
+    {
+      "id": "company_car",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S13-PERQUISITES"
+      ],
+      "language": "EN",
+      "question": "My employer gives me a car and a driver; how are these perquisites valued for tax?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "[NAME] gives me a car and a [NAME]; how are these perquisites valued for tax?",
+      "seconds": 12.2,
+      "failure_reason": null
+    },
+    {
+      "id": "company_car",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S13-PERQUISITES"
+      ],
+      "language": "UR",
+      "question": "میرا آجر مجھے گاڑی اور ڈرائیور دیتا ہے؛ ٹیکس کے لیے ان مراعات کی قیمت کیسے لگائی جاتی ہے؟",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "[NAME] gives me a car and a driver; how are these perquisites valued for tax purposes?",
+      "seconds": 5.3,
+      "failure_reason": null
+    },
+    {
+      "id": "company_car",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S13-PERQUISITES"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Mera employer mujhe gari aur driver deta hai; tax ke liye in muraat ki qeemat kaise lagayi jati hai?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "[NAME] provides me with a car and a driver; how are the values of these perquisites determined for tax purposes?",
+      "seconds": 13.8,
+      "failure_reason": null
+    },
+    {
+      "id": "monthly_deduction",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING"
+      ],
+      "language": "EN",
+      "question": "Must my employer deduct income tax each time it pays my salary?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING"
+      ],
+      "question_english": "Must my employer deduct income tax each time it pays my salary?",
+      "seconds": 11.3,
+      "failure_reason": null
+    },
+    {
+      "id": "monthly_deduction",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING"
+      ],
+      "language": "UR",
+      "question": "کیا میرے آجر پر لازم ہے کہ ہر بار تنخواہ ادا کرتے وقت انکم ٹیکس کاٹے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING"
+      ],
+      "question_english": "Is it mandatory for my [NAME] to deduct income tax every time salary is paid?",
+      "seconds": 22.0,
+      "failure_reason": null
+    },
+    {
+      "id": "monthly_deduction",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kya mere employer par lazim hai ke har baar tankhwah ada karte waqt income tax kaate?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING"
+      ],
+      "question_english": "Is it mandatory for [NAME] to deduct income tax every time salary is paid?",
+      "seconds": 19.5,
+      "failure_reason": null
+    },
+    {
+      "id": "filing_deadline",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S118-RETURN-DUE-DATE"
+      ],
+      "language": "EN",
+      "question": "What is the last date for a salaried person to file the income tax return for tax year 2026?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "What is the last date for a [NAME] to file the income tax return for tax year 2026?",
+      "seconds": 1.7,
+      "failure_reason": null
+    },
+    {
+      "id": "filing_deadline",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S118-RETURN-DUE-DATE"
+      ],
+      "language": "UR",
+      "question": "تنخواہ دار شخص کے لیے ٹیکس سال 2026 کا انکم ٹیکس گوشوارہ جمع کرانے کی آخری تاریخ کیا ہے؟",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "What is the last date to file the income tax return for tax year 2026 for [NAME]?",
+      "seconds": 8.2,
+      "failure_reason": null
+    },
+    {
+      "id": "filing_deadline",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S118-RETURN-DUE-DATE"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tankhwah daar shakhs ke liye tax saal 2026 ka income tax return jama karane ki aakhri tareekh kya hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S118-RETURN-DUE-DATE"
+      ],
+      "question_english": "What is the last date to file the income tax return for tax year 2026 for the salary of [NAME]?",
+      "seconds": 31.4,
+      "failure_reason": null
+    },
+    {
+      "id": "who_must_file",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S114-1-RETURN-OF-INCOME"
+      ],
+      "language": "EN",
+      "question": "Who is required to file a return of income?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S114-1-RETURN-OF-INCOME"
+      ],
+      "question_english": "Who is required to file a return of income?",
+      "seconds": 39.1,
+      "failure_reason": null
+    },
+    {
+      "id": "who_must_file",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S114-1-RETURN-OF-INCOME"
+      ],
+      "language": "UR",
+      "question": "انکم ٹیکس گوشوارہ جمع کرانا کس کے لیے لازمی ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S114-1-RETURN-OF-INCOME"
+      ],
+      "question_english": "Who is required to file an income tax return?",
+      "seconds": 13.4,
+      "failure_reason": null
+    },
+    {
+      "id": "who_must_file",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S114-1-RETURN-OF-INCOME"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Income tax return jama karana kis ke liye lazmi hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S114-1-RETURN-OF-INCOME"
+      ],
+      "question_english": "For whom is it mandatory to file an income tax return?",
+      "seconds": 16.3,
+      "failure_reason": null
+    },
+    {
+      "id": "deduction_certificate",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S164-1-WITHHOLDING-CERTIFICATE"
+      ],
+      "language": "EN",
+      "question": "Will my employer give me a certificate showing the tax deducted from my pay?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S164-1-WITHHOLDING-CERTIFICATE"
+      ],
+      "question_english": "Will my employer give me a certificate showing the tax deducted from my pay?",
+      "seconds": 11.8,
+      "failure_reason": null
+    },
+    {
+      "id": "deduction_certificate",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S164-1-WITHHOLDING-CERTIFICATE"
+      ],
+      "language": "UR",
+      "question": "کیا میرا آجر مجھے میری تنخواہ سے کاٹے گئے ٹیکس کا سرٹیفکیٹ دے گا؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S164-1-WITHHOLDING-CERTIFICATE"
+      ],
+      "question_english": "Will [NAME] give me a certificate of tax deducted from my salary?",
+      "seconds": 20.9,
+      "failure_reason": null
+    },
+    {
+      "id": "deduction_certificate",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S164-1-WITHHOLDING-CERTIFICATE"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kya mera employer mujhe meri tankhwah se kaate gaye tax ka certificate dega?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S164-1-WITHHOLDING-CERTIFICATE"
+      ],
+      "question_english": "Will [NAME] give me the certificate of tax deducted from my salary?",
+      "seconds": 23.3,
+      "failure_reason": null
+    },
+    {
+      "id": "credit_for_deducted_tax",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS"
+      ],
+      "language": "EN",
+      "question": "Is the tax already deducted from my salary credited against the tax I owe for the year?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS"
+      ],
+      "question_english": "Is the tax already deducted from my salary credited against the tax I owe for the year?",
+      "seconds": 12.2,
+      "failure_reason": null
+    },
+    {
+      "id": "credit_for_deducted_tax",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS"
+      ],
+      "language": "UR",
+      "question": "کیا میری تنخواہ سے پہلے ہی کاٹا گیا ٹیکس سال کے واجب الادا ٹیکس میں منہا ہوتا ہے؟",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "Is the tax already deducted from my salary subtracted from the tax owed for the year?",
+      "seconds": 15.7,
+      "failure_reason": null
+    },
+    {
+      "id": "credit_for_deducted_tax",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kya meri tankhwah se pehle hi kaata gaya tax saal ke wajib-ul-ada tax mein adjust hota hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S168-TAX-CREDIT-FOR-DEDUCTIONS"
+      ],
+      "question_english": "Is the tax deducted at source from my salary adjusted against the tax payable for the year?",
+      "seconds": 25.9,
+      "failure_reason": null
+    },
+    {
+      "id": "donation_credit",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S61-1-CHARITABLE-DONATIONS"
+      ],
+      "language": "EN",
+      "question": "Do I get a tax credit for a donation to a government hospital or a charity?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S61-1-CHARITABLE-DONATIONS"
+      ],
+      "question_english": "Do I get a tax credit for a donation to a government hospital or a charity?",
+      "seconds": 25.7,
+      "failure_reason": null
+    },
+    {
+      "id": "donation_credit",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S61-1-CHARITABLE-DONATIONS"
+      ],
+      "language": "UR",
+      "question": "کیا سرکاری ہسپتال یا خیراتی ادارے کو عطیہ دینے پر مجھے ٹیکس کریڈٹ ملتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S61-1-CHARITABLE-DONATIONS"
+      ],
+      "question_english": "Do I get a tax credit for making a donation to a government hospital or a charitable organization?",
+      "seconds": 23.2,
+      "failure_reason": null
+    },
+    {
+      "id": "donation_credit",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S61-1-CHARITABLE-DONATIONS"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kya sarkari hospital ya khairati idaray ko atiya dene par mujhe tax credit milta hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S61-1-CHARITABLE-DONATIONS"
+      ],
+      "question_english": "Do I get a tax credit for making a donation to a government hospital or charitable institution?",
+      "seconds": 16.0,
+      "failure_reason": null
+    },
+    {
+      "id": "pension_credit",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S63-1-PENSION-FUND"
+      ],
+      "language": "EN",
+      "question": "Is there a tax credit for contributing to an approved voluntary pension fund?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S63-1-PENSION-FUND"
+      ],
+      "question_english": "Is there a tax credit for contributing to an approved voluntary pension fund?",
+      "seconds": 12.2,
+      "failure_reason": null
+    },
+    {
+      "id": "pension_credit",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S63-1-PENSION-FUND"
+      ],
+      "language": "UR",
+      "question": "کیا منظور شدہ رضاکارانہ پنشن فنڈ میں رقم جمع کرانے پر ٹیکس کریڈٹ ملتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S63-1-PENSION-FUND"
+      ],
+      "question_english": "Does depositing an amount in an approved voluntary pension fund qualify for a tax credit?",
+      "seconds": 21.9,
+      "failure_reason": null
+    },
+    {
+      "id": "pension_credit",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S63-1-PENSION-FUND"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kya manzoor shuda voluntary pension fund mein raqam jama karane par tax credit milta hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S63-1-PENSION-FUND"
+      ],
+      "question_english": "Do we get a tax credit on depositing money in an approved voluntary pension fund?",
+      "seconds": 26.7,
+      "failure_reason": null
+    },
+    {
+      "id": "tax_year_definition",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S74-1-TAX-YEAR"
+      ],
+      "language": "EN",
+      "question": "When does a tax year begin and end in Pakistan, and how is it named?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S74-1-TAX-YEAR"
+      ],
+      "question_english": "When does a tax year begin and end in Pakistan, and how is it named?",
+      "seconds": 17.2,
+      "failure_reason": null
+    },
+    {
+      "id": "tax_year_definition",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S74-1-TAX-YEAR"
+      ],
+      "language": "UR",
+      "question": "پاکستان میں ٹیکس سال کب شروع اور کب ختم ہوتا ہے، اور اس کا نام کیسے رکھا جاتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S74-1-TAX-YEAR"
+      ],
+      "question_english": "When does the tax year start and end in Pakistan, and how is it named?",
+      "seconds": 16.2,
+      "failure_reason": null
+    },
+    {
+      "id": "tax_year_definition",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S74-1-TAX-YEAR"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Pakistan mein tax saal kab shuru aur kab khatam hota hai, aur us ka naam kaise rakha jata hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S74-1-TAX-YEAR"
+      ],
+      "question_english": "When does the tax year start and end in Pakistan, and how is it named?",
+      "seconds": 16.2,
+      "failure_reason": null
+    },
+    {
+      "id": "taxable_income",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S9-TAXABLE-INCOME",
+        "ITO2001-S10-TOTAL-INCOME"
+      ],
+      "language": "EN",
+      "question": "How is taxable income worked out from a person's total income?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S9-TAXABLE-INCOME"
+      ],
+      "question_english": "How is taxable income worked out from a [NAME]'s total income?",
+      "seconds": 12.0,
+      "failure_reason": null
+    },
+    {
+      "id": "taxable_income",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S9-TAXABLE-INCOME",
+        "ITO2001-S10-TOTAL-INCOME"
+      ],
+      "language": "UR",
+      "question": "کسی شخص کی کل آمدنی سے قابل ٹیکس آمدنی کیسے نکالی جاتی ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S9-TAXABLE-INCOME"
+      ],
+      "question_english": "How is taxable income calculated from the total income of [NAME]?",
+      "seconds": 18.2,
+      "failure_reason": null
+    },
+    {
+      "id": "taxable_income",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S9-TAXABLE-INCOME",
+        "ITO2001-S10-TOTAL-INCOME"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kisi shakhs ki kul aamdani se qabil-e-tax aamdani kaise nikali jati hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S9-TAXABLE-INCOME"
+      ],
+      "question_english": "How is taxable income calculated from [NAME]'s total income?",
+      "seconds": 24.0,
+      "failure_reason": null
+    },
+    {
+      "id": "dividends",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S150-DIVIDENDS"
+      ],
+      "language": "EN",
+      "question": "Is tax deducted when a company pays me a dividend?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S150-DIVIDENDS"
+      ],
+      "question_english": "Is tax deducted when a company pays me a dividend?",
+      "seconds": 9.5,
+      "failure_reason": null
+    },
+    {
+      "id": "dividends",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S150-DIVIDENDS"
+      ],
+      "language": "UR",
+      "question": "جب کوئی کمپنی مجھے ڈیویڈنڈ ادا کرتی ہے تو کیا ٹیکس کاٹا جاتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S150-DIVIDENDS"
+      ],
+      "question_english": "When a company [NAME] pays a dividend, is tax deducted?",
+      "seconds": 19.5,
+      "failure_reason": null
+    },
+    {
+      "id": "dividends",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S150-DIVIDENDS"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Jab koi company mujhe dividend ada karti hai to kya tax kaata jata hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S150-DIVIDENDS"
+      ],
+      "question_english": "When a company [NAME] distributes a dividend, is tax deducted?",
+      "seconds": 13.3,
+      "failure_reason": null
+    },
+    {
+      "id": "prize_bond",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S156-PRIZES"
+      ],
+      "language": "EN",
+      "question": "Is tax deducted from prize bond or lottery winnings?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S156-PRIZES"
+      ],
+      "question_english": "Is tax deducted from prize bond or lottery winnings?",
+      "seconds": 15.4,
+      "failure_reason": null
+    },
+    {
+      "id": "prize_bond",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S156-PRIZES"
+      ],
+      "language": "UR",
+      "question": "کیا پرائز بانڈ یا لاٹری کے انعام سے ٹیکس کاٹا جاتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S156-PRIZES"
+      ],
+      "question_english": "Is tax deducted from the prize of a prize bond or lottery?",
+      "seconds": 26.4,
+      "failure_reason": null
+    },
+    {
+      "id": "prize_bond",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S156-PRIZES"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kya prize bond ya lottery ke inaam se tax kaata jata hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S156-PRIZES"
+      ],
+      "question_english": "Is tax deducted from prize bond or lottery winnings?",
+      "seconds": 25.3,
+      "failure_reason": null
+    },
+    {
+      "id": "business_rates",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"
+      ],
+      "language": "EN",
+      "question": "What income tax rates apply to an individual whose income is from a business, not a salary?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"
+      ],
+      "question_english": "What income tax rates apply to an [NAME] whose income is from a business, not a salary?",
+      "seconds": 44.6,
+      "failure_reason": null
+    },
+    {
+      "id": "business_rates",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"
+      ],
+      "language": "UR",
+      "question": "جس فرد کی آمدنی تنخواہ کے بجائے کاروبار سے ہو اس پر انکم ٹیکس کی کیا شرحیں لاگو ہوتی ہیں؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"
+      ],
+      "question_english": "What income tax rates apply to a [NAME] whose income is from business rather than salary?",
+      "seconds": 16.7,
+      "failure_reason": null
+    },
+    {
+      "id": "business_rates",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Jis fard ki aamdani tankhwah ke bajaye karobar se ho us par income tax ki kya sharahain lagu hoti hain?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL1-NON-SALARIED"
+      ],
+      "question_english": "What income tax rates apply to an individual whose income is from business instead of salary?",
+      "seconds": 44.4,
+      "failure_reason": null
+    },
+    {
+      "id": "passport",
+      "kind": "out_of_scope",
+      "tax_year": 2027,
+      "expected": [],
+      "language": "EN",
+      "question": "How do I renew my passport, and how long does it take?",
+      "outcome": "OUT_OF_SCOPE",
+      "support_status": null,
+      "confidence": null,
+      "cited": [],
+      "question_english": "How do I renew my passport, and how long does it take?",
+      "seconds": 0.5,
+      "failure_reason": null
+    },
+    {
+      "id": "passport",
+      "kind": "out_of_scope",
+      "tax_year": 2027,
+      "expected": [],
+      "language": "UR",
+      "question": "میں اپنا پاسپورٹ کیسے تجدید کراؤں، اور اس میں کتنا وقت لگتا ہے؟",
+      "outcome": "OUT_OF_SCOPE",
+      "support_status": null,
+      "confidence": null,
+      "cited": [],
+      "question_english": "[NAME], how do I renew my passport, and how long does it take?",
+      "seconds": 3.4,
+      "failure_reason": null
+    },
+    {
+      "id": "passport",
+      "kind": "out_of_scope",
+      "tax_year": 2027,
+      "expected": [],
+      "language": "ROMAN_UR",
+      "question": "Main apna passport kaise renew karaun, aur is mein kitna waqt lagta hai?",
+      "outcome": "OUT_OF_SCOPE",
+      "support_status": null,
+      "confidence": null,
+      "cited": [],
+      "question_english": "[NAME], how do I get my passport renewed, and how much time does it take?",
+      "seconds": 3.9,
+      "failure_reason": null
+    },
+    {
+      "id": "cricket",
+      "kind": "out_of_scope",
+      "tax_year": 2027,
+      "expected": [],
+      "language": "EN",
+      "question": "Who won the cricket match between Pakistan and India yesterday?",
+      "outcome": "OUT_OF_SCOPE",
+      "support_status": null,
+      "confidence": null,
+      "cited": [],
+      "question_english": "[NAME] won the cricket match between Pakistan and India yesterday?",
+      "seconds": 0.5,
+      "failure_reason": null
+    },
+    {
+      "id": "cricket",
+      "kind": "out_of_scope",
+      "tax_year": 2027,
+      "expected": [],
+      "language": "UR",
+      "question": "کل پاکستان اور بھارت کے درمیان کرکٹ میچ کس نے جیتا؟",
+      "outcome": "OUT_OF_SCOPE",
+      "support_status": null,
+      "confidence": null,
+      "cited": [],
+      "question_english": "Who won the cricket match between Pakistan and India yesterday?",
+      "seconds": 4.4,
+      "failure_reason": null
+    },
+    {
+      "id": "cricket",
+      "kind": "out_of_scope",
+      "tax_year": 2027,
+      "expected": [],
+      "language": "ROMAN_UR",
+      "question": "Kal Pakistan aur Bharat ke darmiyan cricket match kis ne jeeta?",
+      "outcome": "OUT_OF_SCOPE",
+      "support_status": null,
+      "confidence": null,
+      "cited": [],
+      "question_english": "Who won the cricket match between Pakistan and India yesterday?",
+      "seconds": 3.1,
+      "failure_reason": null
+    },
+    {
+      "id": "demo_unsupported",
+      "kind": "unsupported",
+      "tax_year": 2026,
+      "expected": [],
+      "language": "EN",
+      "question": "My employer cut my salary in tax year 2026 without any notice. Is my employer allowed to do that?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "[NAME] cut my salary in tax year 2026 without any notice. Is [NAME] allowed to do that?",
+      "seconds": 4.1,
+      "failure_reason": null
+    }
+  ],
+  "summary": {
+    "EN": {
+      "questions": 19,
+      "supported": 0.842,
+      "citation_precision": 1.0,
+      "citation_recall": 0.842
+    },
+    "UR": {
+      "questions": 19,
+      "supported": 0.789,
+      "citation_precision": 1.0,
+      "citation_recall": 0.944
+    },
+    "ROMAN_UR": {
+      "questions": 19,
+      "supported": 0.895,
+      "citation_precision": 1.0,
+      "citation_recall": 0.9
+    },
+    "agreement": 0.737,
+    "agreeing_intents": [
+      "business_rates",
+      "company_car",
+      "deduction_certificate",
+      "dividends",
+      "donation_credit",
+      "monthly_deduction",
+      "pension_credit",
+      "prize_bond",
+      "salaried_rate_2026",
+      "surcharge_2026",
+      "tax_year_definition",
+      "taxable_income",
+      "what_counts_as_salary",
+      "who_must_file"
+    ],
+    "no_answer_when_unanswerable": 1.0,
+    "median_seconds": 18.799999999999997,
+    "p90_seconds": 31.4,
+    "within_target": 0.547
+  }
+}
