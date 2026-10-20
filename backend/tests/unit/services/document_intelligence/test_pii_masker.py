@@ -172,3 +172,35 @@ def test_the_default_model_is_the_fine_tuned_one_at_a_pinned_revision() -> None:
 
 def test_module_exports_the_ocr_labels_it_promises() -> None:
     assert set(pii_masker.GLINER_LABELS.values()) == set(PiiType)
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [
+        "I",
+        "my employer",
+        "Mera employer",
+        "salaried individuals",
+        "salried ppl",
+        "my employr",
+        "tankhwah daar shakhs",
+        "میرا آجر",
+        "تنخواہ دار افراد",
+        "Abbu",
+    ],
+)
+def test_a_reference_that_names_nobody_is_not_masked_as_a_name(reference: str) -> None:
+    text = f"Does {reference} pay tax on salary?"
+
+    masked = _masker(ScriptedModel({reference: "person"})).mask(text)
+
+    assert masked.text == text
+
+
+@pytest.mark.parametrize(
+    "name", ["Ahmed Raza", "my colleague Asad", "Malik", "Mr Dar", "بلال احمد", "Sana"]
+)
+def test_a_span_with_any_identifying_word_is_still_masked_whole(name: str) -> None:
+    masked = _masker(ScriptedModel({name: "person"})).mask(f"I asked {name} about tax.")
+
+    assert masked.text == "I asked [NAME] about tax."

@@ -11,9 +11,33 @@ answers that wrote "75%" or "Ordinance, 2001" (docs/decisions.md, M5).
 from __future__ import annotations
 
 import re
+from decimal import Decimal
 
 _LOCAL_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+_NUMBER = r"\d[\d,]*(?:\.\d+)?"
+_MAGNITUDES = {
+    "thousand": Decimal(1_000),
+    "k": Decimal(1_000),
+    "ہزار": Decimal(1_000),
+    "lakh": Decimal(100_000),
+    "lakhs": Decimal(100_000),
+    "lac": Decimal(100_000),
+    "lacs": Decimal(100_000),
+    "لاکھ": Decimal(100_000),
+    "million": Decimal(1_000_000),
+    "mn": Decimal(1_000_000),
+    "m": Decimal(1_000_000),
+    "crore": Decimal(10_000_000),
+    "crores": Decimal(10_000_000),
+    "cr": Decimal(10_000_000),
+    "کروڑ": Decimal(10_000_000),
+    "billion": Decimal(1_000_000_000),
+    "bn": Decimal(1_000_000_000),
+}
+_NUMBER_WITH_MAGNITUDE = re.compile(
+    rf"({_NUMBER})(?:\s*({'|'.join(sorted(_MAGNITUDES, key=len, reverse=True))})(?![^\W\d_]))?",
+    re.IGNORECASE,
+)
 _UNITS = {
     word: value
     for value, word in enumerate(
@@ -58,15 +82,28 @@ _SCALES = {
 
 
 def figures(text: str) -> set[str]:
-    """Every number written in digits, normalised ("4,100,000/-" and "4100000" are one)."""
+    """Every number written in digits, normalised ("4,100,000/-" and "4100000" are one).
+
+    A number with a magnitude after it is read as the amount it names:
+    "3.6 million", "36 lakh", "1.5 crore" and "۳۶ لاکھ" are all 3600000 or
+    15000000, as users and drafts write them, not 3.6, 36 or 1.5.
+    """
     found: set[str] = set()
-    for raw in _NUMBER.findall(text.translate(_LOCAL_DIGITS)):
+    for match in _NUMBER_WITH_MAGNITUDE.finditer(text.translate(_LOCAL_DIGITS)):
+        raw, magnitude = match.group(1), match.group(2)
         value = raw.replace(",", "").rstrip(".")
-        if "." in value:
-            value = value.rstrip("0").rstrip(".")
-        if value:
-            found.add(value)
+        if not value:
+            continue
+        if magnitude:
+            amount = Decimal(value) * _MAGNITUDES[magnitude.casefold()]
+            found.add(_normalised(format(amount.normalize(), "f")))
+        else:
+            found.add(_normalised(value))
     return found
+
+
+def _normalised(value: str) -> str:
+    return value.rstrip("0").rstrip(".") if "." in value else value
 
 
 def figures_in_words(text: str) -> set[str]:

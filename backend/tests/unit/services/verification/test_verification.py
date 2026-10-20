@@ -42,9 +42,13 @@ def _draft(*claims: Claim, answer: str = "An answer.") -> Draft:
     ("text", "expected"),
     [
         ("Rs. 4,100,000/- and 35%", {"4100000", "35"}),
-        ("۳۶ لاکھ", {"36"}),
+        ("۳۶ سال", {"36"}),
         ("2.50 and 2.5", {"2.5"}),
         ("no figures", set()),
+        ("3.6 million, 36 lakh, 1.5 crore and 12.5m", {"3600000", "15000000", "12500000"}),
+        ("۳۶ لاکھ تنخواہ", {"3600000"}),
+        ("250k a month", {"250000"}),
+        ("tax year 2026 mein 5 months", {"2026", "5"}),
     ],
 )
 def test_figures_written_in_digits_are_normalised(text: str, expected: set[str]) -> None:
@@ -189,3 +193,21 @@ async def test_a_calculation_is_verified_against_the_rules_working_too() -> None
 
     assert outcome.supported
     assert "Calculation by FinBot's tested rule" in llm.prompts[0]
+
+
+async def test_a_figure_the_user_gave_may_be_repeated_but_is_still_verified() -> None:
+    claim = Claim(
+        "A salary of Rs. 3.6 million falls in the slab above Rs. 3,200,000.", ("E3",), "Q?"
+    )
+    llm = ScriptedLlm()
+    llm.queue("answers", answers_reply("Above Rs. 3,200,000: Rs. 346,000 plus 30%."))
+    llm.queue("verdicts", verdicts_reply(True))
+
+    refused = await VerificationService(ScriptedLlm()).verify(_draft(claim), SALARY)
+    outcome = await VerificationService(llm).verify(
+        _draft(claim), SALARY, stated_by_user=["meri salary 36 lakh hai"]
+    )
+
+    assert refused.failures == (FIGURE_NOT_IN_EVIDENCE,)
+    assert outcome.supported
+    assert claim.text in llm.prompts[1]

@@ -245,7 +245,12 @@ class VerifyAnswer:
         """An answer if SUPPORTED; otherwise the evidence and a case summary (A2.6)."""
         retrieved, draft = state["retrieval"], state["draft"]
         degraded = retrieved.mode is not RetrievalMode.FULL
-        verdict = await self._deps.verifier.verify(draft, retrieved.evidence, degraded=degraded)
+        verdict = await self._deps.verifier.verify(
+            draft,
+            retrieved.evidence,
+            stated_by_user=[_masked(state["query"]), state["english"]],
+            degraded=degraded,
+        )
         if verdict.supported:
             outcome = QueryOutcome.DEGRADED_RETRIEVAL if degraded else QueryOutcome.ANSWERED
             result = _base(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from datetime import UTC, datetime
 from types import SimpleNamespace
@@ -193,3 +194,80 @@ async def test_when_every_model_fails_the_model_is_unavailable(
 def test_at_least_one_model_is_required() -> None:
     with pytest.raises(ValueError, match="at least one"):
         GeminiLlmService("key", [], client=object())
+
+
+class SlowModels:
+    """The first model never answers in time; the others answer at once."""
+
+    def __init__(self, slow: str = "main") -> None:
+        self.slow = slow
+        self.calls: list[str] = []
+        self.cancelled = False
+
+    async def generate_content(self, *, model: str, contents: str, config: Any) -> Any:  # noqa: ANN401
+        self.calls.append(model)
+        if model == self.slow:
+            try:
+                await asyncio.sleep(60)
+            except asyncio.CancelledError:
+                self.cancelled = True
+                raise
+        return _reply(f'{{"from": "{model}"}}')
+
+
+def _hedging(models: Any, hedge_after: float | None) -> GeminiLlmService:  # noqa: ANN401
+    clock = Clock()
+    return GeminiLlmService(
+        "key",
+        ("main", "spare"),
+        hedge_after_seconds=hedge_after,
+        client=SimpleNamespace(aio=SimpleNamespace(models=models)),
+        sleep=clock.sleep,
+        now=lambda: clock.now,
+        monotonic=lambda: clock.monotonic,
+    )
+
+
+async def test_a_slow_model_is_hedged_onto_the_next_and_the_first_answer_wins() -> None:
+    models = SlowModels()
+
+    response = await _ask(_hedging(models, hedge_after=0.01))
+
+    assert (response.model, response.data) == ("spare", {"from": "spare"})
+    assert models.calls == ["main", "spare"]
+    assert models.cancelled
+
+
+async def test_a_prompt_answer_is_never_hedged() -> None:
+    models = SlowModels(slow="none")
+
+    response = await _ask(_hedging(models, hedge_after=0.01))
+
+    assert (response.model, models.calls) == ("main", ["main"])
+
+
+async def test_hedging_can_be_turned_off() -> None:
+    models = SlowModels(slow="none")
+
+    response = await _ask(_hedging(models, hedge_after=None))
+
+    assert response.model == "main"
+
+
+async def test_calls_from_different_questions_run_side_by_side() -> None:
+    started: list[float] = []
+    release = asyncio.Event()
+
+    class Waiting:
+        async def generate_content(self, *, model: str, contents: str, config: Any) -> Any:  # noqa: ANN401
+            started.append(len(started))
+            if len(started) == 2:
+                release.set()
+            await asyncio.wait_for(release.wait(), timeout=2)
+            return _reply("{}")
+
+    service = _hedging(Waiting(), hedge_after=None)
+
+    await asyncio.gather(_ask(service), _ask(service))
+
+    assert len(started) == 2

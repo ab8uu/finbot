@@ -99,10 +99,17 @@ class VerificationService:
         evidence: Sequence[RetrievedEvidence],
         *,
         working: Sequence[str] = (),
+        stated_by_user: Sequence[str] = (),
         degraded: bool = False,
     ) -> VerificationOutcome:
-        """The verdict on ``draft``; ``working`` is a rule's result, line by line, if any."""
-        failures, stray = check_draft(draft, evidence, allowed_texts=working)
+        """The verdict on ``draft``.
+
+        ``working`` is a rule's result, line by line, if any. ``stated_by_user``
+        is the question: a figure the user gave ("my salary is 36 lakh") may be
+        repeated back without coming from the evidence; whatever the draft says
+        about it is still checked against the evidence like any other claim.
+        """
+        failures, stray = check_draft(draft, evidence, allowed_texts=[*working, *stated_by_user])
         if failures:
             _logger.info("draft_failed_checks", failures=failures, stray_figures=len(stray))
             return _escalated(failures)
@@ -185,10 +192,11 @@ class VerificationService:
                 "For each claim, decide whether the law below supports every part of it. Each"
                 " claim comes with a verified answer, read from the same law by someone who"
                 " never saw the claim. A claim is consistent only if the evidence (or the"
-                " calculation) states everything the claim says; if anything in the claim"
-                " contradicts the evidence or is not stated in it, or the verified answer says"
-                " the evidence does not say, it is not consistent. Claims may be in Urdu or"
-                " Roman Urdu; judge their meaning.",
+                " calculation) states everything the claim says. It is not consistent if"
+                " anything it says contradicts the evidence or is not stated in it, if it"
+                " leaves out a condition without which it would be wrong, or if the verified"
+                " answer says the evidence does not say. Leaving out other details is fine."
+                " Claims may be in Urdu or Roman Urdu; judge their meaning.",
                 "",
                 "Evidence:",
                 evidence_listing(evidence),

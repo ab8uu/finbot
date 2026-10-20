@@ -14,6 +14,10 @@ from finbot.services.reasoning.router import detect_language, route, tax_year_in
         ("Meri tankhwah par income tax kaise lagta hai?", QueryLanguage.ROMAN_UR),
         ("Kya mera employer tax kaat sakta hai?", QueryLanguage.ROMAN_UR),
         ("Tax?", QueryLanguage.EN),
+        ("کیا pension fund میں contribution پر tax credit ملتا ہے؟", QueryLanguage.UR),
+        ("return kab tak file krni hy salary walon ne", QueryLanguage.ROMAN_UR),
+        ("Mera employer har month salary se tax deduct karta hai", QueryLanguage.ROMAN_UR),
+        ("wat r the tax slabs for salried ppl in 2027", QueryLanguage.EN),
     ],
 )
 def test_the_language_is_detected(text: str, language: QueryLanguage) -> None:

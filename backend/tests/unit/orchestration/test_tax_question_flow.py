@@ -350,7 +350,7 @@ async def test_one_question_in_three_languages_cites_the_same_law_with_the_same_
 
         assert (query.language, query.question_english) == (language, english)
         outcomes.append((m5.evidence_versions(query.citations), query.support_status))
-        assert f"Question: {english}" in m5.llm.prompts[-3]
+        assert f"<question>{english}</question>" in m5.llm.prompts[-3]
 
     assert outcomes[0] == outcomes[1] == outcomes[2]
     assert outcomes[0][1] is SupportStatus.SUPPORTED

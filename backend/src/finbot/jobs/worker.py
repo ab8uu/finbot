@@ -269,6 +269,7 @@ def build_llm(settings: Settings) -> tuple[ILlmService, list[Closer]]:
             settings.gemini_api_key.get_secret_value(),
             settings.gemini_models,
             requests_per_minute=settings.gemini_requests_per_minute,
+            hedge_after_seconds=settings.gemini_hedge_after_seconds,
         )
     if settings.llm_provider is LlmProvider.RECORDED:
         recording = settings.llm_record
