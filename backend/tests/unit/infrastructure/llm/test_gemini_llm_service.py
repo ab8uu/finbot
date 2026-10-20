@@ -91,14 +91,27 @@ async def test_without_a_schema_the_text_is_returned_unparsed() -> None:
     assert (response.text, response.data) == ("plain words", None)
 
 
-async def test_calls_to_one_model_are_spaced_to_its_per_minute_limit() -> None:
+async def test_a_questions_few_calls_go_out_at_once() -> None:
     clock = Clock()
-    service, _ = _service({"main": [_reply("{}"), _reply("{}")]}, clock)
+    service, _ = _service({"main": [_reply("{}") for _ in range(4)]}, clock)
 
-    await _ask(service)
+    for _ in range(4):
+        await _ask(service)
+
+    assert clock.slept == []
+
+
+async def test_a_burst_beyond_the_per_minute_limit_waits_for_the_oldest_call_to_age_out() -> None:
+    clock = Clock()
+    service, fake = _service({"main": [_reply("{}") for _ in range(16)]}, clock)
+
+    for _ in range(15):
+        await _ask(service)
+        clock.monotonic += 1.0
     await _ask(service)
 
-    assert clock.slept == [pytest.approx(4.0)]
+    assert len(fake.calls) == 16
+    assert clock.slept == [pytest.approx(45.0)]
 
 
 async def test_a_per_minute_limit_waits_as_long_as_the_api_asks_then_retries() -> None:

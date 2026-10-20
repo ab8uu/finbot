@@ -3,8 +3,11 @@
 FinBot runs on the free tier (docs/decisions.md, M5), whose limits shape this
 adapter:
 
-* **Pacing.** Each model allows a fixed number of requests a minute, so calls
-  to one model are spaced at least ``60 / requests_per_minute`` seconds apart.
+* **Pacing.** Each model allows a fixed number of requests a minute, so no
+  more than ``requests_per_minute`` calls to one model start in any sixty
+  seconds. A question's three or four calls go out at once; only a burst
+  beyond the limit waits. (Spacing every call evenly, as first built, made
+  a question wait up to 4 s before each call after its first.)
 * **A chain of models.** Each model has its own daily quota. The first model
   is used until it runs out for the day, then the next; a model that is out
   of quota is skipped until the quota resets (midnight Pacific time).
@@ -20,6 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections import deque
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -35,6 +39,7 @@ from finbot.interfaces.llm_service import LlmResponse, LlmUnavailableError
 DEFAULT_REQUESTS_PER_MINUTE = 15
 REQUEST_TIMEOUT_MS = 60_000
 MAX_ATTEMPTS_PER_MODEL = 3
+WINDOW_SECONDS = 60.0
 # The longest a per-minute limit may make one call wait before the next model is tried.
 MAX_RATE_WAIT_SECONDS = 30.0
 # Free-tier daily quotas reset at midnight Pacific time; 08:00 UTC is midnight PST.
@@ -48,7 +53,8 @@ Sleep = Callable[[float], Awaitable[None]]
 class _ModelState:
     name: str
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    last_call: float = float("-inf")
+    # When each call of the last minute started, oldest first.
+    recent: deque[float] = field(default_factory=deque)
     exhausted_until: datetime | None = None
 
 
@@ -74,6 +80,7 @@ class GeminiLlmService:
         )
         self._models = [_ModelState(name) for name in models]
         self._interval = 60.0 / requests_per_minute
+        self._per_minute = requests_per_minute
         self._sleep = sleep
         self._now = now
         self._monotonic = monotonic
@@ -101,15 +108,21 @@ class GeminiLlmService:
                 return response
         raise LlmUnavailableError("every Gemini model is unavailable or out of quota")
 
+    async def _pace(self, state: _ModelState) -> None:
+        """Wait, if need be, until a call fits inside the per-minute limit; then count it."""
+        while state.recent and state.recent[0] <= self._monotonic() - WINDOW_SECONDS:
+            state.recent.popleft()
+        if len(state.recent) >= self._per_minute:
+            await self._sleep(state.recent[0] + WINDOW_SECONDS - self._monotonic())
+            state.recent.popleft()
+        state.recent.append(self._monotonic())
+
     async def _try(
         self, state: _ModelState, prompt: str, config: types.GenerateContentConfig, *, parse: bool
     ) -> LlmResponse | None:
         for attempt in range(1, MAX_ATTEMPTS_PER_MODEL + 1):
             async with state.lock:
-                wait = state.last_call + self._interval - self._monotonic()
-                if wait > 0:
-                    await self._sleep(wait)
-                state.last_call = self._monotonic()
+                await self._pace(state)
                 try:
                     reply = await self._client.aio.models.generate_content(
                         model=state.name, contents=prompt, config=config
