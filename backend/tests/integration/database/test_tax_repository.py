@@ -137,16 +137,45 @@ async def test_a_question_is_stored_answered_and_read_back_with_its_citations_in
     assert [q.query_id for q in listed] == [query.query_id]
 
 
+async def test_a_sealed_question_is_kept_until_masking_and_never_beside_the_masked_one(
+    session_factory: SessionFactory,
+) -> None:
+    user_id, _ = await _setup(session_factory)
+    sealed = replace(
+        _query(user_id), question_text=None, sealed_question=b"sealed", wrapped_key=b"key"
+    )
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        await unit.tax.add_query(sealed)
+        await unit.commit()
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        stored = await unit.tax.get_query(sealed.query_id)
+        assert stored is not None
+        assert (stored.sealed_question, stored.wrapped_key) == (b"sealed", b"key")
+        await unit.tax.save_query(stored.started().masked("How is [NAME]'s salary taxed?"))
+        await unit.commit()
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        masked = await unit.tax.get_query(sealed.query_id)
+    assert masked is not None
+    assert (masked.sealed_question, masked.wrapped_key) == (None, None)
+
+    with pytest.raises(IntegrityError, match="sealed_until_masked"):
+        async with SqlAlchemyUnitOfWork(session_factory) as unit:
+            await unit.tax.save_query(replace(masked, sealed_question=b"s", wrapped_key=b"k"))
+
+
 async def test_an_answer_cannot_be_stored_unless_it_was_verified(
     session_factory: SessionFactory,
 ) -> None:
     user_id, evidence = await _setup(session_factory)
     query = _query(user_id)
-    unverified = replace(_answered(evidence), support_status=SupportStatus.ESCALATED)
+    # The domain refuses this too; the database is the last line, so bypass the domain.
+    unverified = replace(
+        query.completed(NOW, _answered(evidence)), support_status=SupportStatus.ESCALATED
+    )
 
     with pytest.raises(IntegrityError, match="only_verified_answers"):
         async with SqlAlchemyUnitOfWork(session_factory) as unit:
-            await unit.tax.add_query(query.completed(NOW, unverified))
+            await unit.tax.add_query(unverified)
 
 
 async def test_a_verification_result_needs_exactly_one_subject(

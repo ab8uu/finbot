@@ -10,6 +10,8 @@ from finbot.domain.models.job import Job
 from finbot.infrastructure.queue.arq_job_queue import (
     DOCUMENT_INGESTION_TASK,
     RECONCILIATION_TASK,
+    TAX_CALCULATION_TASK,
+    TAX_QUESTION_TASK,
     TRANSACTION_IMPORT_TASK,
 )
 from finbot.jobs.tasks.maintenance import (
@@ -56,6 +58,8 @@ async def test_each_stalled_job_is_requeued_under_its_own_task_and_id() -> None:
         _job(JobType.DOCUMENT_INGESTION),
         _job(JobType.TRANSACTION_IMPORT),
         _job(JobType.RECONCILIATION),
+        _job(JobType.TAX_QUERY),
+        _job(JobType.TAX_CALCULATION),
     ]
     redis = RecordingRedis()
     ctx = {
@@ -66,11 +70,17 @@ async def test_each_stalled_job_is_requeued_under_its_own_task_and_id() -> None:
 
     count = await sweep_background_work(ctx)
 
-    assert count == 3
+    assert count == len(jobs)
     assert redis.enqueued == [
         (task, (str(job.job_id),), str(job.job_id))
         for task, job in zip(
-            (DOCUMENT_INGESTION_TASK, TRANSACTION_IMPORT_TASK, RECONCILIATION_TASK),
+            (
+                DOCUMENT_INGESTION_TASK,
+                TRANSACTION_IMPORT_TASK,
+                RECONCILIATION_TASK,
+                TAX_QUESTION_TASK,
+                TAX_CALCULATION_TASK,
+            ),
             jobs,
             strict=True,
         )

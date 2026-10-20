@@ -42,6 +42,7 @@ async def send_transactional_email(ctx: dict[Any, Any], payload: dict[str, Any])
         recipient=str(payload["recipient"]),
         recipient_name=str(payload["recipient_name"]),
         link=payload.get("link"),
+        details=payload.get("details"),
     )
     sender: EmailSender = ctx[EMAIL_SENDER_CONTEXT_KEY]
     attempt = int(ctx.get("job_try", 1))

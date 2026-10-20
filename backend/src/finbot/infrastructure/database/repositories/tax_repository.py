@@ -143,6 +143,13 @@ class SqlTaxRepository:
         )
         await self._session.flush()
 
+    async def count_for_user(self, user_id: UUID) -> tuple[int, int]:
+        """Questions and calculations, counted."""
+        return (
+            await self._count(tables.TaxQuery, user_id),
+            await self._count(tables.TaxCalculation, user_id),
+        )
+
     async def delete_for_user(self, user_id: UUID) -> tuple[int, int]:
         """Citations and verification results go with their subjects (ON DELETE CASCADE)."""
         queries = await self._count(tables.TaxQuery, user_id)
@@ -200,6 +207,9 @@ def _copy_query(query: TaxQuery, row: tables.TaxQuery) -> None:
     row.user_id = query.user_id
     row.conversation_id = query.conversation_id
     row.question_text = query.question_text
+    row.sealed_question = query.sealed_question
+    row.wrapped_question_key = query.wrapped_key
+    row.wants_calculation = query.wants_calculation
     row.answer_text = query.answer_text
     row.language = query.language
     row.tax_year = query.tax_year
@@ -224,6 +234,9 @@ def _to_query(row: tables.TaxQuery, citations: Sequence[UUID]) -> TaxQuery:
         question_text=row.question_text,
         status=row.status,
         asked_at=row.asked_at,
+        sealed_question=row.sealed_question,
+        wrapped_key=row.wrapped_question_key,
+        wants_calculation=row.wants_calculation,
         language=row.language,
         tax_year=row.tax_year,
         answer_text=row.answer_text,

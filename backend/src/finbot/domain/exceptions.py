@@ -230,3 +230,17 @@ class InvalidFindingStateError(FinBotError):
 
     code = "finding.invalid_state"
     http_status = _CONFLICT
+
+
+class TaxQueryNotFoundError(FinBotError):
+    """No such question or conversation for this user (UC-10)."""
+
+    code = "tax_query.not_found"
+    http_status = _NOT_FOUND
+
+
+class TaxCalculationNotFoundError(FinBotError):
+    """No such calculation for this user (UC-11)."""
+
+    code = "tax_calculation.not_found"
+    http_status = _NOT_FOUND

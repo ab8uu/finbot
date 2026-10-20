@@ -31,11 +31,11 @@ MAX_TAXABLE_INCOME = Decimal("10000000000000")
 class RuleInputError(ValueError):
     """An input the rule cannot accept; ``field`` names it for the form (UC-11 E2.6)."""
 
-    def __init__(self, field_name: str, message: str) -> None:
-        """Keep the field so the client can show the error next to it."""
-        super().__init__(message)
+    def __init__(self, field_name: str, code: str) -> None:
+        """Keep the field so the client can show the error next to it, and a stable code."""
+        super().__init__(f"{field_name}: {code}")
         self.field = field_name
-        self.message = message
+        self.code = code
 
 
 class UnsupportedScenarioError(ValueError):
@@ -122,7 +122,7 @@ class SalaryTaxRule:
 
     def compute(self, inputs: SalaryTaxInputs) -> RuleResult:
         """The tax on ``inputs`` with every step shown; the same inputs give the same result."""
-        income = _checked_amount("taxable_income", inputs.taxable_income)
+        income = checked_amount("taxable_income", inputs.taxable_income)
         if not inputs.salary_exceeds_75_percent:
             raise UnsupportedScenarioError(
                 "the salaried table applies only when salary exceeds 75% of taxable income"
@@ -152,7 +152,7 @@ class SalaryTaxRule:
         steps.append(Step("Income tax for the year", tax))
         balance = None
         if inputs.tax_already_deducted is not None:
-            deducted = _checked_amount("tax_already_deducted", inputs.tax_already_deducted)
+            deducted = checked_amount("tax_already_deducted", inputs.tax_already_deducted)
             steps.append(Step("Less: tax already deducted (section 168 credit)", deducted))
             balance = _cents(tax - deducted)
             steps.append(Step("Payable" if balance >= ZERO else "Refundable", abs(balance)))
@@ -173,15 +173,16 @@ class SalaryTaxRule:
         return failures
 
 
-def _checked_amount(field_name: str, value: Decimal) -> Decimal:
+def checked_amount(field_name: str, value: Decimal) -> Decimal:
+    """A rupee amount the rules accept: finite, not negative, believable, whole paisa."""
     if not value.is_finite():
-        raise RuleInputError(field_name, "must be a number")
+        raise RuleInputError(field_name, "not_a_number")
     if value < ZERO:
-        raise RuleInputError(field_name, "cannot be negative")
+        raise RuleInputError(field_name, "negative")
     if value > MAX_TAXABLE_INCOME:
-        raise RuleInputError(field_name, "is too large to be a real amount")
+        raise RuleInputError(field_name, "too_large")
     if value != value.quantize(CENT):
-        raise RuleInputError(field_name, "can have at most two decimal places")
+        raise RuleInputError(field_name, "too_many_decimals")
     return value
 
 

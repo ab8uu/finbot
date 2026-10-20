@@ -66,6 +66,12 @@ class InMemoryTaxRepository:
     async def add_verification(self, result: VerificationResult) -> None:
         self._state.verifications.append(result)
 
+    async def count_for_user(self, user_id: UUID) -> tuple[int, int]:
+        return (
+            sum(q.user_id == user_id for q in self._state.queries.values()),
+            sum(c.user_id == user_id for c in self._state.calculations.values()),
+        )
+
     async def delete_for_user(self, user_id: UUID) -> tuple[int, int]:
         queries = [i for i, q in self._state.queries.items() if q.user_id == user_id]
         calculations = [i for i, c in self._state.calculations.items() if c.user_id == user_id]

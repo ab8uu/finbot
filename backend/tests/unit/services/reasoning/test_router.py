@@ -29,6 +29,7 @@ def test_the_language_is_detected(text: str, language: QueryLanguage) -> None:
         ("TY2027 slabs", 2027),
         ("I earned Rs 2026 bonus", None),
         ("no year here", None),
+        ("tax year 2001", None),
     ],
 )
 def test_a_tax_year_is_found_only_next_to_tax_year_words(text: str, year: int | None) -> None:

@@ -29,4 +29,11 @@ class IdleSweeper:
 def idle_runners() -> WorkerRunners:
     """Runners for a worker that only delivers email or is only being configured."""
     idle = IdleRunner()
-    return WorkerRunners(ingestion=idle, imports=idle, reconciliation=idle, sweeper=IdleSweeper())
+    return WorkerRunners(
+        ingestion=idle,
+        imports=idle,
+        reconciliation=idle,
+        sweeper=IdleSweeper(),
+        questions=idle,
+        calculations=idle,
+    )

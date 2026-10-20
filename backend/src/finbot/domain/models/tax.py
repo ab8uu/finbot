@@ -1,8 +1,11 @@
 """Tax questions, tax calculations and their verification results (UC-10, UC-11; SRS Fig 4.14).
 
-A question is stored masked: the PII masker runs before anything else sees it
-(UC-10 step 2), and only the masked text is kept, so no identifier a user
-types into a question is ever written to the database.
+A question is kept masked: the PII masker runs before anything else sees it
+(UC-10 step 2). The masker runs in the worker, with the other local models, so
+until it has run the question is held only sealed - encrypted under its own
+data key, like an uploaded document - and masking replaces the sealed copy
+with the masked text and destroys the key. No identifier a user types into a
+question is ever stored readable, and none outlives the masking step.
 
 ``support_status`` and ``outcome`` are two fields because they are two facts
 (UC-10 post-condition 2): the verdict on a drafted answer, and what the user
@@ -36,6 +39,11 @@ CANCELLED_BY_CONSENT_WITHDRAWAL = "cancelled: consent withdrawn"
 FINISHED = frozenset({RunStatus.COMPLETED, RunStatus.FAILED})
 
 
+def question_context(query_id: UUID) -> bytes:
+    """Encryption context binding a sealed question to its query."""
+    return f"tax-query:{query_id}:question".encode()
+
+
 def checked_question(text: str) -> str:
     """A question worth asking: not blank, not a pasted document."""
     stripped = text.strip()
@@ -53,9 +61,13 @@ class TaxQuery:
     query_id: UUID
     user_id: UUID
     conversation_id: UUID
-    question_text: str
+    # The masked question; None until the masker has run.
+    question_text: str | None
     status: RunStatus
     asked_at: datetime
+    # The raw question, encrypted, and its wrapped key: held only until masking.
+    sealed_question: bytes | None = None
+    wrapped_key: bytes | None = None
     language: QueryLanguage | None = None
     tax_year: int | None = None
     answer_text: str | None = None
@@ -66,6 +78,8 @@ class TaxQuery:
     effective_date_source: EffectiveDateSource | None = None
     retrieval_mode: RetrievalMode | None = None
     escalation_payload: Mapping[str, Any] | None = None
+    # UC-10 A1.2: the question asks for a figure, so the calculation is offered.
+    wants_calculation: bool = False
     citations: tuple[UUID, ...] = ()
     completed_at: datetime | None = None
     failure_reason: str | None = None
@@ -75,16 +89,29 @@ class TaxQuery:
         """Completed or failed; the client stops polling."""
         return self.status in FINISHED
 
+    @property
+    def is_masked(self) -> bool:
+        """The masker has run; only the masked text remains."""
+        return self.question_text is not None
+
     def started(self) -> TaxQuery:
         """A worker picked it up."""
         if self.is_finished:
             raise InvalidRunStateError("question already answered")
         return replace(self, status=RunStatus.RUNNING)
 
+    def masked(self, text: str) -> TaxQuery:
+        """Keep the masked question; the sealed one and its key are destroyed."""
+        if self.is_finished or self.is_masked:
+            raise InvalidRunStateError("question already masked")
+        return replace(self, question_text=text, sealed_question=None, wrapped_key=None)
+
     def completed(self, now: datetime, result: QueryResult) -> TaxQuery:
-        """Store what the user receives."""
+        """Store what the user receives; only a masked question can be answered."""
         if self.is_finished:
             raise InvalidRunStateError("question already answered")
+        if not self.is_masked:
+            raise InvalidRunStateError("question was never masked")
         return replace(
             self,
             status=RunStatus.COMPLETED,
@@ -99,12 +126,20 @@ class TaxQuery:
             effective_date_source=result.effective_date_source,
             retrieval_mode=result.retrieval_mode,
             escalation_payload=result.escalation_payload,
+            wants_calculation=result.wants_calculation,
             citations=result.citations,
         )
 
     def failed(self, now: datetime, reason: str) -> TaxQuery:
-        """Given up; the reason is a stable code the client shows."""
-        return replace(self, status=RunStatus.FAILED, completed_at=now, failure_reason=reason)
+        """Given up; the reason is a stable code the client shows. A sealed question goes too."""
+        return replace(
+            self,
+            status=RunStatus.FAILED,
+            completed_at=now,
+            failure_reason=reason,
+            sealed_question=None,
+            wrapped_key=None,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,7 +156,15 @@ class QueryResult:
     effective_date_source: EffectiveDateSource | None = None
     retrieval_mode: RetrievalMode | None = None
     escalation_payload: Mapping[str, Any] | None = None
+    wants_calculation: bool = False
+    # What the user is shown, in order: an answer's citations, or the evidence found
+    # when no answer could be given (E2.4, A2.6). ``outcome`` says which.
     citations: tuple[UUID, ...] = ()
+
+    def __post_init__(self) -> None:
+        """R3, enforced where results are made: generated text needs a SUPPORTED verdict."""
+        if self.answer_text is not None and self.support_status is not SupportStatus.SUPPORTED:
+            raise ValueError("an answer can only be stored once verification supports it")
 
 
 @dataclass(frozen=True, slots=True)
@@ -203,6 +246,11 @@ class CalculationResult:
     explanation_text: str | None = None
     escalation_payload: Mapping[str, Any] | None = None
     citations: tuple[UUID, ...] = ()
+
+    def __post_init__(self) -> None:
+        """R3: an explanation is kept only with a verified (CALCULATED) result."""
+        if self.explanation_text is not None and self.outcome is not CalculationOutcome.CALCULATED:
+            raise ValueError("an explanation can only be stored once verification supports it")
 
 
 @dataclass(frozen=True, slots=True)

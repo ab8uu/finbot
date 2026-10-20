@@ -1,6 +1,9 @@
 """Tax questions, calculations, their citations and verification results (SRS Fig 4.14).
 
-``question_text`` holds the masked question only. The two citation tables
+``question_text`` holds the masked question only. Until the worker has
+masked it, the question exists only sealed (encrypted under its own wrapped
+data key), and the CHECKs below guarantee the sealed copy never survives
+masking or the end of processing. The two citation tables
 record exactly which retrieved provisions an answer or a calculation relied
 on (SRS 3.2.4, FR-TAX-05), in the order they were cited, and they cannot
 point at evidence that was never stored. ``verification_results`` has two
@@ -16,6 +19,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -24,6 +28,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -77,6 +82,19 @@ class TaxQuery(TimestampsMixin, Base):
             "confidence IS NULL OR (confidence >= 0 AND confidence <= 1)",
             name="confidence_in_range",
         ),
+        CheckConstraint(
+            "(sealed_question IS NULL) = (wrapped_question_key IS NULL)", name="sealed_with_key"
+        ),
+        CheckConstraint(
+            "sealed_question IS NULL OR question_text IS NULL", name="sealed_until_masked"
+        ),
+        CheckConstraint(
+            "sealed_question IS NULL OR status IN ('QUEUED', 'RUNNING')",
+            name="sealed_only_while_pending",
+        ),
+        CheckConstraint(
+            "status <> 'COMPLETED' OR question_text IS NOT NULL", name="answered_when_masked"
+        ),
         Index("ix_tax_queries_user_id_asked_at", "user_id", "asked_at"),
         Index("ix_tax_queries_conversation_id", "conversation_id"),
     )
@@ -86,7 +104,10 @@ class TaxQuery(TimestampsMixin, Base):
         ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
     )
     conversation_id: Mapped[UUID] = mapped_column(nullable=False)
-    question_text: Mapped[str] = mapped_column(Text, nullable=False)
+    question_text: Mapped[str | None] = mapped_column(Text)
+    sealed_question: Mapped[bytes | None] = mapped_column(LargeBinary)
+    wrapped_question_key: Mapped[bytes | None] = mapped_column(LargeBinary)
+    wants_calculation: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     answer_text: Mapped[str | None] = mapped_column(Text)
     language: Mapped[QueryLanguage | None] = mapped_column(query_language_enum)
     tax_year: Mapped[int | None] = mapped_column(Integer)

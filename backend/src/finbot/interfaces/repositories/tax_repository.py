@@ -54,6 +54,10 @@ class ITaxRepository(Protocol):
         """Record one verdict."""
         ...
 
+    async def count_for_user(self, user_id: UUID) -> tuple[int, int]:
+        """How many questions and calculations the user has."""
+        ...
+
     async def delete_for_user(self, user_id: UUID) -> tuple[int, int]:
         """Delete every question and calculation of the user; returns how many of each."""
         ...

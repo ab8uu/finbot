@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass
 
 from finbot.domain.enums import QueryLanguage
+from finbot.domain.tax_year import FIRST_TAX_YEAR
 
 URDU_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 _ROMAN_URDU = frozenset(
@@ -132,9 +133,10 @@ def detect_language(text: str) -> QueryLanguage:
 
 
 def tax_year_in(text: str) -> int | None:
-    """The tax year the question names, if it names one."""
+    """The tax year the question names, if it names one the Ordinance has (2003 on)."""
     match = _TAX_YEAR.search(text.translate(URDU_DIGITS))
-    return int(match.group(1)) if match else None
+    year = int(match.group(1)) if match else None
+    return year if year is not None and year >= FIRST_TAX_YEAR else None
 
 
 def route(text: str, *, selected_tax_year: int | None = None) -> Route:

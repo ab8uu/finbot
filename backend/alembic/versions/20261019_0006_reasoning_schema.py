@@ -62,7 +62,10 @@ def upgrade() -> None:
         sa.Column("query_id", sa.Uuid(), nullable=False),
         sa.Column("user_id", sa.Uuid(), nullable=False),
         sa.Column("conversation_id", sa.Uuid(), nullable=False),
-        sa.Column("question_text", sa.Text(), nullable=False),
+        sa.Column("question_text", sa.Text(), nullable=True),
+        sa.Column("sealed_question", sa.LargeBinary(), nullable=True),
+        sa.Column("wrapped_question_key", sa.LargeBinary(), nullable=True),
+        sa.Column("wants_calculation", sa.Boolean(), nullable=False),
         sa.Column("answer_text", sa.Text(), nullable=True),
         sa.Column(
             "language", sa.Enum("EN", "UR", "ROMAN_UR", name="query_language"), nullable=True
@@ -120,6 +123,22 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "confidence IS NULL OR (confidence >= 0 AND confidence <= 1)",
             name=op.f("ck_tax_queries_confidence_in_range"),
+        ),
+        sa.CheckConstraint(
+            "(sealed_question IS NULL) = (wrapped_question_key IS NULL)",
+            name=op.f("ck_tax_queries_sealed_with_key"),
+        ),
+        sa.CheckConstraint(
+            "sealed_question IS NULL OR question_text IS NULL",
+            name=op.f("ck_tax_queries_sealed_until_masked"),
+        ),
+        sa.CheckConstraint(
+            "sealed_question IS NULL OR status IN ('QUEUED', 'RUNNING')",
+            name=op.f("ck_tax_queries_sealed_only_while_pending"),
+        ),
+        sa.CheckConstraint(
+            "status <> 'COMPLETED' OR question_text IS NOT NULL",
+            name=op.f("ck_tax_queries_answered_when_masked"),
         ),
         sa.ForeignKeyConstraint(
             ["user_id"],

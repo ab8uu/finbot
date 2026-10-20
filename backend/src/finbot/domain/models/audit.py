@@ -90,3 +90,29 @@ def retrieval_event(
 ) -> AuditEntry:
     """An audit entry about one evidence retrieval (UC-12 post-condition 3): ids and dates only."""
     return AuditEntry(action, occurred_at, actor_id, {"retrieval_id": str(retrieval_id), **extra})
+
+
+def query_event(
+    action: AuditAction,
+    occurred_at: datetime,
+    *,
+    actor_id: UUID,
+    query_id: UUID,
+    **extra: AuditDetailValue,
+) -> AuditEntry:
+    """An audit entry about one tax question: ids, codes and the decision path, never its text."""
+    return AuditEntry(action, occurred_at, actor_id, {"query_id": str(query_id), **extra})
+
+
+def calculation_event(
+    action: AuditAction,
+    occurred_at: datetime,
+    *,
+    actor_id: UUID,
+    calculation_id: UUID,
+    **extra: AuditDetailValue,
+) -> AuditEntry:
+    """An audit entry about one tax calculation: ids, rule version and codes only."""
+    return AuditEntry(
+        action, occurred_at, actor_id, {"calculation_id": str(calculation_id), **extra}
+    )
