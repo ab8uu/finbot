@@ -110,6 +110,8 @@ MAX_CONCURRENT_JOBS = 4
 INGESTION_TIMEOUT_SECONDS = 600
 # A run over 50,000 records must finish well inside this.
 RECONCILIATION_TIMEOUT_SECONDS = 900
+REDIS_CONNECT_TIMEOUT_SECONDS = 10
+REDIS_CONNECT_RETRIES = 10
 # Three model calls, each possibly waiting out a per-minute limit and retrying.
 TAX_TIMEOUT_SECONDS = 300
 # ARQ must never give up before the runner's own attempt limit does.
@@ -210,7 +212,7 @@ def build_worker_settings(
     return {
         "functions": functions,
         "cron_jobs": cron_jobs,
-        "redis_settings": RedisSettings.from_dsn(redis_url),
+        "redis_settings": worker_redis_settings(redis_url),
         "max_jobs": MAX_CONCURRENT_JOBS,
         "on_startup": start_up,
         "on_shutdown": shut_down,
@@ -224,6 +226,19 @@ def build_worker_settings(
             CALCULATION_RUNNER_CONTEXT_KEY: runners.calculations,
         },
     }
+
+
+def worker_redis_settings(redis_url: str) -> RedisSettings:
+    """ARQ's connection settings, patient enough for a worker busy with models.
+
+    ARQ gives up connecting after one second by default, and a poll that cannot
+    connect stops the worker. On a loaded CI runner, just after a document was
+    ingested, one poll timed out that way and stopped the worker mid-suite.
+    """
+    redis = RedisSettings.from_dsn(redis_url)
+    redis.conn_timeout = REDIS_CONNECT_TIMEOUT_SECONDS
+    redis.conn_retries = REDIS_CONNECT_RETRIES
+    return redis
 
 
 def build_email_sender(settings: Settings) -> SmtpEmailSender:

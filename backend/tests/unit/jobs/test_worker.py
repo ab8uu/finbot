@@ -79,6 +79,7 @@ def test_build_worker_settings_points_at_configured_redis() -> None:
     redis = _settings()["redis_settings"]
 
     assert (redis.host, redis.port, redis.database) == ("queue-host", 6380, 2)
+    assert (redis.conn_timeout, redis.conn_retries) == (10, 10)
 
 
 def test_build_worker_settings_schedules_heartbeat_and_requeue_sweep() -> None:
