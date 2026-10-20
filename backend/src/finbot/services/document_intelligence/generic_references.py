@@ -11,7 +11,8 @@ pronoun, a role, a relation or a determiner, in English, Roman Urdu or Urdu,
 or a misspelling of one ("employr", "salried"). A span with any other word
 in it - "my colleague Asad" - is still masked whole, so this can only ever
 un-mask words that identify nobody. Common surnames that are also ordinary
-words (Malik, Dar, Shaikh, Mirza, Chaudhry) are deliberately absent.
+words (Malik, Dar, Shaikh, Mirza, Chaudhry) are deliberately absent; Urdu
+مالک ("owner") is present because the surname is spelt ملک.
 """
 
 from __future__ import annotations
@@ -36,10 +37,10 @@ _WORDS = frozenset(
     main mein mujhe mujh mera meri mere hum hamara hamari tum tumhara aap apna apni apne
     woh wo yeh ye unka unki iska uska kisi koi har ek
     shakhs shaks afraad fard tankhwah tankhwa tankha tankhah daar wala wale wali
-    mulazim mulazmeen abbu ammi abba amma bhai behan beta beti chacha mamu
+    mulazim mulazmeen dost abbu ammi abba amma bhai behan beta beti chacha mamu
     میں مجھے مجھ جس جو میرا میری میرے ہم ہمارا ہماری آپ تم وہ یہ ان اس کسی کوئی ہر ایک
     شخص افراد فرد تنخواہ دار والا والے والی آجر آجرین ملازم ملازمین کمپنی ڈرائیور
-    والد والدہ ابو امی بھائی بہن بیٹا بیٹی شوہر بیوی
+    والد والدہ ابو امی بھائی بہن بیٹا بیٹی شوہر بیوی مالک صاحب دوست
     """.split()  # noqa: SIM905 - three languages' word lists read better as text
 )
 _LONG_WORDS = tuple(word for word in _WORDS if len(word) >= MIN_FUZZY_LENGTH)

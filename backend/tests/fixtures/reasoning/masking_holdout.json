@@ -1,0 +1,25 @@
+{
+  "description": "Questions written after the generic-reference word list was fixed, never used to build it: a held-out check that real names are still masked and generic words are not. Every name and number is invented.",
+  "cases": [
+    {"text": "My manager Kamran Haider says the company will stop deducting tax next month. Is that allowed?", "identifiers": ["Kamran Haider"]},
+    {"text": "my wife works too, does she file her own return or is it with mine", "identifiers": []},
+    {"text": "Hamari company ke accountant Naveed Akhtar ne kaha tax certificate December mein milega", "identifiers": ["Naveed Akhtar"]},
+    {"text": "kya mere bhai ki salary bhi meri income mein add hogi?", "identifiers": []},
+    {"text": "میری بیوی نورین فاطمہ کی تنخواہ سے بھی ٹیکس کٹتا ہے، کیا وہ الگ ریٹرن جمع کرائے گی؟", "identifiers": ["نورین فاطمہ"]},
+    {"text": "ہمارے دفتر کا مالک کہتا ہے کہ ٹیکس سرٹیفکیٹ دینا ضروری نہیں", "identifiers": []},
+    {"text": "The landlord wants my NTN 3301278-6 for the rent agreement, is that normal?", "identifiers": ["3301278-6"]},
+    {"text": "Can the employer deduct tax on my arrears paid this year?", "identifiers": []},
+    {"text": "Zainab Bukhari here - my salary slip shows tax deducted, where can I see it credited?", "identifiers": ["Zainab Bukhari"]},
+    {"text": "yaar mera dost kehta hai bonus pe tax nahi lagta, sach hai?", "identifiers": []},
+    {"text": "Our HR head Mr. Sheikh told us the tax year starts in January", "identifiers": ["Mr. Sheikh"]},
+    {"text": "As a salaried employee earning 2.8 million, which slab applies to me in 2027?", "identifiers": []},
+    {"text": "میرے والد صاحب کی پنشن پر ٹیکس لگتا ہے؟", "identifiers": []},
+    {"text": "Please call me on 0345-6677889 and tell me my tax", "identifiers": ["0345-6677889"]},
+    {"text": "Taxpayers like me with two jobs - who deducts the tax?", "identifiers": []},
+    {"text": "Asif Malik, my colleague, got a refund. How do I check if I'm owed one?", "identifiers": ["Asif Malik"]},
+    {"text": "humari company ka owner kehta hai ke tax hum khud jama karwaein", "identifiers": []},
+    {"text": "شہزاد احمد نامی شخص نے کہا کہ تنخواہ پر سرچارج ختم ہو گیا ہے، کیا یہ درست ہے؟", "identifiers": ["شہزاد احمد"]},
+    {"text": "Does the government deduct tax from my bank profit too?", "identifiers": []},
+    {"text": "My account PK12MEZN0001234567890123 shows less salary than my slip, why?", "identifiers": ["PK12MEZN0001234567890123"]}
+  ]
+}

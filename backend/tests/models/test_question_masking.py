@@ -10,6 +10,7 @@ stored question or the audit trail.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -63,3 +64,19 @@ async def test_no_identifier_in_a_question_reaches_the_model_or_the_embedder(
     assert _leaks(sample, m5.llm.prompts) == []
     assert _leaks(sample, [query.question_text or ""]) == []
     assert _leaks(sample, [json.dumps(e.details) for e in m5.harness.store.state.audit]) == []
+
+
+HOLDOUT = json.loads(
+    (
+        Path(__file__).resolve().parents[1] / "fixtures" / "reasoning" / "masking_holdout.json"
+    ).read_text(encoding="utf-8")
+)["cases"]
+
+
+@pytest.mark.parametrize("case", HOLDOUT, ids=lambda case: case["text"][:30])
+def test_every_name_and_number_in_a_held_out_question_is_still_masked(
+    masker: GlinerPiiMasker, case: dict[str, Any]
+) -> None:
+    masked = masker.mask(case["text"])
+
+    assert [i for i in case["identifiers"] if i in masked.text] == []
