@@ -126,6 +126,8 @@ jobs:
       FINBOT_IDENTIFIER_HMAC_KEY: finbot-ci-only-identifier-key-of-32-bytes
       FINBOT_REFRESH_COOKIE_SECURE: "false"
       FINBOT_PASSWORD_HASH_ROUNDS: "4"
+      # The language model replays replies Gemini really gave; CI needs no key.
+      FINBOT_LLM_PROVIDER: recorded
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
@@ -146,7 +148,11 @@ jobs:
       - name: fetch model weights (no-op when the cache is warm)
         run: uv run python -m finbot.jobs.prepare_models
         working-directory: backend
-      - name: start the worker (email to MailHog, ingestion, imports, reconciliation)
+      - name: publish the knowledge base (UC-12 pre-condition 1)
+        run: uv run python -m finbot.jobs.publish_knowledge_base
+        working-directory: backend
+        env: { HF_HUB_OFFLINE: "1" }
+      - name: start the worker (email, ingestion, imports, reconciliation, tax questions)
         run: nohup uv run python -m finbot.jobs.worker > worker.log 2>&1 &
         working-directory: backend
       - uses: pnpm/action-setup@v4
