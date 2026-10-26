@@ -12,6 +12,11 @@ import pytest
 import respx
 
 from finbot.infrastructure.llm.json_reply import parse_object
+from finbot.infrastructure.llm.openai_compatible_llm_service import (
+    EndpointOptions,
+    JsonMode,
+    OpenAiCompatibleLlmService,
+)
 from finbot.infrastructure.llm.recorded_llm_service import (
     RecordedLlmService,
     RecordingMode,
@@ -41,6 +46,73 @@ def test_a_reply_without_a_json_object_is_unreadable(text: str) -> None:
         parse_object(text)
 
 
+async def _no_wait(_seconds: float) -> None:
+    return None
+
+
+@respx.mock
+async def test_a_hosted_endpoint_gets_its_key_and_its_quirks() -> None:
+    route = respx.post("https://api.example.test/v1/chat/completions").mock(
+        return_value=httpx.Response(200, json={"choices": [{"message": {"content": '{"x": 1}'}}]})
+    )
+    service = OpenAiCompatibleLlmService(
+        "https://api.example.test/v1",
+        "small",
+        api_key="k",
+        options=EndpointOptions(
+            json_mode=JsonMode.OBJECT,
+            max_tokens_field="max_completion_tokens",
+            send_temperature=False,
+            extra_body={"enable_thinking": False},
+        ),
+    )
+
+    response = await service.complete("hi", max_tokens=9, temperature=0.0, response_schema=SCHEMA)
+    await service.close()
+
+    request = route.calls.last.request
+    sent = json.loads(request.content)
+    assert request.headers["Authorization"] == "Bearer k"
+    assert sent["response_format"] == {"type": "json_object"}
+    assert '{"type": "object"}' in sent["messages"][0]["content"]
+    assert (sent["max_completion_tokens"], sent["enable_thinking"]) == (9, False)
+    assert "temperature" not in sent
+    assert response.data == {"x": 1}
+
+
+@respx.mock
+async def test_a_rate_limit_is_waited_out_then_retried() -> None:
+    waits: list[float] = []
+
+    async def wait(seconds: float) -> None:
+        waits.append(seconds)
+
+    respx.post("https://api.example.test/v1/chat/completions").mock(
+        side_effect=[
+            httpx.Response(429, headers={"retry-after": "3"}),
+            httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]}),
+        ]
+    )
+    service = OpenAiCompatibleLlmService("https://api.example.test/v1", "m", sleep=wait)
+
+    response = await service.complete("hi", max_tokens=5, temperature=0.0)
+    await service.close()
+
+    assert (response.text, waits) == ("ok", [3.0])
+
+
+@respx.mock
+async def test_a_long_rate_limit_gives_up_rather_than_stall_the_question() -> None:
+    respx.post("https://api.example.test/v1/chat/completions").mock(
+        return_value=httpx.Response(429, headers={"retry-after": "120"})
+    )
+    service = OpenAiCompatibleLlmService("https://api.example.test/v1", "m", sleep=_no_wait)
+
+    with pytest.raises(LlmUnavailableError):
+        await service.complete("hi", max_tokens=5, temperature=0.0)
+    await service.close()
+
+
 @respx.mock
 async def test_vllm_is_asked_for_the_schema_and_its_reply_parsed() -> None:
     route = respx.post("http://gpu:8000/v1/chat/completions").mock(
@@ -63,7 +135,7 @@ async def test_vllm_is_asked_for_the_schema_and_its_reply_parsed() -> None:
 @respx.mock
 async def test_vllm_down_is_unavailable() -> None:
     respx.post("http://gpu:8000/v1/chat/completions").mock(return_value=httpx.Response(503))
-    service = VllmLlmService("http://gpu:8000/v1", "qwen")
+    service = VllmLlmService("http://gpu:8000/v1", "qwen", sleep=_no_wait)
 
     with pytest.raises(LlmUnavailableError):
         await service.complete("hi", max_tokens=50, temperature=0.0)

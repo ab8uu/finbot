@@ -38,14 +38,22 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from finbot.jobs import worker
 from finbot.services.verification.figures import figures
 from scripts.evaluate_reasoning import answer_questions
+from scripts.llm_candidates import PROVIDERS, connector
 
 BACKEND = Path(__file__).resolve().parents[1]
 QUESTIONS = BACKEND / "tests" / "fixtures" / "reasoning" / "realistic_questions.json"
 EVALUATION = BACKEND.parent / "docs" / "evaluation"
 LATENCY_TARGET_SECONDS = 20.0
 SUPPORTED = "SUPPORTED"
+
+
+def use_candidate(provider: str, model: str) -> None:
+    """Make the worker build this candidate as its only language model, for this run."""
+    llm = connector(provider, model)
+    worker.build_llm = lambda _settings: (llm, [llm.close])  # type: ignore[assignment]
 
 
 def load_cases(split: str) -> list[dict[str, Any]]:
@@ -159,8 +167,21 @@ def main() -> None:
     arguments = argparse.ArgumentParser(description="Realistic UC-10 evaluation")
     arguments.add_argument("--split", choices=("dev", "test"), required=True)
     arguments.add_argument("--output", type=Path, default=None)
+    arguments.add_argument(
+        "--provider",
+        choices=sorted(PROVIDERS),
+        default=None,
+        help="an OpenAI-compatible provider instead of the configured Gemini",
+    )
+    arguments.add_argument("--model", default=None, help="the provider's model id")
     options = arguments.parse_args()
     output = options.output or EVALUATION / f"m5-realistic-{options.split}.json"
+    if options.provider is not None:
+        if not options.model:
+            raise SystemExit("--provider needs --model (see python -m scripts.llm_candidates)")
+        use_candidate(options.provider, options.model)
+        slug = f"{options.provider}-{options.model}".replace("/", "_").replace(":", "_")
+        output = options.output or EVALUATION / f"m5-realistic-{options.split}-{slug}.json"
     results = asyncio.run(answer_questions(load_cases(options.split)))
     full = report(results)
     output.write_text(json.dumps(full, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
