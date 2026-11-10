@@ -48,6 +48,7 @@ def draft_reply(answer: str, *claims: tuple[str, list[str], str]) -> dict[str, A
     """A draft: answer text and (claim, evidence ids, verification question) triples."""
     return {
         "answer": answer,
+        "answers_question": True,
         "claims": [
             {"claim": text, "evidence_ids": refs, "verification_question": question}
             for text, refs, question in claims

@@ -79,6 +79,7 @@ Backend (`cd backend`):
 | Publish the knowledge base (UC-12; a no-op when unchanged) | `uv run python -m finbot.jobs.publish_knowledge_base` |
 | Retrieval accuracy in three languages (Docker) | `uv run python -m scripts.evaluate_retrieval` |
 | Answer quality, agreement across languages and latency on the real model (compose stores, published knowledge base, `FINBOT_GEMINI_API_KEY`; about 240 calls of the daily quota) | `uv run python -m scripts.evaluate_reasoning` |
+| Answers to messy, real-user questions per category (typos, mixed languages, personal details, injection…); tune on `--split dev`, report `--split test` only | `uv run python -m scripts.evaluate_realistic --split test` |
 | Check the corpus against the FBR PDFs | `uv run python -m scripts.verify_corpus <folder with the PDFs>` |
 | GLiNER fine-tuning: dataset, baseline, Colab bundle | see `backend/training/README.md` |
 | Re-record OCR snapshots | `uv run python -m scripts.record_ocr_snapshots` |

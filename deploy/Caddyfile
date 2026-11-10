@@ -1,0 +1,38 @@
+# FinBot's only public entry point (NFR-02: all client-server traffic over TLS).
+#
+# FINBOT_SITE_ADDRESS is "localhost" for the local stack, where Caddy issues a
+# certificate from its own local CA, or a real domain, where it obtains one
+# from Let's Encrypt automatically. Plain HTTP on :80 only redirects to HTTPS.
+{
+	# Trust X-Forwarded-For from nowhere: Caddy is the edge.
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$FINBOT_SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

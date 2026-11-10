@@ -131,7 +131,7 @@ async def test_the_question_is_masked_before_anything_reads_it_and_the_sealed_co
     assert all("35202" not in json.dumps(e.details) for e in harness.store.state.audit)
 
 
-async def test_a_question_with_no_relevant_law_is_out_of_scope_and_costs_no_model_call(
+async def test_a_question_with_no_relevant_law_is_out_of_scope_and_is_never_drafted(
     harness: Harness, stores: Stores, user: User
 ) -> None:
     m5 = ReasoningHarness(harness, stores)
@@ -146,7 +146,7 @@ async def test_a_question_with_no_relevant_law_is_out_of_scope_and_costs_no_mode
     assert query.escalation_payload is not None
     assert query.escalation_payload["reason"] == "no_relevant_evidence"
     assert query.escalation_payload["question"] == "What is the capital of France?"
-    assert m5.llm.prompts == []
+    assert all("<question>" in p and "Rewrite" in p for p in m5.llm.prompts)
     assert _actions(harness)[-1] is AuditAction.TAX_QUESTION_ESCALATED
 
 
@@ -350,7 +350,7 @@ async def test_one_question_in_three_languages_cites_the_same_law_with_the_same_
 
         assert (query.language, query.question_english) == (language, english)
         outcomes.append((m5.evidence_versions(query.citations), query.support_status))
-        assert f"Question: {english}" in m5.llm.prompts[-3]
+        assert f"<question>{english}</question>" in m5.llm.prompts[-3]
 
     assert outcomes[0] == outcomes[1] == outcomes[2]
     assert outcomes[0][1] is SupportStatus.SUPPORTED

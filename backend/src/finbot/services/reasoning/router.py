@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from finbot.domain.enums import QueryLanguage
 from finbot.domain.tax_year import FIRST_TAX_YEAR
 
+URDU_SHARE = 0.25
 URDU_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 _ROMAN_URDU = frozenset(
     [
@@ -66,6 +67,50 @@ _ROMAN_URDU = frozenset(
         "tankhwa",
         "saal",
         "sal",
+        # Measured on realistic questions: informal spellings and everyday words.
+        "hy",
+        "krni",
+        "karni",
+        "kr",
+        "kar",
+        "bhi",
+        "lagta",
+        "lgta",
+        "lagega",
+        "lagay",
+        "banega",
+        "katta",
+        "kat",
+        "kaat",
+        "tak",
+        "walon",
+        "ziada",
+        "zyada",
+        "sirf",
+        "toh",
+        "mujhe",
+        "mujh",
+        "hum",
+        "kese",
+        "kitne",
+        "chahiye",
+        "milta",
+        "milti",
+        "sakta",
+        "sakti",
+        "hun",
+        "hoon",
+        "raha",
+        "rahi",
+        "yaar",
+        "bhai",
+        "samajh",
+        "samjha",
+        "batao",
+        "bataen",
+        "kahan",
+        "hotay",
+        "hotey",
     ]
 )
 _ENGLISH = frozenset(
@@ -124,7 +169,9 @@ class Route:
 def detect_language(text: str) -> QueryLanguage:
     """English, Urdu or Roman Urdu."""
     letters = [c for c in text if c.isalpha()]
-    if letters and sum("؀" <= c <= "ۿ" for c in letters) / len(letters) > 0.5:  # noqa: PLR2004
+    # Urdu script carrying English terms ("کیا pension fund میں contribution ...") is
+    # still a question asked in Urdu, so a minority of Urdu letters is enough.
+    if letters and sum("؀" <= c <= "ۿ" for c in letters) / len(letters) >= URDU_SHARE:
         return QueryLanguage.UR
     words = re.findall(r"[a-z']+", text.lower())
     roman = sum(w in _ROMAN_URDU for w in words)

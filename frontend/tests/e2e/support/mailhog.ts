@@ -2,7 +2,7 @@
 // confirmation and reset links exactly as a user would.
 import { expect, type APIRequestContext } from '@playwright/test';
 
-const MAILHOG_API = process.env.MAILHOG_API_URL ?? 'http://localhost:8025';
+const MAILHOG_API = process.env.MAILHOG_API_URL ?? 'http://127.0.0.1:8025';
 const DELIVERY_TIMEOUT_MS = 30_000;
 const MIN_BASE64_BLOCK = 16;
 

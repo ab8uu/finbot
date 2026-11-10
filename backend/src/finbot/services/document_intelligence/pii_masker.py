@@ -6,7 +6,9 @@ three languages, but sometimes with the wrong type and with scores as low as
 0.46 (decisions log). So identifiers that have a fixed shape - CNIC, NTN,
 IBAN, mobile number, email - are ALSO matched by pattern, and a span found
 either way is masked. Overlapping spans are merged and the merged span is
-replaced whole (UC-05 E2.3: never a partial mask).
+replaced whole (UC-05 E2.3: never a partial mask). A "person" span made only
+of words that identify nobody - "I", "my employer", "salaried person" - is
+not a name and is left as it is (``generic_references``).
 
 Before returning, the masked copy is scanned again with the patterns. If
 any identifier is still visible, masking has failed and nothing is returned
@@ -22,6 +24,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from finbot.interfaces.pii_masker import MaskedSpan, MaskedText, PiiMaskingError, PiiType
+from finbot.services.document_intelligence.generic_references import is_generic_reference
 
 # FinBot's fine-tuned detector (SRS 3.5), pinned: a silently updated model would
 # change what is masked. The pretrained model it was trained from is the fallback.
@@ -109,10 +112,14 @@ class GlinerPiiMasker:
                 for entity in model.predict_entities(
                     chunk, list(GLINER_LABELS), threshold=self._threshold
                 ):
+                    pii_type = GLINER_LABELS[entity["label"]]
+                    found = chunk[int(entity["start"]) : int(entity["end"])]
+                    if pii_type is PiiType.NAME and is_generic_reference(found):
+                        continue
                     yield _Detection(
                         start=offset + int(entity["start"]),
                         end=offset + int(entity["end"]),
-                        pii_type=GLINER_LABELS[entity["label"]],
+                        pii_type=pii_type,
                         from_pattern=False,
                     )
 

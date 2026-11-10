@@ -51,7 +51,8 @@ async def test_the_prompt_carries_the_rules_language_date_evidence_and_masked_qu
     assert "Urdu, written in Urdu script" in prompt
     assert "law in force on 2026-06-30" in prompt
     assert "[E1] Income Tax Ordinance, 2001, Section 149(1)" in prompt
-    assert "Question: Who deducts [NAME]'s tax?" in prompt
+    assert "<question>Who deducts [NAME]'s tax?</question>" in prompt
+    assert "never" in prompt
 
 
 async def test_earlier_turns_are_given_for_context_only() -> None:
@@ -95,3 +96,12 @@ async def test_evidence_ids_written_into_the_prose_are_removed() -> None:
     draft = await _answer(llm)
 
     assert draft.answer == "Salary is taxed. Your employer deducts it."  # type: ignore[attr-defined]
+
+
+async def test_a_draft_saying_the_question_is_not_answered_is_read_as_such() -> None:
+    reply = {**draft_reply("Only a related point.", ("x", ["E1"], "q?")), "answers_question": False}
+    llm = ScriptedLlm({"answer": [reply]})
+
+    draft = await _answer(llm)
+
+    assert draft.answers_question is False  # type: ignore[attr-defined]

@@ -110,6 +110,16 @@ def _cases(intents: int | None) -> list[dict[str, Any]]:
 
 
 async def _run(intents: int | None) -> dict[str, Any]:
+    results = await answer_questions(_cases(intents))
+    return {
+        "model": replace_settings().gemini_models,
+        "questions": results,
+        "summary": _summary(results),
+    }
+
+
+async def answer_questions(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ask each case through the production path, in order; what was stored for each."""
     settings = replace_settings()
     engine = build_engine(settings.database_url.get_secret_value())
     session_factory = build_session_factory(engine)
@@ -134,7 +144,7 @@ async def _run(intents: int | None) -> dict[str, Any]:
 
     results = []
     try:
-        for number, case in enumerate(_cases(intents), start=1):
+        for number, case in enumerate(cases, start=1):
             started = time.monotonic()
             asked = await questions.ask(user.user_id, case["question"], tax_year=case["tax_year"])
             async with unit_of_work() as unit:
@@ -162,6 +172,10 @@ async def _run(intents: int | None) -> dict[str, Any]:
                     "confidence": query.confidence,
                     "cited": cited,
                     "question_english": query.question_english,
+                    "question_masked": query.question_text,
+                    "answer": query.answer_text,
+                    "case_summary": query.escalation_payload,
+                    "wants_calculation_routed": query.wants_calculation,
                     "seconds": round(seconds, 1),
                     "failure_reason": query.failure_reason,
                 }
@@ -172,15 +186,24 @@ async def _run(intents: int | None) -> dict[str, Any]:
             )
             sys.stdout.flush()
     finally:
+        # An interrupted run must not leave queued jobs behind: the worker's sweep would
+        # pick them up later and spend model credit on an evaluation nobody is reading.
+        async with unit_of_work() as unit:
+            for job in await unit.jobs.list_unfinished_for_user(user.user_id):
+                await unit.jobs.save(job.failed(datetime.now(UTC), "evaluation ended"))
+            await unit.commit()
         for close in closers:
             await close()
         await engine.dispose()
-    return {"model": settings.gemini_models, "questions": results, "summary": _summary(results)}
+    return results
 
 
 def replace_settings() -> Settings:
-    """The configured settings, with the hosted model forced on."""
-    return load_settings().model_copy(update={"llm_provider": LlmProvider.GEMINI})
+    """The configured settings, with a live model: replayed recordings are not measured."""
+    settings = load_settings()
+    if settings.llm_provider is LlmProvider.RECORDED:
+        return settings.model_copy(update={"llm_provider": LlmProvider.GEMINI})
+    return settings
 
 
 def _ratio(hits: int, total: int) -> float | None:

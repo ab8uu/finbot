@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, Protocol
 
 from arq import cron
@@ -42,7 +43,13 @@ from finbot.infrastructure.email.arq_outbox import SEND_EMAIL_JOB, ArqEmailOutbo
 from finbot.infrastructure.email.smtp_sender import SmtpEmailSender, SmtpSettings
 from finbot.infrastructure.embedding.local_embedding_service import LocalEmbeddingService
 from finbot.infrastructure.graph.neo4j_knowledge_graph import Neo4jKnowledgeGraph
+from finbot.infrastructure.llm.budgeted_llm_service import SONNET_5_5, BudgetedLlmService
 from finbot.infrastructure.llm.gemini_llm_service import GeminiLlmService
+from finbot.infrastructure.llm.openai_compatible_llm_service import (
+    EndpointOptions,
+    JsonMode,
+    OpenAiCompatibleLlmService,
+)
 from finbot.infrastructure.llm.recorded_llm_service import RecordedLlmService, RecordingMode
 from finbot.infrastructure.llm.unconfigured_llm_service import UnconfiguredLlmService
 from finbot.infrastructure.llm.vllm_llm_service import VllmLlmService
@@ -258,27 +265,54 @@ def build_email_sender(settings: Settings) -> SmtpEmailSender:
 
 def build_llm(settings: Settings) -> tuple[ILlmService, list[Closer]]:
     """The language model the settings name; with none configured, an unavailable one."""
-    if settings.llm_provider is LlmProvider.VLLM:
-        vllm = VllmLlmService(settings.vllm_base_url, settings.vllm_model)
-        return vllm, [vllm.close]
-    gemini: ILlmService
-    if settings.gemini_api_key is None or not settings.gemini_api_key.get_secret_value():
-        gemini = UnconfiguredLlmService("FINBOT_GEMINI_API_KEY is not set")
-    else:
-        gemini = GeminiLlmService(
-            settings.gemini_api_key.get_secret_value(),
-            settings.gemini_models,
-            requests_per_minute=settings.gemini_requests_per_minute,
-        )
     if settings.llm_provider is LlmProvider.RECORDED:
         recording = settings.llm_record
+        delegate, closers = (
+            _live_llm(settings, settings.llm_record_provider) if recording else (None, [])
+        )
         return RecordedLlmService(
             settings.llm_recordings_path,
             mode=RecordingMode.RECORD if recording else RecordingMode.REPLAY,
-            delegate=gemini if recording else None,
-        ), []
-    if isinstance(gemini, UnconfiguredLlmService):
-        _logger.warning("llm_not_configured", provider=settings.llm_provider.value)
+            delegate=delegate,
+        ), closers
+    return _live_llm(settings, settings.llm_provider)
+
+
+def _live_llm(settings: Settings, provider: LlmProvider) -> tuple[ILlmService, list[Closer]]:
+    if provider is LlmProvider.VLLM:
+        vllm = VllmLlmService(settings.vllm_base_url, settings.vllm_model)
+        return vllm, [vllm.close]
+    if provider is LlmProvider.ANTHROPIC:
+        key = settings.anthropic_api_key
+        if key is None or not key.get_secret_value():
+            _logger.warning("llm_not_configured", provider=provider.value)
+            return UnconfiguredLlmService("FINBOT_ANTHROPIC_API_KEY is not set"), []
+        claude = OpenAiCompatibleLlmService(
+            settings.anthropic_base_url,
+            settings.anthropic_model,
+            api_key=key.get_secret_value(),
+            # Anthropic's endpoint takes only a strict json_schema, and Sonnet 5.5 no temperature.
+            options=EndpointOptions(
+                json_mode=JsonMode.SCHEMA, strict_schema=True, send_temperature=False
+            ),
+        )
+        budgeted = BudgetedLlmService(
+            claude,
+            SONNET_5_5,
+            Decimal(str(settings.llm_budget_usd)),
+            settings.llm_spend_ledger,
+            purpose=settings.llm_spend_purpose,
+        )
+        return budgeted, [claude.close]
+    if settings.gemini_api_key is None or not settings.gemini_api_key.get_secret_value():
+        _logger.warning("llm_not_configured", provider=provider.value)
+        return UnconfiguredLlmService("FINBOT_GEMINI_API_KEY is not set"), []
+    gemini = GeminiLlmService(
+        settings.gemini_api_key.get_secret_value(),
+        settings.gemini_models,
+        requests_per_minute=settings.gemini_requests_per_minute,
+        hedge_after_seconds=settings.gemini_hedge_after_seconds,
+    )
     return gemini, []
 
 

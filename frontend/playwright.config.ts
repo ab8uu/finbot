@@ -29,7 +29,7 @@ export default defineConfig({
         FINBOT_ENVIRONMENT: 'test',
         FINBOT_DATABASE_URL:
           process.env.FINBOT_DATABASE_URL ??
-          'postgresql+asyncpg://finbot:finbot-dev-only@localhost:5432/finbot',
+          'postgresql+asyncpg://finbot:finbot-dev-only@127.0.0.1:5432/finbot',
         FINBOT_NEO4J_PASSWORD: process.env.FINBOT_NEO4J_PASSWORD ?? 'finbot-dev-only',
         FINBOT_JWT_SECRET:
           process.env.FINBOT_JWT_SECRET ?? 'finbot-dev-only-jwt-secret-of-at-least-32-bytes',

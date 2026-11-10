@@ -43,6 +43,8 @@ class LlmProvider(StrEnum):
     """Which ``ILlmService`` the worker uses (brief section 3.4)."""
 
     GEMINI = "gemini"
+    # Claude Sonnet 5.5 on prepaid credit, inside a spending budget (docs/decisions.md).
+    ANTHROPIC = "anthropic"
     VLLM = "vllm"
     # Replays recorded real replies; the end-to-end tests run on these.
     RECORDED = "recorded"
@@ -136,12 +138,24 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_models: list[str] = Field(default_factory=lambda: list(DEFAULT_GEMINI_MODELS))
     gemini_requests_per_minute: PositiveInt = 15
+    # A call slower than this also goes to the next model; empty turns hedging off.
+    gemini_hedge_after_seconds: PositiveFloat | None = 8.0
     vllm_base_url: str = "http://localhost:8001/v1"
     vllm_model: str = "Qwen/Qwen3-8B-Instruct"
     llm_recordings_path: Path = DEFAULT_LLM_RECORDINGS
     # With the recorded provider: ask Gemini for any prompt not yet recorded, and save
     # its reply. How the end-to-end recordings are made (README, "Recording replies").
     llm_record: bool = False
+    # What recording asks for prompts not yet recorded.
+    llm_record_provider: LlmProvider = LlmProvider.GEMINI
+    anthropic_api_key: SecretStr | None = None
+    anthropic_model: str = "claude-sonnet-5-5"
+    anthropic_base_url: str = "https://api.anthropic.com/v1"
+    # Dollars of prepaid credit FinBot may spend in total; the ledger survives restarts.
+    llm_budget_usd: PositiveFloat = 18.0
+    llm_spend_ledger: Path = Path("var/llm-spend.json")
+    # What the spend is for, in the per-call audit log (app, evaluation, recording, demo).
+    llm_spend_purpose: str = "app"
     # UC-11 E3.3: the Platform Admin seeded at deployment is emailed when a rule
     # version fails its own worked cases. Empty means nobody is emailed.
     admin_email: str | None = None
