@@ -57,7 +57,7 @@ PROVIDERS: dict[str, Provider] = {
     "anthropic": Provider(
         "https://api.anthropic.com/v1",
         "FINBOT_ANTHROPIC_API_KEY",
-        EndpointOptions(json_mode=JsonMode.OBJECT),
+        EndpointOptions(strict_schema=True, send_temperature=False),
         free=False,
     ),
 }
