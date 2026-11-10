@@ -11,9 +11,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from finbot.domain.document_kinds import SALARY_CERTIFICATE, DocumentKind
 from finbot.domain.field_values import ValueFormatError, ValueKind, normalize
 from finbot.domain.models.extracted_field import IssueSeverity, ValidationIssue
-from finbot.domain.salary_certificate import FieldSpec, check_consistency
+from finbot.domain.salary_certificate import FieldSpec
 from finbot.services.document_intelligence.field_extractor import RawField
 
 # Kinds whose canonical values the consistency rules read (all stored as plain text).
@@ -38,17 +39,20 @@ def normalize_value(spec: FieldSpec, text: str) -> tuple[str | None, tuple[Valid
         return None, (ValidationIssue(error.code, IssueSeverity.ERROR),)
 
 
-def check_fields(raw_fields: Sequence[RawField], *, tax_year: int) -> tuple[CheckedField, ...]:
+def check_fields(
+    raw_fields: Sequence[RawField], *, kind: DocumentKind = SALARY_CERTIFICATE, tax_year: int
+) -> tuple[CheckedField, ...]:
     """Normalise every field, then apply the cross-field rules to those that parsed."""
     normalised: list[tuple[RawField, str | None, tuple[ValidationIssue, ...]]] = []
     for raw in raw_fields:
         if raw.raw_text is None:
-            normalised.append((raw, None, (MISSING,)))
+            normalised.append((raw, None, (MISSING,) if raw.spec.required else ()))
         else:
             normalised.append((raw, *normalize_value(raw.spec, raw.raw_text)))
     warnings = consistency_warnings(
         {raw.spec.name: canonical for raw, canonical, _ in normalised if canonical is not None},
         {raw.spec.name: raw.spec for raw, _, _ in normalised},
+        kind=kind,
         tax_year=tax_year,
     )
     return tuple(
@@ -58,12 +62,16 @@ def check_fields(raw_fields: Sequence[RawField], *, tax_year: int) -> tuple[Chec
 
 
 def consistency_warnings(
-    values: Mapping[str, str], specs: Mapping[str, FieldSpec], *, tax_year: int
+    values: Mapping[str, str],
+    specs: Mapping[str, FieldSpec],
+    *,
+    kind: DocumentKind = SALARY_CERTIFICATE,
+    tax_year: int,
 ) -> dict[str, tuple[ValidationIssue, ...]]:
-    """The certificate's cross-field rules over the plain values among ``values``."""
+    """The kind's cross-field rules over the plain values among ``values``."""
     plain = {
         name: value
         for name, value in values.items()
         if name in specs and specs[name].kind in CONSISTENCY_KINDS
     }
-    return check_consistency(plain, tax_year=tax_year)
+    return kind.check_consistency(plain, tax_year)

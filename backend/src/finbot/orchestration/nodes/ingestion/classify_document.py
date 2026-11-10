@@ -1,21 +1,17 @@
-"""Node: UC-04 step 6, confirm the document is the type the user selected."""
+"""Node: UC-04 step 6, confirm the document is the kind the user selected."""
 
 from __future__ import annotations
 
-from finbot.domain.enums import DocumentType, RejectionReason
+from finbot.domain.enums import RejectionReason
 from finbot.orchestration.state import IngestionState
-from finbot.services.document_intelligence.document_classifier import classify
+from finbot.services.document_intelligence.document_classifier import is_kind
 
 
 class ClassifyDocument:
-    """A document of another (or no recognisable) type is refused."""
-
-    def __init__(self, expected: DocumentType = DocumentType.SALARY_CERTIFICATE) -> None:
-        """M2 accepts salary certificates only."""
-        self._expected = expected
+    """A document of another (or no recognisable) kind is refused."""
 
     async def __call__(self, state: IngestionState) -> IngestionState:
-        """Nothing when the type matches, otherwise the rejection reason."""
-        if classify(state["ocr"]) is not self._expected:
+        """Nothing when the kind matches, otherwise the rejection reason."""
+        if not is_kind(state["document_type"], state["ocr"]):
             return {"rejection": RejectionReason.UNSUPPORTED_DOCUMENT_TYPE}
         return {}

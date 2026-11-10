@@ -1131,10 +1131,10 @@ export interface components {
         DocumentStatus: "UPLOADED" | "MASKED" | "EXTRACTING" | "NEEDS_REVIEW" | "EXTRACTED" | "REJECTED" | "DISCARDED";
         /**
          * DocumentType
-         * @description Document kinds FinBot can read. M2 supports the demo document only (decisions log).
+         * @description Document kinds FinBot can read (FR-DOC-01; ``domain.document_kinds``).
          * @enum {string}
          */
-        DocumentType: "SALARY_CERTIFICATE";
+        DocumentType: "SALARY_CERTIFICATE" | "WITHHOLDING_CERTIFICATE" | "INVOICE";
         /**
          * EffectiveDateSource
          * @description Which of UC-12 A1.1's four rules resolved the effective date, in priority order.

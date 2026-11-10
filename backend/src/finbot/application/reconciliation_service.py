@@ -20,6 +20,7 @@ from finbot.application.record_access import require_consent
 from finbot.domain.enums import (
     AuditAction,
     DocumentStatus,
+    DocumentType,
     ImportStatus,
     JobStatus,
     JobType,
@@ -135,6 +136,8 @@ async def _check_documents(unit: IUnitOfWork, user_id: UUID, document_ids: Seque
             raise FieldValidationError("document_ids", ["unknown_document"])
         if document.status is not DocumentStatus.EXTRACTED:
             raise FieldValidationError("document_ids", ["document_not_confirmed"])
+        if document.document_type is not DocumentType.SALARY_CERTIFICATE:
+            raise FieldValidationError("document_ids", ["document_not_reconcilable"])
 
 
 async def _check_imports(unit: IUnitOfWork, user_id: UUID, import_ids: Sequence[UUID]) -> None:

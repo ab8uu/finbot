@@ -57,7 +57,7 @@ describe('DocumentsPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.upload(screen.getByLabelText('Certificate file'), pdf());
+    await user.upload(screen.getByLabelText('Document file'), pdf());
     await user.click(screen.getByRole('button', { name: 'Upload' }));
 
     expect(await screen.findByText(/FinBot is reading it now/)).toBeInTheDocument();
@@ -68,13 +68,33 @@ describe('DocumentsPage', () => {
     });
   });
 
+  it('sends the kind of document the user chose', async () => {
+    let sentType: string | null = null;
+    server.use(
+      http.get(DOCUMENTS_URL, () => HttpResponse.json([])),
+      http.post(DOCUMENTS_URL, ({ request }) => {
+        sentType = new URL(request.url).searchParams.get('document_type');
+        return HttpResponse.json(aDocument({ status: 'UPLOADED' }), { status: 202 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.selectOptions(screen.getByLabelText('Document type'), 'Invoice');
+    await user.upload(screen.getByLabelText('Document file'), pdf());
+    await user.click(screen.getByRole('button', { name: 'Upload' }));
+
+    expect(await screen.findByText(/FinBot is reading it now/)).toBeInTheDocument();
+    expect(sentType).toBe('INVOICE');
+  });
+
   it('refuses a file that is not a PDF, JPEG or PNG before sending it', async () => {
     server.use(http.get(DOCUMENTS_URL, () => HttpResponse.json([])));
     const user = userEvent.setup({ applyAccept: false });
     renderPage();
 
     await user.upload(
-      screen.getByLabelText('Certificate file'),
+      screen.getByLabelText('Document file'),
       new File(['x'], 'notes.txt', { type: 'text/plain' }),
     );
     await user.click(screen.getByRole('button', { name: 'Upload' }));
@@ -87,10 +107,7 @@ describe('DocumentsPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.upload(
-      screen.getByLabelText('Certificate file'),
-      pdf('big.pdf', 10 * 1024 * 1024 + 1),
-    );
+    await user.upload(screen.getByLabelText('Document file'), pdf('big.pdf', 10 * 1024 * 1024 + 1));
     await user.click(screen.getByRole('button', { name: 'Upload' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('larger than 10 MB');
@@ -103,7 +120,7 @@ describe('DocumentsPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Upload' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Choose the certificate');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose the document');
   });
 
   it('points to the profile when consent is missing', async () => {
@@ -116,7 +133,7 @@ describe('DocumentsPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.upload(screen.getByLabelText('Certificate file'), pdf());
+    await user.upload(screen.getByLabelText('Document file'), pdf());
     await user.click(screen.getByRole('button', { name: 'Upload' }));
 
     expect(

@@ -22,9 +22,12 @@ confidence, so a person is asked for it rather than it silently vanishing.
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from finbot.domain.document_kinds import DocumentKind, TableLayout
+from finbot.domain.enums import DocumentType
+from finbot.domain.field_values import ValueKind
 from finbot.domain.salary_certificate import (
     GROSS,
     NET,
@@ -176,14 +179,16 @@ def _details(page: OcrPage, tax_year: int) -> dict[str, RawField]:
     return fields
 
 
-def _label_lines(page: OcrPage) -> dict[str, tuple[int, float]]:
+def _label_lines(
+    page: OcrPage, labels: Mapping[str, tuple[str, ...]] = DETAIL_LABELS
+) -> dict[str, tuple[int, float]]:
     """Each detail field's best label line on the page: field -> (line index, similarity)."""
     best: dict[str, tuple[int, float]] = {}
+    if not labels:
+        return best
     for index, line in enumerate(page.lines):
         label = label_part(line.text)
-        scores = {
-            name: leading_similarity(label, wordings) for name, wordings in DETAIL_LABELS.items()
-        }
+        scores = {name: leading_similarity(label, wordings) for name, wordings in labels.items()}
         name = max(scores, key=lambda key: scores[key])
         score = scores[name]
         if score >= LABEL_MATCH_THRESHOLD and score > best.get(name, (-1, 0.0))[1]:
@@ -344,3 +349,149 @@ def _cells(
                 specs[name], line.text, line.confidence, location, page_number, line.box
             )
     return cells
+
+
+# --- Any other kind of document (domain.document_kinds) --------------------------------
+
+_MONEY_IN = re.compile(r"\d[\d,]*(?:\.\d{1,2})?")
+
+
+def extract_document(kind: DocumentKind, ocr: OcrResult, tax_year: int) -> tuple[RawField, ...]:
+    """Every field of a document of ``kind``; missing header fields carry no value.
+
+    Table rows are returned only as far as the page has them: a missing row is
+    not a missing field, so an invoice with three items has three rows.
+    """
+    if kind.document_type is DocumentType.SALARY_CERTIFICATE:
+        return extract_salary_certificate(ocr, tax_year)
+    specs = {spec.name: spec for spec in kind.field_specs(tax_year)}
+    found: dict[str, RawField] = {}
+    for page in ocr.pages:
+        for name, raw in _kind_details(kind, page, specs).items():
+            found.setdefault(name, raw)
+        if kind.table is not None:
+            for name, raw in _kind_table(kind.table, page, specs).items():
+                found.setdefault(name, raw)
+    if ocr.pages and kind.letterhead_field and kind.letterhead_field not in found:
+        letterhead = _letterhead(ocr.pages[0], specs[kind.letterhead_field])
+        if letterhead is not None:
+            found[kind.letterhead_field] = letterhead
+    header = [found.get(spec.name, _missing(spec)) for spec in kind.header]
+    rows = [raw for name, raw in found.items() if name not in {s.name for s in kind.header}]
+    return (*header, *sorted(rows, key=lambda raw: raw.spec.name))
+
+
+def _kind_details(
+    kind: DocumentKind, page: OcrPage, specs: Mapping[str, FieldSpec]
+) -> dict[str, RawField]:
+    labels = _label_lines(page, kind.labels)
+    label_indexes = {index for index, _ in labels.values()}
+    fields: dict[str, RawField] = {}
+    for name, (index, score) in labels.items():
+        spec = specs[name]
+        line = page.lines[index]
+        if ":" in line.text:
+            value = _typed_value(spec, line.text.split(":", 1)[1])
+            if value is not None:
+                fields[name] = RawField(spec, value, line.confidence, score, page.number, line.box)
+                continue
+        neighbour = _nearest_on_row(page.lines, index, exclude=label_indexes)
+        if neighbour is not None:
+            value = _typed_value(spec, neighbour.text)
+            if value is not None:
+                fields[name] = RawField(
+                    spec,
+                    value,
+                    neighbour.confidence,
+                    score * SAME_ROW_LOCATION,
+                    page.number,
+                    neighbour.box,
+                )
+    return fields
+
+
+def _typed_value(spec: FieldSpec, text: str) -> str | None:
+    """The part of ``text`` that can hold a value of this field's kind."""
+    text = text.strip()
+    if not text:
+        return None
+    pattern = {ValueKind.TAX_YEAR: _YEAR, ValueKind.DATE: _DATE, ValueKind.MONEY: _MONEY_IN}.get(
+        spec.kind
+    )
+    if pattern is None:
+        return text
+    match = pattern.search(text)
+    return match.group(match.lastindex or 0) if match else None
+
+
+def _letterhead(page: OcrPage, spec: FieldSpec) -> RawField | None:
+    for line in page.lines:
+        if len(fold(line.text)) > MIN_LETTERHEAD_CHARS and not any(
+            character.isdigit() for character in line.text
+        ):
+            return RawField(
+                spec, line.text, line.confidence, EMPLOYER_NAME_LOCATION, page.number, line.box
+            )
+    return None
+
+
+def _kind_table(
+    table: TableLayout, page: OcrPage, specs: Mapping[str, FieldSpec]
+) -> dict[str, RawField]:
+    best: dict[str, _Column] = {}
+    for line in page.lines:
+        for name, (_, wordings) in table.columns.items():
+            score = best_similarity(line.text, wordings)
+            previous = best.get(name)
+            if score >= LABEL_MATCH_THRESHOLD and (previous is None or score > previous.score):
+                best[name] = _Column(name, line.box.left, line.box.right, line.box.bottom, score)
+    columns = list(best.values())
+    if len(columns) < 2:  # noqa: PLR2004 - without two headers there is no table to read
+        return {}
+    header_bottom = max(column.bottom for column in columns)
+    fields: dict[str, RawField] = {}
+    number = 0
+    for row in _rows([line for line in page.lines if line.box.top > header_bottom]):
+        if any(
+            best_similarity(line.text, table.total_labels) >= LABEL_MATCH_THRESHOLD for line in row
+        ):
+            break
+        cells = _row_cells(row, columns)
+        if not cells:
+            continue
+        number += 1
+        if number > table.max_rows:
+            break
+        for column, line in cells.items():
+            spec = specs[table.row_field(number, column.name)]
+            value = _typed_value(spec, line.text)
+            if value is not None:
+                fields[spec.name] = RawField(
+                    spec,
+                    value,
+                    line.confidence,
+                    column.score * SAME_ROW_LOCATION,
+                    page.number,
+                    line.box,
+                )
+    return fields
+
+
+def _row_cells(row: Sequence[OcrLine], columns: Sequence[_Column]) -> dict[_Column, OcrLine]:
+    """Each line of a row under the column whose header it overlaps most, or is nearest to."""
+    cells: dict[_Column, OcrLine] = {}
+    for line in row:
+
+        def distance(column: _Column, line: OcrLine = line) -> float:
+            overlap = min(column.right, line.box.right) - max(column.left, line.box.left)
+            return -overlap if overlap > 0 else abs(column.right - line.box.right)
+
+        column = min(columns, key=distance)
+        cells.setdefault(column, line)
+    has_amount = any(_AMOUNT.match(cell.text.replace(" ", "")) for cell in cells.values())
+    return cells if has_amount else {}
+
+
+def labels_found(ocr: OcrResult, labels: Mapping[str, tuple[str, ...]]) -> set[str]:
+    """The fields whose labels appear anywhere in the document."""
+    return {name for page in ocr.pages for name in _label_lines(page, labels)}

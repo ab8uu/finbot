@@ -4,19 +4,20 @@ from __future__ import annotations
 
 from uuid import UUID, uuid4
 
+from finbot.domain.document_kinds import kind_of
 from finbot.domain.enums import AuditAction, DocumentStatus
 from finbot.domain.models.extracted_field import ExtractedField, SourceRegion, StoredValue
 from finbot.interfaces.ocr_engine import BoundingBox
 from finbot.orchestration.nodes.ingestion.dependencies import IngestionDependencies
 from finbot.orchestration.state import IngestionState
 from finbot.services.document_intelligence.confidence_scorer import legibility, score
-from finbot.services.document_intelligence.field_extractor import extract_salary_certificate
+from finbot.services.document_intelligence.field_extractor import extract_document
 from finbot.services.document_intelligence.field_normalizer import CheckedField, check_fields
 from finbot.services.document_intelligence.page_renderer import PageImage
 
 
 class ExtractFields:
-    """Every field of the certificate, read from the raw text, stored protected."""
+    """Every field of the document, read from the raw text, stored protected."""
 
     def __init__(self, dependencies: IngestionDependencies) -> None:
         """Dependencies are shared by every run."""
@@ -29,8 +30,9 @@ class ExtractFields:
             DocumentStatus.EXTRACTING,
             AuditAction.DOCUMENT_EXTRACTION_STARTED,
         )
-        raw_fields = extract_salary_certificate(state["ocr"], state["tax_year"])
-        checked = check_fields(raw_fields, tax_year=state["tax_year"])
+        kind = kind_of(state["document_type"])
+        raw_fields = extract_document(kind, state["ocr"], state["tax_year"])
+        checked = check_fields(raw_fields, kind=kind, tax_year=state["tax_year"])
         pages = {page.number: page for page in state["pages"]}
         return {
             "fields": tuple(

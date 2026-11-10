@@ -21,7 +21,7 @@ import { FieldEditor } from '../components/FieldEditor';
 import { FieldList } from '../components/FieldList';
 import { SourcePreview } from '../components/SourcePreview';
 import { StatusBadge } from '../components/StatusBadge';
-import { describeIssue, fieldLabel, REJECTION_MESSAGES } from '../documentWording';
+import { describeIssue, documentTitle, fieldLabel, REJECTION_MESSAGES } from '../documentWording';
 import { POLL_INTERVAL_MS } from './DocumentsPage';
 
 export function DocumentReviewPage() {
@@ -52,9 +52,7 @@ function DocumentBody({ document }: { document: DocumentDetail }) {
   return (
     <>
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold">
-          {`Salary certificate, tax year ${String(document.tax_year)}`}
-        </h1>
+        <h1 className="text-2xl font-bold">{documentTitle(document)}</h1>
         <StatusBadge status={document.status} />
       </header>
       {PROCESSING_STATUSES.includes(document.status) && (

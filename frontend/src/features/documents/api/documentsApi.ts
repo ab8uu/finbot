@@ -9,6 +9,7 @@ export type DocumentDetail = Schemas['DocumentDetailResponse'];
 export type DocumentField = Schemas['FieldResponse'];
 export type FieldCheck = Schemas['FieldCheckResponse'];
 export type DocumentStatus = DocumentSummary['status'];
+export type DocumentType = DocumentSummary['document_type'];
 export type RejectionReason = NonNullable<DocumentSummary['rejection_reason']>;
 
 export const DOCUMENTS_QUERY_KEY = ['documents'] as const;
@@ -27,14 +28,19 @@ async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
 
 export interface UploadRequest {
   file: File;
+  documentType: DocumentType;
   taxYear: number;
 }
 
 /** UC-04 steps 1-3. The document is processed in the background. */
-export function uploadDocument({ file, taxYear }: UploadRequest): Promise<DocumentSummary> {
+export function uploadDocument({
+  file,
+  documentType,
+  taxYear,
+}: UploadRequest): Promise<DocumentSummary> {
   return call(() =>
     apiClient.post<DocumentSummary>('/documents', file, {
-      params: { document_type: 'SALARY_CERTIFICATE', tax_year: taxYear },
+      params: { document_type: documentType, tax_year: taxYear },
       headers: { 'Content-Type': file.type },
     }),
   );

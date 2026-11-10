@@ -34,6 +34,7 @@ from finbot.domain.enums import (
     RunStatus,
     UserRole,
 )
+from finbot.domain.exceptions import FieldValidationError
 from finbot.domain.models.document import FinancialDocument
 from finbot.domain.models.extracted_field import ExtractedField, PlainValue
 from finbot.domain.models.reconciliation import Thresholds
@@ -97,7 +98,9 @@ class Flow:
             participants=[TransactionConsentParticipant(store), FindingConsentParticipant()],
         )
 
-    async def user_with_certificate(self) -> tuple[User, UUID]:
+    async def user_with_certificate(
+        self, document_type: DocumentType = DocumentType.SALARY_CERTIFICATE
+    ) -> tuple[User, UUID]:
         clock = SystemClock()
         user = User(
             uuid4(),
@@ -116,7 +119,7 @@ class Flow:
         document = FinancialDocument(
             uuid4(),
             user.user_id,
-            DocumentType.SALARY_CERTIFICATE,
+            document_type,
             2026,
             "application/pdf",
             DocumentStatus.EXTRACTED,
@@ -221,3 +224,15 @@ async def test_withdrawal_deletes_records_and_clears_findings_in_the_database(fl
         None,
     )
     assert {f.description for f in findings} == {None}
+
+
+async def test_only_a_salary_certificate_can_be_reconciled(flow: Flow) -> None:
+    user, document_id = await flow.user_with_certificate(DocumentType.INVOICE)
+    preview = await flow.imports.upload(ImportUpload(user.user_id, "statement.csv", DEMO_STATEMENT))
+
+    with pytest.raises(FieldValidationError) as refused:
+        await flow.runs.request_run(
+            user.user_id, [document_id], [preview.transaction_import.import_id], Thresholds()
+        )
+
+    assert "document_not_reconcilable" in str(refused.value)

@@ -12,7 +12,7 @@ export const PROCESSING_TIMEOUT_MS = 240_000;
 export async function confirmDemoCertificate(page: Page): Promise<void> {
   await page.getByRole('link', { name: 'Documents' }).click();
   await page.getByLabel('Tax year').selectOption('2026');
-  await page.getByLabel('Certificate file').setInputFiles(CERTIFICATE);
+  await page.getByLabel('Document file').setInputFiles(CERTIFICATE);
   await page.getByRole('button', { name: 'Upload' }).click();
   await page.getByRole('link', { name: 'Salary certificate, tax year 2026' }).click();
   await expect(page.getByText('Needs your review')).toBeVisible({ timeout: PROCESSING_TIMEOUT_MS });

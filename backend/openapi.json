@@ -821,9 +821,11 @@
         "type": "string"
       },
       "DocumentType": {
-        "description": "Document kinds FinBot can read. M2 supports the demo document only (decisions log).",
+        "description": "Document kinds FinBot can read (FR-DOC-01; ``domain.document_kinds``).",
         "enum": [
-          "SALARY_CERTIFICATE"
+          "SALARY_CERTIFICATE",
+          "WITHHOLDING_CERTIFICATE",
+          "INVOICE"
         ],
         "title": "DocumentType",
         "type": "string"

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import type { DocumentSummary } from '../api/documentsApi';
+import { documentTitle } from '../documentWording';
 import { StatusBadge } from './StatusBadge';
 
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -24,7 +25,7 @@ export function DocumentList({ documents }: { documents: readonly DocumentSummar
           <tr key={document.document_id} className="border-b">
             <td className="py-2">
               <Link to={`/documents/${document.document_id}`} className="underline">
-                {`Salary certificate, tax year ${String(document.tax_year)}`}
+                {documentTitle(document)}
               </Link>
             </td>
             <td className="py-2">{DATE.format(new Date(document.uploaded_at))}</td>
