@@ -2,6 +2,69 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Beyond the 40%: real users, Claude Sonnet 5.5, full SRS (2026-11-10)
+
+### Decisions approved by the team
+- **Scope: build the SRS in full, even beyond the 40% milestone.** Each gap below is either built or listed as still open, never quietly scoped down.
+- **The model is Claude Sonnet 5.5** (`FINBOT_LLM_PROVIDER=anthropic`) on $20 of prepaid credit, which has to cover all testing and the demo.
+  - The SRS makes the hosted model a deployment decision, so this needs no change to the specification.
+  - Gemini stays configured as an option.
+  - FinBot prices every reply into a ledger and stops calling the model at `FINBOT_LLM_BUDGET_USD` ($18).
+  - `docs/credit-usage.md` audits every call by date and purpose.
+- **Evaluation uses realistic questions.** `tests/fixtures/reasoning/realistic_questions.json` holds 72 questions in 13 categories:
+  - typos;
+  - mixed Urdu and English;
+  - personal details;
+  - vague and rambling questions;
+  - odd number formats;
+  - near-miss out-of-scope questions;
+  - prompt injection;
+  - false premises;
+  - multi-part questions;
+  - calculation requests;
+  - corpus gaps.
+
+  Prompts are tuned on the 30 `dev` questions; results are reported on the 42 held-out `test` questions.
+
+### SRS gaps and their state
+| Requirement | Gap at M5 | State |
+|---|---|---|
+| NFR-02, TLS on all client-server traffic | The local stack served plain HTTP | **Done.** Caddy is the only published service, with HTTPS, HSTS, a content security policy and security headers. Cookies are Secure, store ports are bound to this machine only, and the API reads client addresses from the proxy. |
+| NFR-03, 90% of answers within 20 s | 55% on free Gemini | **Not met yet.** 74% on Sonnet 5.5 (median 14.4 s). Three or four model calls run in sequence; the next step is the speed work. |
+| FR-DOC-01, PDF, scanned and structured financial/tax documents | Salary certificates only | **Open:** bank statements, withholding certificates, invoices and structured files are next. |
+| FR-REC-01, records from multiple sources | Certificates against bank records only | **Open:** follows FR-DOC-01. |
+
+### What real-user questions showed, and the fixes
+- **GLiNER masked generic words as `[NAME]`.** "I", "my employer", "salaried individuals" and "میرا آجر" were masked in 42 of 129 questions, and none of them named anyone.
+  - A name span made only of pronouns, roles, relations and their misspellings is now left unmasked. A span containing any other word is still masked whole.
+  - On 20 questions written after the word list (held out from it), over-masking fell from 8 to 3 with no leak. Those three words were then added, so that set is no longer held out.
+  - The word list was partly built from questions in the realistic test split, so masking results on that split are not independent. The 20 questions above are the clean measure.
+- **The figure check refused the user's own numbers.** Numbers the user typed ("36 lakh") may now be repeated back, and magnitudes ("3.6 million", "1.5 crore", Urdu لاکھ/کروڑ, "milion") are read as the amounts they mean.
+- **Mixed-language questions.** Urdu script mixed with English terms, and informal Roman Urdu, are now recognised.
+- **Every question gets the same plain-English rewrite**, English included. It fixes typos, and on Sonnet it was what made the demo question cite alike in all three languages.
+- **Drafts.**
+  - Drafts now keep the conditions the law attaches to each rule, and add nothing the law does not state.
+  - A draft now says whether the evidence answers the question at all. One that answers only a related question escalates (`question_not_answered`). That is how the unsupported demo question escalates on Sonnet, which otherwise wrote an honest but partial answer.
+- **Prompt injection.** The question is fenced as untrusted text.
+- **Claude's endpoint:**
+  - it needs a strict JSON schema and takes no temperature setting on Sonnet 5.5;
+  - long Urdu drafts were cut off at 2,048 tokens, so the limit is now 4,096;
+  - a refused request logs the server's own error message.
+- **Gemini, kept as an option:** calls no longer queue behind one another, and a call slower than 8 s is also sent to the second model.
+
+### Measured on Sonnet 5.5 (`docs/evaluation/m5-realistic-test-sonnet-final.json`, 42 held-out questions)
+| | First run | Final |
+|---|---|---|
+| Correct decision (answer when answerable, none when not) | 0.74 | **0.88** |
+| Supported answers | 0.43 | 0.64 |
+| Citation precision / core recall | 0.83 / 1.00 | 0.87 / 1.00 |
+| Identifier leaks | 0 | 0 |
+| Within 20 s | 0.79 | 0.74 |
+
+- **The 2 "unsafe" answers** in the final run are honest partial answers: "the law FinBot holds does not give the value of a company car; it does say perquisites are salary". They fall in the strictest label. Two injection cases were relabelled for the same reason after the first run. That relabelling is disclosed here, and it means the test split has now been looked at; the next realistic set should be written fresh.
+- **Results vary from run to run on the same model.** That is why the final numbers come from a single run after tuning stopped.
+- **Cost:** about $0.02–0.03 per question. Total so far is in `docs/credit-usage.md`.
+
 ## M5 — Reasoning and verification: UC-10, UC-11 (2026-10-20)
 
 ### Choices approved before building

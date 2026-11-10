@@ -68,9 +68,11 @@ _ANSWER_RULES = (
     " evidence does not state, not even a part or section number it does not name.",
     "2. Never state an amount, rate or date that is not written in the evidence. Do not calculate."
     " A deadline or rule may be stated in the evidence's own words.",
-    "3. If the evidence does not answer the question itself - even if it answers a related"
-    " question - set answers_question to false, say so in the answer and return no claims."
-    " Otherwise set answers_question to true.",
+    "3. Set answers_question to false only when the evidence answers no part of what the"
+    " taxpayer asks - including when it only answers a different, related question (for"
+    " example tax law, when they ask about employment law); then say so in the answer and"
+    " return no claims. If it answers part of the question, set it to true, answer that"
+    " part, and say which part the evidence does not cover.",
     "4. Write the answer as plain prose for the taxpayer, without evidence ids: the ids go"
     " only in the claims.",
 )
