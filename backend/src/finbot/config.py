@@ -43,6 +43,8 @@ class LlmProvider(StrEnum):
     """Which ``ILlmService`` the worker uses (brief section 3.4)."""
 
     GEMINI = "gemini"
+    # Claude Sonnet 5.5 on prepaid credit, inside a spending budget (docs/decisions.md).
+    ANTHROPIC = "anthropic"
     VLLM = "vllm"
     # Replays recorded real replies; the end-to-end tests run on these.
     RECORDED = "recorded"
@@ -144,6 +146,14 @@ class Settings(BaseSettings):
     # With the recorded provider: ask Gemini for any prompt not yet recorded, and save
     # its reply. How the end-to-end recordings are made (README, "Recording replies").
     llm_record: bool = False
+    # What recording asks for prompts not yet recorded.
+    llm_record_provider: LlmProvider = LlmProvider.GEMINI
+    anthropic_api_key: SecretStr | None = None
+    anthropic_model: str = "claude-sonnet-5-5"
+    anthropic_base_url: str = "https://api.anthropic.com/v1"
+    # Dollars of prepaid credit FinBot may spend in total; the ledger survives restarts.
+    llm_budget_usd: PositiveFloat = 18.0
+    llm_spend_ledger: Path = Path("var/llm-spend.json")
     # UC-11 E3.3: the Platform Admin seeded at deployment is emailed when a rule
     # version fails its own worked cases. Empty means nobody is emailed.
     admin_email: str | None = None

@@ -193,8 +193,11 @@ async def answer_questions(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def replace_settings() -> Settings:
-    """The configured settings, with the hosted model forced on."""
-    return load_settings().model_copy(update={"llm_provider": LlmProvider.GEMINI})
+    """The configured settings, with a live model: replayed recordings are not measured."""
+    settings = load_settings()
+    if settings.llm_provider is LlmProvider.RECORDED:
+        return settings.model_copy(update={"llm_provider": LlmProvider.GEMINI})
+    return settings
 
 
 def _ratio(hits: int, total: int) -> float | None:

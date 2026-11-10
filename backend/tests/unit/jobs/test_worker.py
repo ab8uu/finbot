@@ -8,6 +8,7 @@ import pytest
 from finbot.config import LlmProvider
 from finbot.infrastructure.email.arq_outbox import SEND_EMAIL_JOB
 from finbot.infrastructure.email.smtp_sender import SmtpEmailSender
+from finbot.infrastructure.llm.budgeted_llm_service import BudgetedLlmService
 from finbot.infrastructure.llm.gemini_llm_service import GeminiLlmService
 from finbot.infrastructure.llm.recorded_llm_service import RecordedLlmService
 from finbot.infrastructure.llm.unconfigured_llm_service import UnconfiguredLlmService
@@ -171,11 +172,19 @@ async def test_build_runners_wires_every_job_without_loading_models() -> None:
         ({"llm_provider": LlmProvider.VLLM}, VllmLlmService),
         ({"llm_provider": LlmProvider.RECORDED}, RecordedLlmService),
         (
+            {"llm_provider": LlmProvider.ANTHROPIC, "anthropic_api_key": "sk-test"},
+            BudgetedLlmService,
+        ),
+        (
+            {"llm_provider": LlmProvider.ANTHROPIC, "anthropic_api_key": None},
+            UnconfiguredLlmService,
+        ),
+        (
             {"llm_provider": LlmProvider.RECORDED, "llm_record": True, "gemini_api_key": "k" * 39},
             RecordedLlmService,
         ),
     ],
-    ids=["no-key", "gemini", "vllm", "recorded", "recording"],
+    ids=["no-key", "gemini", "vllm", "recorded", "claude", "claude-no-key", "recording"],
 )
 async def test_the_configured_language_model_is_built(
     changes: dict[str, Any], kind: type[object]
