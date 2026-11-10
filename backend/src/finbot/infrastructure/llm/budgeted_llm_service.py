@@ -15,6 +15,7 @@ import json
 import threading
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -50,8 +51,21 @@ SONNET_5_5 = Prices(Decimal(2), Decimal(10))
 class BudgetedLlmService:
     """Prices each reply, keeps the total in a ledger, refuses calls past the budget."""
 
-    def __init__(self, inner: ILlmService, prices: Prices, budget: Decimal, ledger: Path) -> None:
-        """``ledger`` is created on first use and kept across restarts."""
+    def __init__(
+        self,
+        inner: ILlmService,
+        prices: Prices,
+        budget: Decimal,
+        ledger: Path,
+        *,
+        purpose: str = "app",
+    ) -> None:
+        """``ledger`` is created on first use and kept across restarts.
+
+        Beside it, ``<ledger>.calls.jsonl`` gets one line per call - when, for
+        what ``purpose``, tokens and dollars - so every cent can be audited.
+        """
+        self._purpose = purpose
         self._inner = inner
         self._prices = prices
         self._budget = budget
@@ -84,8 +98,25 @@ class BudgetedLlmService:
         if not used_in and not used_out:
             # No usage reported: count high (about three characters a token) rather than zero.
             used_in, used_out = len(prompt) // 3 + 1, len(response.text) // 3 + 1
-        self._record(self._prices.cost(used_in, used_out))
+        cost = self._prices.cost(used_in, used_out)
+        self._record(cost)
+        self._log_call(response.model, used_in, used_out, cost)
         return response
+
+    def _log_call(self, model: str, input_tokens: int, output_tokens: int, cost: Decimal) -> None:
+        line = {
+            "at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "purpose": self._purpose,
+            "model": model,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "cost_usd": str(cost),
+        }
+        with (
+            self._lock,
+            self._ledger.with_suffix(".calls.jsonl").open("a", encoding="utf-8") as out,
+        ):
+            out.write(json.dumps(line) + "\n")
 
     def _record(self, cost: Decimal) -> None:
         with self._lock:

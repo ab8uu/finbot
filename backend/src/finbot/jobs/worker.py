@@ -301,6 +301,7 @@ def _live_llm(settings: Settings, provider: LlmProvider) -> tuple[ILlmService, l
             SONNET_5_5,
             Decimal(str(settings.llm_budget_usd)),
             settings.llm_spend_ledger,
+            purpose=settings.llm_spend_purpose,
         )
         return budgeted, [claude.close]
     if settings.gemini_api_key is None or not settings.gemini_api_key.get_secret_value():

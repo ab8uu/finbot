@@ -154,6 +154,8 @@ class Settings(BaseSettings):
     # Dollars of prepaid credit FinBot may spend in total; the ledger survives restarts.
     llm_budget_usd: PositiveFloat = 18.0
     llm_spend_ledger: Path = Path("var/llm-spend.json")
+    # What the spend is for, in the per-call audit log (app, evaluation, recording, demo).
+    llm_spend_purpose: str = "app"
     # UC-11 E3.3: the Platform Admin seeded at deployment is emailed when a rule
     # version fails its own worked cases. Empty means nobody is emailed.
     admin_email: str | None = None
