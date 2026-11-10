@@ -56,3 +56,17 @@ def test_braces_in_a_name_are_not_treated_as_placeholders() -> None:
     rendered = render_email(message)
 
     assert rendered.body.startswith("Hello {link},")
+
+
+def test_a_blocked_rule_alert_carries_its_details() -> None:
+    message = OutboundEmail(
+        kind=EmailKind.RULE_VERSION_BLOCKED,
+        recipient="admin@example.test",
+        recipient_name="FinBot administrator",
+        details="Rule salary_tax, version ty2026_v1",
+    )
+
+    rendered = render_email(message)
+
+    assert "Rule salary_tax, version ty2026_v1" in rendered.body
+    assert "{details}" not in rendered.body

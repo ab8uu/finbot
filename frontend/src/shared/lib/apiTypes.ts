@@ -566,6 +566,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tax-calculation-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Calculation Types
+         * @description UC-11 steps 1 and 4: the calculations, their years and inputs, pre-filled if possible.
+         */
+        get: operations["list_calculation_types_api_v1_tax_calculation_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tax-calculations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Calculations
+         * @description The user's calculations, newest first.
+         */
+        get: operations["list_calculations_api_v1_tax_calculations_get"];
+        put?: never;
+        /**
+         * Request Calculation
+         * @description UC-11 steps 5-6: inputs are checked at once, field by field (E2.6); poll the result.
+         */
+        post: operations["request_calculation_api_v1_tax_calculations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tax-calculations/{calculation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Calculation
+         * @description UC-11 step 10: the result, steps, rule version and citations.
+         */
+        get: operations["get_calculation_api_v1_tax_calculations__calculation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tax-conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Conversation
+         * @description A3.8: a conversation's questions and answers, oldest first.
+         */
+        get: operations["get_conversation_api_v1_tax_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tax-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Questions
+         * @description The user's questions, newest first.
+         */
+        get: operations["list_questions_api_v1_tax_questions_get"];
+        put?: never;
+        /**
+         * Ask Question
+         * @description UC-10 step 1: ask in English, Urdu or Roman Urdu; poll the result.
+         */
+        post: operations["ask_question_api_v1_tax_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tax-questions/{query_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Question
+         * @description UC-10 step 8: the answer with citations and confidence, or why there is none.
+         */
+        get: operations["get_question_api_v1_tax_questions__query_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transaction-imports": {
         parameters: {
             query?: never;
@@ -708,6 +836,176 @@ export interface components {
             user_id: string;
         };
         /**
+         * CalculationInputResponse
+         * @description UC-11 step 4: one input the calculation needs, pre-filled where a certificate has it.
+         */
+        CalculationInputResponse: {
+            kind: components["schemas"]["InputKind"];
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /**
+             * Prefill
+             * @description From a confirmed certificate, to confirm (A1.5)
+             */
+            prefill: string | null;
+            /** Required */
+            required: boolean;
+        };
+        /**
+         * CalculationOfferResponse
+         * @description UC-10 A1.2: the question asks for a figure, so the calculation is offered.
+         */
+        CalculationOfferResponse: {
+            /** Rule Id */
+            rule_id: string;
+            /** Tax Year */
+            tax_year: number | null;
+        };
+        /**
+         * CalculationOutcome
+         * @description What a calculation request produced (UC-11).
+         *
+         *     CALCULATED   the rule's result with its steps, citations and a verified explanation
+         *     UNEXPLAINED  the rule's result with its steps and citations; the explanation was not
+         *                  verified or the model was unavailable, so none is shown (R3)
+         *     DECLINED     no tested rule covers the scenario, or its law was not in force (E1.3)
+         * @enum {string}
+         */
+        CalculationOutcome: "CALCULATED" | "UNEXPLAINED" | "DECLINED";
+        /**
+         * CalculationRequest
+         * @description UC-11 step 5: the inputs the user confirmed. Changing one is a new request (A2.10).
+         */
+        CalculationRequest: {
+            /**
+             * Rule Id
+             * @default salary_tax
+             */
+            rule_id: string;
+            /** Salary Exceeds 75 Percent */
+            salary_exceeds_75_percent: boolean;
+            /** Tax Already Deducted */
+            tax_already_deducted?: number | string | null;
+            /** Tax Year */
+            tax_year: number;
+            /** Taxable Income */
+            taxable_income: number | string;
+        };
+        /**
+         * CalculationResponse
+         * @description UC-11 step 10: the result, its steps, the rule version and the citations.
+         */
+        CalculationResponse: {
+            /**
+             * Balance
+             * @description Positive is payable, negative refundable
+             */
+            balance: string | null;
+            /**
+             * Calculation Id
+             * Format: uuid
+             */
+            calculation_id: string;
+            /** Case Summary */
+            case_summary: {
+                [key: string]: unknown;
+            } | null;
+            /** Citations */
+            citations: components["schemas"]["EvidenceResponse"][];
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Disclaimer
+             * @default FinBot gives decision support, not legal or tax advice. Check important decisions with a qualified tax professional.
+             */
+            disclaimer: string;
+            /** Effective Date */
+            effective_date: string | null;
+            /**
+             * Explanation
+             * @description Present only when verification supported it
+             */
+            explanation: string | null;
+            /** Failure Reason */
+            failure_reason: string | null;
+            /** Inputs */
+            inputs: {
+                [key: string]: string;
+            };
+            outcome: components["schemas"]["CalculationOutcome"] | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Result */
+            result: string | null;
+            /** Rule Id */
+            rule_id: string;
+            /** Rule Version */
+            rule_version: string | null;
+            status: components["schemas"]["RunStatus"];
+            /** Steps */
+            steps: components["schemas"]["CalculationStepResponse"][];
+            /** Tax Year */
+            tax_year: number;
+        };
+        /**
+         * CalculationStepResponse
+         * @description One line of the rule's working.
+         */
+        CalculationStepResponse: {
+            /** Amount */
+            amount: string;
+            /** Description */
+            description: string;
+        };
+        /**
+         * CalculationSummaryResponse
+         * @description A calculation in a list.
+         */
+        CalculationSummaryResponse: {
+            /**
+             * Calculation Id
+             * Format: uuid
+             */
+            calculation_id: string;
+            outcome: components["schemas"]["CalculationOutcome"] | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Result */
+            result: string | null;
+            /** Rule Id */
+            rule_id: string;
+            status: components["schemas"]["RunStatus"];
+            /** Tax Year */
+            tax_year: number;
+        };
+        /**
+         * CalculationTypeResponse
+         * @description UC-11 step 1: a calculation the user can choose.
+         */
+        CalculationTypeResponse: {
+            /** Inputs */
+            inputs: components["schemas"]["CalculationInputResponse"][];
+            /** Prefill Document Id */
+            prefill_document_id: string | null;
+            /** Rule Id */
+            rule_id: string;
+            /**
+             * Tax Years
+             * @description Years a tested rule version covers
+             */
+            tax_years: number[];
+            /** Title */
+            title: string;
+        };
+        /**
          * CertificateResponse
          * @description The certificate's side of the comparison.
          */
@@ -838,12 +1136,42 @@ export interface components {
          */
         DocumentType: "SALARY_CERTIFICATE";
         /**
+         * EffectiveDateSource
+         * @description Which of UC-12 A1.1's four rules resolved the effective date, in priority order.
+         * @enum {string}
+         */
+        EffectiveDateSource: "TRANSACTION_DATE" | "SELECTED_TAX_YEAR" | "DOCUMENT_TAX_YEAR" | "CURRENT_TAX_YEAR";
+        /**
          * EmailVerificationRequest
          * @description The token from the confirmation link's ``#token=`` fragment.
          */
         EmailVerificationRequest: {
             /** Token */
             token: string;
+        };
+        /**
+         * EvidenceResponse
+         * @description A provision as cited: enough to open it at its source (UC-12 post-condition 2).
+         */
+        EvidenceResponse: {
+            /**
+             * Effective Date
+             * Format: date
+             */
+            effective_date: string;
+            /**
+             * Evidence Id
+             * Format: uuid
+             */
+            evidence_id: string;
+            /** Section Ref */
+            section_ref: string;
+            /** Snippet */
+            snippet: string;
+            /** Source Title */
+            source_title: string;
+            /** Source Url */
+            source_url: string;
         };
         /**
          * FieldCheckRequest
@@ -1056,6 +1384,12 @@ export interface components {
          */
         ImportStatus: "AWAITING_MAPPING" | "IMPORTING" | "IMPORTED" | "FAILED" | "EXPIRED" | "CANCELLED";
         /**
+         * InputKind
+         * @description How the form asks for a value.
+         * @enum {string}
+         */
+        InputKind: "money" | "yes_no";
+        /**
          * IssueResponse
          * @description A stable reason code; ERROR blocks confirmation, WARNING only flags.
          */
@@ -1212,6 +1546,134 @@ export interface components {
             full_name?: string | null;
         };
         /**
+         * QueryLanguage
+         * @description The language a question was asked in (UC-10 step 1); the answer is written in it.
+         * @enum {string}
+         */
+        QueryLanguage: "EN" | "UR" | "ROMAN_UR";
+        /**
+         * QueryOutcome
+         * @description What the user actually received (UC-10 post-condition 2) - not the verdict.
+         *
+         *     ANSWERED               a verified answer with citations
+         *     ESCALATED_UNSUPPORTED  verification failed: evidence and a case summary, no answer (A2.6)
+         *     OUT_OF_SCOPE           no relevant law, or none for the date: escalation offered (E1.3)
+         *     EVIDENCE_ONLY          the language model was unavailable: evidence, no explanation (E2.4)
+         *     DEGRADED_RETRIEVAL     a verified answer found while a store was down (UC-12 E2.3, E3.4)
+         * @enum {string}
+         */
+        QueryOutcome: "ANSWERED" | "ESCALATED_UNSUPPORTED" | "OUT_OF_SCOPE" | "EVIDENCE_ONLY" | "DEGRADED_RETRIEVAL";
+        /**
+         * QuestionRequest
+         * @description UC-10 step 1: the question, the tax year it is about, and its conversation.
+         */
+        QuestionRequest: {
+            /**
+             * Conversation Id
+             * @description An earlier question's conversation, for a follow-up (A3.8)
+             */
+            conversation_id?: string | null;
+            /** Question */
+            question: string;
+            /** Tax Year */
+            tax_year?: number | null;
+        };
+        /**
+         * QuestionResponse
+         * @description UC-10 step 8: the answer, its citations, confidence and the date the law was read at.
+         */
+        QuestionResponse: {
+            /**
+             * Answer
+             * @description Present only when verification supported it
+             */
+            answer: string | null;
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
+            calculation_offer: components["schemas"]["CalculationOfferResponse"] | null;
+            /** Case Summary */
+            case_summary: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Citations
+             * @description What a supported answer cites
+             */
+            citations: components["schemas"]["EvidenceResponse"][];
+            /** Completed At */
+            completed_at: string | null;
+            /** Confidence */
+            confidence: number | null;
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            /**
+             * Disclaimer
+             * @default FinBot gives decision support, not legal or tax advice. Check important decisions with a qualified tax professional.
+             */
+            disclaimer: string;
+            /** Effective Date */
+            effective_date: string | null;
+            effective_date_source: components["schemas"]["EffectiveDateSource"] | null;
+            /**
+             * Evidence
+             * @description What was found, when no answer could be given (E2.4, A2.6)
+             */
+            evidence: components["schemas"]["EvidenceResponse"][];
+            /** Failure Reason */
+            failure_reason: string | null;
+            language: components["schemas"]["QueryLanguage"] | null;
+            outcome: components["schemas"]["QueryOutcome"] | null;
+            /**
+             * Query Id
+             * Format: uuid
+             */
+            query_id: string;
+            /**
+             * Question
+             * @description The masked question; null until masked
+             */
+            question: string | null;
+            retrieval_mode: components["schemas"]["RetrievalMode"] | null;
+            status: components["schemas"]["RunStatus"];
+            support_status: components["schemas"]["SupportStatus"] | null;
+            /** Tax Year */
+            tax_year: number | null;
+        };
+        /**
+         * QuestionSummaryResponse
+         * @description A question in a list: its state and outcome, not its evidence.
+         */
+        QuestionSummaryResponse: {
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            outcome: components["schemas"]["QueryOutcome"] | null;
+            /**
+             * Query Id
+             * Format: uuid
+             */
+            query_id: string;
+            /**
+             * Question
+             * @description The masked question; null until masked
+             */
+            question: string | null;
+            status: components["schemas"]["RunStatus"];
+        };
+        /**
          * ReadinessResponse
          * @description Reachability of every store, with the aggregate verdict.
          */
@@ -1326,6 +1788,12 @@ export interface components {
              */
             remove: boolean;
         };
+        /**
+         * RetrievalMode
+         * @description How evidence was found (UC-12 E2.3 and E3.4); stored so it can be said later.
+         * @enum {string}
+         */
+        RetrievalMode: "FULL" | "DEGRADED_NO_VECTOR" | "DEGRADED_NO_GRAPH";
         /**
          * RunReportResponse
          * @description UC-08 step 11: the run, its findings most severe first, and every paired month.
@@ -1446,6 +1914,12 @@ export interface components {
             /** Y */
             y: number;
         };
+        /**
+         * SupportStatus
+         * @description The verification verdict (rule R3). Binary: there is no "shown with a warning".
+         * @enum {string}
+         */
+        SupportStatus: "SUPPORTED" | "ESCALATED";
         /**
          * ThresholdsBody
          * @description What a run decides with (A2.11); checked as a whole when the run is requested.
@@ -3272,6 +3746,438 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_calculation_types_api_v1_tax_calculation_types_get: {
+        parameters: {
+            query?: {
+                /** @description Pre-fill from this year (A1.5) */
+                tax_year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculationTypeResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_calculations_api_v1_tax_calculations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculationSummaryResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    request_calculation_api_v1_tax_calculations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalculationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_calculation_api_v1_tax_calculations__calculation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The calculation's id */
+                calculation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculationResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_conversation_api_v1_tax_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The conversation's id */
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_questions_api_v1_tax_questions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionSummaryResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    ask_question_api_v1_tax_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_question_api_v1_tax_questions__query_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The question's id */
+                query_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Service Unavailable */

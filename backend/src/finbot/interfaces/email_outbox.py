@@ -20,16 +20,21 @@ class EmailKind(StrEnum):
     EXISTING_ACCOUNT_NOTICE = "existing_account_notice"
     PASSWORD_CHANGED = "password_changed"  # noqa: S105 - an email kind, not a secret
     EMAIL_CHANGED_NOTICE = "email_changed_notice"
+    RULE_VERSION_BLOCKED = "rule_version_blocked"
 
 
 @dataclass(frozen=True, slots=True)
 class OutboundEmail:
-    """A message to queue. ``link`` already carries any token, in a URL fragment."""
+    """A message to queue. ``link`` already carries any token, in a URL fragment.
+
+    ``details`` is operator-facing text for an alert (never user data).
+    """
 
     kind: EmailKind
     recipient: str
     recipient_name: str
     link: str | None = None
+    details: str | None = None
 
 
 class IEmailOutbox(Protocol):

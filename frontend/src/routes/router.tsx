@@ -13,6 +13,9 @@ import { ImportPage } from '../features/reconciliation/pages/ImportPage';
 import { ImportsPage } from '../features/reconciliation/pages/ImportsPage';
 import { ReconciliationPage } from '../features/reconciliation/pages/ReconciliationPage';
 import { RunReportPage } from '../features/reconciliation/pages/RunReportPage';
+import { AskPage } from '../features/tax/pages/AskPage';
+import { CalculatePage } from '../features/tax/pages/CalculatePage';
+import { CalculationPage } from '../features/tax/pages/CalculationPage';
 import { AppLayout } from './AppLayout';
 import { HomeRoute } from './HomeRoute';
 import { RequireSession } from './RequireSession';
@@ -39,6 +42,9 @@ export const routes: RouteObject[] = [
           { path: '/reconciliation', element: <ReconciliationPage /> },
           { path: '/reconciliation/:runId', element: <RunReportPage /> },
           { path: '/findings/:findingId', element: <FindingPage /> },
+          { path: '/ask', element: <AskPage /> },
+          { path: '/calculate', element: <CalculatePage /> },
+          { path: '/calculations/:calculationId', element: <CalculationPage /> },
         ],
       },
     ],

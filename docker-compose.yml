@@ -25,6 +25,10 @@ x-finbot-env: &finbot-env
   # Optional first Platform Admin, created by the seed migration when set.
   FINBOT_ADMIN_EMAIL: ${FINBOT_ADMIN_EMAIL:-}
   FINBOT_ADMIN_PASSWORD: ${FINBOT_ADMIN_PASSWORD:-}
+  # The language model for UC-10/UC-11 (gemini | vllm | recorded). Gemini needs a free
+  # Google AI Studio key; "recorded" replays the replies the end-to-end tests use.
+  FINBOT_LLM_PROVIDER: ${FINBOT_LLM_PROVIDER:-gemini}
+  FINBOT_GEMINI_API_KEY: ${FINBOT_GEMINI_API_KEY:-}
 
 x-model-volumes: &model-volumes
   - hf-cache:/home/finbot/.cache

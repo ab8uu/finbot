@@ -15,6 +15,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from finbot.api.account_services import AccountServices, RateLimit
 from finbot.api.document_services import DocumentServices
 from finbot.api.reconciliation_services import ReconciliationServices
+from finbot.api.tax_services import TaxServices
 from finbot.domain.exceptions import (
     EmailNotVerifiedError,
     InvalidTokenError,
@@ -28,6 +29,7 @@ HEALTH_PROBES_STATE_KEY = "health_probes"
 ACCOUNT_SERVICES_STATE_KEY = "account_services"
 DOCUMENT_SERVICES_STATE_KEY = "document_services"
 RECONCILIATION_SERVICES_STATE_KEY = "reconciliation_services"
+TAX_SERVICES_STATE_KEY = "tax_services"
 UNKNOWN_CLIENT = "unknown"
 
 # auto_error=False: a missing header must produce FinBot's own 401 problem body.
@@ -65,6 +67,15 @@ def get_reconciliation_services(request: Request) -> ReconciliationServices:
 
 
 Reconciliation = Annotated[ReconciliationServices, Depends(get_reconciliation_services)]
+
+
+def get_tax_services(request: Request) -> TaxServices:
+    """Return the question and calculation services wired by ``create_app``."""
+    services: TaxServices = getattr(request.app.state, TAX_SERVICES_STATE_KEY)
+    return services
+
+
+Tax = Annotated[TaxServices, Depends(get_tax_services)]
 
 
 async def get_current_user(
@@ -112,6 +123,16 @@ async def upload_rate_limited(request: Request, documents: Documents) -> None:
 async def import_rate_limited(request: Request, services: Reconciliation) -> None:
     """Throttle record-file uploads per client: each one is parsed in full at once."""
     await _throttle(request, "record-import", services.rate_limiter, services.import_limit)
+
+
+async def question_rate_limited(user: CurrentUser, services: Tax) -> None:
+    """Throttle questions per user: each costs three calls against a daily model quota."""
+    limit = services.question_limit
+    allowed = await services.rate_limiter.allow(
+        f"tax-question:{user.user_id}", limit=limit.attempts, window_seconds=limit.window_seconds
+    )
+    if not allowed:
+        raise RateLimitExceededError("too many tax questions")
 
 
 async def _throttle(request: Request, scope: str, limiter: IRateLimiter, limit: RateLimit) -> None:

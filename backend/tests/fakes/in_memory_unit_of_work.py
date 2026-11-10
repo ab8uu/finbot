@@ -31,6 +31,7 @@ from tests.fakes.in_memory_reconciliation import (
     InMemoryTransactionRepository,
     ReconciliationState,
 )
+from tests.fakes.in_memory_tax import InMemoryTaxRepository, TaxState
 
 
 @dataclass
@@ -46,6 +47,7 @@ class InMemoryState:
     jobs: dict[UUID, Job] = field(default_factory=dict)
     reconciliation: ReconciliationState = field(default_factory=ReconciliationState)
     knowledge_base: KnowledgeBaseState = field(default_factory=KnowledgeBaseState)
+    tax: TaxState = field(default_factory=TaxState)
 
     def copy(self) -> InMemoryState:
         return InMemoryState(
@@ -58,6 +60,7 @@ class InMemoryState:
             dict(self.jobs),
             self.reconciliation.copy(),
             self.knowledge_base.copy(),
+            self.tax.copy(),
         )
 
 
@@ -284,6 +287,10 @@ class InMemoryUnitOfWork:
     @property
     def knowledge_base(self) -> InMemoryKnowledgeBaseRepository:
         return InMemoryKnowledgeBaseRepository(self._working.knowledge_base)
+
+    @property
+    def tax(self) -> InMemoryTaxRepository:
+        return InMemoryTaxRepository(self._working.tax)
 
     async def commit(self) -> None:
         if self._store.is_unavailable:

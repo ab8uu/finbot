@@ -55,6 +55,7 @@ async def test_enqueue_queues_the_message_as_plain_data(pools_opened: list[FakeQ
         "recipient": "areeb@example.com",
         "recipient_name": "Areeb",
         "link": MESSAGE.link,
+        "details": None,
     }
     assert job == (SEND_EMAIL_JOB, (payload,))
 

@@ -19,6 +19,8 @@ from finbot.domain.exceptions import ServiceUnavailableError
 DOCUMENT_INGESTION_TASK = "run_document_ingestion"
 TRANSACTION_IMPORT_TASK = "run_transaction_import"
 RECONCILIATION_TASK = "run_reconciliation"
+TAX_QUESTION_TASK = "run_tax_question"
+TAX_CALCULATION_TASK = "run_tax_calculation"
 
 
 class _Queue(Protocol):
@@ -46,6 +48,14 @@ class ArqJobQueue:
     async def enqueue_reconciliation(self, job_id: UUID) -> None:
         """Schedule a reconciliation run."""
         await self._enqueue(RECONCILIATION_TASK, job_id)
+
+    async def enqueue_tax_question(self, job_id: UUID) -> None:
+        """Schedule answering a tax question."""
+        await self._enqueue(TAX_QUESTION_TASK, job_id)
+
+    async def enqueue_tax_calculation(self, job_id: UUID) -> None:
+        """Schedule a tax calculation."""
+        await self._enqueue(TAX_CALCULATION_TASK, job_id)
 
     async def _enqueue(self, task: str, job_id: UUID) -> None:
         try:

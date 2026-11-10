@@ -16,6 +16,8 @@ from finbot.infrastructure.logging import get_logger
 from finbot.infrastructure.queue.arq_job_queue import (
     DOCUMENT_INGESTION_TASK,
     RECONCILIATION_TASK,
+    TAX_CALCULATION_TASK,
+    TAX_QUESTION_TASK,
     TRANSACTION_IMPORT_TASK,
 )
 from finbot.jobs.tasks.reconciliation import IMPORT_RUNNER_CONTEXT_KEY
@@ -26,6 +28,8 @@ TASK_FOR_JOB_TYPE = {
     JobType.DOCUMENT_INGESTION: DOCUMENT_INGESTION_TASK,
     JobType.TRANSACTION_IMPORT: TRANSACTION_IMPORT_TASK,
     JobType.RECONCILIATION: RECONCILIATION_TASK,
+    JobType.TAX_QUERY: TAX_QUESTION_TASK,
+    JobType.TAX_CALCULATION: TAX_CALCULATION_TASK,
 }
 
 _logger = get_logger(__name__)

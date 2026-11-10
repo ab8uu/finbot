@@ -11,6 +11,8 @@ from finbot.infrastructure.queue import arq_job_queue
 from finbot.infrastructure.queue.arq_job_queue import (
     DOCUMENT_INGESTION_TASK,
     RECONCILIATION_TASK,
+    TAX_CALCULATION_TASK,
+    TAX_QUESTION_TASK,
     TRANSACTION_IMPORT_TASK,
     ArqJobQueue,
 )
@@ -53,14 +55,18 @@ async def test_the_arq_job_id_is_our_job_id(pools: list[FakePool]) -> None:
 
 async def test_imports_and_runs_are_queued_under_their_own_tasks(pools: list[FakePool]) -> None:
     queue = ArqJobQueue(RedisSettings())
-    import_job, run_job = uuid4(), uuid4()
+    import_job, run_job, question_job, calculation_job = uuid4(), uuid4(), uuid4(), uuid4()
 
     await queue.enqueue_transaction_import(import_job)
     await queue.enqueue_reconciliation(run_job)
+    await queue.enqueue_tax_question(question_job)
+    await queue.enqueue_tax_calculation(calculation_job)
 
     assert [(task, job_id) for task, _, job_id in pools[0].jobs] == [
         (TRANSACTION_IMPORT_TASK, str(import_job)),
         (RECONCILIATION_TASK, str(run_job)),
+        (TAX_QUESTION_TASK, str(question_job)),
+        (TAX_CALCULATION_TASK, str(calculation_job)),
     ]
 
 

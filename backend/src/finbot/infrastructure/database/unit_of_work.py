@@ -29,6 +29,7 @@ from finbot.infrastructure.database.repositories.knowledge_base_repository impor
 from finbot.infrastructure.database.repositories.reconciliation_repository import (
     SqlReconciliationRepository,
 )
+from finbot.infrastructure.database.repositories.tax_repository import SqlTaxRepository
 from finbot.infrastructure.database.repositories.transaction_repository import (
     SqlTransactionRepository,
 )
@@ -87,6 +88,11 @@ class SqlAlchemyUnitOfWork:
     def knowledge_base(self) -> SqlKnowledgeBaseRepository:
         """Knowledge-base versions and retrieved evidence."""
         return SqlKnowledgeBaseRepository(self._require_session())
+
+    @property
+    def tax(self) -> SqlTaxRepository:
+        """Tax questions, calculations and verification results."""
+        return SqlTaxRepository(self._require_session())
 
     async def __aenter__(self) -> Self:
         """Open the session; the transaction begins on first use."""

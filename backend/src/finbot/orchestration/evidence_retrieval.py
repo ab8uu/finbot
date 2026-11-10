@@ -80,6 +80,11 @@ class RetrievalOutcome:
         """E1.3: nothing relevant was found, so nothing may be answered."""
         return not self.evidence
 
+    @property
+    def evidence_ids(self) -> tuple[UUID, ...]:
+        """The stored ids of the evidence, in rank order."""
+        return tuple(item.evidence_id for item in self.evidence)
+
 
 class EvidenceRetrieval:
     """Shared by every request; holds no per-request state."""

@@ -1,0 +1,428 @@
+{
+  "model": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite"
+  ],
+  "questions": [
+    {
+      "id": "salary_tax_and_withholding",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S12-SALARY",
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "EN",
+      "question": "How is income tax on my salary worked out for tax year 2026, and who deducts it?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.75,
+      "cited": [],
+      "question_english": "How is income tax on my salary worked out for tax year 2026, and who deducts it?",
+      "seconds": 33.4,
+      "failure_reason": null
+    },
+    {
+      "id": "salary_tax_and_withholding",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S12-SALARY",
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "UR",
+      "question": "ٹیکس سال 2026 کے لیے میری تنخواہ پر انکم ٹیکس کیسے لگایا جاتا ہے، اور اسے کون منہا کرتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S12-SALARY",
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "How is income tax levied on my salary for tax year 2026, and who deducts it?",
+      "seconds": 13.1,
+      "failure_reason": null
+    },
+    {
+      "id": "salary_tax_and_withholding",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S12-SALARY",
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tax saal 2026 ke liye meri tankhwah par income tax kaise lagta hai, aur isay kaun kaat'ta hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S149-1-SALARY-WITHHOLDING",
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "How is income tax applied to my salary for the tax year 2026, and who deducts it?",
+      "seconds": 12.9,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_slabs_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "language": "EN",
+      "question": "What are the income tax slabs for salaried individuals in tax year 2027?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "What are the income tax slabs for [NAME] in tax year 2027?",
+      "seconds": 8.0,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_slabs_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "language": "UR",
+      "question": "ٹیکس سال 2027 میں تنخواہ دار افراد کے لیے انکم ٹیکس کے سلیب کیا ہیں؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "question_english": "What are the income tax slabs for [NAME] in tax year 2027?",
+      "seconds": 17.5,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_slabs_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tax saal 2027 mein tankhwah daar afraad ke liye income tax ke slab kya hain?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "What are the income tax slabs for salaried individuals in tax year 2027?",
+      "seconds": 12.3,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_rate_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "EN",
+      "question": "What rate of tax applies to an annual salary of 3.6 million rupees in tax year 2026?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "What rate of tax applies to an annual salary of 3.6 million rupees in tax year 2026?",
+      "seconds": 14.3,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_rate_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "UR",
+      "question": "ٹیکس سال 2026 میں 36 لاکھ روپے سالانہ تنخواہ پر ٹیکس کی شرح کیا ہے؟",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "What is the tax rate on an annual salary of 3.6 million rupees in tax year 2026?",
+      "seconds": 79.5,
+      "failure_reason": null
+    },
+    {
+      "id": "salaried_rate_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tax saal 2026 mein 36 lakh rupay salana tankhwah par tax ki sharah kya hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
+      ],
+      "question_english": "What is the tax rate on an annual salary of 3.6 million rupees in tax year 2026?",
+      "seconds": 28.4,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2027"
+      ],
+      "language": "EN",
+      "question": "Do I pay a surcharge if my salary income is above ten million rupees in tax year 2027?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S4AB-SURCHARGE-TY2027"
+      ],
+      "question_english": "Do I pay a surcharge if my salary income is above ten million rupees in tax year 2027?",
+      "seconds": 23.4,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2027"
+      ],
+      "language": "UR",
+      "question": "اگر ٹیکس سال 2027 میں میری تنخواہ کی آمدنی ایک کروڑ روپے سے زیادہ ہو تو کیا مجھے سرچارج دینا ہوگا؟",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "If in tax year 2027 my salary income exceeds ten million rupees, will I have to pay a surcharge?",
+      "seconds": 32.0,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2027",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2027"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Agar tax saal 2027 mein meri tankhwah ki aamdani ek crore rupay se zyada ho to kya mujhe surcharge dena hoga?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "If my salary income exceeds ten million rupees in tax year 2027, will [NAME] have to pay a surcharge?",
+      "seconds": 9.5,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "language": "EN",
+      "question": "What surcharge applies to a salaried person earning more than one crore in tax year 2026?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "question_english": "What surcharge applies to a [NAME] earning more than one crore in tax year 2026?",
+      "seconds": 21.2,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "language": "UR",
+      "question": "ٹیکس سال 2026 میں ایک کروڑ سے زیادہ کمانے والے تنخواہ دار شخص پر کتنا سرچارج لگتا ہے؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "question_english": "How much surcharge is levied on [NAME], who earns more than 10 million in tax year 2026?",
+      "seconds": 35.8,
+      "failure_reason": null
+    },
+    {
+      "id": "surcharge_2026",
+      "kind": "in_scope",
+      "tax_year": 2026,
+      "expected": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Tax saal 2026 mein ek crore se zyada kamane wale tankhwah daar shakhs par kitna surcharge lagta hai?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S4AB-SURCHARGE-TY2026"
+      ],
+      "question_english": "What is the surcharge rate on [NAME] earning more than ten million in tax year 2026?",
+      "seconds": 20.8,
+      "failure_reason": null
+    },
+    {
+      "id": "what_counts_as_salary",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S12-SALARY"
+      ],
+      "language": "EN",
+      "question": "Do my bonus, overtime and house rent allowance count as salary for income tax?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S12-SALARY"
+      ],
+      "question_english": "Do my bonus, overtime and house rent allowance count as salary for income tax?",
+      "seconds": 27.3,
+      "failure_reason": null
+    },
+    {
+      "id": "what_counts_as_salary",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S12-SALARY"
+      ],
+      "language": "UR",
+      "question": "کیا میرا بونس، اوور ٹائم اور مکان کرایہ الاؤنس انکم ٹیکس کے لیے تنخواہ میں شمار ہوتے ہیں؟",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S12-SALARY"
+      ],
+      "question_english": "Are my bonus, overtime and house rent allowance counted in salary for income tax?",
+      "seconds": 17.7,
+      "failure_reason": null
+    },
+    {
+      "id": "what_counts_as_salary",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S12-SALARY"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Kya mera bonus, overtime aur makan kiraya allowance income tax ke liye tankhwah mein shumaar hote hain?",
+      "outcome": "ANSWERED",
+      "support_status": "SUPPORTED",
+      "confidence": 1.0,
+      "cited": [
+        "ITO2001-S12-SALARY"
+      ],
+      "question_english": "Are my bonus, overtime, and house rent allowance included in salary for income tax?",
+      "seconds": 11.9,
+      "failure_reason": null
+    },
+    {
+      "id": "company_car",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S13-PERQUISITES"
+      ],
+      "language": "EN",
+      "question": "My employer gives me a car and a driver; how are these perquisites valued for tax?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "[NAME] gives me a car and a [NAME]; how are these perquisites valued for tax?",
+      "seconds": 3.5,
+      "failure_reason": null
+    },
+    {
+      "id": "company_car",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S13-PERQUISITES"
+      ],
+      "language": "UR",
+      "question": "میرا آجر مجھے گاڑی اور ڈرائیور دیتا ہے؛ ٹیکس کے لیے ان مراعات کی قیمت کیسے لگائی جاتی ہے؟",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "[NAME] gives me a car and a driver; how are these perquisites valued for tax purposes?",
+      "seconds": 8.1,
+      "failure_reason": null
+    },
+    {
+      "id": "company_car",
+      "kind": "in_scope",
+      "tax_year": 2027,
+      "expected": [
+        "ITO2001-S13-PERQUISITES"
+      ],
+      "language": "ROMAN_UR",
+      "question": "Mera employer mujhe gari aur driver deta hai; tax ke liye in muraat ki qeemat kaise lagayi jati hai?",
+      "outcome": "ESCALATED_UNSUPPORTED",
+      "support_status": "ESCALATED",
+      "confidence": 0.0,
+      "cited": [],
+      "question_english": "[NAME] provides me with a car and a driver; how are the values of these perquisites determined for tax purposes?",
+      "seconds": 7.2,
+      "failure_reason": null
+    }
+  ],
+  "summary": {
+    "EN": {
+      "questions": 7,
+      "supported": 0.571,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0
+    },
+    "UR": {
+      "questions": 7,
+      "supported": 0.571,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0
+    },
+    "ROMAN_UR": {
+      "questions": 7,
+      "supported": 0.571,
+      "citation_precision": 1.0,
+      "citation_recall": 0.833
+    },
+    "agreement": 0.429,
+    "agreeing_intents": [
+      "company_car",
+      "surcharge_2026",
+      "what_counts_as_salary"
+    ],
+    "no_answer_when_unanswerable": null,
+    "median_seconds": 17.5,
+    "p90_seconds": 32.0,
+    "within_target": 0.571
+  }
+}

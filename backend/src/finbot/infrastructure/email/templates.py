@@ -30,7 +30,8 @@ def render_email(message: OutboundEmail) -> RenderedEmail:
     greeting = f"Hello {message.recipient_name},\n\n"
     link = message.link or ""
     subject, text = _CONTENT[message.kind]
-    return RenderedEmail(subject=subject, body=greeting + text.format(link=link) + _FOOTER)
+    body = text.format(link=link, details=message.details or "")
+    return RenderedEmail(subject=subject, body=greeting + body + _FOOTER)
 
 
 _CONTENT: dict[EmailKind, tuple[str, str]] = {
@@ -68,5 +69,11 @@ _CONTENT: dict[EmailKind, tuple[str, str]] = {
         "The email address on your FinBot account was just changed, so future "
         "messages will go to the new address.\n\n"
         "If you did not make this change, contact your FinBot administrator at once.",
+    ),
+    EmailKind.RULE_VERSION_BLOCKED: (
+        "FinBot blocked a tax rule version",
+        "A tax rule version failed its own worked cases when the worker started, so it has "
+        "been blocked: no calculation will use it, and calculations that need it are "
+        "declined until it is fixed.\n\n{details}",
     ),
 }

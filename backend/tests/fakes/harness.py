@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
 from finbot.api.document_services import DocumentServices
 from finbot.api.reconciliation_services import ReconciliationServices
+from finbot.api.tax_services import TaxServices
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.document_consent_participant import DocumentConsentParticipant
@@ -24,6 +25,8 @@ from finbot.application.email_links import EmailLinks
 from finbot.application.password_reset_service import PasswordResetService
 from finbot.application.profile_service import ProfileService
 from finbot.application.registration_service import RegisterCommand, RegistrationService
+from finbot.application.tax_calculation_service import TaxCalculationService
+from finbot.application.tax_question_service import TaxQuestionService
 from finbot.domain.enums import UserRole
 from finbot.domain.models.user import LockoutPolicy, User
 from finbot.infrastructure.crypto.envelope_cipher import AesGcmEnvelopeCipher
@@ -31,6 +34,7 @@ from finbot.infrastructure.crypto.identifier_digest import HmacIdentifierProtect
 from finbot.interfaces.email_outbox import EmailKind
 from finbot.security.token_service import JwtTokenService
 from finbot.services.document_intelligence.field_protection import FieldProtector
+from finbot.services.reasoning.rule_registry import RuleRegistry
 from tests.fakes.collaborators import (
     CountingHasher,
     FakeClock,
@@ -113,6 +117,25 @@ class Harness:
             findings=m3.findings,
             rate_limiter=self.rate_limiter,
             import_limit=import_limit,
+        )
+
+    def tax_services(self, question_limit: RateLimit = AUTH_RATE_LIMIT) -> TaxServices:
+        """The M5 services over this harness's stores, packaged for ``create_app``."""
+        return TaxServices(
+            questions=TaxQuestionService(
+                unit_of_work=self.unit_of_work,
+                cipher=self.cipher,
+                job_queue=self.job_queue,
+                clock=self.clock,
+            ),
+            calculations=TaxCalculationService(
+                unit_of_work=self.unit_of_work,
+                job_queue=self.job_queue,
+                clock=self.clock,
+                rules=RuleRegistry(),
+            ),
+            rate_limiter=self.rate_limiter,
+            question_limit=question_limit,
         )
 
     def unit_of_work(self) -> InMemoryUnitOfWork:

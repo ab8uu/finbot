@@ -91,6 +91,7 @@ def app(test_settings: Settings, healthy_probes: list[FakeProbe], harness: Harne
         account_services=harness.account_services(),
         document_services=harness.document_services(),
         reconciliation_services=harness.reconciliation_services(),
+        tax_services=harness.tax_services(),
     )
 
 

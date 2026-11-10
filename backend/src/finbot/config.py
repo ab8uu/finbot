@@ -33,6 +33,19 @@ DEFAULT_GLINER_REVISION = (
 MIN_IDENTIFIER_KEY_BYTES = 32
 # The curated corpus UC-12 retrieves from, relative to the backend directory (and /app).
 DEFAULT_KNOWLEDGE_BASE_CORPUS = Path("corpus/income_tax_ordinance_2001.json")
+# Gemini 3.5 Flash-Lite on the free tier, then 3.1 Flash-Lite once its daily quota is spent
+# (docs/decisions.md, M5).
+DEFAULT_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+DEFAULT_LLM_RECORDINGS = Path("tests/fixtures/llm/recordings.json")
+
+
+class LlmProvider(StrEnum):
+    """Which ``ILlmService`` the worker uses (brief section 3.4)."""
+
+    GEMINI = "gemini"
+    VLLM = "vllm"
+    # Replays recorded real replies; the end-to-end tests run on these.
+    RECORDED = "recorded"
 
 
 class Environment(StrEnum):
@@ -117,6 +130,24 @@ class Settings(BaseSettings):
     extraction_confidence_threshold: float = Field(default=0.85, ge=0.0, le=1.0)
     gliner_model: str = DEFAULT_GLINER_MODEL
     gliner_revision: str | None = DEFAULT_GLINER_REVISION
+
+    # --- Reasoning and verification (UC-10, UC-11) -------------------------------------
+    llm_provider: LlmProvider = LlmProvider.GEMINI
+    gemini_api_key: SecretStr | None = None
+    gemini_models: list[str] = Field(default_factory=lambda: list(DEFAULT_GEMINI_MODELS))
+    gemini_requests_per_minute: PositiveInt = 15
+    vllm_base_url: str = "http://localhost:8001/v1"
+    vllm_model: str = "Qwen/Qwen3-8B-Instruct"
+    llm_recordings_path: Path = DEFAULT_LLM_RECORDINGS
+    # With the recorded provider: ask Gemini for any prompt not yet recorded, and save
+    # its reply. How the end-to-end recordings are made (README, "Recording replies").
+    llm_record: bool = False
+    # UC-11 E3.3: the Platform Admin seeded at deployment is emailed when a rule
+    # version fails its own worked cases. Empty means nobody is emailed.
+    admin_email: str | None = None
+    # Each question costs three model calls against a daily free-tier quota.
+    tax_question_rate_limit_attempts: PositiveInt = 30
+    tax_question_rate_limit_window_seconds: PositiveInt = 3600
 
     @field_validator("document_master_key")
     @classmethod

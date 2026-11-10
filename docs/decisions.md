@@ -2,6 +2,107 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## M5 — Reasoning and verification: UC-10, UC-11 (2026-10-20)
+
+### Choices approved before building
+
+| Choice | Reason |
+|---|---|
+| **Gemini 3.5 Flash-Lite on the free tier, falling back to Gemini 3.1 Flash-Lite** | The team will not pay for a model. Measured below, it was the best free model that could be measured at all. The fallback takes over when a model's daily quota (500 requests) is spent, so FinBot answers about 125–166 questions a day per model. |
+| **Built against the real model; tests replay its recorded replies** | The brief mocks the model in CI. Invented replies would let code pass that real output breaks, so CI and the end-to-end suite replay replies Gemini actually gave, keyed by a hash of the exact prompt (`backend/tests/fixtures/llm/recordings.json`). A changed prompt fails the replay until it is recorded again. |
+| **Routing by fixed rules** | Language, tax year and calculation intent are read by word lists and patterns in all three languages: free, instant and testable. |
+| **Salaried individuals only** | The salary rule covers income more than 75% salary, with the s.4AB surcharge. Anything else is declined with a case summary (UC-11 E1.3), never estimated. |
+| **SUPPORTED needs everything** | Every claim verified, every cited id one that was retrieved, every figure written in the evidence or the rule's working (in digits or words), confidence ≥ 0.8. Anything else is ESCALATED. |
+| **Follow-ups keep their conversation** (A3.8) | The drafter sees the last three masked questions of the conversation and the verified answers they got. |
+
+### Model comparison (`docs/evaluation/m5-llm-comparison.json`)
+
+27 questions (seven answerable intents and two unanswerable, each in three languages) with fixed evidence, through the same draft, verify and check steps.
+
+| Model | Answered and verified | Correct | Same answer in all languages | Unanswerable escalated | Mean / p90 seconds |
+|---|---|---|---|---|---|
+| Gemini 3.5 Flash-Lite | 20/21 | 16/21 | 5/7 | 6/6 | 4.1 / 6.7 |
+| Gemini 3.1 Flash-Lite | 21/21 | 18/21 | 5/7 | 5/6 | 10.5 / 22.8 |
+| Gemma 4 31B (hosted, free) | 9/21 | 8/21 | 0/7 | 6/6 | 88.8 / 145.9 |
+| Gemma 4 26B A4B (hosted, free) | 8/16 | 5/16 | 0/6 | 1/1 | 17.1 / 24.4 |
+
+- **3.5 Flash-Lite was chosen** over 3.1 Flash-Lite, which answered slightly more, because 3.1 let one unanswerable question through as an answer and is too slow for UC-10's 20 seconds. 3.1 remains the fallback.
+- **The full Flash models could not be measured.** Their free tier allows 20 requests a day; each question needs three or four.
+- **Open models on Kaggle or Colab GPUs** were set up (vLLM) and dropped by the team: the sessions end and their address changes, which a demo cannot rely on. The vLLM adapter is built and tested against a fake server.
+
+### How a question is answered
+
+- **Sealed until masked.** The API encrypts the question under its own data key and queues it. The worker masks it with GLiNER before anything else reads it, stores only the masked text, and destroys the sealed copy and its key in the same transaction; a failed question keeps nothing sealed. Database CHECKs forbid a sealed and a masked question on one row, a sealed question on a finished one, and an answer from an unmasked one. The masker runs only in the worker, where the other models already are.
+- **One language to reason in.** An Urdu or Roman Urdu question is translated into English once (one extra model call); retrieval, drafting and verification all read the English, and only the answer comes back in the user's language. See "Equivalence across languages" below for why.
+- **Chain-of-Verification in three calls.** (1) The draft: an answer split into claims, each citing evidence ids and carrying a verification question; planning is folded into this call to stay inside the daily quota. (2) The answers: each verification question answered from the evidence alone, without the draft. (3) The cross-check: each claim judged against its answer and the evidence. Fixed checks run before any call: no claims, a claim citing nothing, an id that was not retrieved, a question missing, a figure from nowhere. A draft failing one is escalated without spending a call. A failed draft is never repaired and retried.
+- **What the user receives.** ANSWERED or DEGRADED_RETRIEVAL with the answer only when SUPPORTED; ESCALATED_UNSUPPORTED (the evidence and a case summary, never the draft); OUT_OF_SCOPE when nothing relevant was found or no knowledge base covers the date; EVIDENCE_ONLY when the model cannot be reached. A test runs every verdict the verifier can give and every way it can fail, and checks that text survives only a SUPPORTED one; the domain, the database and the API response each refuse unverified text on their own as well.
+- **Citations** are the evidence the verified claims cite, in retrieval order. They are recorded in `query_citations`, which cannot point at evidence that was never stored.
+
+### How a calculation is run
+
+- The rule's provisions are retrieved as in force on 30 June of the chosen year (step 2), the version in force that day is selected (step 3), the rule runs in `Decimal` (step 7), and every provision the rule encodes must be among the retrieved versions (step 8), or the calculation is declined.
+- The figure and its steps are shown whether or not the explanation verifies (CALCULATED or UNEXPLAINED): the figure comes from a rule proven by its own worked cases, never from the model (R2). The explanation is shown only if SUPPORTED.
+- Inputs are checked when requested, so a bad value is refused next to its field (E2.6). Inputs come pre-filled from a confirmed salary certificate of that year (A1.5): taxable income from total gross salary, tax deducted from total tax deducted. The user confirms them, because gross salary can include exempt allowances.
+- **Rule self-check (E3.3).** At worker start each version's cases are run; a failing version is BLOCKED, logged at ERROR, audited and emailed to the platform admin (`FINBOT_ADMIN_EMAIL`), and a calculation that needs it is declined, never moved to a neighbouring year.
+
+### Equivalence across languages
+
+The brief defines equivalent answers as the same cited provisions and the same support status. The first build reasoned on each question in its own language, and against the real model the demo question failed that test:
+
+| | Retrieved (top five) | Cited | Verdict |
+|---|---|---|---|
+| English | rate table, s.149, s.11, s.12, s.4 | rate table, s.149, s.4 | SUPPORTED |
+| Urdu | s.12, s.13, s.149, rate table, s.11 | s.12, s.149, rate table | SUPPORTED |
+| Roman Urdu | s.12, rate table, s.11, s.13, s.149 | — | ESCALATED (0.67) |
+
+Both retrieval and the model's choices varied with the language, so no rule picking from either could make the sets agree. The team chose to translate first. With the English pivot all three cite the rate table and s.149, SUPPORTED; the end-to-end test asserts it on the recorded replies.
+
+Two prompt defects also showed up only against the real model, and were fixed:
+- **Drafts wrote evidence ids into the prose and answered part of the question.** The drafter now asks for every part of the question and every provision that answers it, and strips any ids from the prose.
+- **Verification failed correct claims.** A narrow verification question ("who deducts?") gets an answer that cannot confirm the rest of a fuller claim ("…at the time of payment, at the average rate"). Questions now ask about every detail of their claim, and the cross-check reads the evidence beside each independent answer.
+
+### Measured (`docs/evaluation/m5-reasoning.json`)
+
+All 64 questions through the production path (GLiNER, translation, Qdrant and Neo4j, Gemini 3.5 Flash-Lite), on 2026-10-20: nineteen in-scope intents and two out-of-scope ones, each in three languages, plus the demo's unsupported question.
+
+| Language | Supported | Citation precision | Citation recall |
+|---|---|---|---|
+| English | 16/19 (0.84) | 1.00 | 0.84 |
+| Urdu | 15/19 (0.79) | 1.00 | 0.94 |
+| Roman Urdu | 17/19 (0.89) | 1.00 | 0.90 |
+
+- **Agreement across languages** (same cited set, same verdict): 14 of 19 intents (0.74).
+- **No generated answer when none is possible:** 7 of 7 (both out-of-scope questions in every language, and the unsupported demo question).
+- **No cited provision was outside the expected set** (precision 1.00): a SUPPORTED answer cites less than it could, never something irrelevant.
+- **Latency: median 18.8 s, 90th percentile 31.4 s; 55% within 20 s.** UC-10 asks for 90%. Each question is three or four model calls in sequence, of 3–10 s each on the free tier.
+- **Re-measured after pacing changed to a sliding window** (`docs/evaluation/m5-reasoning-latency.json`, the first seven intents): median 17.5 s, 90th percentile 32.0 s. The model's own time, not FinBot's pacing, is the bottleneck. The same run supported only 4 of 7 intents per language and escalated the English demo question, which shows the run-to-run variance of the free model even at temperature 0.
+
+### Construction choices
+
+| Choice | Reason |
+|---|---|
+| **Two graphs, question and calculation** | Each is one asynchronous request (brief section 2). Any node may settle the result; a conditional edge then sends the state straight to the node that records it, so every exit is stored and audited the same way. |
+| **`outcome` and `support_status` are separate columns** | UC-10 post-condition 2: the verdict on a draft and what the user received are two facts. An out-of-scope question has no draft at all. |
+| **No configured model is not an error** | Without a key the worker uses an unavailable model, so questions get the evidence alone and calculations are unexplained, exactly as during an outage. |
+| **Questions are throttled per user** (30 an hour) | Each costs three or four calls against a shared daily quota. |
+| **Consent withdrawal deletes questions and calculations** | They hold the user's own words and income and have no audit value of their own. The audit trail keeps every decision as ids and codes, and retrieved evidence (public law) stays. |
+
+### Defects the M5 tests caught (and fixes)
+
+- **A follow-up in a frozen-clock test saw no history**, because earlier turns were picked by `asked_at <`. Turns are now every other finished question of the conversation.
+- **A tax year written as "2001" in a question would have crashed effective-date resolution.** Years before the Ordinance are ignored.
+- **The rupee formatter was private to reconciliation.** It now lives in `shared/lib/money.ts`, so amounts still never pass through a float.
+
+### Known limits at the end of M5
+
+- **Answer quality is Flash-Lite's.** It cites the provisions that state the rule (the rate table, s.149) rather than every one that is relevant (s.12, the charge on salary, is retrieved but not cited for the demo question). Equivalence holds because all languages reason on the same English, not because the model is thorough.
+- **GLiNER over-masks.** "My employer" in the unsupported demo question is masked as `[NAME]`. It errs towards privacy, but it costs the model context.
+- **The answer's prose is not checked claim by claim.** The claims are verified and every figure in the prose is checked; the prose itself is the model's summary of those claims, in the user's language.
+- **Recorded replies are keyed by the exact prompt**, which includes the retrieved evidence. If CI's CPU ranked evidence differently from the machine that recorded, the replay would miss and the end-to-end test would fail loudly rather than pass wrongly.
+- **UC-10's 20-second target is not met** on the free tier (55–57% of questions within 20 s). Meeting it needs fewer or faster calls: a paid or self-hosted model, or folding the verification answers and cross-check into one call, which would weaken the independence of Chain-of-Verification.
+- **The free model varies from run to run.** The same question can be SUPPORTED in one run and ESCALATED in the next. Verification keeps this safe (a failure escalates; it never shows an unverified answer), but the supported rate and the cross-language agreement above are one run's figures, not guarantees. The end-to-end test is repeatable because it replays one recorded run.
+- **No referral.** Escalation stores the case summary only; UC-18 is out of scope.
+
 ## BGE-M3 fine-tuning (SRS 3.5, Model adaptation) — 2026-10-18
 
 ### Why

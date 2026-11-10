@@ -25,6 +25,7 @@ from finbot.api.dependencies import (
     DOCUMENT_SERVICES_STATE_KEY,
     HEALTH_PROBES_STATE_KEY,
     RECONCILIATION_SERVICES_STATE_KEY,
+    TAX_SERVICES_STATE_KEY,
 )
 from finbot.api.document_services import DocumentServices
 from finbot.api.errors import (
@@ -39,8 +40,10 @@ from finbot.api.routers import (
     health_router,
     profile_router,
     reconciliation_router,
+    tax_router,
     transaction_router,
 )
+from finbot.api.tax_services import TaxServices
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.document_consent_participant import DocumentConsentParticipant
@@ -60,6 +63,9 @@ from finbot.application.reconciliation_consent_participants import (
 from finbot.application.reconciliation_service import ReconciliationService
 from finbot.application.reconciliation_views import ReconciliationQueryService
 from finbot.application.registration_service import RegistrationService
+from finbot.application.tax_calculation_service import TaxCalculationService
+from finbot.application.tax_consent_participant import TaxConsentParticipant
+from finbot.application.tax_question_service import TaxQuestionService
 from finbot.application.transaction_import_service import TransactionImportService
 from finbot.config import Settings, load_settings
 from finbot.domain.models.user import LockoutPolicy
@@ -84,6 +90,7 @@ from finbot.interfaces.health_probe import IHealthProbe
 from finbot.security.password_hasher import BcryptPasswordHasher
 from finbot.security.token_service import JwtTokenService
 from finbot.services.document_intelligence.field_protection import FieldProtector
+from finbot.services.reasoning.rule_registry import RuleRegistry
 
 API_PREFIX = "/api/v1"
 APP_TITLE = "FinBot API"
@@ -118,10 +125,11 @@ class Services:
     accounts: AccountServices
     documents: DocumentServices
     reconciliation: ReconciliationServices
+    tax: TaxServices
 
 
 def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
-    """Wire UC-01 to UC-09 to PostgreSQL, Redis, the blob volume and the queues.
+    """Wire UC-01 to UC-11 to PostgreSQL, Redis, the blob volume and the queues.
 
     Nothing connects here - pools open on first use - so building is cheap and
     cannot fail on an unavailable store. The returned closers release them.
@@ -206,6 +214,7 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
                 DocumentConsentParticipant(blobs),
                 TransactionConsentParticipant(blobs),
                 FindingConsentParticipant(),
+                TaxConsentParticipant(),
             ],
         ),
         rate_limiter=rate_limiter,
@@ -253,27 +262,46 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         rate_limiter=rate_limiter,
         import_limit=rate_limit,
     )
+    tax = TaxServices(
+        questions=TaxQuestionService(
+            unit_of_work=unit_of_work, cipher=cipher, job_queue=job_queue, clock=clock
+        ),
+        calculations=TaxCalculationService(
+            unit_of_work=unit_of_work, job_queue=job_queue, clock=clock, rules=RuleRegistry()
+        ),
+        rate_limiter=rate_limiter,
+        question_limit=RateLimit(
+            attempts=settings.tax_question_rate_limit_attempts,
+            window_seconds=settings.tax_question_rate_limit_window_seconds,
+        ),
+    )
     closers: list[Closer] = [outbox.close, job_queue.close, redis.aclose, engine.dispose]
-    services = Services(accounts=accounts, documents=documents, reconciliation=reconciliation)
+    services = Services(
+        accounts=accounts, documents=documents, reconciliation=reconciliation, tax=tax
+    )
     return services, closers
 
 
 def create_app(
     settings: Settings | None = None,
+    *,
     health_probes: Sequence[IHealthProbe] | None = None,
     account_services: AccountServices | None = None,
     document_services: DocumentServices | None = None,
     reconciliation_services: ReconciliationServices | None = None,
+    tax_services: TaxServices | None = None,
 ) -> FastAPI:
     """Build the API. Arguments exist so tests can inject settings and fakes."""
     resolved = settings if settings is not None else load_settings()
     configure_logging(level=resolved.log_level.value, renders_json=resolved.renders_json_logs)
     closers: list[Closer] = []
-    if account_services is None or document_services is None or reconciliation_services is None:
+    given = (account_services, document_services, reconciliation_services, tax_services)
+    if any(services is None for services in given):
         built, closers = build_services(resolved)
         account_services = account_services or built.accounts
         document_services = document_services or built.documents
         reconciliation_services = reconciliation_services or built.reconciliation
+        tax_services = tax_services or built.tax
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -295,6 +323,7 @@ def create_app(
     setattr(app.state, ACCOUNT_SERVICES_STATE_KEY, account_services)
     setattr(app.state, DOCUMENT_SERVICES_STATE_KEY, document_services)
     setattr(app.state, RECONCILIATION_SERVICES_STATE_KEY, reconciliation_services)
+    setattr(app.state, TAX_SERVICES_STATE_KEY, tax_services)
     register_exception_handlers(app)
     routers = (
         health_router,
@@ -303,6 +332,7 @@ def create_app(
         document_router,
         transaction_router,
         reconciliation_router,
+        tax_router,
     )
     for router in (module.router for module in routers):
         app.include_router(router, prefix=API_PREFIX)

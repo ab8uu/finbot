@@ -37,6 +37,8 @@ class RecordingJobQueue:
         self.enqueued: list[UUID] = []
         self.imports: list[UUID] = []
         self.runs: list[UUID] = []
+        self.questions: list[UUID] = []
+        self.calculations: list[UUID] = []
         self.is_unavailable = False
 
     async def enqueue_document_ingestion(self, job_id: UUID) -> None:
@@ -50,6 +52,14 @@ class RecordingJobQueue:
     async def enqueue_reconciliation(self, job_id: UUID) -> None:
         self._check()
         self.runs.append(job_id)
+
+    async def enqueue_tax_question(self, job_id: UUID) -> None:
+        self._check()
+        self.questions.append(job_id)
+
+    async def enqueue_tax_calculation(self, job_id: UUID) -> None:
+        self._check()
+        self.calculations.append(job_id)
 
     def _check(self) -> None:
         if self.is_unavailable:

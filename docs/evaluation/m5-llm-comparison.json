@@ -1,0 +1,91 @@
+[
+ {
+  "model": "gemini-3.1-flash-lite",
+  "questions": 27,
+  "schema_ok": "27/27",
+  "answered_supported": "21/21",
+  "answered_correctly": "18/21",
+  "by_language": {
+   "EN": "6/7",
+   "UR": "6/7",
+   "ROMAN_UR": "6/7"
+  },
+  "language_ok": "21/21",
+  "stray_numbers": 0,
+  "unanswerable_escalated": "5/6",
+  "same_answer_all_languages": "5/7",
+  "seconds_mean": 10.5,
+  "seconds_p90": 22.8,
+  "escalation_reasons": {}
+ },
+ {
+  "model": "gemini-3.5-flash-lite",
+  "questions": 27,
+  "schema_ok": "27/27",
+  "answered_supported": "20/21",
+  "answered_correctly": "16/21",
+  "by_language": {
+   "EN": "6/7",
+   "UR": "5/7",
+   "ROMAN_UR": "5/7"
+  },
+  "language_ok": "21/21",
+  "stray_numbers": 0,
+  "unanswerable_escalated": "6/6",
+  "same_answer_all_languages": "5/7",
+  "seconds_mean": 4.1,
+  "seconds_p90": 6.7,
+  "escalation_reasons": {
+   "1/2 claims not verified": 1
+  }
+ },
+ {
+  "model": "gemma-4-26b-a4b-it",
+  "questions": 17,
+  "schema_ok": "17/17",
+  "answered_supported": "8/16",
+  "answered_correctly": "5/16",
+  "by_language": {
+   "EN": "4/6",
+   "UR": "0/5",
+   "ROMAN_UR": "1/5"
+  },
+  "language_ok": "14/16",
+  "stray_numbers": 0,
+  "unanswerable_escalated": "1/1",
+  "same_answer_all_languages": "0/6",
+  "seconds_mean": 17.1,
+  "seconds_p90": 24.4,
+  "escalation_reasons": {
+   "1/1 claims not verified": 2,
+   "1/3 claims not verified": 1,
+   "2/3 claims not verified": 1,
+   "3/5 claims not verified": 1,
+   "cites unknown evidence": 1,
+   "no claims": 1,
+   "verification unreadable": 2
+  }
+ },
+ {
+  "model": "gemma-4-31b-it",
+  "questions": 27,
+  "schema_ok": "19/27",
+  "answered_supported": "9/21",
+  "answered_correctly": "8/21",
+  "by_language": {
+   "EN": "4/7",
+   "UR": "2/7",
+   "ROMAN_UR": "2/7"
+  },
+  "language_ok": "16/21",
+  "stray_numbers": 0,
+  "unanswerable_escalated": "6/6",
+  "same_answer_all_languages": "0/7",
+  "seconds_mean": 88.8,
+  "seconds_p90": 145.9,
+  "escalation_reasons": {
+   "draft unreadable": 5,
+   "verification unreadable": 7
+  }
+ }
+]
