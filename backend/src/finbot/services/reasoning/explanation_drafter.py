@@ -24,7 +24,8 @@ from finbot.domain.models.explanation import Claim, Draft, evidence_listing
 from finbot.domain.models.knowledge_base import RetrievedEvidence
 from finbot.interfaces.llm_service import ILlmService, LlmUnavailableError
 
-MAX_DRAFT_TOKENS = 2048
+# Urdu costs Claude several tokens a word; 2,048 cut long Urdu drafts off mid-JSON.
+MAX_DRAFT_TOKENS = 4096
 TEMPERATURE = 0.0
 HISTORY_TURNS = 3
 LANGUAGE_NAMES = {

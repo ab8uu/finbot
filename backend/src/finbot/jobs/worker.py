@@ -291,7 +291,7 @@ def _live_llm(settings: Settings, provider: LlmProvider) -> tuple[ILlmService, l
             settings.anthropic_base_url,
             settings.anthropic_model,
             api_key=key.get_secret_value(),
-            # Anthropic's endpoint takes only a strict json_schema, and no temperature on Sonnet 5.5.
+            # Anthropic's endpoint takes only a strict json_schema, and Sonnet 5.5 no temperature.
             options=EndpointOptions(
                 json_mode=JsonMode.SCHEMA, strict_schema=True, send_temperature=False
             ),

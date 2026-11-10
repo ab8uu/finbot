@@ -167,6 +167,8 @@ class OpenAiCompatibleLlmService:
             raise LlmUnavailableError(
                 f"{self._model} did not answer ({type(error).__name__})"
             ) from None
+        if payload["choices"][0].get("finish_reason") == "length":
+            _logger.warning("llm_reply_truncated", model=self._model)
         usage = payload.get("usage") or {}
         return LlmResponse(
             text=text,

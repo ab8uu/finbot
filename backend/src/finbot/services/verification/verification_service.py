@@ -38,7 +38,7 @@ from finbot.domain.models.knowledge_base import RetrievedEvidence
 from finbot.interfaces.llm_service import ILlmService, LlmUnavailableError
 from finbot.services.verification.claim_checker import check_draft
 
-MAX_TOKENS = 2048
+MAX_TOKENS = 4096
 NOT_VERIFIED = "claims_not_verified"
 VERIFIER_UNAVAILABLE = "verifier_unavailable"
 LOW_CONFIDENCE = "low_confidence"

@@ -48,6 +48,7 @@ def _draft(*claims: Claim, answer: str = "An answer.") -> Draft:
         ("3.6 million, 36 lakh, 1.5 crore and 12.5m", {"3600000", "15000000", "12500000"}),
         ("۳۶ لاکھ تنخواہ", {"3600000"}),
         ("250k a month", {"250000"}),
+        ("salry of 3 milion", {"3000000"}),
         ("tax year 2026 mein 5 months", {"2026", "5"}),
     ],
 )
