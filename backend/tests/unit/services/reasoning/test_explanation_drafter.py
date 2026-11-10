@@ -96,3 +96,12 @@ async def test_evidence_ids_written_into_the_prose_are_removed() -> None:
     draft = await _answer(llm)
 
     assert draft.answer == "Salary is taxed. Your employer deducts it."  # type: ignore[attr-defined]
+
+
+async def test_a_draft_saying_the_question_is_not_answered_is_read_as_such() -> None:
+    reply = {**draft_reply("Only a related point.", ("x", ["E1"], "q?")), "answers_question": False}
+    llm = ScriptedLlm({"answer": [reply]})
+
+    draft = await _answer(llm)
+
+    assert draft.answers_question is False  # type: ignore[attr-defined]

@@ -1,5 +1,7 @@
 """The checks on a draft that need no model: each failure is a stable reason code.
 
+* ``question_not_answered`` - the model itself says the evidence answers at
+  most a related question, not the one asked;
 * ``no_claims`` - the draft makes no checkable statement (often "the evidence
   does not say"), so there is nothing to verify and nothing to answer with;
 * ``claim_without_evidence`` - a claim cites nothing;
@@ -18,6 +20,7 @@ from finbot.domain.models.knowledge_base import RetrievedEvidence
 from finbot.services.verification.figures import figures, known_figures
 
 NO_CLAIMS = "no_claims"
+QUESTION_NOT_ANSWERED = "question_not_answered"
 CLAIM_WITHOUT_EVIDENCE = "claim_without_evidence"
 UNKNOWN_EVIDENCE = "unknown_evidence"
 FIGURE_NOT_IN_EVIDENCE = "figure_not_in_evidence"
@@ -38,6 +41,8 @@ def check_draft(
     draft: Draft, evidence: Sequence[RetrievedEvidence], *, allowed_texts: Sequence[str] = ()
 ) -> tuple[list[str], list[str]]:
     """Failure codes, and the figures the draft states that nothing supports."""
+    if not draft.answers_question:
+        return [QUESTION_NOT_ANSWERED], []
     if not draft.claims:
         return [NO_CLAIMS], []
     failures: list[str] = []

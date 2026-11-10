@@ -11,6 +11,7 @@ from finbot.services.verification.claim_checker import (
     FIGURE_NOT_IN_EVIDENCE,
     MISSING_VERIFICATION_QUESTION,
     NO_CLAIMS,
+    QUESTION_NOT_ANSWERED,
     UNKNOWN_EVIDENCE,
     check_draft,
 )
@@ -72,12 +73,16 @@ def test_known_figures_combine_digits_and_words() -> None:
     ("draft", "failure"),
     [
         (_draft(), NO_CLAIMS),
+        (
+            Draft("Only a related point.", (WHO,), "scripted", answers_question=False),
+            QUESTION_NOT_ANSWERED,
+        ),
         (_draft(Claim("A claim.", (), "Q?")), CLAIM_WITHOUT_EVIDENCE),
         (_draft(Claim("A claim.", ("E9",), "Q?")), UNKNOWN_EVIDENCE),
         (_draft(Claim("A claim.", ("E1",), "")), MISSING_VERIFICATION_QUESTION),
         (_draft(WHO, answer="Your tax is Rs. 466,000."), FIGURE_NOT_IN_EVIDENCE),
     ],
-    ids=["no-claims", "no-evidence", "unknown-ref", "no-question", "stray-figure"],
+    ids=["no-claims", "not-answered", "no-evidence", "unknown-ref", "no-question", "stray-figure"],
 )
 def test_a_draft_failing_a_fixed_check_is_caught(draft: Draft, failure: str) -> None:
     failures, _ = check_draft(draft, SALARY)

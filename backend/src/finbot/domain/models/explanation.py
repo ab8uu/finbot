@@ -38,6 +38,9 @@ class Draft:
     answer: str
     claims: tuple[Claim, ...]
     model: str
+    # The model's own judgement that the evidence answers the question asked, not merely
+    # a related one; when it does not, there is nothing to answer with.
+    answers_question: bool = True
 
 
 @dataclass(frozen=True, slots=True)

@@ -186,6 +186,12 @@ async def answer_questions(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
             )
             sys.stdout.flush()
     finally:
+        # An interrupted run must not leave queued jobs behind: the worker's sweep would
+        # pick them up later and spend model credit on an evaluation nobody is reading.
+        async with unit_of_work() as unit:
+            for job in await unit.jobs.list_unfinished_for_user(user.user_id):
+                await unit.jobs.save(job.failed(datetime.now(UTC), "evaluation ended"))
+            await unit.commit()
         for close in closers:
             await close()
         await engine.dispose()

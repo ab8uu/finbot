@@ -37,6 +37,7 @@ DRAFT_SCHEMA: Mapping[str, Any] = {
     "type": "object",
     "properties": {
         "answer": {"type": "string"},
+        "answers_question": {"type": "boolean"},
         "claims": {
             "type": "array",
             "items": {
@@ -50,7 +51,7 @@ DRAFT_SCHEMA: Mapping[str, Any] = {
             },
         },
     },
-    "required": ["answer", "claims"],
+    "required": ["answer", "answers_question", "claims"],
 }
 _PREAMBLE = (
     "You are FinBot's drafter. FinBot explains Pakistan's Income Tax Ordinance, 2001 to"
@@ -61,10 +62,15 @@ _ANSWER_RULES = (
     "1. Answer every part of the question, using every provision in the evidence that answers"
     " part of it and no other. Split the answer into short factual claims, one fact each."
     " Every claim must cite the ids of the evidence that states it; when several do, cite the"
-    " provision that lays the rule down (for rates of tax, the rate table).",
+    " provision that lays the rule down (for rates of tax, the rate table). Keep in each claim"
+    ' every condition the evidence attaches to it (for example "where salary exceeds 75% of'
+    ' taxable income" or "for an individual with salary income"), and add nothing the'
+    " evidence does not state, not even a part or section number it does not name.",
     "2. Never state an amount, rate or date that is not written in the evidence. Do not calculate."
     " A deadline or rule may be stated in the evidence's own words.",
-    "3. If the evidence does not answer the question, say so in the answer and return no claims.",
+    "3. If the evidence does not answer the question itself - even if it answers a related"
+    " question - set answers_question to false, say so in the answer and return no claims."
+    " Otherwise set answers_question to true.",
     "4. Write the answer as plain prose for the taxpayer, without evidence ids: the ids go"
     " only in the claims.",
 )
@@ -77,7 +83,7 @@ _CALCULATION_RULES = (
     "2. Use only figures shown in the calculation or written in the evidence. Do not calculate"
     " anything new.",
     "3. Write the explanation as plain prose for the taxpayer, without evidence ids: the ids"
-    " go only in the claims.",
+    " go only in the claims. Set answers_question to true.",
 )
 # A model may still write "[E1]" or "(E2, E3)" into the prose; the user sees the
 # citations listed instead, so the ids are removed before anything checks the text.
@@ -201,4 +207,9 @@ class ExplanationDrafter:
             answer = _EVIDENCE_IDS.sub("", str(data["answer"])).strip()
         except (KeyError, TypeError, AttributeError) as error:
             raise LlmUnavailableError(f"the draft did not follow the schema ({error!r})") from None
-        return Draft(answer=answer, claims=claims, model=response.model)
+        return Draft(
+            answer=answer,
+            claims=claims,
+            model=response.model,
+            answers_question=data.get("answers_question", True) is not False,
+        )
