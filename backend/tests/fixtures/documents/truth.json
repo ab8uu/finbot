@@ -1,0 +1,38 @@
+{
+ "tax_year": 2026,
+ "withholding_certificate": {
+  "withholding_agent_name": "Indus Freight Services (Private) Limited",
+  "withholding_agent_ntn": "0765432-1",
+  "taxpayer_name": "Areeb Nawaz Khokhar",
+  "taxpayer_ntn": "0718492-6",
+  "tax_year": "2026",
+  "section": "153(1)(b)",
+  "nature_of_payment": "Transport services",
+  "payment_date": "15-12-2025",
+  "gross_amount": "480,000.00",
+  "tax_deducted": "28,800.00"
+ },
+ "invoice": {
+  "seller_name": "RAVI OFFICE SUPPLIES",
+  "invoice_number": "ROS-2026-0193",
+  "invoice_date": "04-03-2026",
+  "seller_ntn": "0834521-9",
+  "seller_strn": "0300987654321",
+  "buyer_name": "Areeb Nawaz Khokhar",
+  "total_excl_tax": "59,900.00",
+  "total_sales_tax": "10,782.00",
+  "total_amount": "70,682.00",
+  "items.01.description": "A4 paper ream",
+  "items.01.quantity": "20",
+  "items.01.unit_price": "1,450.00",
+  "items.01.amount": "29,000.00",
+  "items.02.description": "Toner cartridge",
+  "items.02.quantity": "3",
+  "items.02.unit_price": "8,900.00",
+  "items.02.amount": "26,700.00",
+  "items.03.description": "Box files",
+  "items.03.quantity": "12",
+  "items.03.unit_price": "350.00",
+  "items.03.amount": "4,200.00"
+ }
+}

@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from finbot.domain.document_kinds import DocumentKind, TableLayout
 from finbot.domain.enums import DocumentType
@@ -191,7 +191,20 @@ def _label_lines(
         scores = {name: leading_similarity(label, wordings) for name, wordings in labels.items()}
         name = max(scores, key=lambda key: scores[key])
         score = scores[name]
-        if score >= LABEL_MATCH_THRESHOLD and score > best.get(name, (-1, 0.0))[1]:
+        if score < LABEL_MATCH_THRESHOLD:
+            continue
+        previous = best.get(name)
+        # "Sales tax" begins "Sales tax registration no" just as well: on a tie, the
+        # line that is the label and nothing more wins.
+        if (
+            previous is None
+            or score > previous[1]
+            or (
+                score == previous[1]
+                and best_similarity(label, labels[name])
+                > best_similarity(label_part(page.lines[previous[0]].text), labels[name])
+            )
+        ):
             best[name] = (index, score)
     return best
 
@@ -270,7 +283,7 @@ def _table(page: OcrPage, tax_year: int) -> dict[str, RawField]:
     if len(columns) < 2:  # noqa: PLR2004 - without two headers there is no table to read
         return {}
     header_bottom = max(column.bottom for column in columns)
-    rows = _rows([line for line in page.lines if line.box.top > header_bottom])
+    rows = _rows([line for line in page.lines if line.box.center_y > header_bottom])
     specs = _specs_by_name(tax_year)
     periods = iter(tax_year_periods(tax_year))
     fields: dict[str, RawField] = {}
@@ -305,7 +318,12 @@ def _rows(lines: Sequence[OcrLine]) -> list[list[OcrLine]]:
     """Group lines into rows, top to bottom."""
     rows: list[list[OcrLine]] = []
     for line in sorted(lines, key=lambda candidate: candidate.box.center_y):
-        if rows and _same_row(rows[-1][0].box, line.box):
+        if rows and (
+            _same_row(rows[-1][0].box, line.box)
+            # A skewed scan tilts a wide row: its far cell sits lower than its first,
+            # yet still inside the band the row's cells cover together.
+            or line.box.center_y < max(cell.box.bottom for cell in rows[-1])
+        ):
             rows[-1].append(line)
         else:
             rows.append([line])
@@ -367,11 +385,17 @@ def extract_document(kind: DocumentKind, ocr: OcrResult, tax_year: int) -> tuple
     specs = {spec.name: spec for spec in kind.field_specs(tax_year)}
     found: dict[str, RawField] = {}
     for page in ocr.pages:
-        for name, raw in _kind_details(kind, page, specs).items():
-            found.setdefault(name, raw)
+        outside = page
         if kind.table is not None:
-            for name, raw in _kind_table(kind.table, page, specs).items():
+            cells, table_lines = _kind_table(kind.table, page, specs)
+            for name, raw in cells.items():
                 found.setdefault(name, raw)
+            # A table's own total row is not the document's total.
+            outside = replace(
+                page, lines=tuple(line for line in page.lines if line not in table_lines)
+            )
+        for name, raw in _kind_details(kind, outside, specs).items():
+            found.setdefault(name, raw)
     if ocr.pages and kind.letterhead_field and kind.letterhead_field not in found:
         letterhead = _letterhead(ocr.pages[0], specs[kind.letterhead_field])
         if letterhead is not None:
@@ -387,27 +411,48 @@ def _kind_details(
     labels = _label_lines(page, kind.labels)
     label_indexes = {index for index, _ in labels.values()}
     fields: dict[str, RawField] = {}
-    for name, (index, score) in labels.items():
-        spec = specs[name]
-        line = page.lines[index]
-        if ":" in line.text:
-            value = _typed_value(spec, line.text.split(":", 1)[1])
-            if value is not None:
-                fields[name] = RawField(spec, value, line.confidence, score, page.number, line.box)
-                continue
-        neighbour = _nearest_on_row(page.lines, index, exclude=label_indexes)
-        if neighbour is not None:
-            value = _typed_value(spec, neighbour.text)
-            if value is not None:
-                fields[name] = RawField(
-                    spec,
-                    value,
-                    neighbour.confidence,
-                    score * SAME_ROW_LOCATION,
-                    page.number,
-                    neighbour.box,
-                )
+    for name, best in labels.items():
+        # The best-matching line may be no label at all (a title that begins with
+        # the same words): then the next line that matches and holds a value wins.
+        for index, score in (best, *_other_label_lines(page, kind.labels[name], best[0])):
+            raw = _labelled_value(page, index, score, specs[name], label_indexes)
+            if raw is not None:
+                fields[name] = raw
+                break
     return fields
+
+
+def _other_label_lines(
+    page: OcrPage, wordings: tuple[str, ...], chosen: int
+) -> list[tuple[int, float]]:
+    scored = [
+        (index, leading_similarity(label_part(line.text), wordings))
+        for index, line in enumerate(page.lines)
+        if index != chosen
+    ]
+    return sorted(
+        ((index, score) for index, score in scored if score >= LABEL_MATCH_THRESHOLD),
+        key=lambda found: -found[1],
+    )
+
+
+def _labelled_value(
+    page: OcrPage, index: int, score: float, spec: FieldSpec, label_indexes: set[int]
+) -> RawField | None:
+    line = page.lines[index]
+    if ":" in line.text:
+        value = _typed_value(spec, line.text.split(":", 1)[1])
+        if value is not None:
+            return RawField(spec, value, line.confidence, score, page.number, line.box)
+    neighbour = _nearest_on_row(page.lines, index, exclude=label_indexes - {index})
+    if neighbour is None:
+        return None
+    value = _typed_value(spec, neighbour.text)
+    if value is None:
+        return None
+    return RawField(
+        spec, value, neighbour.confidence, score * SAME_ROW_LOCATION, page.number, neighbour.box
+    )
 
 
 def _typed_value(spec: FieldSpec, text: str) -> str | None:
@@ -437,7 +482,8 @@ def _letterhead(page: OcrPage, spec: FieldSpec) -> RawField | None:
 
 def _kind_table(
     table: TableLayout, page: OcrPage, specs: Mapping[str, FieldSpec]
-) -> dict[str, RawField]:
+) -> tuple[dict[str, RawField], set[OcrLine]]:
+    """The table's cells, and every line from its header row to its total row."""
     best: dict[str, _Column] = {}
     for line in page.lines:
         for name, (_, wordings) in table.columns.items():
@@ -447,11 +493,14 @@ def _kind_table(
                 best[name] = _Column(name, line.box.left, line.box.right, line.box.bottom, score)
     columns = list(best.values())
     if len(columns) < 2:  # noqa: PLR2004 - without two headers there is no table to read
-        return {}
+        return {}, set()
     header_bottom = max(column.bottom for column in columns)
     fields: dict[str, RawField] = {}
+    header_top = min(_header_top(page, column) for column in columns)
+    table_lines = {line for line in page.lines if header_top <= line.box.center_y <= header_bottom}
     number = 0
-    for row in _rows([line for line in page.lines if line.box.top > header_bottom]):
+    for row in _rows([line for line in page.lines if line.box.center_y > header_bottom]):
+        table_lines.update(row)
         if any(
             best_similarity(line.text, table.total_labels) >= LABEL_MATCH_THRESHOLD for line in row
         ):
@@ -474,7 +523,15 @@ def _kind_table(
                     page.number,
                     line.box,
                 )
-    return fields
+    return fields, table_lines
+
+
+def _header_top(page: OcrPage, column: _Column) -> float:
+    return next(
+        line.box.top
+        for line in page.lines
+        if line.box.left == column.left and line.box.bottom == column.bottom
+    )
 
 
 def _row_cells(row: Sequence[OcrLine], columns: Sequence[_Column]) -> dict[_Column, OcrLine]:

@@ -1,0 +1,141 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1240,
+   "height": 1754,
+   "lines": [
+    {
+     "text": "Income Tax Ordinance, 2001 - Section 164",
+     "confidence": 0.9986335039138794,
+     "box": {
+      "left": 291.0,
+      "top": 87.0,
+      "right": 973.0,
+      "bottom": 137.0
+     }
+    },
+    {
+     "text": "TAX DEDUCTION CERTIFICATE",
+     "confidence": 0.9999639391899109,
+     "box": {
+      "left": 413.0,
+      "top": 192.0,
+      "right": 847.0,
+      "bottom": 230.0
+     }
+    },
+    {
+     "text": "Withhling agen: Indus Freight Services (Privae)Lmied",
+     "confidence": 0.7233628630638123,
+     "box": {
+      "left": 107.0,
+      "top": 250.0,
+      "right": 668.0,
+      "bottom": 285.0
+     }
+    },
+    {
+     "text": "Agent NTN: 0765432-1",
+     "confidence": 0.9923399090766907,
+     "box": {
+      "left": 105.0,
+      "top": 294.0,
+      "right": 330.0,
+      "bottom": 323.0
+     }
+    },
+    {
+     "text": "Taxpayer name: Areeb Nawaz Khokhar",
+     "confidence": 0.9983021020889282,
+     "box": {
+      "left": 103.0,
+      "top": 338.0,
+      "right": 476.0,
+      "bottom": 371.0
+     }
+    },
+    {
+     "text": "Taxpayer NTN: 0718492-6",
+     "confidence": 0.9948348999023438,
+     "box": {
+      "left": 103.0,
+      "top": 382.0,
+      "right": 356.0,
+      "bottom": 411.0
+     }
+    },
+    {
+     "text": "Tax saal: 2026",
+     "confidence": 0.9990311861038208,
+     "box": {
+      "left": 101.0,
+      "top": 428.0,
+      "right": 242.0,
+      "bottom": 455.0
+     }
+    },
+    {
+     "text": "Section: 153(1)(b)",
+     "confidence": 0.9985573291778564,
+     "box": {
+      "left": 99.0,
+      "top": 466.0,
+      "right": 273.0,
+      "bottom": 503.0
+     }
+    },
+    {
+     "text": "Nature of payment: Transport services",
+     "confidence": 0.9836801886558533,
+     "box": {
+      "left": 101.0,
+      "top": 511.0,
+      "right": 471.0,
+      "bottom": 550.0
+     }
+    },
+    {
+     "text": "Adaigi ki tareekh: 15-12-2025",
+     "confidence": 0.9825125932693481,
+     "box": {
+      "left": 101.0,
+      "top": 557.0,
+      "right": 389.0,
+      "bottom": 588.0
+     }
+    },
+    {
+     "text": "Gross amount:480,000.00",
+     "confidence": 0.9999300837516785,
+     "box": {
+      "left": 100.0,
+      "top": 601.0,
+      "right": 354.0,
+      "bottom": 632.0
+     }
+    },
+    {
+     "text": "Income tax deducted: 28,800.00",
+     "confidence": 0.997097909450531,
+     "box": {
+      "left": 98.0,
+      "top": 647.0,
+      "right": 412.0,
+      "bottom": 676.0
+     }
+    },
+    {
+     "text": "S",
+     "confidence": 0.31359684467315674,
+     "box": {
+      "left": 398.0,
+      "top": 758.0,
+      "right": 840.0,
+      "bottom": 786.0
+     }
+    }
+   ]
+  }
+ ]
+}

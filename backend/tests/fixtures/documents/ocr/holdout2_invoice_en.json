@@ -1,0 +1,391 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1191,
+   "height": 1684,
+   "lines": [
+    {
+     "text": "RAVI OFFICE SUPPLIES",
+     "confidence": 0.9998132586479187,
+     "box": {
+      "left": 406.0,
+      "top": 87.0,
+      "right": 753.0,
+      "bottom": 127.0
+     }
+    },
+    {
+     "text": "22 Mall Road, Lahore",
+     "confidence": 0.9784547090530396,
+     "box": {
+      "left": 491.0,
+      "top": 133.0,
+      "right": 668.0,
+      "bottom": 162.0
+     }
+    },
+    {
+     "text": "INVOICE",
+     "confidence": 0.9999337196350098,
+     "box": {
+      "left": 517.0,
+      "top": 212.0,
+      "right": 646.0,
+      "bottom": 253.0
+     }
+    },
+    {
+     "text": "ROS-2026-0193",
+     "confidence": 0.9999834299087524,
+     "box": {
+      "left": 503.0,
+      "top": 288.0,
+      "right": 647.0,
+      "bottom": 312.0
+     }
+    },
+    {
+     "text": "Invoice number",
+     "confidence": 0.9999938607215881,
+     "box": {
+      "left": 85.0,
+      "top": 294.0,
+      "right": 238.0,
+      "bottom": 325.0
+     }
+    },
+    {
+     "text": "04-03-2026",
+     "confidence": 0.9999923706054688,
+     "box": {
+      "left": 503.0,
+      "top": 335.0,
+      "right": 612.0,
+      "bottom": 365.0
+     }
+    },
+    {
+     "text": "Date",
+     "confidence": 0.9999873042106628,
+     "box": {
+      "left": 83.0,
+      "top": 346.0,
+      "right": 138.0,
+      "bottom": 374.0
+     }
+    },
+    {
+     "text": "0834521-9",
+     "confidence": 0.999975323677063,
+     "box": {
+      "left": 505.0,
+      "top": 382.0,
+      "right": 605.0,
+      "bottom": 414.0
+     }
+    },
+    {
+     "text": "NTN",
+     "confidence": 0.9999571442604065,
+     "box": {
+      "left": 83.0,
+      "top": 389.0,
+      "right": 139.0,
+      "bottom": 423.0
+     }
+    },
+    {
+     "text": "0300987654321",
+     "confidence": 0.9999961853027344,
+     "box": {
+      "left": 507.0,
+      "top": 430.0,
+      "right": 651.0,
+      "bottom": 460.0
+     }
+    },
+    {
+     "text": "Sales tax registration no",
+     "confidence": 0.9878156781196594,
+     "box": {
+      "left": 87.0,
+      "top": 438.0,
+      "right": 321.0,
+      "bottom": 468.0
+     }
+    },
+    {
+     "text": "Areeb Nawaz Khokhar",
+     "confidence": 0.9996499419212341,
+     "box": {
+      "left": 507.0,
+      "top": 479.0,
+      "right": 711.0,
+      "bottom": 507.0
+     }
+    },
+    {
+     "text": "Buyer name",
+     "confidence": 0.999969482421875,
+     "box": {
+      "left": 90.0,
+      "top": 491.0,
+      "right": 207.0,
+      "bottom": 517.0
+     }
+    },
+    {
+     "text": "Price",
+     "confidence": 0.9999963641166687,
+     "box": {
+      "left": 714.0,
+      "top": 551.0,
+      "right": 775.0,
+      "bottom": 584.0
+     }
+    },
+    {
+     "text": "Amount",
+     "confidence": 0.9999971389770508,
+     "box": {
+      "left": 925.0,
+      "top": 551.0,
+      "right": 1010.0,
+      "bottom": 577.0
+     }
+    },
+    {
+     "text": "Quantity",
+     "confidence": 0.9999516010284424,
+     "box": {
+      "left": 484.0,
+      "top": 556.0,
+      "right": 576.0,
+      "bottom": 589.0
+     }
+    },
+    {
+     "text": "Item",
+     "confidence": 0.9925922751426697,
+     "box": {
+      "left": 227.0,
+      "top": 565.0,
+      "right": 282.0,
+      "bottom": 593.0
+     }
+    },
+    {
+     "text": "29,000.00",
+     "confidence": 0.9999773502349854,
+     "box": {
+      "left": 989.0,
+      "top": 593.0,
+      "right": 1083.0,
+      "bottom": 623.0
+     }
+    },
+    {
+     "text": "1,450.00",
+     "confidence": 0.9999916553497314,
+     "box": {
+      "left": 757.0,
+      "top": 598.0,
+      "right": 842.0,
+      "bottom": 630.0
+     }
+    },
+    {
+     "text": "20",
+     "confidence": 0.9999992251396179,
+     "box": {
+      "left": 604.0,
+      "top": 603.0,
+      "right": 638.0,
+      "bottom": 635.0
+     }
+    },
+    {
+     "text": "A4 paper ream",
+     "confidence": 0.9999600052833557,
+     "box": {
+      "left": 95.0,
+      "top": 608.0,
+      "right": 240.0,
+      "bottom": 644.0
+     }
+    },
+    {
+     "text": "26,700.00",
+     "confidence": 0.9999012351036072,
+     "box": {
+      "left": 988.0,
+      "top": 636.0,
+      "right": 1085.0,
+      "bottom": 672.0
+     }
+    },
+    {
+     "text": "8,900.00",
+     "confidence": 0.9999700784683228,
+     "box": {
+      "left": 757.0,
+      "top": 646.0,
+      "right": 842.0,
+      "bottom": 677.0
+     }
+    },
+    {
+     "text": "3",
+     "confidence": 0.9999854564666748,
+     "box": {
+      "left": 615.0,
+      "top": 649.0,
+      "right": 638.0,
+      "bottom": 679.0
+     }
+    },
+    {
+     "text": "Toner cartridge",
+     "confidence": 0.9999371767044067,
+     "box": {
+      "left": 99.0,
+      "top": 656.0,
+      "right": 239.0,
+      "bottom": 691.0
+     }
+    },
+    {
+     "text": "4,200.00",
+     "confidence": 0.9999805688858032,
+     "box": {
+      "left": 1000.0,
+      "top": 688.0,
+      "right": 1086.0,
+      "bottom": 719.0
+     }
+    },
+    {
+     "text": "350.00",
+     "confidence": 0.9999940395355225,
+     "box": {
+      "left": 772.0,
+      "top": 689.0,
+      "right": 842.0,
+      "bottom": 723.0
+     }
+    },
+    {
+     "text": "12",
+     "confidence": 0.9999913573265076,
+     "box": {
+      "left": 606.0,
+      "top": 696.0,
+      "right": 640.0,
+      "bottom": 728.0
+     }
+    },
+    {
+     "text": "Box files",
+     "confidence": 0.999821126461029,
+     "box": {
+      "left": 99.0,
+      "top": 705.0,
+      "right": 184.0,
+      "bottom": 737.0
+     }
+    },
+    {
+     "text": "59,900.00",
+     "confidence": 0.9999497532844543,
+     "box": {
+      "left": 981.0,
+      "top": 731.0,
+      "right": 1085.0,
+      "bottom": 767.0
+     }
+    },
+    {
+     "text": "Total",
+     "confidence": 0.9999887347221375,
+     "box": {
+      "left": 97.0,
+      "top": 751.0,
+      "right": 158.0,
+      "bottom": 784.0
+     }
+    },
+    {
+     "text": "59,900.00",
+     "confidence": 0.9999310970306396,
+     "box": {
+      "left": 512.0,
+      "top": 808.0,
+      "right": 608.0,
+      "bottom": 844.0
+     }
+    },
+    {
+     "text": "Sub Total",
+     "confidence": 0.9981163740158081,
+     "box": {
+      "left": 96.0,
+      "top": 823.0,
+      "right": 190.0,
+      "bottom": 849.0
+     }
+    },
+    {
+     "text": "10,782.00",
+     "confidence": 0.9998972415924072,
+     "box": {
+      "left": 518.0,
+      "top": 863.0,
+      "right": 606.0,
+      "bottom": 889.0
+     }
+    },
+    {
+     "text": "Total sales tax",
+     "confidence": 0.9999825954437256,
+     "box": {
+      "left": 94.0,
+      "top": 868.0,
+      "right": 236.0,
+      "bottom": 898.0
+     }
+    },
+    {
+     "text": "70,682.00",
+     "confidence": 0.9999465942382812,
+     "box": {
+      "left": 518.0,
+      "top": 910.0,
+      "right": 608.0,
+      "bottom": 937.0
+     }
+    },
+    {
+     "text": "Total including tax",
+     "confidence": 0.9742045402526855,
+     "box": {
+      "left": 94.0,
+      "top": 914.0,
+      "right": 282.0,
+      "bottom": 949.0
+     }
+    },
+    {
+     "text": "SP",
+     "confidence": 0.4770180583000183,
+     "box": {
+      "left": 384.0,
+      "top": 1017.0,
+      "right": 808.0,
+      "bottom": 1044.0
+     }
+    }
+   ]
+  }
+ ]
+}

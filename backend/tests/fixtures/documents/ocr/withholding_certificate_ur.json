@@ -1,0 +1,241 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1240,
+   "height": 1754,
+   "lines": [
+    {
+     "text": "Income Tax Ordinance, 2001 - Section 164",
+     "confidence": 0.9925203323364258,
+     "box": {
+      "left": 273.0,
+      "top": 89.0,
+      "right": 950.0,
+      "bottom": 133.0
+     }
+    },
+    {
+     "text": "انكم ثيكس كثوتی سرثيفكیث",
+     "confidence": 0.8265340924263,
+     "box": {
+      "left": 441.0,
+      "top": 194.0,
+      "right": 786.0,
+      "bottom": 232.0
+     }
+    },
+    {
+     "text": "ودبولدنگ ایجنث كا نام",
+     "confidence": 0.8675317168235779,
+     "box": {
+      "left": 932.0,
+      "top": 259.0,
+      "right": 1133.0,
+      "bottom": 298.0
+     }
+    },
+    {
+     "text": "Indus Freight Services (Private) Limited",
+     "confidence": 0.9925824999809265,
+     "box": {
+      "left": 332.0,
+      "top": 265.0,
+      "right": 698.0,
+      "bottom": 300.0
+     }
+    },
+    {
+     "text": "اجنث كا این ثئى این",
+     "confidence": 0.8142052292823792,
+     "box": {
+      "left": 956.0,
+      "top": 308.0,
+      "right": 1137.0,
+      "bottom": 351.0
+     }
+    },
+    {
+     "text": "0765432-1",
+     "confidence": 0.9999933242797852,
+     "box": {
+      "left": 592.0,
+      "top": 316.0,
+      "right": 697.0,
+      "bottom": 349.0
+     }
+    },
+    {
+     "text": "ثيكس دبنده كا نام",
+     "confidence": 0.8804738521575928,
+     "box": {
+      "left": 969.0,
+      "top": 362.0,
+      "right": 1137.0,
+      "bottom": 400.0
+     }
+    },
+    {
+     "text": "Areeb Nawaz Khokhar",
+     "confidence": 0.9999740123748779,
+     "box": {
+      "left": 483.0,
+      "top": 367.0,
+      "right": 698.0,
+      "bottom": 397.0
+     }
+    },
+    {
+     "text": "ثيكس دبنده كا این ثى این",
+     "confidence": 0.8579619526863098,
+     "box": {
+      "left": 908.0,
+      "top": 411.0,
+      "right": 1135.0,
+      "bottom": 450.0
+     }
+    },
+    {
+     "text": "0718492-6",
+     "confidence": 0.9999877214431763,
+     "box": {
+      "left": 592.0,
+      "top": 418.0,
+      "right": 696.0,
+      "bottom": 446.0
+     }
+    },
+    {
+     "text": "ثيكس سال",
+     "confidence": 0.8502629995346069,
+     "box": {
+      "left": 1031.0,
+      "top": 460.0,
+      "right": 1139.0,
+      "bottom": 501.0
+     }
+    },
+    {
+     "text": "2026",
+     "confidence": 0.9999948740005493,
+     "box": {
+      "left": 644.0,
+      "top": 464.0,
+      "right": 701.0,
+      "bottom": 501.0
+     }
+    },
+    {
+     "text": "دفعه",
+     "confidence": 0.9176487326622009,
+     "box": {
+      "left": 1079.0,
+      "top": 512.0,
+      "right": 1139.0,
+      "bottom": 548.0
+     }
+    },
+    {
+     "text": "153(1)(b)",
+     "confidence": 0.9999781847000122,
+     "box": {
+      "left": 611.0,
+      "top": 517.0,
+      "right": 701.0,
+      "bottom": 550.0
+     }
+    },
+    {
+     "text": "ادائيگى كى نوعيت",
+     "confidence": 0.8411685228347778,
+     "box": {
+      "left": 966.0,
+      "top": 555.0,
+      "right": 1139.0,
+      "bottom": 602.0
+     }
+    },
+    {
+     "text": "Transport services",
+     "confidence": 0.9983742833137512,
+     "box": {
+      "left": 528.0,
+      "top": 568.0,
+      "right": 699.0,
+      "bottom": 599.0
+     }
+    },
+    {
+     "text": "تاريخ ادائيگی",
+     "confidence": 0.8946815729141235,
+     "box": {
+      "left": 1019.0,
+      "top": 612.0,
+      "right": 1139.0,
+      "bottom": 647.0
+     }
+    },
+    {
+     "text": "15-12-2025",
+     "confidence": 0.9999970197677612,
+     "box": {
+      "left": 590.0,
+      "top": 619.0,
+      "right": 698.0,
+      "bottom": 647.0
+     }
+    },
+    {
+     "text": "كل رقم",
+     "confidence": 0.9779728055000305,
+     "box": {
+      "left": 1063.0,
+      "top": 660.0,
+      "right": 1142.0,
+      "bottom": 702.0
+     }
+    },
+    {
+     "text": "480,000.00",
+     "confidence": 0.9999769330024719,
+     "box": {
+      "left": 594.0,
+      "top": 669.0,
+      "right": 701.0,
+      "bottom": 696.0
+     }
+    },
+    {
+     "text": "منيا شده ثيكس",
+     "confidence": 0.8540518283843994,
+     "box": {
+      "left": 991.0,
+      "top": 709.0,
+      "right": 1139.0,
+      "bottom": 753.0
+     }
+    },
+    {
+     "text": "28,800.00",
+     "confidence": 0.9999815821647644,
+     "box": {
+      "left": 601.0,
+      "top": 714.0,
+      "right": 704.0,
+      "bottom": 751.0
+     }
+    },
+    {
+     "text": "SP",
+     "confidence": 0.5313395857810974,
+     "box": {
+      "left": 397.0,
+      "top": 833.0,
+      "right": 836.0,
+      "bottom": 857.0
+     }
+    }
+   ]
+  }
+ ]
+}
