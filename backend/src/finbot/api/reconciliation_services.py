@@ -8,6 +8,7 @@ from finbot.api.account_services import RateLimit
 from finbot.application.finding_service import FindingService
 from finbot.application.reconciliation_service import ReconciliationService
 from finbot.application.reconciliation_views import ReconciliationQueryService
+from finbot.application.statement_import_service import StatementImportService
 from finbot.application.transaction_import_service import TransactionImportService
 from finbot.interfaces.rate_limiter import IRateLimiter
 
@@ -20,5 +21,6 @@ class ReconciliationServices:
     runs: ReconciliationService
     queries: ReconciliationQueryService
     findings: FindingService
+    statements: StatementImportService
     rate_limiter: IRateLimiter
     import_limit: RateLimit

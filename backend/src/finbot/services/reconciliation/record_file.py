@@ -1,7 +1,10 @@
 """Reading an uploaded record file into a header row and text cells (UC-07 steps 1-2).
 
-Banks export CSV in whatever encoding and delimiter their software uses, and
-spreadsheets carry typed cells. Both are reduced here to the same shape - a
+Banks export CSV in whatever encoding and delimiter their software uses,
+spreadsheets carry typed cells, and other software exports JSON: a list of
+records, or an object holding one. Every key any record uses becomes a
+column, in the order first seen; record N is row N + 1, as if the keys were
+a header row. Both are reduced here to the same shape - a
 header row and rows of stripped strings - so mapping and validation never
 care which kind of file it was. A spreadsheet's date cell becomes an ISO date
 and its number cell a plain decimal string, which the record parsers accept
@@ -16,6 +19,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import warnings
 import zipfile
 from collections.abc import Iterator, Sequence
@@ -33,6 +37,7 @@ from finbot.domain.models.transaction import MAX_HEADER_LENGTH, MAX_IMPORT_ROWS
 
 HEADER_ROW_NUMBER = 1
 _ZIP_SIGNATURE = b"PK\x03\x04"
+_UTF8_BOM = b"\xef\xbb\xbf"
 _DELIMITERS = ",;\t|"
 _SNIFF_BYTES = 64 * 1024
 # Tried in order; cp1252 is what Excel on Windows writes for "CSV" by default.
@@ -61,14 +66,23 @@ class RecordTable:
 
 
 def detect_file_format(file: bytes) -> ImportFileFormat:
-    """XLSX by its zip signature; anything else must read as CSV text."""
-    return ImportFileFormat.XLSX if file.startswith(_ZIP_SIGNATURE) else ImportFileFormat.CSV
+    """XLSX by its zip signature, JSON by its opening bracket; anything else is CSV text."""
+    if file.startswith(_ZIP_SIGNATURE):
+        return ImportFileFormat.XLSX
+    if file.removeprefix(_UTF8_BOM).lstrip()[:1] in (b"[", b"{"):
+        return ImportFileFormat.JSON
+    return ImportFileFormat.CSV
 
 
 def read_record_file(file: bytes) -> RecordTable:
     """Parse the whole file, or raise ``ImportFileError`` / ``TooManyRowsError``."""
     file_format = detect_file_format(file)
-    raw_rows = _xlsx_rows(file) if file_format is ImportFileFormat.XLSX else _csv_rows(file)
+    readers = {
+        ImportFileFormat.XLSX: _xlsx_rows,
+        ImportFileFormat.JSON: _json_rows,
+        ImportFileFormat.CSV: _csv_rows,
+    }
+    raw_rows = readers[file_format](file)
     headers: tuple[str, ...] | None = None
     rows: list[RecordRow] = []
     for row_number, cells in raw_rows:
@@ -154,8 +168,33 @@ def _xlsx_rows(file: bytes) -> Iterator[tuple[int, tuple[str, ...]]]:
         workbook.close()
 
 
-def _cell_text(value: Any) -> str:  # noqa: ANN401 - openpyxl cells are untyped
-    """A spreadsheet value as the text a CSV export of it would contain."""
+def _json_rows(file: bytes) -> Iterator[tuple[int, tuple[str, ...]]]:
+    try:
+        document = json.loads(_decode(file), parse_float=Decimal)
+    except json.JSONDecodeError as error:
+        raise ImportFileError("malformed_json", row=error.lineno) from error
+    records = document
+    if isinstance(document, dict):
+        lists = [value for value in document.values() if isinstance(value, list)]
+        if len(lists) != 1:
+            raise ImportFileError("no_record_list", row=HEADER_ROW_NUMBER)
+        (records,) = lists
+    if not isinstance(records, list) or not all(isinstance(r, dict) for r in records):
+        raise ImportFileError("records_not_objects", row=HEADER_ROW_NUMBER)
+    keys: dict[str, None] = {}
+    for record in records:
+        keys.update(dict.fromkeys(str(key).strip() for key in record))
+    yield HEADER_ROW_NUMBER, tuple(keys)
+    for number, record in enumerate(records, start=HEADER_ROW_NUMBER + 1):
+        cleaned = {str(key).strip(): value for key, value in record.items()}
+        for column, key in enumerate(keys, start=1):
+            if isinstance(cleaned.get(key), dict | list):
+                raise ImportFileError("nested_value", row=number, column=column)
+        yield number, tuple(_cell_text(cleaned.get(key)) for key in keys)
+
+
+def _cell_text(value: Any) -> str:  # noqa: ANN401 - openpyxl and JSON cells are untyped
+    """A spreadsheet or JSON value as the text a CSV export of it would contain."""
     if value is None:
         return ""
     if isinstance(value, datetime):
@@ -164,7 +203,7 @@ def _cell_text(value: Any) -> str:  # noqa: ANN401 - openpyxl cells are untyped
         return value.isoformat()
     if isinstance(value, bool):
         return str(value)
-    if isinstance(value, int | float):
+    if isinstance(value, int | float | Decimal):
         # str() of a float is its shortest exact repr; Decimal keeps it from becoming 1e+16.
         return format(Decimal(str(value)), "f")
     return str(value).strip()

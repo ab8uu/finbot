@@ -81,7 +81,7 @@ async def test_a_file_that_is_not_a_document_is_refused(
 @pytest.mark.parametrize(
     "query",
     [
-        "document_type=BANK_STATEMENT&tax_year=2026",
+        "document_type=PAYSLIP&tax_year=2026",
         "document_type=SALARY_CERTIFICATE&tax_year=1990",
     ],
     ids=["unsupported-type", "tax-year-out-of-range"],

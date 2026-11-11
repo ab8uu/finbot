@@ -1,4 +1,4 @@
-// UC-04 steps 1-3: choose the tax year and the file. The type and size are
+// UC-04 steps 1-3 and FR-DOC-01: choose the kind of document, the tax year and the file. The type and size are
 // checked here for quick feedback; the server checks them again, properly.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
@@ -8,7 +8,8 @@ import { FormAlert } from '../../../shared/components/FormAlert';
 import { SubmitButton } from '../../../shared/components/SubmitButton';
 import { ApiError } from '../../../shared/lib/http';
 import { describeError } from '../../../shared/lib/problemMessages';
-import { DOCUMENTS_QUERY_KEY, uploadDocument } from '../api/documentsApi';
+import { DOCUMENTS_QUERY_KEY, uploadDocument, type DocumentType } from '../api/documentsApi';
+import { DOCUMENT_TYPE_LABELS } from '../documentWording';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -24,7 +25,7 @@ export function latestCompletedTaxYear(today: Date): number {
 
 function fileProblem(file: File | null): string | null {
   if (file === null) {
-    return 'Choose the certificate to upload.';
+    return 'Choose the document to upload.';
   }
   if (!ACCEPTED_TYPES.includes(file.type)) {
     return 'Upload a PDF, JPEG or PNG file.';
@@ -38,9 +39,11 @@ function fileProblem(file: File | null): string | null {
 export function UploadForm() {
   const fileInputId = useId();
   const yearSelectId = useId();
+  const typeSelectId = useId();
   const queryClient = useQueryClient();
   const latest = latestCompletedTaxYear(new Date());
   const [taxYear, setTaxYear] = useState(latest);
+  const [documentType, setDocumentType] = useState<DocumentType>('SALARY_CERTIFICATE');
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const upload = useMutation({
@@ -54,16 +57,35 @@ export function UploadForm() {
     const found = fileProblem(file);
     setProblem(found);
     if (found === null && file !== null) {
-      upload.mutate({ file, taxYear });
+      upload.mutate({ file, documentType, taxYear });
     }
   };
 
   return (
     <section aria-labelledby="upload-heading" className="space-y-4 rounded border p-4">
       <h2 id="upload-heading" className="text-xl font-semibold">
-        Upload a salary certificate
+        Upload a document
       </h2>
       <form noValidate onSubmit={submit} className="space-y-4">
+        <div className="space-y-1">
+          <label htmlFor={typeSelectId} className="block font-medium">
+            Document type
+          </label>
+          <select
+            id={typeSelectId}
+            value={documentType}
+            onChange={(event) => {
+              setDocumentType(event.target.value as DocumentType);
+            }}
+            className="rounded border border-gray-400 px-3 py-2"
+          >
+            {Object.entries(DOCUMENT_TYPE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="space-y-1">
           <label htmlFor={yearSelectId} className="block font-medium">
             Tax year
@@ -85,7 +107,7 @@ export function UploadForm() {
         </div>
         <div className="space-y-1">
           <label htmlFor={fileInputId} className="block font-medium">
-            Certificate file
+            Document file
           </label>
           <input
             id={fileInputId}

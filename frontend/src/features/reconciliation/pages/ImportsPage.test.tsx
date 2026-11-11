@@ -107,7 +107,7 @@ describe('ImportsPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('refuses a file that is not CSV or XLSX before sending it', async () => {
+  it('refuses a file that is not CSV, XLSX or JSON before sending it', async () => {
     server.use(http.get(IMPORTS_URL, () => HttpResponse.json([])));
     const user = userEvent.setup({ applyAccept: false });
     renderPage();
@@ -115,7 +115,7 @@ describe('ImportsPage', () => {
     await user.upload(screen.getByLabelText('Record file'), csv('notes.txt'));
     await user.click(screen.getByRole('button', { name: 'Upload' }));
 
-    expect(await screen.findByText('Import a CSV or XLSX file.')).toBeInTheDocument();
+    expect(await screen.findByText('Import a CSV, XLSX or JSON file.')).toBeInTheDocument();
   });
 
   it('points to the profile when consent is missing', async () => {

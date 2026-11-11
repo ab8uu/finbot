@@ -32,6 +32,27 @@ function renderPage() {
 }
 
 describe('DocumentReviewPage', () => {
+  it('imports a confirmed statement’s transactions and opens the mapping step', async () => {
+    serve(aDetail({ document_type: 'BANK_STATEMENT', status: 'EXTRACTED' }));
+    server.use(
+      http.post(`/api/v1/transaction-imports/from-document/${DOCUMENT_ID}`, () =>
+        HttpResponse.json(
+          { transaction_import: { import_id: 'imp-1' }, rows: [], proposal: {} },
+          { status: 201 },
+        ),
+      ),
+    );
+    const { router } = renderAtRoute('/documents/:documentId', <DocumentReviewPage />, {
+      at: `/documents/${DOCUMENT_ID}`,
+      routes: [{ path: '/transactions/:importId', element: <p>mapping</p> }],
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Import these transactions' }));
+
+    expect(await screen.findByText('mapping')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/transactions/imp-1');
+  });
+
   it('says how many values need attention', async () => {
     serve();
 

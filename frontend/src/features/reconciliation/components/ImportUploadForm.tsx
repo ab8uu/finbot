@@ -1,4 +1,4 @@
-// UC-07 step 1: choose a CSV or XLSX file. The size and type are checked here
+// UC-07 step 1: choose a CSV, XLSX or JSON file. The size and type are checked here
 // for quick feedback; the server checks them again, properly, and reads the
 // whole file before anything is stored (E1.1).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,14 +13,14 @@ import { IMPORTS_QUERY_KEY, uploadRecords } from '../api/importsApi';
 import { FILE_REASON_TEXT } from '../reconciliationWording';
 
 const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
-const ACCEPTED_EXTENSIONS = ['.csv', '.xlsx'];
+const ACCEPTED_EXTENSIONS = ['.csv', '.xlsx', '.json'];
 
 function fileProblem(file: File | null): string | null {
   if (file === null) {
     return 'Choose the statement or ledger to import.';
   }
   if (!ACCEPTED_EXTENSIONS.some((extension) => file.name.toLowerCase().endsWith(extension))) {
-    return 'Import a CSV or XLSX file.';
+    return 'Import a CSV, XLSX or JSON file.';
   }
   if (file.size > MAX_IMPORT_BYTES) {
     return 'The file is larger than 20 MB.';
@@ -80,15 +80,15 @@ export function ImportUploadForm() {
           <input
             id={fileInputId}
             type="file"
-            accept=".csv,.xlsx"
+            accept=".csv,.xlsx,.json"
             onChange={(event) => {
               setFile(event.target.files?.item(0) ?? null);
               setProblem(null);
             }}
           />
           <p className="text-sm text-gray-600">
-            CSV or XLSX, up to 20 MB and 50,000 rows. You will check the columns before anything is
-            imported.
+            CSV, XLSX or JSON, up to 20 MB and 50,000 rows. You will check the columns before
+            anything is imported.
           </p>
         </div>
         {problem !== null && <FormAlert tone="error">{problem}</FormAlert>}

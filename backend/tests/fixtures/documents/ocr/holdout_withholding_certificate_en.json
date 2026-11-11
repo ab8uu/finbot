@@ -1,0 +1,141 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1191,
+   "height": 1684,
+   "lines": [
+    {
+     "text": "Income Tax Ordinance, 2001 - Section 164",
+     "confidence": 0.9993335008621216,
+     "box": {
+      "left": 260.0,
+      "top": 86.0,
+      "right": 913.0,
+      "bottom": 130.0
+     }
+    },
+    {
+     "text": "WITHHOLDING TAX CERTIFICATE",
+     "confidence": 0.9999709725379944,
+     "box": {
+      "left": 358.0,
+      "top": 184.0,
+      "right": 817.0,
+      "bottom": 219.0
+     }
+    },
+    {
+     "text": "Name of peron deduting tax: Indus Freight Services (Private) Limited",
+     "confidence": 0.7932764887809753,
+     "box": {
+      "left": 87.0,
+      "top": 247.0,
+      "right": 736.0,
+      "bottom": 279.0
+     }
+    },
+    {
+     "text": "Withholding agent NTN: 0765432-1",
+     "confidence": 0.9990924000740051,
+     "box": {
+      "left": 87.0,
+      "top": 293.0,
+      "right": 425.0,
+      "bottom": 321.0
+     }
+    },
+    {
+     "text": "Name of person from whom tax deducted: Areeb Nawaz Khokhar",
+     "confidence": 0.9985398650169373,
+     "box": {
+      "left": 87.0,
+      "top": 333.0,
+      "right": 700.0,
+      "bottom": 363.0
+     }
+    },
+    {
+     "text": "NTN:0718492-6",
+     "confidence": 0.9998683929443359,
+     "box": {
+      "left": 89.0,
+      "top": 381.0,
+      "right": 241.0,
+      "bottom": 405.0
+     }
+    },
+    {
+     "text": "Tax Year: 2026",
+     "confidence": 0.9832116961479187,
+     "box": {
+      "left": 87.0,
+      "top": 423.0,
+      "right": 225.0,
+      "bottom": 447.0
+     }
+    },
+    {
+     "text": "Under section: 153(1)(b)",
+     "confidence": 0.9992573261260986,
+     "box": {
+      "left": 90.0,
+      "top": 465.0,
+      "right": 312.0,
+      "bottom": 489.0
+     }
+    },
+    {
+     "text": "Nature of income: Transport services",
+     "confidence": 0.9866745471954346,
+     "box": {
+      "left": 90.0,
+      "top": 507.0,
+      "right": 429.0,
+      "bottom": 532.0
+     }
+    },
+    {
+     "text": "Payment date: 15-12-2025",
+     "confidence": 0.998879611492157,
+     "box": {
+      "left": 88.0,
+      "top": 547.0,
+      "right": 333.0,
+      "bottom": 575.0
+     }
+    },
+    {
+     "text": "Amount paid: 480,000.00",
+     "confidence": 0.9607071280479431,
+     "box": {
+      "left": 90.0,
+      "top": 589.0,
+      "right": 326.0,
+      "bottom": 618.0
+     }
+    },
+    {
+     "text": "Amount of tax deducted: 28,800.00",
+     "confidence": 0.9973857998847961,
+     "box": {
+      "left": 90.0,
+      "top": 630.0,
+      "right": 424.0,
+      "bottom": 660.0
+     }
+    },
+    {
+     "text": "Snces dmet - Fn P-26-S-0 Conn  e",
+     "confidence": 0.6159071922302246,
+     "box": {
+      "left": 381.0,
+      "top": 730.0,
+      "right": 803.0,
+      "bottom": 753.0
+     }
+    }
+   ]
+  }
+ ]
+}

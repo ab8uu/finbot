@@ -1,7 +1,7 @@
 // How a field's value is shown: amounts grouped in rupees, identifiers only by
 // their last four characters (the full number is not stored anywhere).
 import type { DocumentField } from './api/documentsApi';
-import { monthlyParts } from './documentWording';
+import { itemParts, monthlyParts } from './documentWording';
 
 type Shown = DocumentField['original'];
 
@@ -10,8 +10,22 @@ const RUPEES = new Intl.NumberFormat('en-PK', {
   maximumFractionDigits: 2,
 });
 
+const AMOUNT_FIELDS = new Set([
+  'gross_amount',
+  'tax_deducted',
+  'opening_balance',
+  'closing_balance',
+]);
+
 function isAmount(fieldName: string): boolean {
-  return fieldName.startsWith('total_') || monthlyParts(fieldName) !== null;
+  if (fieldName.startsWith('total_') || AMOUNT_FIELDS.has(fieldName)) {
+    return true;
+  }
+  const item = itemParts(fieldName);
+  return (
+    monthlyParts(fieldName) !== null ||
+    (item !== null && !['description', 'quantity', 'date'].includes(item.column))
+  );
 }
 
 /** The value now in force: the user's correction if any, else what was read. */

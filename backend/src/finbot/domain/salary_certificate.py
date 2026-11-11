@@ -31,10 +31,12 @@ TAX_YEAR_FIELD, ISSUE_DATE = "tax_year", "issue_date"
 
 @dataclass(frozen=True, slots=True)
 class FieldSpec:
-    """One field a certificate is expected to contain."""
+    """One field a document of some kind may contain."""
 
     name: str
     kind: ValueKind
+    # A required field missing from the page is an error; an optional one is not.
+    required: bool = True
 
     @property
     def protection(self) -> FieldProtection:

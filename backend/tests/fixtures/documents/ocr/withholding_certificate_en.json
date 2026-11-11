@@ -1,0 +1,241 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1191,
+   "height": 1684,
+   "lines": [
+    {
+     "text": "Income Tax Ordinance, 2001 - Section 164",
+     "confidence": 0.9997833371162415,
+     "box": {
+      "left": 276.0,
+      "top": 86.0,
+      "right": 929.0,
+      "bottom": 130.0
+     }
+    },
+    {
+     "text": "CERTIFICATE OF DEDUCTION OF INCOME TAX",
+     "confidence": 0.9999549388885498,
+     "box": {
+      "left": 287.0,
+      "top": 182.0,
+      "right": 918.0,
+      "bottom": 221.0
+     }
+    },
+    {
+     "text": "Name of withholding agent",
+     "confidence": 0.9896432757377625,
+     "box": {
+      "left": 103.0,
+      "top": 249.0,
+      "right": 371.0,
+      "bottom": 283.0
+     }
+    },
+    {
+     "text": "Indus Freight Services (Private) Limited",
+     "confidence": 0.9999544024467468,
+     "box": {
+      "left": 523.0,
+      "top": 258.0,
+      "right": 870.0,
+      "bottom": 286.0
+     }
+    },
+    {
+     "text": "NTN of withholding agent",
+     "confidence": 0.9832629561424255,
+     "box": {
+      "left": 101.0,
+      "top": 300.0,
+      "right": 360.0,
+      "bottom": 330.0
+     }
+    },
+    {
+     "text": "0765432-1",
+     "confidence": 0.9999905824661255,
+     "box": {
+      "left": 521.0,
+      "top": 305.0,
+      "right": 620.0,
+      "bottom": 332.0
+     }
+    },
+    {
+     "text": "Name of taxpayer",
+     "confidence": 0.986576497554779,
+     "box": {
+      "left": 99.0,
+      "top": 345.0,
+      "right": 278.0,
+      "bottom": 381.0
+     }
+    },
+    {
+     "text": "Areeb Nawaz Khokhar",
+     "confidence": 0.9856368899345398,
+     "box": {
+      "left": 519.0,
+      "top": 353.0,
+      "right": 725.0,
+      "bottom": 381.0
+     }
+    },
+    {
+     "text": "Taxpayer NTN",
+     "confidence": 0.9950622916221619,
+     "box": {
+      "left": 101.0,
+      "top": 398.0,
+      "right": 239.0,
+      "bottom": 425.0
+     }
+    },
+    {
+     "text": "0718492-6",
+     "confidence": 0.9999939799308777,
+     "box": {
+      "left": 519.0,
+      "top": 402.0,
+      "right": 619.0,
+      "bottom": 428.0
+     }
+    },
+    {
+     "text": "Tax year",
+     "confidence": 0.9996750354766846,
+     "box": {
+      "left": 96.0,
+      "top": 444.0,
+      "right": 186.0,
+      "bottom": 475.0
+     }
+    },
+    {
+     "text": "2026",
+     "confidence": 0.9999978542327881,
+     "box": {
+      "left": 518.0,
+      "top": 449.0,
+      "right": 571.0,
+      "bottom": 477.0
+     }
+    },
+    {
+     "text": "Deducted under section",
+     "confidence": 0.9783313870429993,
+     "box": {
+      "left": 97.0,
+      "top": 491.0,
+      "right": 328.0,
+      "bottom": 519.0
+     }
+    },
+    {
+     "text": "153(1)(b)",
+     "confidence": 0.999975860118866,
+     "box": {
+      "left": 519.0,
+      "top": 496.0,
+      "right": 604.0,
+      "bottom": 528.0
+     }
+    },
+    {
+     "text": "Nature of payment",
+     "confidence": 0.9924879670143127,
+     "box": {
+      "left": 97.0,
+      "top": 540.0,
+      "right": 285.0,
+      "bottom": 570.0
+     }
+    },
+    {
+     "text": "Transport services",
+     "confidence": 0.9998266696929932,
+     "box": {
+      "left": 519.0,
+      "top": 546.0,
+      "right": 684.0,
+      "bottom": 575.0
+     }
+    },
+    {
+     "text": "Date of payment",
+     "confidence": 0.999930739402771,
+     "box": {
+      "left": 95.0,
+      "top": 584.0,
+      "right": 264.0,
+      "bottom": 619.0
+     }
+    },
+    {
+     "text": "15-12-2025",
+     "confidence": 0.999997615814209,
+     "box": {
+      "left": 519.0,
+      "top": 595.0,
+      "right": 624.0,
+      "bottom": 621.0
+     }
+    },
+    {
+     "text": "Gross amount paid (Rs.)",
+     "confidence": 0.999972939491272,
+     "box": {
+      "left": 97.0,
+      "top": 637.0,
+      "right": 330.0,
+      "bottom": 665.0
+     }
+    },
+    {
+     "text": "480,000.00",
+     "confidence": 0.9999826550483704,
+     "box": {
+      "left": 518.0,
+      "top": 642.0,
+      "right": 619.0,
+      "bottom": 668.0
+     }
+    },
+    {
+     "text": "Tax deducted (Rs.)",
+     "confidence": 0.9999513626098633,
+     "box": {
+      "left": 96.0,
+      "top": 684.0,
+      "right": 278.0,
+      "bottom": 714.0
+     }
+    },
+    {
+     "text": "28,800.00",
+     "confidence": 0.9858591556549072,
+     "box": {
+      "left": 518.0,
+      "top": 691.0,
+      "right": 608.0,
+      "bottom": 717.0
+     }
+    },
+    {
+     "text": "SP",
+     "confidence": 0.44041943550109863,
+     "box": {
+      "left": 383.0,
+      "top": 800.0,
+      "right": 805.0,
+      "bottom": 825.0
+     }
+    }
+   ]
+  }
+ ]
+}

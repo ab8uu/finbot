@@ -138,6 +138,41 @@ class ReconciliationHarness:
         ]
         return document_id
 
+    async def confirmed_statement(
+        self,
+        user: User,
+        values: dict[str, str],
+        *,
+        status: DocumentStatus = DocumentStatus.EXTRACTED,
+    ) -> UUID:
+        """A scanned bank statement as UC-06 leaves it, its rows already confirmed."""
+        document_id = uuid4()
+        state = self.harness.store.state
+        state.documents[document_id] = FinancialDocument(
+            document_id=document_id,
+            user_id=user.user_id,
+            document_type=DocumentType.BANK_STATEMENT,
+            tax_year=2026,
+            mime_type="application/pdf",
+            status=status,
+            uploaded_at=self.harness.clock.now(),
+            storage_ref=f"documents/{document_id}",
+            wrapped_data_key=self.harness.cipher.new_data_key().wrapped,
+        )
+        state.fields[document_id] = [
+            ExtractedField(
+                uuid4(),
+                document_id,
+                name,
+                FieldProtection.PLAIN,
+                PlainValue(value),
+                0.99,
+                is_confirmed=True,
+            )
+            for name, value in values.items()
+        ]
+        return document_id
+
     async def imported(self, user: User, file: bytes = DEMO_STATEMENT) -> TransactionImport:
         """Upload, accept the proposed mapping, and let the worker store the rows."""
         preview = await self.imports.upload(ImportUpload(user.user_id, "statement.csv", file))

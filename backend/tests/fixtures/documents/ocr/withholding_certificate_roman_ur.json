@@ -1,0 +1,241 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1240,
+   "height": 1754,
+   "lines": [
+    {
+     "text": "Income Tax Ordinance, 2001 - Section 164",
+     "confidence": 0.9998448491096497,
+     "box": {
+      "left": 275.0,
+      "top": 91.0,
+      "right": 954.0,
+      "bottom": 133.0
+     }
+    },
+    {
+     "text": "INCOME TAX KATOTI CERTIFICATE",
+     "confidence": 0.9998767971992493,
+     "box": {
+      "left": 369.0,
+      "top": 192.0,
+      "right": 862.0,
+      "bottom": 228.0
+     }
+    },
+    {
+     "text": "Indus Freight Services (Private) Limited",
+     "confidence": 0.9998815655708313,
+     "box": {
+      "left": 533.0,
+      "top": 267.0,
+      "right": 895.0,
+      "bottom": 296.0
+     }
+    },
+    {
+     "text": "Tax kaatne wale ka naam",
+     "confidence": 0.9999686479568481,
+     "box": {
+      "left": 98.0,
+      "top": 270.0,
+      "right": 345.0,
+      "bottom": 296.0
+     }
+    },
+    {
+     "text": "Agent NTN",
+     "confidence": 0.992595911026001,
+     "box": {
+      "left": 94.0,
+      "top": 316.0,
+      "right": 218.0,
+      "bottom": 353.0
+     }
+    },
+    {
+     "text": "0765432-1",
+     "confidence": 0.9999868869781494,
+     "box": {
+      "left": 533.0,
+      "top": 316.0,
+      "right": 637.0,
+      "bottom": 349.0
+     }
+    },
+    {
+     "text": "Taxpayer ka naam",
+     "confidence": 0.9821410179138184,
+     "box": {
+      "left": 96.0,
+      "top": 367.0,
+      "right": 279.0,
+      "bottom": 402.0
+     }
+    },
+    {
+     "text": "Areeb Nawaz Khokhar",
+     "confidence": 0.9789204597473145,
+     "box": {
+      "left": 535.0,
+      "top": 371.0,
+      "right": 745.0,
+      "bottom": 396.0
+     }
+    },
+    {
+     "text": "0718492-6",
+     "confidence": 0.9999949932098389,
+     "box": {
+      "left": 535.0,
+      "top": 420.0,
+      "right": 637.0,
+      "bottom": 448.0
+     }
+    },
+    {
+     "text": "Taxpayer NTN",
+     "confidence": 0.9999242424964905,
+     "box": {
+      "left": 98.0,
+      "top": 422.0,
+      "right": 240.0,
+      "bottom": 449.0
+     }
+    },
+    {
+     "text": "2026",
+     "confidence": 0.9999969005584717,
+     "box": {
+      "left": 533.0,
+      "top": 470.0,
+      "right": 587.0,
+      "bottom": 499.0
+     }
+    },
+    {
+     "text": "Tax saal",
+     "confidence": 0.999932050704956,
+     "box": {
+      "left": 96.0,
+      "top": 471.0,
+      "right": 181.0,
+      "bottom": 499.0
+     }
+    },
+    {
+     "text": "Dafa",
+     "confidence": 0.941425085067749,
+     "box": {
+      "left": 96.0,
+      "top": 519.0,
+      "right": 151.0,
+      "bottom": 550.0
+     }
+    },
+    {
+     "text": "153(1)(b)",
+     "confidence": 0.9999759197235107,
+     "box": {
+      "left": 537.0,
+      "top": 521.0,
+      "right": 622.0,
+      "bottom": 548.0
+     }
+    },
+    {
+     "text": "Transport services",
+     "confidence": 0.9999852776527405,
+     "box": {
+      "left": 535.0,
+      "top": 568.0,
+      "right": 705.0,
+      "bottom": 598.0
+     }
+    },
+    {
+     "text": "Adaigi ki qisam",
+     "confidence": 0.9998326897621155,
+     "box": {
+      "left": 98.0,
+      "top": 572.0,
+      "right": 256.0,
+      "bottom": 599.0
+     }
+    },
+    {
+     "text": "15-12-2025",
+     "confidence": 0.9972942471504211,
+     "box": {
+      "left": 537.0,
+      "top": 619.0,
+      "right": 646.0,
+      "bottom": 647.0
+     }
+    },
+    {
+     "text": "Adaigi ki tareekh",
+     "confidence": 0.99989914894104,
+     "box": {
+      "left": 100.0,
+      "top": 621.0,
+      "right": 268.0,
+      "bottom": 647.0
+     }
+    },
+    {
+     "text": "480,000.00",
+     "confidence": 0.9999901056289673,
+     "box": {
+      "left": 535.0,
+      "top": 671.0,
+      "right": 640.0,
+      "bottom": 696.0
+     }
+    },
+    {
+     "text": "Kul raqam (Rs.)",
+     "confidence": 0.9991552233695984,
+     "box": {
+      "left": 100.0,
+      "top": 672.0,
+      "right": 256.0,
+      "bottom": 700.0
+     }
+    },
+    {
+     "text": "28,800.00",
+     "confidence": 0.9999825358390808,
+     "box": {
+      "left": 535.0,
+      "top": 720.0,
+      "right": 631.0,
+      "bottom": 747.0
+     }
+    },
+    {
+     "text": "Kaata gaya tax (Rs.)",
+     "confidence": 0.9947165250778198,
+     "box": {
+      "left": 100.0,
+      "top": 724.0,
+      "right": 299.0,
+      "bottom": 749.0
+     }
+    },
+    {
+     "text": "Sy-Pe",
+     "confidence": 0.4987839162349701,
+     "box": {
+      "left": 397.0,
+      "top": 835.0,
+      "right": 838.0,
+      "bottom": 857.0
+     }
+    }
+   ]
+  }
+ ]
+}

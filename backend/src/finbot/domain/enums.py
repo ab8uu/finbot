@@ -100,9 +100,12 @@ class LoginFailureReason(StrEnum):
 
 
 class DocumentType(StrEnum):
-    """Document kinds FinBot can read. M2 supports the demo document only (decisions log)."""
+    """Document kinds FinBot can read (FR-DOC-01; ``domain.document_kinds``)."""
 
     SALARY_CERTIFICATE = "SALARY_CERTIFICATE"
+    WITHHOLDING_CERTIFICATE = "WITHHOLDING_CERTIFICATE"
+    INVOICE = "INVOICE"
+    BANK_STATEMENT = "BANK_STATEMENT"
 
 
 class DocumentStatus(StrEnum):
@@ -165,6 +168,7 @@ class ImportFileFormat(StrEnum):
 
     CSV = "CSV"
     XLSX = "XLSX"
+    JSON = "JSON"
 
 
 class ImportStatus(StrEnum):

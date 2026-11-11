@@ -42,10 +42,10 @@ ImportId = Annotated[UUID, Path(description="The import's id")]
 _UPLOAD_BODY: dict[str, Any] = {
     "requestBody": {
         "required": True,
-        "description": "The file itself: CSV or XLSX, at most 20 MB and 50,000 rows.",
+        "description": "The file itself: CSV, XLSX or JSON, at most 20 MB and 50,000 rows.",
         "content": {
             media_type: {"schema": {"type": "string", "format": "binary"}}
-            for media_type in (CSV_MEDIA_TYPE, XLSX_MEDIA_TYPE)
+            for media_type in (CSV_MEDIA_TYPE, XLSX_MEDIA_TYPE, "application/json")
         },
     }
 }
@@ -70,6 +70,25 @@ async def upload_records(
     file = await read_limited(request, MAX_IMPORT_BYTES, ImportFileTooLargeError)
     preview = await services.imports.upload(ImportUpload(user.user_id, filename, file))
     return ImportPreviewResponse.of(preview)
+
+
+@router.post(
+    "/from-document/{document_id}",
+    status_code=HTTPStatus.CREATED,
+    dependencies=[Depends(import_rate_limited)],
+    responses=problem_responses(
+        _UNAUTHORIZED, _NO_CONSENT, _NOT_FOUND, _WRONG_STATE, _INVALID, _THROTTLED, _UNAVAILABLE
+    ),
+)
+async def import_statement(
+    user: CurrentUser,
+    services: Reconciliation,
+    document_id: Annotated[UUID, Path(description="A confirmed bank statement's id")],
+) -> ImportPreviewResponse:
+    """FR-DOC-01: a confirmed scanned statement's rows, offered for mapping like a CSV."""
+    return ImportPreviewResponse.of(
+        await services.statements.import_statement(user.user_id, document_id)
+    )
 
 
 @router.get("", responses=problem_responses(_UNAUTHORIZED, _UNAVAILABLE))

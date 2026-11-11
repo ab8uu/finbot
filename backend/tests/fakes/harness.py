@@ -25,6 +25,7 @@ from finbot.application.email_links import EmailLinks
 from finbot.application.password_reset_service import PasswordResetService
 from finbot.application.profile_service import ProfileService
 from finbot.application.registration_service import RegisterCommand, RegistrationService
+from finbot.application.statement_import_service import StatementImportService
 from finbot.application.tax_calculation_service import TaxCalculationService
 from finbot.application.tax_question_service import TaxQuestionService
 from finbot.domain.enums import UserRole
@@ -115,6 +116,7 @@ class Harness:
             runs=m3.runs,
             queries=m3.queries,
             findings=m3.findings,
+            statements=StatementImportService(queries=self.document_queries, imports=m3.imports),
             rate_limiter=self.rate_limiter,
             import_limit=import_limit,
         )

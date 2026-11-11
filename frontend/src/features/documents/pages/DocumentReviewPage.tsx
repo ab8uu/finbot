@@ -14,6 +14,7 @@ import {
   DOCUMENTS_QUERY_KEY,
   documentQueryKey,
   getDocument,
+  importStatementRecords,
   PROCESSING_STATUSES,
   type DocumentDetail,
 } from '../api/documentsApi';
@@ -21,7 +22,7 @@ import { FieldEditor } from '../components/FieldEditor';
 import { FieldList } from '../components/FieldList';
 import { SourcePreview } from '../components/SourcePreview';
 import { StatusBadge } from '../components/StatusBadge';
-import { describeIssue, fieldLabel, REJECTION_MESSAGES } from '../documentWording';
+import { describeIssue, documentTitle, fieldLabel, REJECTION_MESSAGES } from '../documentWording';
 import { POLL_INTERVAL_MS } from './DocumentsPage';
 
 export function DocumentReviewPage() {
@@ -52,9 +53,7 @@ function DocumentBody({ document }: { document: DocumentDetail }) {
   return (
     <>
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold">
-          {`Salary certificate, tax year ${String(document.tax_year)}`}
-        </h1>
+        <h1 className="text-2xl font-bold">{documentTitle(document)}</h1>
         <StatusBadge status={document.status} />
       </header>
       {PROCESSING_STATUSES.includes(document.status) && (
@@ -70,9 +69,12 @@ function DocumentBody({ document }: { document: DocumentDetail }) {
             : `${String(flaggedCount)} value${flaggedCount === 1 ? '' : 's'} need your attention. Select one to see where it was read.`}
         </p>
       )}
-      {document.status === 'EXTRACTED' && (
-        <p role="status">This record is confirmed and ready for reconciliation.</p>
-      )}
+      {document.status === 'EXTRACTED' &&
+        (document.document_type === 'BANK_STATEMENT' ? (
+          <ImportStatementButton documentId={document.document_id} />
+        ) : (
+          <p role="status">This record is confirmed and ready for reconciliation.</p>
+        ))}
       {(document.status === 'NEEDS_REVIEW' || document.status === 'EXTRACTED') && (
         <Review document={document} />
       )}
@@ -157,6 +159,34 @@ function confirmationProblem(error: unknown): string {
       .join(' ');
   }
   return describeError(error);
+}
+
+function ImportStatementButton({ documentId }: { documentId: string }) {
+  const navigate = useNavigate();
+  const importRows = useMutation({
+    mutationFn: () => importStatementRecords(documentId),
+    onSuccess: async ({ importId }) => {
+      await navigate(`/transactions/${importId}`);
+    },
+  });
+  return (
+    <div className="space-y-2">
+      <p role="status">
+        This statement is confirmed. Import its transactions to reconcile them like a bank export.
+      </p>
+      {importRows.isError && <FormAlert tone="error">{describeError(importRows.error)}</FormAlert>}
+      <button
+        type="button"
+        disabled={importRows.isPending}
+        onClick={() => {
+          importRows.mutate();
+        }}
+        className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-60"
+      >
+        Import these transactions
+      </button>
+    </div>
+  );
 }
 
 function DiscardButton({ documentId }: { documentId: string }) {

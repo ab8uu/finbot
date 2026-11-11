@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from uuid import UUID
 
 from finbot.application.document_service import owned_document
+from finbot.domain.document_kinds import kind_of
 from finbot.domain.enums import AuditAction, DocumentStatus
 from finbot.domain.exceptions import (
     ConfirmationBlockedError,
@@ -34,7 +35,7 @@ from finbot.domain.models.extracted_field import (
     PlainValue,
     ValidationIssue,
 )
-from finbot.domain.salary_certificate import FieldSpec, spec_for
+from finbot.domain.salary_certificate import FieldSpec
 from finbot.interfaces.clock import IClock
 from finbot.interfaces.document_cipher import IDocumentCipher
 from finbot.interfaces.repositories.unit_of_work import UnitOfWorkFactory
@@ -160,6 +161,7 @@ class DocumentReviewService:
         warnings = consistency_warnings(
             canonical_plain,
             {name: _spec(document, name) for name in by_name},
+            kind=kind_of(document.document_type),
             tax_year=document.tax_year,
         )
         return [
@@ -169,7 +171,7 @@ class DocumentReviewService:
 
 
 def _spec(document: FinancialDocument, field_name: str) -> FieldSpec:
-    spec = spec_for(field_name, document.tax_year)
+    spec = kind_of(document.document_type).spec_for(field_name, document.tax_year)
     if spec is None:
         raise FieldValidationError(field_name, [UNKNOWN_FIELD])
     return spec

@@ -20,7 +20,7 @@ test('upload a certificate, correct the flagged value and confirm', async ({ pag
 
   await page.getByRole('link', { name: 'Documents' }).click();
   await page.getByLabel('Tax year').selectOption('2026');
-  await page.getByLabel('Certificate file').setInputFiles(CERTIFICATE);
+  await page.getByLabel('Document file').setInputFiles(CERTIFICATE);
   await page.getByRole('button', { name: 'Upload' }).click();
   await expect(page.getByText(/FinBot is reading it now/)).toBeVisible();
 

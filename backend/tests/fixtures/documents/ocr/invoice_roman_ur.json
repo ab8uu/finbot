@@ -1,0 +1,391 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1240,
+   "height": 1754,
+   "lines": [
+    {
+     "text": "RAVI OFFICE SUPPLIES",
+     "confidence": 0.9998503923416138,
+     "box": {
+      "left": 441.0,
+      "top": 97.0,
+      "right": 801.0,
+      "bottom": 128.0
+     }
+    },
+    {
+     "text": "22 Mall Road, Lahore",
+     "confidence": 0.9948371648788452,
+     "box": {
+      "left": 530.0,
+      "top": 141.0,
+      "right": 712.0,
+      "bottom": 166.0
+     }
+    },
+    {
+     "text": "SALES TAX INVOICE",
+     "confidence": 0.9982142448425293,
+     "box": {
+      "left": 478.0,
+      "top": 227.0,
+      "right": 764.0,
+      "bottom": 258.0
+     }
+    },
+    {
+     "text": "Invoice number",
+     "confidence": 0.9999909400939941,
+     "box": {
+      "left": 101.0,
+      "top": 300.0,
+      "right": 260.0,
+      "bottom": 325.0
+     }
+    },
+    {
+     "text": "ROS-2026-0193",
+     "confidence": 0.9893386363983154,
+     "box": {
+      "left": 539.0,
+      "top": 301.0,
+      "right": 688.0,
+      "bottom": 327.0
+     }
+    },
+    {
+     "text": "Tareekh",
+     "confidence": 0.9999669194221497,
+     "box": {
+      "left": 100.0,
+      "top": 349.0,
+      "right": 183.0,
+      "bottom": 376.0
+     }
+    },
+    {
+     "text": "04-03-2026",
+     "confidence": 0.9999861717224121,
+     "box": {
+      "left": 539.0,
+      "top": 351.0,
+      "right": 648.0,
+      "bottom": 376.0
+     }
+    },
+    {
+     "text": "Seller NTN",
+     "confidence": 0.9981671571731567,
+     "box": {
+      "left": 101.0,
+      "top": 400.0,
+      "right": 212.0,
+      "bottom": 426.0
+     }
+    },
+    {
+     "text": "0834521-9",
+     "confidence": 0.9999902248382568,
+     "box": {
+      "left": 537.0,
+      "top": 402.0,
+      "right": 642.0,
+      "bottom": 428.0
+     }
+    },
+    {
+     "text": "STRN",
+     "confidence": 0.999990701675415,
+     "box": {
+      "left": 100.0,
+      "top": 449.0,
+      "right": 162.0,
+      "bottom": 477.0
+     }
+    },
+    {
+     "text": "0300987654321",
+     "confidence": 0.9999926686286926,
+     "box": {
+      "left": 539.0,
+      "top": 451.0,
+      "right": 686.0,
+      "bottom": 477.0
+     }
+    },
+    {
+     "text": "Khareedar",
+     "confidence": 0.999995768070221,
+     "box": {
+      "left": 101.0,
+      "top": 501.0,
+      "right": 207.0,
+      "bottom": 526.0
+     }
+    },
+    {
+     "text": "Areeb Nawaz Khokhar",
+     "confidence": 0.9999709129333496,
+     "box": {
+      "left": 541.0,
+      "top": 504.0,
+      "right": 749.0,
+      "bottom": 524.0
+     }
+    },
+    {
+     "text": "Tafseel",
+     "confidence": 0.9996876120567322,
+     "box": {
+      "left": 236.0,
+      "top": 577.0,
+      "right": 316.0,
+      "bottom": 610.0
+     }
+    },
+    {
+     "text": "Raqam",
+     "confidence": 0.9997339248657227,
+     "box": {
+      "left": 966.0,
+      "top": 577.0,
+      "right": 1051.0,
+      "bottom": 616.0
+     }
+    },
+    {
+     "text": "Miqdar",
+     "confidence": 0.9997766613960266,
+     "box": {
+      "left": 515.0,
+      "top": 579.0,
+      "right": 600.0,
+      "bottom": 614.0
+     }
+    },
+    {
+     "text": "Qeemat",
+     "confidence": 0.9999580383300781,
+     "box": {
+      "left": 727.0,
+      "top": 579.0,
+      "right": 814.0,
+      "bottom": 612.0
+     }
+    },
+    {
+     "text": "20",
+     "confidence": 0.9999990463256836,
+     "box": {
+      "left": 620.0,
+      "top": 629.0,
+      "right": 655.0,
+      "bottom": 661.0
+     }
+    },
+    {
+     "text": "A4 paper ream",
+     "confidence": 0.9999599456787109,
+     "box": {
+      "left": 109.0,
+      "top": 630.0,
+      "right": 253.0,
+      "bottom": 658.0
+     }
+    },
+    {
+     "text": "1,450.00",
+     "confidence": 0.9999838471412659,
+     "box": {
+      "left": 788.0,
+      "top": 630.0,
+      "right": 871.0,
+      "bottom": 658.0
+     }
+    },
+    {
+     "text": "29,000.00",
+     "confidence": 0.9999784827232361,
+     "box": {
+      "left": 1037.0,
+      "top": 630.0,
+      "right": 1131.0,
+      "bottom": 658.0
+     }
+    },
+    {
+     "text": "Toner cartridge",
+     "confidence": 0.9999704957008362,
+     "box": {
+      "left": 107.0,
+      "top": 672.0,
+      "right": 255.0,
+      "bottom": 709.0
+     }
+    },
+    {
+     "text": "3",
+     "confidence": 0.9999901056289673,
+     "box": {
+      "left": 631.0,
+      "top": 676.0,
+      "right": 653.0,
+      "bottom": 707.0
+     }
+    },
+    {
+     "text": "8,900.00",
+     "confidence": 0.9999762773513794,
+     "box": {
+      "left": 786.0,
+      "top": 680.0,
+      "right": 869.0,
+      "bottom": 707.0
+     }
+    },
+    {
+     "text": "26,700.00",
+     "confidence": 0.999953031539917,
+     "box": {
+      "left": 1037.0,
+      "top": 680.0,
+      "right": 1131.0,
+      "bottom": 707.0
+     }
+    },
+    {
+     "text": "Box files",
+     "confidence": 0.998841404914856,
+     "box": {
+      "left": 109.0,
+      "top": 727.0,
+      "right": 194.0,
+      "bottom": 755.0
+     }
+    },
+    {
+     "text": "12",
+     "confidence": 0.9999921321868896,
+     "box": {
+      "left": 622.0,
+      "top": 727.0,
+      "right": 653.0,
+      "bottom": 758.0
+     }
+    },
+    {
+     "text": "350.00",
+     "confidence": 0.9999969005584717,
+     "box": {
+      "left": 801.0,
+      "top": 727.0,
+      "right": 871.0,
+      "bottom": 756.0
+     }
+    },
+    {
+     "text": "4,200.00",
+     "confidence": 0.9999657273292542,
+     "box": {
+      "left": 1046.0,
+      "top": 729.0,
+      "right": 1131.0,
+      "bottom": 756.0
+     }
+    },
+    {
+     "text": "Kul",
+     "confidence": 0.9995369911193848,
+     "box": {
+      "left": 105.0,
+      "top": 773.0,
+      "right": 151.0,
+      "bottom": 806.0
+     }
+    },
+    {
+     "text": "59,900.00",
+     "confidence": 0.9999720454216003,
+     "box": {
+      "left": 1028.0,
+      "top": 778.0,
+      "right": 1131.0,
+      "bottom": 806.0
+     }
+    },
+    {
+     "text": "Subtotal",
+     "confidence": 0.9999853372573853,
+     "box": {
+      "left": 98.0,
+      "top": 846.0,
+      "right": 192.0,
+      "bottom": 873.0
+     }
+    },
+    {
+     "text": "59,900.00",
+     "confidence": 0.9999776482582092,
+     "box": {
+      "left": 537.0,
+      "top": 848.0,
+      "right": 631.0,
+      "bottom": 875.0
+     }
+    },
+    {
+     "text": "Sales tax",
+     "confidence": 0.9997845888137817,
+     "box": {
+      "left": 98.0,
+      "top": 897.0,
+      "right": 194.0,
+      "bottom": 925.0
+     }
+    },
+    {
+     "text": "10,782.00",
+     "confidence": 0.9996683597564697,
+     "box": {
+      "left": 539.0,
+      "top": 899.0,
+      "right": 631.0,
+      "bottom": 926.0
+     }
+    },
+    {
+     "text": "Kul raqam",
+     "confidence": 0.9958689212799072,
+     "box": {
+      "left": 98.0,
+      "top": 943.0,
+      "right": 209.0,
+      "bottom": 976.0
+     }
+    },
+    {
+     "text": "70,682.00",
+     "confidence": 0.999231219291687,
+     "box": {
+      "left": 537.0,
+      "top": 948.0,
+      "right": 631.0,
+      "bottom": 976.0
+     }
+    },
+    {
+     "text": "Synthetc test document - FinBot P-26-S-01. Contains no real person's data.",
+     "confidence": 0.9276500344276428,
+     "box": {
+      "left": 399.0,
+      "top": 1065.0,
+      "right": 836.0,
+      "bottom": 1083.0
+     }
+    }
+   ]
+  }
+ ]
+}

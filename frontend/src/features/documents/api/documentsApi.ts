@@ -9,6 +9,7 @@ export type DocumentDetail = Schemas['DocumentDetailResponse'];
 export type DocumentField = Schemas['FieldResponse'];
 export type FieldCheck = Schemas['FieldCheckResponse'];
 export type DocumentStatus = DocumentSummary['status'];
+export type DocumentType = DocumentSummary['document_type'];
 export type RejectionReason = NonNullable<DocumentSummary['rejection_reason']>;
 
 export const DOCUMENTS_QUERY_KEY = ['documents'] as const;
@@ -27,17 +28,32 @@ async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
 
 export interface UploadRequest {
   file: File;
+  documentType: DocumentType;
   taxYear: number;
 }
 
 /** UC-04 steps 1-3. The document is processed in the background. */
-export function uploadDocument({ file, taxYear }: UploadRequest): Promise<DocumentSummary> {
+export function uploadDocument({
+  file,
+  documentType,
+  taxYear,
+}: UploadRequest): Promise<DocumentSummary> {
   return call(() =>
     apiClient.post<DocumentSummary>('/documents', file, {
-      params: { document_type: 'SALARY_CERTIFICATE', tax_year: taxYear },
+      params: { document_type: documentType, tax_year: taxYear },
       headers: { 'Content-Type': file.type },
     }),
   );
+}
+
+/** FR-DOC-01: a confirmed statement's rows, offered for mapping like an uploaded CSV. */
+export function importStatementRecords(documentId: string): Promise<{ importId: string }> {
+  return call(async () => {
+    const { data } = await apiClient.post<Schemas['ImportPreviewResponse']>(
+      `/transaction-imports/from-document/${documentId}`,
+    );
+    return { data: { importId: data.transaction_import.import_id } };
+  });
 }
 
 export function listDocuments(): Promise<DocumentSummary[]> {
