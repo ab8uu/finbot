@@ -146,12 +146,25 @@ class ReconciliationHarness:
         status: DocumentStatus = DocumentStatus.EXTRACTED,
     ) -> UUID:
         """A scanned bank statement as UC-06 leaves it, its rows already confirmed."""
+        return await self.confirmed_document(
+            user, DocumentType.BANK_STATEMENT, values, status=status
+        )
+
+    async def confirmed_document(
+        self,
+        user: User,
+        document_type: DocumentType,
+        values: dict[str, str],
+        *,
+        status: DocumentStatus = DocumentStatus.EXTRACTED,
+    ) -> UUID:
+        """A document of any kind as UC-06 leaves it, its values already confirmed."""
         document_id = uuid4()
         state = self.harness.store.state
         state.documents[document_id] = FinancialDocument(
             document_id=document_id,
             user_id=user.user_id,
-            document_type=DocumentType.BANK_STATEMENT,
+            document_type=document_type,
             tax_year=2026,
             mime_type="application/pdf",
             status=status,

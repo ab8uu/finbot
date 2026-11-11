@@ -76,6 +76,7 @@ export function aRun(overrides: Partial<Schemas['RunResponse']> = {}): Schemas['
     record_count: 36,
     entry_count: 12,
     matched_count: 11,
+    aligned_count: 0,
     finding_count: 1,
     semantic_available: true,
     failure_reason: null,
@@ -158,8 +159,9 @@ export function aFindingDetail(
     missing_record_ids: [],
     certificate: {
       document_id: DOCUMENT_ID,
+      document_type: 'SALARY_CERTIFICATE',
       tax_year: 2026,
-      employer: 'Zarnab Textile Mills (Private) Limited',
+      party: 'Zarnab Textile Mills (Private) Limited',
     },
     thresholds: THRESHOLDS,
     ...overrides,

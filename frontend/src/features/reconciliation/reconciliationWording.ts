@@ -105,8 +105,15 @@ export const RESOLUTION_TEXT: Record<ResolutionStatus, string> = {
 
 export const COMPARISON_FIELD_TEXT: Readonly<Record<string, string>> = {
   amount: 'Amount',
-  period: 'Month',
+  period: 'Month or payment',
   copies: 'Copies',
+  gross_amount: 'Gross amount before tax',
+  tax_deducted: 'Tax deducted',
+  total_excl_tax: 'Value before sales tax',
+  total_amount: 'Invoice total',
+  tax_year: 'Tax year',
+  payment_date: 'Date of payment',
+  invoice_date: 'Invoice date',
   total_gross_salary: 'Total gross salary',
   total_tax_deducted: 'Total tax deducted',
   total_net_paid: 'Total net pay',
@@ -117,9 +124,37 @@ export { formatMoney } from '../../shared/lib/money';
 const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const DAY = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 
-/** ``2025-11`` as ``November 2025``. */
+/** What kind of document a reconciled document is. */
+export const DOCUMENT_KIND_TEXT: Readonly<Record<string, string>> = {
+  SALARY_CERTIFICATE: 'Salary certificate',
+  WITHHOLDING_CERTIFICATE: 'Withholding tax certificate',
+  INVOICE: 'Invoice',
+  BANK_STATEMENT: 'Bank statement',
+};
+
+/** Who the document says paid or was paid. */
+export const PARTY_TEXT: Readonly<Record<string, string>> = {
+  SALARY_CERTIFICATE: 'Employer',
+  WITHHOLDING_CERTIFICATE: 'Withholding agent',
+  INVOICE: 'Seller',
+};
+
+/**
+ * An expected entry's label: ``2025-11`` as ``November 2025``, ``payment 2025-12-15``
+ * as ``Payment of 15 Dec 2025``, ``invoice ROS-1`` as ``Invoice ROS-1``.
+ */
 export function formatPeriod(period: string): string {
-  return MONTH.format(new Date(`${period}-01T00:00:00Z`));
+  if (/^\d{4}-\d{2}$/.test(period)) {
+    return MONTH.format(new Date(`${period}-01T00:00:00Z`));
+  }
+  const paidOn = /^payment (\d{4}-\d{2}-\d{2})$/.exec(period)?.[1];
+  if (paidOn !== undefined) {
+    return `Payment of ${DAY.format(new Date(`${paidOn}T00:00:00Z`))}`;
+  }
+  if (period.startsWith('invoice ')) {
+    return `Invoice ${period.slice('invoice '.length)}`;
+  }
+  return period === 'payment' ? 'Payment in the tax year' : period;
 }
 
 /** An ISO date as ``28 Mar 2026``. */

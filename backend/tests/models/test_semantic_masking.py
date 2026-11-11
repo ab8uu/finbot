@@ -18,7 +18,7 @@ import pytest
 from finbot.interfaces.embedding_service import Vector
 from finbot.orchestration.nodes.reconciliation.match import masked_texts
 from finbot.services.document_intelligence.pii_masker import GlinerPiiMasker
-from finbot.services.reconciliation.matching import CandidatePair, CandidateRecord, ExpectedCredit
+from finbot.services.reconciliation.matching import CandidatePair, CandidateRecord, ExpectedEntry
 from finbot.services.reconciliation.semantic_matcher import SemanticMatcher
 from tests.models.conftest import pii_samples
 
@@ -41,7 +41,7 @@ class SpyEmbeddings:
 
 
 def _pair(narration: str) -> CandidatePair:
-    entry = ExpectedCredit("doc:2025-07", uuid4(), "2025-07", "Areeb Nawaz Khokhar", NET)
+    entry = ExpectedEntry("doc:2025-07", uuid4(), "2025-07", "Areeb Nawaz Khokhar", NET)
     record = CandidateRecord(uuid4(), uuid4(), 2, date(2025, 7, 28), NET, narration, None)
     return CandidatePair(entry, record)
 

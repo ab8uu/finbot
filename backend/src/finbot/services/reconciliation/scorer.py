@@ -22,7 +22,7 @@ from finbot.services.reconciliation.matching import (
     METHOD_PRIORITY,
     CandidatePair,
     CandidateRecord,
-    ExpectedCredit,
+    ExpectedEntry,
     MethodScore,
 )
 
@@ -33,7 +33,7 @@ PairKey = tuple[str, str]
 class Assignment:
     """A month paired with the record that paid it, and the score that decided it."""
 
-    entry: ExpectedCredit
+    entry: ExpectedEntry
     record: CandidateRecord
     best: MethodScore
     match_class: MatchClass

@@ -64,7 +64,7 @@ async def test_a_finding_shows_its_records_beside_the_certificate(
     detail = await m3.queries.finding(user.user_id, finding.finding_id)
 
     assert detail.certificate is not None
-    assert (detail.records[0].amount, detail.certificate.employer, detail.certificate.tax_year) == (
+    assert (detail.records[0].amount, detail.certificate.party, detail.certificate.tax_year) == (
         Decimal("251166.00"),
         "Zarnab Textile Mills (Private) Limited",
         2026,

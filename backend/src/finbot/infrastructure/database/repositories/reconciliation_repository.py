@@ -187,6 +187,7 @@ class SqlReconciliationRepository:
             entry_count=row.entry_count,
             matched_count=row.matched_count,
             finding_count=row.finding_count,
+            aligned_count=row.aligned_count,
             semantic_available=row.semantic_available,
             failure_reason=row.failure_reason,
         )
@@ -207,6 +208,7 @@ def _copy_run(run: ReconciliationRun, row: _Run) -> None:
     row.entry_count = run.entry_count
     row.matched_count = run.matched_count
     row.finding_count = run.finding_count
+    row.aligned_count = run.aligned_count
     row.semantic_available = run.semantic_available
     row.failure_reason = run.failure_reason
 

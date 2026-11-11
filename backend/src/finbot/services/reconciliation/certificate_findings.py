@@ -1,6 +1,8 @@
-"""TAX_FIELD_MISMATCH: certificates that disagree with themselves or each other.
+"""TAX_FIELD_MISMATCH: documents that disagree with themselves or each other.
 
-Two checks, both on confirmed certificates only:
+For a withholding certificate or an invoice, every consistency rule it
+breaks that the user confirmed anyway (``document_kinds``) is reported.
+For salary certificates there are two checks, on confirmed certificates only:
 
 * an annual total that is not the sum of its twelve months, which the review
   screen warned about but the user confirmed anyway (MEDIUM);
@@ -24,10 +26,33 @@ from finbot.services.reconciliation.certificate_figures import (
     TOTALS,
     CertificateFigures,
 )
+from finbot.services.reconciliation.document_figures import DocumentFigures
 from finbot.services.reconciliation.names import folded_name
 
 TOTAL_NOT_SUM_CONFIDENCE = 0.95
 CERTIFICATES_DISAGREE_CONFIDENCE = 0.9
+CONFIRMED_WARNING_CONFIDENCE = 0.95
+
+
+def confirmed_warnings(
+    run_id: UUID, documents: Sequence[DocumentFigures], new_id: Callable[[], UUID]
+) -> list[DiscrepancyFinding]:
+    """Each rule a confirmed document breaks, in a fixed order."""
+    return [
+        DiscrepancyFinding(
+            finding_id=new_id(),
+            run_id=run_id,
+            finding_type=FindingType.TAX_FIELD_MISMATCH,
+            severity=Severity.MEDIUM,
+            confidence=CONFIRMED_WARNING_CONFIDENCE,
+            description=explanations.confirmed_warning(warning.code),
+            comparison=(FieldComparison(warning.field_name, warning.value, None, differs=True),),
+            explained=explanations.confirmed_warning(warning.code) is not None,
+            left_ref=f"{document.document_id}:{warning.field_name}",
+        )
+        for document in sorted(documents, key=lambda d: str(d.document_id))
+        for warning in document.warnings
+    ]
 
 
 def tax_field_mismatches(

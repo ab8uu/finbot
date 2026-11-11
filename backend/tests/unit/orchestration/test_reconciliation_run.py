@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from finbot.domain.enums import AuditAction, FindingType, JobStatus, RunStatus
+from finbot.domain.enums import AuditAction, DocumentType, FindingType, JobStatus, RunStatus
 from finbot.domain.models.reconciliation import Thresholds
 from finbot.interfaces.pii_masker import MaskedText, PiiMaskingError
 from finbot.orchestration.job_records import RunOutcome
@@ -199,3 +199,52 @@ async def test_a_finished_job_is_not_run_again(m3: ReconciliationHarness) -> Non
     result = await m3.run_runner.run(m3.harness.job_queue.runs[-1])
 
     assert result.outcome is RunOutcome.SKIPPED
+
+
+# --- FR-REC-01: other documents, and more than one source ----------------------------------
+
+WITHHOLDING = {
+    "withholding_agent_name": "Indus Freight Services (Private) Limited",
+    "tax_year": "2026",
+    "payment_date": "2025-12-15",
+    "gross_amount": "480000.00",
+    "tax_deducted": "28800.00",
+}
+INVOICE = {
+    "seller_name": "Ravi Office Supplies",
+    "invoice_number": "ROS-2026-0193",
+    "invoice_date": "2026-03-04",
+    "total_excl_tax": "59900.00",
+    "total_sales_tax": "10782.00",
+    "total_amount": "70682.00",
+}
+BANK = (
+    b"Date,Narration,Amount\n"
+    b"16/12/2025,IBFT FROM INDUS FREIGHT SERVICES PVT LTD,480000.00\n"
+    b"20/03/2026,IBFT TO RAVI OFFICE SUPPLIES,-70682.00\n"
+)
+# The same account, scanned: it repeats the invoice payment.
+SCANNED = b"Date,Narration,Amount\n20/03/2026,Ibft To Ravi Office Supplies,-70682.00\n"
+
+
+async def test_a_run_over_a_withholding_certificate_an_invoice_and_two_sources(
+    m3: ReconciliationHarness,
+) -> None:
+    user = await m3.user()
+    withholding = await m3.confirmed_document(
+        user, DocumentType.WITHHOLDING_CERTIFICATE, WITHHOLDING
+    )
+    invoice = await m3.confirmed_document(user, DocumentType.INVOICE, INVOICE)
+    bank, scanned = await m3.imported(user, BANK), await m3.imported(user, SCANNED)
+
+    run = await m3.reconciled(user, [withholding, invoice], [bank.import_id, scanned.import_id])
+
+    findings = list(m3.harness.store.state.reconciliation.findings.values())
+    assert (run.status, run.entry_count, run.matched_count, run.aligned_count) == (
+        RunStatus.COMPLETED,
+        2,
+        2,
+        1,
+    )
+    # The full gross was credited: the certified tax may not have been withheld.
+    assert [f.finding_type for f in findings] == [FindingType.TAX_FIELD_MISMATCH]

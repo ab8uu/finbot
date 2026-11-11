@@ -1,4 +1,4 @@
-"""UC-08 steps 7-9: pair months with records, then classify and explain what differs.
+"""UC-08 steps 7-9: pair expected entries with records, then classify and explain.
 
 ``reconcile`` is the single entry point after the matchers have run. Its
 inputs are plain values and its output depends only on them - not on which
@@ -14,7 +14,11 @@ from uuid import UUID, uuid4
 
 from finbot.domain.models.reconciliation import DiscrepancyFinding, MatchResult, Thresholds
 from finbot.services.reconciliation.certificate_figures import CertificateFigures
-from finbot.services.reconciliation.certificate_findings import tax_field_mismatches
+from finbot.services.reconciliation.certificate_findings import (
+    confirmed_warnings,
+    tax_field_mismatches,
+)
+from finbot.services.reconciliation.document_figures import DocumentFigures
 from finbot.services.reconciliation.matching import CandidatePair, CandidateRecord, MethodScore
 from finbot.services.reconciliation.record_findings import (
     RecordEvidence,
@@ -39,7 +43,7 @@ class ReconciliationResult:
 def reconcile(
     run_id: UUID,
     *,
-    certificates: Sequence[CertificateFigures],
+    documents: Sequence[CertificateFigures | DocumentFigures],
     records: Sequence[CandidateRecord],
     pairs: Sequence[CandidatePair],
     matcher_outputs: Iterable[Sequence[MethodScore]],
@@ -50,13 +54,16 @@ def reconcile(
     scores = merge(matcher_outputs)
     best = best_per_pair(scores)
     assignments = assign(pairs, best, thresholds)
-    entries = [entry for certificate in certificates for entry in certificate.entries()]
+    entries = [entry for document in documents for entry in document.entries()]
+    certificates = [d for d in documents if isinstance(d, CertificateFigures)]
+    others = [d for d in documents if isinstance(d, DocumentFigures)]
     evidence = RecordEvidence(run_id, entries, records, best, assignments, thresholds, new_id)
     amounts = inconsistent_amounts(evidence)
     copies, extra_copies = duplicates(evidence)
     flagged = {record_id for finding in amounts for record_id in finding.record_ids}
     findings = [
         *tax_field_mismatches(run_id, certificates, new_id),
+        *confirmed_warnings(run_id, others, new_id),
         *missing(evidence),
         *amounts,
         *copies,

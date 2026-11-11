@@ -15,19 +15,24 @@ from uuid import UUID
 
 from finbot.application.reconciliation_service import owned_run
 from finbot.application.record_access import open_records
-from finbot.domain.enums import MatchClass, MatchMethod
+from finbot.domain.enums import DocumentType, MatchClass, MatchMethod
 from finbot.domain.exceptions import FindingNotFoundError
 from finbot.domain.models.reconciliation import DiscrepancyFinding, ReconciliationRun
 from finbot.interfaces.document_cipher import IDocumentCipher
 from finbot.interfaces.repositories.unit_of_work import IUnitOfWork, UnitOfWorkFactory
 from finbot.services.reconciliation.matching import CandidateRecord
 
-EMPLOYER_FIELD = "employer_name"
+# The field naming the other party, for each kind of document reconciled.
+PARTY_FIELDS = {
+    DocumentType.SALARY_CERTIFICATE: "employer_name",
+    DocumentType.WITHHOLDING_CERTIFICATE: "withholding_agent_name",
+    DocumentType.INVOICE: "seller_name",
+}
 
 
 @dataclass(frozen=True, slots=True)
 class PairedMonth:
-    """A month of a certificate and the record that paid it (UC-08 Result)."""
+    """An entry a document expects - a month, a payment, an invoice - and its record."""
 
     document_id: UUID
     period: str
@@ -49,11 +54,12 @@ class RunReport:
 
 @dataclass(frozen=True, slots=True)
 class CertificateSide:
-    """What the certificate says, beside the records (UC-09 step 3)."""
+    """What the document says, beside the records (UC-09 step 3)."""
 
     document_id: UUID
+    document_type: DocumentType
     tax_year: int
-    employer: str | None
+    party: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,7 +93,7 @@ class ReconciliationQueryService:
         paired = tuple(
             PairedMonth(
                 document_id=UUID(match.left_ref.split(":")[0]),
-                period=match.left_ref.split(":")[1],
+                period=match.left_ref.split(":", 1)[1],
                 record_id=UUID(match.right_ref),
                 record=records.get(UUID(match.right_ref)),
                 method=match.method,
@@ -134,12 +140,13 @@ async def _certificate_side(
     document = await unit.documents.get(UUID(finding.left_ref.split(":")[0]))
     if document is None or document.user_id != user_id:
         return None
-    employer = next(
+    party_field = PARTY_FIELDS.get(document.document_type)
+    party = next(
         (
             getattr(field.current, "text", None)
             for field in await unit.documents.list_fields(document.document_id)
-            if field.field_name == EMPLOYER_FIELD
+            if field.field_name == party_field
         ),
         None,
     )
-    return CertificateSide(document.document_id, document.tax_year, employer)
+    return CertificateSide(document.document_id, document.document_type, document.tax_year, party)

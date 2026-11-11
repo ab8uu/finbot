@@ -45,7 +45,9 @@ describe('FindingPage', () => {
     const records = screen.getByRole('table', { name: 'Records compared' });
     expect(within(records).getByText('SAL-2026-03')).toBeInTheDocument();
     expect(
-      screen.getByText(/Zarnab Textile Mills \(Private\) Limited, tax year 2026/),
+      screen.getByText(
+        'Salary certificate, tax year 2026. Employer: Zarnab Textile Mills (Private) Limited',
+      ),
     ).toBeVisible();
   });
 

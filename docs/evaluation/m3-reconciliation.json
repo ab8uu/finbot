@@ -6,7 +6,7 @@
     "probable": 0.6,
     "amount_tolerance": 0.1
   },
-  "model_load_seconds": 28.8,
+  "model_load_seconds": 20.6,
   "accuracy": {
     "exact": {
       "precision": 1.0,
@@ -27,13 +27,13 @@
     },
     "exact+fuzzy": {
       "precision": 1.0,
-      "recall": 0.667,
-      "f1": 0.8,
-      "pairs_predicted": 448,
-      "pairs_correct": 448,
+      "recall": 0.725,
+      "f1": 0.84,
+      "pairs_predicted": 487,
+      "pairs_correct": 487,
       "pairs_expected": 672,
       "recall_by_narration": {
-        "abbreviation": 0.0,
+        "abbreviation": 0.549,
         "exact": 1.0,
         "legal_form": 1.0,
         "misread": 1.0,
@@ -44,13 +44,13 @@
     },
     "exact+fuzzy+semantic": {
       "precision": 1.0,
-      "recall": 0.789,
-      "f1": 0.882,
-      "pairs_predicted": 530,
-      "pairs_correct": 530,
+      "recall": 0.847,
+      "f1": 0.917,
+      "pairs_predicted": 569,
+      "pairs_correct": 569,
       "pairs_expected": 672,
       "recall_by_narration": {
-        "abbreviation": 0.0,
+        "abbreviation": 0.549,
         "exact": 1.0,
         "legal_form": 1.0,
         "misread": 1.0,
@@ -65,7 +65,7 @@
     "candidate_pairs": 1250,
     "pairs_embedded": 11,
     "findings": 7,
-    "seconds": 3.85,
+    "seconds": 3.46,
     "target_seconds": 120,
     "within_target": true
   }

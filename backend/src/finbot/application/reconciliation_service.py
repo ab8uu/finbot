@@ -127,7 +127,7 @@ async def owned_run(
 
 
 async def _check_documents(unit: IUnitOfWork, user_id: UUID, document_ids: Sequence[UUID]) -> None:
-    """UC-08 precondition 2: at least one, each a confirmed certificate of the user's."""
+    """UC-08 precondition 2: at least one, each a confirmed document of the user's."""
     if not document_ids:
         raise FieldValidationError("document_ids", ["required"])
     for document_id in document_ids:
@@ -136,7 +136,8 @@ async def _check_documents(unit: IUnitOfWork, user_id: UUID, document_ids: Seque
             raise FieldValidationError("document_ids", ["unknown_document"])
         if document.status is not DocumentStatus.EXTRACTED:
             raise FieldValidationError("document_ids", ["document_not_confirmed"])
-        if document.document_type is not DocumentType.SALARY_CERTIFICATE:
+        # A statement is reconciled through its imported rows, not as a document.
+        if document.document_type is DocumentType.BANK_STATEMENT:
             raise FieldValidationError("document_ids", ["document_not_reconcilable"])
 
 

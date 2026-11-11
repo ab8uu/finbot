@@ -25,7 +25,7 @@ from finbot.domain.salary_certificate import (
     monthly_field,
     tax_year_periods,
 )
-from finbot.services.reconciliation.matching import ExpectedCredit, entry_ref
+from finbot.services.reconciliation.matching import ExpectedEntry, entry_ref
 
 EMPLOYER_FIELD = "employer_name"
 MONTHLY_COLUMNS = (GROSS, TAX, NET)
@@ -50,14 +50,14 @@ class CertificateFigures:
     totals: Mapping[str, Decimal | None]
     monthly: Mapping[str, Mapping[str, Decimal | None]]
 
-    def entries(self) -> tuple[ExpectedCredit, ...]:
+    def entries(self) -> tuple[ExpectedEntry, ...]:
         """One expected credit per month of the tax year: the month's net pay."""
         return tuple(
-            ExpectedCredit(
+            ExpectedEntry(
                 ref=entry_ref(self.document_id, period),
                 document_id=self.document_id,
                 period=period,
-                employer=self.employer,
+                party=self.employer,
                 expected_amount=self.monthly[period][NET],
             )
             for period in tax_year_periods(self.tax_year)
