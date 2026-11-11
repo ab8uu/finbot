@@ -226,8 +226,8 @@ async def test_withdrawal_deletes_records_and_clears_findings_in_the_database(fl
     assert {f.description for f in findings} == {None}
 
 
-async def test_only_a_salary_certificate_can_be_reconciled(flow: Flow) -> None:
-    user, document_id = await flow.user_with_certificate(DocumentType.INVOICE)
+async def test_a_bank_statement_is_reconciled_through_its_records(flow: Flow) -> None:
+    user, document_id = await flow.user_with_certificate(DocumentType.BANK_STATEMENT)
     preview = await flow.imports.upload(ImportUpload(user.user_id, "statement.csv", DEMO_STATEMENT))
 
     with pytest.raises(FieldValidationError) as refused:

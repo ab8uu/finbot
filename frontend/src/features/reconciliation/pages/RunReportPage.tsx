@@ -74,7 +74,9 @@ function Report({ report }: { report: RunReport }) {
   return (
     <div className="space-y-6">
       <p>
-        {`${String(run.matched_count)} of ${String(run.entry_count)} certified months were paired with a record, across ${String(run.record_count)} records.`}
+        {`${String(run.matched_count)} of ${String(run.entry_count)} expected entries were paired with a record, across ${String(run.record_count)} records.`}
+        {run.aligned_count > 0 &&
+          ` ${String(run.aligned_count)} ${run.aligned_count === 1 ? 'record appears' : 'records appear'} in more than one record set and ${run.aligned_count === 1 ? 'was' : 'were'} compared once.`}
       </p>
       {run.semantic_available === false && (
         <FormAlert tone="error">

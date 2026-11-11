@@ -57,3 +57,12 @@ def test_one_misread_letter_still_matches_closely() -> None:
 
 def test_empty_text_has_no_similarity() -> None:
     assert name_similarity(EMPLOYER, "") == 0.0
+
+
+def test_initials_of_three_letters_stand_for_the_name() -> None:
+    assert name_similarity(EMPLOYER, "SAL CR ZTM 2025-07") >= 0.85
+
+
+def test_two_letters_or_initials_inside_a_word_do_not() -> None:
+    assert name_similarity("Bismillah Traders", "IBFT TO BT") < 0.85
+    assert name_similarity(EMPLOYER, "SAL CR ZTMX 2025-07") < 0.85

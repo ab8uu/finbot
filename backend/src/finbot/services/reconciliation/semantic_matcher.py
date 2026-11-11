@@ -24,12 +24,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from finbot.domain.enums import MatchMethod
+from finbot.domain.enums import DocumentType, MatchMethod
 from finbot.interfaces.embedding_service import IEmbeddingService, Vector
 from finbot.services.reconciliation.matching import (
     CandidatePair,
+    ExpectedEntry,
     MethodScore,
-    amount_closeness,
+    entry_amount_closeness,
     scored,
 )
 
@@ -37,17 +38,22 @@ SIMILARITY_FLOOR = 0.45
 SIMILARITY_CEILING = 0.70
 # UC-08 E3.4: texts are embedded in batches of at most this many.
 EMBEDDING_BATCH = 5_000
+_PURPOSE = {
+    DocumentType.SALARY_CERTIFICATE: "salary from",
+    DocumentType.WITHHOLDING_CERTIFICATE: "payment from",
+    DocumentType.INVOICE: "payment to",
+}
 
 
 def worth_embedding(pair: CandidatePair, tolerance: float) -> bool:
     """Only pairs whose amount is within the tolerance (or not certified) are embedded."""
     expected = pair.entry.expected_amount
-    return expected is None or amount_closeness(expected, pair.record.amount, tolerance) > 0
+    return expected is None or entry_amount_closeness(pair.entry, pair.record.amount, tolerance) > 0
 
 
-def entry_text(employer: str) -> str:
-    """What an expected credit is about, before masking."""
-    return f"salary from {employer}"
+def entry_text(entry: ExpectedEntry) -> str:
+    """What an expected entry is about, before masking: "salary from <employer>"."""
+    return f"{_PURPOSE.get(entry.kind, 'payment')} {entry.party}"
 
 
 def record_text(description: str, counterparty: str | None) -> str:

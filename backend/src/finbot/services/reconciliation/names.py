@@ -12,6 +12,10 @@ Two normalisations, for the two matchers that use names:
 A statement narration usually embeds the name among other words ("SALARY
 CREDIT ZARNAB TEXTILE MILLS PVT LTD 2025-07"), so the fuzzy similarity is the
 best match between the name and any run of words of about its length.
+
+Statements also shorten a name to its initials ("SAL CR ZTM"). Initials of
+three letters or more, standing as a word of their own, count as a strong
+but not perfect sign of the name; two letters are too common to count.
 """
 
 from __future__ import annotations
@@ -32,6 +36,9 @@ _LEGAL_FORMS = {
 # "M/s" (messrs) and "and" ("&" is already dropped as punctuation) carry no identity.
 _IGNORED = frozenset({"m", "s", "ms", "messrs", "and"})
 _PERCENT = 100.0
+_FORM_WORDS = frozenset({*_LEGAL_FORMS.values(), "the"})
+MIN_INITIALS = 3
+INITIALS_SIMILARITY = 0.88
 
 
 def identity_key(text: str) -> str:
@@ -52,12 +59,24 @@ def contains_key(text: str, key: str) -> bool:
     return f" {key} " in f" {identity_key(text)} "
 
 
+def initials(name: str) -> str:
+    """The first letter of each word but the legal form: Zarnab Textile Mills -> ztm."""
+    return "".join(word[0] for word in folded_name(name).split() if word not in _FORM_WORDS)
+
+
 def name_similarity(name: str, text: str) -> float:
     """0 to 1: how well ``name`` matches the closest run of words in ``text``."""
     target = folded_name(name)
     words = folded_name(text).split()
     if not target or not words:
         return 0.0
+    short = initials(name)
+    if len(short) >= MIN_INITIALS and short in words:
+        return max(INITIALS_SIMILARITY, _closest(target, words))
+    return _closest(target, words)
+
+
+def _closest(target: str, words: list[str]) -> float:
     width = len(target.split())
     best = fuzz.ratio(target, " ".join(words))
     for size in range(max(1, width - 1), min(len(words), width + 1) + 1):

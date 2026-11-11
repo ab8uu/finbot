@@ -79,7 +79,7 @@ def test_an_unknown_amount_is_neutral() -> None:
     ],
 )
 def test_the_usual_pay_days_score_highest(on: date, expected: float) -> None:
-    assert date_closeness("2025-07", on) == expected
+    assert date_closeness(entry(period="2025-07"), on) == expected
 
 
 def test_a_perfect_pair_scores_one() -> None:

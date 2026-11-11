@@ -35,7 +35,7 @@ test('import the statement, reconcile it and decide two findings', async ({ page
   await expect(page.getByText('Potential discrepancies to review (3)')).toBeVisible({
     timeout: RUN_TIMEOUT_MS,
   });
-  await expect(page.getByText('11 of 12 certified months were paired')).toBeVisible();
+  await expect(page.getByText('11 of 12 expected entries were paired')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Missing credit - November 2025' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Amount differs - March 2026' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Duplicate record - January 2026' })).toBeVisible();

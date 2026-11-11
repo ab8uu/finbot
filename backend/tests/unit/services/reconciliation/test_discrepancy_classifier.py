@@ -53,7 +53,7 @@ def _run(
     pairs = candidate_pairs(entries, records)
     return reconcile(
         RUN_ID,
-        certificates=figures,
+        documents=figures,
         records=records,
         pairs=pairs,
         matcher_outputs=[exact_scores(pairs, 0.1), fuzzy_scores(pairs, 0.1)],

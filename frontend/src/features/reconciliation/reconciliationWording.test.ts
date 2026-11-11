@@ -18,6 +18,12 @@ describe('dates and scores', () => {
     expect(formatPeriod('2025-11')).toBe('November 2025');
   });
 
+  it('names a withholding payment and an invoice', () => {
+    expect(formatPeriod('payment 2025-12-15')).toBe('Payment of 15 Dec 2025');
+    expect(formatPeriod('payment')).toBe('Payment in the tax year');
+    expect(formatPeriod('invoice ROS-2026-0193')).toBe('Invoice ROS-2026-0193');
+  });
+
   it('writes a day in the medium style', () => {
     expect(formatDay('2026-03-28')).toBe('28 Mar 2026');
   });

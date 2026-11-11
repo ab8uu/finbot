@@ -1027,7 +1027,7 @@ export interface components {
         };
         /**
          * CertificateResponse
-         * @description The certificate's side of the comparison.
+         * @description The document's side of the comparison: who paid or was paid, and for which year.
          */
         CertificateResponse: {
             /**
@@ -1035,8 +1035,9 @@ export interface components {
              * Format: uuid
              */
             document_id: string;
-            /** Employer */
-            employer: string | null;
+            document_type: components["schemas"]["DocumentType"];
+            /** Party */
+            party: string | null;
             /** Tax Year */
             tax_year: number;
         };
@@ -1843,6 +1844,8 @@ export interface components {
          * @description A run's state and counts; ``semantic_available`` False labels the report (E2.6).
          */
         RunResponse: {
+            /** Aligned Count */
+            aligned_count: number;
             /** Completed At */
             completed_at: string | null;
             /** Document Ids */

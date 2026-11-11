@@ -160,7 +160,7 @@ async def performance(models: Models) -> dict[str, Any]:
     semantic = await models.semantic(pairs, tolerance)
     result = reconcile(
         uuid4(),
-        certificates=[case.certificate],
+        documents=[case.certificate],
         records=case.records,
         pairs=pairs,
         matcher_outputs=[exact, fuzzy, semantic],

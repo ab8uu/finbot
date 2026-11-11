@@ -2,6 +2,55 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Multi-source reconciliation: FR-REC-01 (2026-11-11)
+
+### What changed
+- **Every confirmed document becomes expected entries.** Before this change, only a salary certificate's months were matched. Each kind now states what it expects the records to show:
+  - **Salary certificate:** unchanged. One credit of net pay a month from the employer, inside that month's pay window.
+  - **Withholding certificate:** one credit of the amount paid after tax, from the withholding agent. The window runs from 10 days before the date of payment to 20 days after. If no date is printed, the whole tax year is searched.
+  - **Invoice:** one payment of its total, to or from the seller. Either direction counts, because the user may have issued the invoice or received it. The window runs from 7 days before the invoice date to 90 days after.
+- **Bank statements are not reconciled as documents.** Their rows are imported first (step C), so a run refuses them with `document_not_reconcilable`.
+- **New TAX_FIELD_MISMATCH findings.** Each expected entry carries the document's *alternate* amounts: the gross before tax, or an invoice's value before sales tax. A record showing exactly an alternate pairs as usual and is then reported as a tax-field mismatch (HIGH), not as a wrong amount:
+  - a withholding agent paid the full gross, so the tax the certificate claims may not have been withheld;
+  - an invoice was paid without its sales tax.
+- **Rules confirmed despite a warning are reported.** Any consistency rule a confirmed withholding certificate or invoice breaks, which the user confirmed at review anyway, becomes a MEDIUM tax-field mismatch. Examples: tax above the gross, or items that don't add up.
+- **Aligning sources.** When two imports cover the same account (a bank export and a scanned statement), a transaction found in both is compared once. Two records count as the same transaction when date, amount and folded narration agree. The import holding more copies of the transaction keeps them; on a tie, the first import in a fixed order does. Repeats *inside* one import are still reported as duplicates. The run stores `aligned_count` (migration `0008_aligned_records`), and the report says how many records were compared once.
+- **Initials.** Fuzzy matching treats a party's initials ("SAL CR ZTM") as a strong but not perfect sign of its name (similarity 0.88). The initials must have three or more letters, legal forms are left out, and they must stand as a word on their own; two letters are too common to count.
+- **Wording.** Explanations speak in each kind's own words ("the invoice lists a total of Rs 70,682.00 for invoice ROS-2026-0193"). Every salary sentence is unchanged, and its existing tests still pass word for word.
+
+### Evaluation (`scripts/evaluate_multi_source.py`, `docs/evaluation/d-multi-source-reconciliation.json`)
+- **The set** is seeded and synthetic. Each person has:
+  - a salary certificate, one or two withholding certificates and two to four invoices;
+  - a bank export, plus a scanned statement repeating about 35% of its rows;
+  - planted missing payments, wrong amounts, tax not taken, and duplicates in one source;
+  - same-amount credits from strangers;
+  - party names written exactly, with the legal form changed, abbreviated, misread, in Urdu, in Roman Urdu, or not at all.
+- **Two splits.** The dev split (30 people) was used to build: it found the answer-key bug below, the initials rule, and the invoice text for semantic matching. The test split (60 people, its own seed) was scored once, after that work.
+
+| Test split, pairing | Precision | Recall | F1 |
+|---|---|---|---|
+| Exact only | 1.000 | 0.153 | 0.266 |
+| Exact + fuzzy | 1.000 | 0.710 | 0.830 |
+| Exact + fuzzy + semantic | 1.000 | 0.829 | **0.907** |
+
+| Test split, findings | Precision | Recall | Planted |
+|---|---|---|---|
+| MISSING | 0.332 | 1.000 | 77 |
+| INCONSISTENT_AMOUNT | 1.000 | 0.859 | 92 |
+| TAX_FIELD_MISMATCH | 1.000 | 0.731 | 26 |
+| DUPLICATE | 1.000 | 0.829 | 35 |
+
+- **Alignment.** 4,050 scanned copies would have formed 4,042 false duplicate groups. With alignment, 7 duplicate findings touch a scanned copy. Those 7 are true duplicates whose kept copies happen to come from the scan.
+- **Speed.** 5,000 records from two sources against every kind took 5.8 s. UC-08's target is 120 s.
+- **The salary-only M3 evaluation was re-run** because of the initials rule. F1 went from 0.882 to 0.917 and precision stayed 1.000. Abbreviated narrations went from 0.00 to 0.55 recall.
+
+### Defects the evaluation caught (and fixes)
+- **The answer key ignored scanned copies.** When alignment kept the scanned copy of a payment instead of the bank row, the key counted the correct pairing as a miss. The scanned copy now joins the payment's answer.
+
+### Known limits
+- **A payment whose narration names no one** ("IBFT PAYMENT", "FUNDS TRANSFER") is never paired. The payer is a gate, and the set's same-amount credits from strangers show why amount and date alone are not enough. Such a payment is reported MISSING with a "requires review" wording, which is why MISSING precision is 0.33. Every other finding type has precision 1.0.
+- **Correcting a record does not clear a tax-field mismatch.** The record may be right and the document wrong, so the user accepts it with a reason or escalates it (UC-09 steps 6–7).
+
 ## Beyond the 40%: real users, Claude Sonnet 5.5, full SRS (2026-11-10)
 
 ### Decisions approved by the team

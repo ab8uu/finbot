@@ -1,11 +1,14 @@
 """What the matchers compare, how candidates are blocked, and how a pair is scored.
 
-The left side of every pair is an *expected credit*: one month of net pay on
-a confirmed salary certificate, owed by the employer the certificate names.
-The right side is an imported record. A pair is only considered when the
-record is a credit that falls inside the month's pay window - that window is
-the blocking key of UC-08 step 5, and it keeps the comparison linear in the
-number of records rather than quadratic.
+The left side of every pair is an *expected entry*: money a confirmed
+document says moved, between the user and a named party, in a window of
+dates (FR-REC-01). A salary certificate expects one credit of net pay a
+month from the employer; a withholding certificate one payment after tax
+from the withholding agent; an invoice one payment of its total, to or from
+the seller. The right side is an imported record. A pair is only considered
+when the record moves money the expected way inside the entry's window -
+that window is the blocking key of UC-08 step 5, and it keeps the
+comparison linear in the number of records rather than quadratic.
 
 Each matcher decides one thing: how sure it is that the record names the
 same payer (its *identity* signal). The amount and the date are judged the
@@ -22,13 +25,13 @@ from __future__ import annotations
 
 import bisect
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from finbot.domain.enums import MatchMethod
+from finbot.domain.enums import DocumentType, MatchMethod
 
 # A month's salary is looked for from the 15th to the 14th of the next month.
 PAY_WINDOW_START_DAY = 15
@@ -48,20 +51,41 @@ METHOD_PRIORITY = {MatchMethod.EXACT: 0, MatchMethod.FUZZY: 1, MatchMethod.SEMAN
 _DECEMBER = 12
 
 
+CREDIT, DEBIT, EITHER = 1, -1, 0
+
+
 @dataclass(frozen=True, slots=True)
-class ExpectedCredit:
-    """One month of certified net pay, which should appear as one credit."""
+class ExpectedEntry:
+    """Money a confirmed document says moved, which should appear as one record.
+
+    ``period`` labels the entry: a month (``2025-07``) on a salary certificate,
+    ``payment <date>`` on a withholding certificate, ``invoice <number>`` on an
+    invoice. ``party`` is who pays or is paid. Amounts compare by size; the
+    ``direction`` says which way the money must move. ``alternates`` are
+    amounts the document also states that a record may wrongly show instead -
+    the gross before tax, an invoice's value before sales tax - which pair the
+    record and are then reported as a tax-field mismatch.
+    """
 
     ref: str
     document_id: UUID
     period: str
-    employer: str
+    party: str
     expected_amount: Decimal | None
+    kind: DocumentType = DocumentType.SALARY_CERTIFICATE
+    direction: int = CREDIT
+    dates: tuple[date, date] | None = None
+    usual: tuple[date, date] | None = None
+    alternates: Mapping[str, Decimal] = field(default_factory=dict)
 
     @property
     def window(self) -> tuple[date, date]:
-        """The pay window of this month."""
-        return pay_window(self.period)
+        """The dates a record must fall in: a salary month's pay window by default."""
+        return self.dates if self.dates is not None else pay_window(self.period)
+
+    def moves_money_the_expected_way(self, amount: Decimal) -> bool:
+        """A credit for a credit, a debit for a debit, either for an invoice."""
+        return amount != 0 and (self.direction == EITHER or (amount > 0) == (self.direction > 0))
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,7 +111,7 @@ class CandidateRecord:
 class CandidatePair:
     """A record that could be this month's salary."""
 
-    entry: ExpectedCredit
+    entry: ExpectedEntry
     record: CandidateRecord
 
 
@@ -127,16 +151,20 @@ def pay_window(period: str) -> tuple[date, date]:
 
 
 def candidate_pairs(
-    entries: Sequence[ExpectedCredit], records: Sequence[CandidateRecord]
+    entries: Sequence[ExpectedEntry], records: Sequence[CandidateRecord]
 ) -> tuple[CandidatePair, ...]:
-    """Every (month, credit) pair inside the month's pay window, in a fixed order."""
-    incoming = sorted((r for r in records if r.amount > 0), key=lambda r: r.sort_key)
-    dates = [r.record_date for r in incoming]
+    """Every (entry, record) pair inside the entry's window, in a fixed order."""
+    ordered = sorted(records, key=lambda r: r.sort_key)
+    dates = [r.record_date for r in ordered]
     pairs: list[CandidatePair] = []
     for entry in sorted(entries, key=lambda e: e.ref):
         start, end = entry.window
         low, high = bisect.bisect_left(dates, start), bisect.bisect_right(dates, end)
-        pairs.extend(CandidatePair(entry, record) for record in incoming[low:high])
+        pairs.extend(
+            CandidatePair(entry, record)
+            for record in ordered[low:high]
+            if entry.moves_money_the_expected_way(record.amount)
+        )
     return tuple(pairs)
 
 
@@ -144,13 +172,25 @@ def amount_closeness(expected: Decimal | None, actual: Decimal, tolerance: float
     """1 for the certified amount, falling to 0 at ``tolerance`` relative difference."""
     if expected is None or expected <= 0:
         return UNKNOWN_AMOUNT_SCORE
-    relative = float(abs(actual - expected) / expected)
+    relative = float(abs(abs(actual) - expected) / expected)
     return max(0.0, 1.0 - relative / tolerance)
 
 
-def date_closeness(period: str, record_date: date) -> float:
-    """1 on the usual pay days at the month's end, a little less elsewhere in the window."""
-    year, month = (int(part) for part in period.split("-"))
+def entry_amount_closeness(entry: ExpectedEntry, actual: Decimal, tolerance: float) -> float:
+    """Closeness to the expected amount, or to an amount the document also states."""
+    return max(
+        amount_closeness(amount, actual, tolerance)
+        for amount in (entry.expected_amount, *entry.alternates.values())
+    )
+
+
+def date_closeness(entry: ExpectedEntry, record_date: date) -> float:
+    """1 on the usual days (a salary month's end), a little less elsewhere in the window."""
+    if entry.usual is not None:
+        return 1.0 if entry.usual[0] <= record_date <= entry.usual[1] else OFF_DAY_DATE_SCORE
+    if entry.dates is not None:
+        return 1.0
+    year, month = (int(part) for part in entry.period.split("-"))
     in_month = (record_date.year, record_date.month) == (year, month)
     usual = (
         record_date.day >= USUAL_PAY_FROM_DAY
@@ -172,10 +212,12 @@ def scored(
 ) -> MethodScore:
     """A matcher's identity signal combined with the shared amount and date judgement."""
     record, entry = pair.record, pair.entry
-    amount = amount_closeness(entry.expected_amount, record.amount, tolerance)
-    on_date = date_closeness(entry.period, record.record_date)
+    amount = entry_amount_closeness(entry, record.amount, tolerance)
+    on_date = date_closeness(entry, record.record_date)
     difference = (
-        str(record.amount - entry.expected_amount) if entry.expected_amount is not None else None
+        str(abs(record.amount) - entry.expected_amount)
+        if entry.expected_amount is not None
+        else None
     )
     return MethodScore(
         entry_ref=entry.ref,

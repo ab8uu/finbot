@@ -42,9 +42,9 @@ async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
 /** Certificates a run may cover: confirmed ones only (UC-08 precondition 2). */
 export async function listReconcilableDocuments(): Promise<ReconcilableDocument[]> {
   const documents = await call(() => apiClient.get<ReconcilableDocument[]>('/documents'));
+  // A statement is reconciled through its imported rows, not as a document.
   return documents.filter(
-    (document) =>
-      document.status === 'EXTRACTED' && document.document_type === 'SALARY_CERTIFICATE',
+    (document) => document.status === 'EXTRACTED' && document.document_type !== 'BANK_STATEMENT',
   );
 }
 

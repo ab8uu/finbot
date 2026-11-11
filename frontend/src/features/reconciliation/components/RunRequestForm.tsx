@@ -1,5 +1,5 @@
-// UC-08 step 3: choose the certificates and record sets to compare. Only
-// confirmed certificates and finished imports can be chosen (precondition 2).
+// UC-08 step 3 and FR-REC-01: choose the documents and record sets to compare.
+// Only confirmed documents and finished imports can be chosen (precondition 2).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -16,6 +16,7 @@ import {
   requestRun,
   RUNS_QUERY_KEY,
 } from '../api/reconciliationApi';
+import { DOCUMENT_KIND_TEXT } from '../reconciliationWording';
 import { ThresholdsFields } from './ThresholdsFields';
 
 function toggled(chosen: readonly string[], id: string): string[] {
@@ -53,7 +54,7 @@ export function RunRequestForm() {
   };
 
   if (documents.isPending || imports.isPending) {
-    return <p role="status">Loading your certificates and records…</p>;
+    return <p role="status">Loading your documents and records…</p>;
   }
   if (documents.isError || imports.isError) {
     return <FormAlert tone="error">{describeError(documents.error ?? imports.error)}</FormAlert>;
@@ -61,10 +62,10 @@ export function RunRequestForm() {
   if (documents.data.length === 0 || finished.length === 0) {
     return (
       <p>
-        A reconciliation needs at least one confirmed certificate and one imported record set.{' '}
+        A reconciliation needs at least one confirmed document and one imported record set.{' '}
         {documents.data.length === 0 ? (
           <Link to="/documents" className="underline">
-            Upload and confirm a certificate
+            Upload and confirm a document
           </Link>
         ) : (
           <Link to="/transactions" className="underline">
@@ -78,7 +79,7 @@ export function RunRequestForm() {
   return (
     <form noValidate onSubmit={submit} className="space-y-4">
       <fieldset className="space-y-2">
-        <legend className="font-semibold">Certificates</legend>
+        <legend className="font-semibold">Documents</legend>
         {documents.data.map((document) => (
           <label key={document.document_id} className="flex items-center gap-2">
             <input
@@ -88,7 +89,7 @@ export function RunRequestForm() {
                 setDocumentIds((chosen) => toggled(chosen, document.document_id));
               }}
             />
-            {`Salary certificate, tax year ${String(document.tax_year)}`}
+            {`${DOCUMENT_KIND_TEXT[document.document_type] ?? 'Document'}, tax year ${String(document.tax_year)}`}
           </label>
         ))}
       </fieldset>

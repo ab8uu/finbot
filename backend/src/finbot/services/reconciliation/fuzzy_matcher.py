@@ -23,7 +23,7 @@ def fuzzy_scores(pairs: Sequence[CandidatePair], tolerance: float) -> tuple[Meth
 
 
 def _identity(pair: CandidatePair) -> float:
-    employer, record = pair.entry.employer, pair.record
+    employer, record = pair.entry.party, pair.record
     similarity = name_similarity(employer, record.description)
     if record.counterparty:
         similarity = max(similarity, name_similarity(employer, record.counterparty))

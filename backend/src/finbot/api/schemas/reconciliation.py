@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any
@@ -11,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from finbot.application.reconciliation_views import FindingDetail, PairedMonth, RunReport
 from finbot.domain.enums import (
+    DocumentType,
     FindingType,
     MatchClass,
     MatchMethod,
@@ -25,6 +27,7 @@ from finbot.domain.models.reconciliation import (
     ReconciliationRun,
     Thresholds,
 )
+from finbot.services.reconciliation.explanations import INVOICE_PREFIX, PAYMENT_PREFIX
 from finbot.services.reconciliation.matching import CandidateRecord
 
 MAX_RUN_SOURCES = 20
@@ -35,6 +38,8 @@ Reason = Annotated[
     StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_RESOLUTION_REASON_LENGTH),
 ]
 Money = Annotated[Decimal, Field(max_digits=18, decimal_places=2)]
+
+_MONTH = re.compile(r"^\d{4}-\d{2}$")
 
 
 class _Request(BaseModel):
@@ -105,6 +110,7 @@ class RunResponse(BaseModel):
     entry_count: int
     matched_count: int
     finding_count: int
+    aligned_count: int
     semantic_available: bool | None
     failure_reason: str | None
 
@@ -124,6 +130,7 @@ class RunResponse(BaseModel):
             entry_count=run.entry_count,
             matched_count=run.matched_count,
             finding_count=run.finding_count,
+            aligned_count=run.aligned_count,
             semantic_available=run.semantic_available,
             failure_reason=run.failure_reason,
         )
@@ -173,9 +180,11 @@ class FindingResponse(BaseModel):
     def of(cls, finding: DiscrepancyFinding) -> FindingResponse:
         """Copy a finding."""
         period = None
-        if finding.left_ref is not None and finding.left_ref.count(":") == 1:
-            candidate = finding.left_ref.split(":")[1]
-            period = candidate if len(candidate) == len("2025-07") else None
+        if finding.left_ref is not None and ":" in finding.left_ref:
+            candidate = finding.left_ref.split(":", 1)[1]
+            # A month, "payment <date>" or "invoice <number>"; a field name is no period.
+            entry_label = candidate.startswith((PAYMENT_PREFIX, INVOICE_PREFIX))
+            period = candidate if _MONTH.match(candidate) or entry_label else None
         return cls(
             finding_id=finding.finding_id,
             run_id=finding.run_id,
@@ -267,11 +276,12 @@ class RunReportResponse(BaseModel):
 
 
 class CertificateResponse(BaseModel):
-    """The certificate's side of the comparison."""
+    """The document's side of the comparison: who paid or was paid, and for which year."""
 
     document_id: UUID
+    document_type: DocumentType
     tax_year: int
-    employer: str | None
+    party: str | None
 
 
 class FindingDetailResponse(BaseModel):
@@ -294,8 +304,9 @@ class FindingDetailResponse(BaseModel):
             certificate=(
                 CertificateResponse(
                     document_id=certificate.document_id,
+                    document_type=certificate.document_type,
                     tax_year=certificate.tax_year,
-                    employer=certificate.employer,
+                    party=certificate.party,
                 )
                 if certificate is not None
                 else None

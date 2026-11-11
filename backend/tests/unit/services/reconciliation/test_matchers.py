@@ -177,7 +177,11 @@ async def test_an_unavailable_embedding_service_is_reported() -> None:
 
 
 def test_the_texts_to_mask_describe_the_month_and_the_record() -> None:
-    assert (entry_text("Zarnab"), record_text("SALARY", "ZARNAB"), record_text("ATM", None)) == (
+    assert (
+        entry_text(entry(employer="Zarnab")),
+        record_text("SALARY", "ZARNAB"),
+        record_text("ATM", None),
+    ) == (
         "salary from Zarnab",
         "ZARNAB SALARY",
         "ATM",

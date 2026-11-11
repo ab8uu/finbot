@@ -1,0 +1,292 @@
+{
+  "model_load_seconds": 19.9,
+  "dev": {
+    "cases": 30,
+    "pairing": {
+      "exact": {
+        "precision": 1.0,
+        "recall": 0.163,
+        "f1": 0.28,
+        "correct": 72,
+        "predicted": 72,
+        "expected": 443
+      },
+      "exact+fuzzy": {
+        "precision": 1.0,
+        "recall": 0.659,
+        "f1": 0.795,
+        "correct": 292,
+        "predicted": 292,
+        "expected": 443
+      },
+      "exact+fuzzy+semantic": {
+        "precision": 1.0,
+        "recall": 0.788,
+        "f1": 0.881,
+        "correct": 349,
+        "predicted": 349,
+        "expected": 443
+      }
+    },
+    "pairing_recall_by_kind_and_narration": {
+      "exact": {
+        "INVOICE/abbreviation": 0.0,
+        "INVOICE/exact": 0.0,
+        "INVOICE/legal_form": 0.0,
+        "INVOICE/misread": 0.0,
+        "INVOICE/payroll": 0.0,
+        "INVOICE/roman_urdu": 0.0,
+        "INVOICE/urdu": 0.0,
+        "SALARY_CERTIFICATE/abbreviation": 0.0,
+        "SALARY_CERTIFICATE/exact": 0.903,
+        "SALARY_CERTIFICATE/legal_form": 0.127,
+        "SALARY_CERTIFICATE/misread": 0.0,
+        "SALARY_CERTIFICATE/payroll": 0.0,
+        "SALARY_CERTIFICATE/roman_urdu": 0.0,
+        "SALARY_CERTIFICATE/urdu": 0.0,
+        "WITHHOLDING_CERTIFICATE/abbreviation": 0.0,
+        "WITHHOLDING_CERTIFICATE/exact": 0.857,
+        "WITHHOLDING_CERTIFICATE/legal_form": 0.0,
+        "WITHHOLDING_CERTIFICATE/misread": 0.0,
+        "WITHHOLDING_CERTIFICATE/payroll": 0.0,
+        "WITHHOLDING_CERTIFICATE/roman_urdu": 0.0,
+        "WITHHOLDING_CERTIFICATE/urdu": 0.0
+      },
+      "exact+fuzzy": {
+        "INVOICE/abbreviation": 0.444,
+        "INVOICE/exact": 1.0,
+        "INVOICE/legal_form": 1.0,
+        "INVOICE/misread": 1.0,
+        "INVOICE/payroll": 0.0,
+        "INVOICE/roman_urdu": 0.833,
+        "INVOICE/urdu": 0.0,
+        "SALARY_CERTIFICATE/abbreviation": 0.548,
+        "SALARY_CERTIFICATE/exact": 1.0,
+        "SALARY_CERTIFICATE/legal_form": 1.0,
+        "SALARY_CERTIFICATE/misread": 1.0,
+        "SALARY_CERTIFICATE/payroll": 0.0,
+        "SALARY_CERTIFICATE/roman_urdu": 0.938,
+        "SALARY_CERTIFICATE/urdu": 0.0,
+        "WITHHOLDING_CERTIFICATE/abbreviation": 0.5,
+        "WITHHOLDING_CERTIFICATE/exact": 1.0,
+        "WITHHOLDING_CERTIFICATE/legal_form": 1.0,
+        "WITHHOLDING_CERTIFICATE/misread": 1.0,
+        "WITHHOLDING_CERTIFICATE/payroll": 0.0,
+        "WITHHOLDING_CERTIFICATE/roman_urdu": 1.0,
+        "WITHHOLDING_CERTIFICATE/urdu": 0.0
+      },
+      "exact+fuzzy+semantic": {
+        "INVOICE/abbreviation": 0.444,
+        "INVOICE/exact": 1.0,
+        "INVOICE/legal_form": 1.0,
+        "INVOICE/misread": 1.0,
+        "INVOICE/payroll": 0.0,
+        "INVOICE/roman_urdu": 0.833,
+        "INVOICE/urdu": 0.611,
+        "SALARY_CERTIFICATE/abbreviation": 0.548,
+        "SALARY_CERTIFICATE/exact": 1.0,
+        "SALARY_CERTIFICATE/legal_form": 1.0,
+        "SALARY_CERTIFICATE/misread": 1.0,
+        "SALARY_CERTIFICATE/payroll": 0.0,
+        "SALARY_CERTIFICATE/roman_urdu": 0.938,
+        "SALARY_CERTIFICATE/urdu": 0.953,
+        "WITHHOLDING_CERTIFICATE/abbreviation": 0.5,
+        "WITHHOLDING_CERTIFICATE/exact": 1.0,
+        "WITHHOLDING_CERTIFICATE/legal_form": 1.0,
+        "WITHHOLDING_CERTIFICATE/misread": 1.0,
+        "WITHHOLDING_CERTIFICATE/payroll": 0.0,
+        "WITHHOLDING_CERTIFICATE/roman_urdu": 1.0,
+        "WITHHOLDING_CERTIFICATE/urdu": 0.833
+      }
+    },
+    "findings": {
+      "MISSING": {
+        "precision": 0.338,
+        "recall": 1.0,
+        "f1": 0.505,
+        "correct": 48,
+        "predicted": 142,
+        "expected": 48
+      },
+      "INCONSISTENT_AMOUNT": {
+        "precision": 1.0,
+        "recall": 0.797,
+        "f1": 0.887,
+        "correct": 47,
+        "predicted": 47,
+        "expected": 59
+      },
+      "TAX_FIELD_MISMATCH": {
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.933,
+        "correct": 7,
+        "predicted": 7,
+        "expected": 8
+      },
+      "DUPLICATE": {
+        "precision": 1.0,
+        "recall": 0.792,
+        "f1": 0.884,
+        "correct": 19,
+        "predicted": 19,
+        "expected": 24
+      }
+    },
+    "alignment": {
+      "scan_copies": 1977,
+      "aligned": 1977,
+      "false_duplicates_without_alignment": 1970,
+      "false_duplicates_with_alignment": 3
+    }
+  },
+  "test": {
+    "cases": 60,
+    "pairing": {
+      "exact": {
+        "precision": 1.0,
+        "recall": 0.153,
+        "f1": 0.266,
+        "correct": 139,
+        "predicted": 139,
+        "expected": 907
+      },
+      "exact+fuzzy": {
+        "precision": 1.0,
+        "recall": 0.71,
+        "f1": 0.83,
+        "correct": 644,
+        "predicted": 644,
+        "expected": 907
+      },
+      "exact+fuzzy+semantic": {
+        "precision": 1.0,
+        "recall": 0.829,
+        "f1": 0.907,
+        "correct": 752,
+        "predicted": 752,
+        "expected": 907
+      }
+    },
+    "pairing_recall_by_kind_and_narration": {
+      "exact": {
+        "INVOICE/abbreviation": 0.0,
+        "INVOICE/exact": 0.0,
+        "INVOICE/legal_form": 0.0,
+        "INVOICE/misread": 0.0,
+        "INVOICE/payroll": 0.0,
+        "INVOICE/roman_urdu": 0.0,
+        "INVOICE/urdu": 0.0,
+        "SALARY_CERTIFICATE/abbreviation": 0.0,
+        "SALARY_CERTIFICATE/exact": 0.824,
+        "SALARY_CERTIFICATE/legal_form": 0.117,
+        "SALARY_CERTIFICATE/misread": 0.0,
+        "SALARY_CERTIFICATE/payroll": 0.0,
+        "SALARY_CERTIFICATE/roman_urdu": 0.0,
+        "SALARY_CERTIFICATE/urdu": 0.0,
+        "WITHHOLDING_CERTIFICATE/abbreviation": 0.0,
+        "WITHHOLDING_CERTIFICATE/exact": 0.875,
+        "WITHHOLDING_CERTIFICATE/legal_form": 0.0,
+        "WITHHOLDING_CERTIFICATE/misread": 0.0,
+        "WITHHOLDING_CERTIFICATE/payroll": 0.0,
+        "WITHHOLDING_CERTIFICATE/roman_urdu": 0.0,
+        "WITHHOLDING_CERTIFICATE/urdu": 0.0
+      },
+      "exact+fuzzy": {
+        "INVOICE/abbreviation": 0.444,
+        "INVOICE/exact": 1.0,
+        "INVOICE/legal_form": 1.0,
+        "INVOICE/misread": 1.0,
+        "INVOICE/payroll": 0.0,
+        "INVOICE/roman_urdu": 0.8,
+        "INVOICE/urdu": 0.0,
+        "SALARY_CERTIFICATE/abbreviation": 0.517,
+        "SALARY_CERTIFICATE/exact": 1.0,
+        "SALARY_CERTIFICATE/legal_form": 1.0,
+        "SALARY_CERTIFICATE/misread": 1.0,
+        "SALARY_CERTIFICATE/payroll": 0.0,
+        "SALARY_CERTIFICATE/roman_urdu": 1.0,
+        "SALARY_CERTIFICATE/urdu": 0.0,
+        "WITHHOLDING_CERTIFICATE/abbreviation": 0.167,
+        "WITHHOLDING_CERTIFICATE/exact": 1.0,
+        "WITHHOLDING_CERTIFICATE/legal_form": 1.0,
+        "WITHHOLDING_CERTIFICATE/misread": 1.0,
+        "WITHHOLDING_CERTIFICATE/payroll": 0.0,
+        "WITHHOLDING_CERTIFICATE/roman_urdu": 1.0,
+        "WITHHOLDING_CERTIFICATE/urdu": 0.0
+      },
+      "exact+fuzzy+semantic": {
+        "INVOICE/abbreviation": 0.444,
+        "INVOICE/exact": 1.0,
+        "INVOICE/legal_form": 1.0,
+        "INVOICE/misread": 1.0,
+        "INVOICE/payroll": 0.0,
+        "INVOICE/roman_urdu": 0.8,
+        "INVOICE/urdu": 0.652,
+        "SALARY_CERTIFICATE/abbreviation": 0.517,
+        "SALARY_CERTIFICATE/exact": 1.0,
+        "SALARY_CERTIFICATE/legal_form": 1.0,
+        "SALARY_CERTIFICATE/misread": 1.0,
+        "SALARY_CERTIFICATE/payroll": 0.0,
+        "SALARY_CERTIFICATE/roman_urdu": 1.0,
+        "SALARY_CERTIFICATE/urdu": 0.956,
+        "WITHHOLDING_CERTIFICATE/abbreviation": 0.167,
+        "WITHHOLDING_CERTIFICATE/exact": 1.0,
+        "WITHHOLDING_CERTIFICATE/legal_form": 1.0,
+        "WITHHOLDING_CERTIFICATE/misread": 1.0,
+        "WITHHOLDING_CERTIFICATE/payroll": 0.0,
+        "WITHHOLDING_CERTIFICATE/roman_urdu": 1.0,
+        "WITHHOLDING_CERTIFICATE/urdu": 0.667
+      }
+    },
+    "findings": {
+      "MISSING": {
+        "precision": 0.332,
+        "recall": 1.0,
+        "f1": 0.498,
+        "correct": 77,
+        "predicted": 232,
+        "expected": 77
+      },
+      "INCONSISTENT_AMOUNT": {
+        "precision": 1.0,
+        "recall": 0.859,
+        "f1": 0.924,
+        "correct": 79,
+        "predicted": 79,
+        "expected": 92
+      },
+      "TAX_FIELD_MISMATCH": {
+        "precision": 1.0,
+        "recall": 0.731,
+        "f1": 0.844,
+        "correct": 19,
+        "predicted": 19,
+        "expected": 26
+      },
+      "DUPLICATE": {
+        "precision": 1.0,
+        "recall": 0.829,
+        "f1": 0.906,
+        "correct": 29,
+        "predicted": 29,
+        "expected": 35
+      }
+    },
+    "alignment": {
+      "scan_copies": 4050,
+      "aligned": 4050,
+      "false_duplicates_without_alignment": 4042,
+      "false_duplicates_with_alignment": 7
+    }
+  },
+  "performance": {
+    "records": 5000,
+    "documents": 4,
+    "candidate_pairs": 2448,
+    "findings": 5,
+    "seconds": 5.82,
+    "target_seconds": 120,
+    "within_target": true
+  }
+}

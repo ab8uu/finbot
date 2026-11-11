@@ -19,7 +19,7 @@ def exact_scores(pairs: Sequence[CandidatePair], tolerance: float) -> tuple[Meth
     """A score for each pair whose payer key and amount are identical; nothing for the rest."""
     found: list[MethodScore] = []
     for pair in pairs:
-        key = identity_key(pair.entry.employer)
+        key = identity_key(pair.entry.party)
         record = pair.record
         same_payer = bool(key) and (
             (record.counterparty is not None and identity_key(record.counterparty) == key)
