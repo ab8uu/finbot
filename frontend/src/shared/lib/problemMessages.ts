@@ -44,6 +44,7 @@ const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
   document_not_confirmed: "Confirm the certificate's fields before reconciling it.",
   document_not_reconcilable:
     'Only salary certificates can be reconciled with bank records for now.',
+  not_a_bank_statement: 'Only a confirmed bank statement can be imported as transactions.',
   unknown_import: 'Choose one of your imported record sets.',
   import_not_finished: 'Wait until the record set has finished importing.',
   probable_below_match_within_0_and_1:

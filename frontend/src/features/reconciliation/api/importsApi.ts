@@ -30,7 +30,9 @@ async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
 
 /** The content type the server expects, from the file's name when the browser gives none. */
 export function recordFileType(file: File): string {
-  return file.name.toLowerCase().endsWith('.xlsx') ? XLSX_TYPE : 'text/csv';
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.xlsx')) return XLSX_TYPE;
+  return name.endsWith('.json') ? 'application/json' : 'text/csv';
 }
 
 /** UC-07 steps 1-3: nothing is imported yet; the answer is a preview and a proposal. */

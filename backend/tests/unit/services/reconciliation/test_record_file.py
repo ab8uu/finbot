@@ -147,3 +147,49 @@ def test_spreadsheet_cells_become_the_text_a_csv_would_hold() -> None:
 def test_a_corrupt_spreadsheet_is_refused() -> None:
     with pytest.raises(ImportFileError, match="unreadable_spreadsheet"):
         read_record_file(b"PK\x03\x04 not really a zip")
+
+
+# --- JSON ---------------------------------------------------------------------------------
+
+
+def test_a_json_list_of_records_is_read_with_every_key_as_a_column() -> None:
+    file = (
+        b'[{"date": "2025-07-05", "narration": "ELECTRICITY", "amount": -14250.50},'
+        b' {"date": "2025-07-28", "narration": "SALARY", "amount": 261166, "ref": "SAL-07"}]'
+    )
+
+    table = read_record_file(file)
+
+    assert table.file_format is ImportFileFormat.JSON
+    assert table.headers == ("date", "narration", "amount", "ref")
+    assert [row.cells for row in table.rows] == [
+        ("2025-07-05", "ELECTRICITY", "-14250.50", ""),
+        ("2025-07-28", "SALARY", "261166", "SAL-07"),
+    ]
+    assert [row.row_number for row in table.rows] == [2, 3]
+
+
+def test_a_json_object_holding_one_list_is_read() -> None:
+    file = (
+        b'\xef\xbb\xbf  {"account": "PK00", "transactions": [{"date": "2025-07-05", "amount": 1}]}'
+    )
+
+    assert read_record_file(file).headers == ("date", "amount")
+
+
+@pytest.mark.parametrize(
+    ("content", "reason"),
+    [
+        (b'[{"date": "2025-07-05",', "malformed_json"),
+        (b'{"a": [], "b": []}', "no_record_list"),
+        (b"[1, 2]", "records_not_objects"),
+        (b'[{"date": "2025-07-05", "amount": {"value": 1}}]', "nested_value"),
+    ],
+)
+def test_a_json_file_that_is_not_a_list_of_flat_records_is_refused(
+    content: bytes, reason: str
+) -> None:
+    with pytest.raises(ImportFileError) as refused:
+        read_record_file(content)
+
+    assert refused.value.reason == reason

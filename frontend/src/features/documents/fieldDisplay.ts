@@ -10,7 +10,12 @@ const RUPEES = new Intl.NumberFormat('en-PK', {
   maximumFractionDigits: 2,
 });
 
-const AMOUNT_FIELDS = new Set(['gross_amount', 'tax_deducted']);
+const AMOUNT_FIELDS = new Set([
+  'gross_amount',
+  'tax_deducted',
+  'opening_balance',
+  'closing_balance',
+]);
 
 function isAmount(fieldName: string): boolean {
   if (fieldName.startsWith('total_') || AMOUNT_FIELDS.has(fieldName)) {
@@ -19,7 +24,7 @@ function isAmount(fieldName: string): boolean {
   const item = itemParts(fieldName);
   return (
     monthlyParts(fieldName) !== null ||
-    (item !== null && item.column !== 'description' && item.column !== 'quantity')
+    (item !== null && !['description', 'quantity', 'date'].includes(item.column))
   );
 }
 

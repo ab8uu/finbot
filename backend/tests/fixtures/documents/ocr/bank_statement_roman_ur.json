@@ -1,0 +1,691 @@
+{
+ "pages": [
+  {
+   "number": 1,
+   "width": 1240,
+   "height": 1754,
+   "lines": [
+    {
+     "text": "MERIDIAN BANK LIMITED",
+     "confidence": 0.9999787211418152,
+     "box": {
+      "left": 422.0,
+      "top": 93.0,
+      "right": 842.0,
+      "bottom": 132.0
+     }
+    },
+    {
+     "text": "Main Boulevard Branch, Lahore",
+     "confidence": 0.9993794560432434,
+     "box": {
+      "left": 494.0,
+      "top": 139.0,
+      "right": 766.0,
+      "bottom": 168.0
+     }
+    },
+    {
+     "text": "ACCOUNT STATEMENT",
+     "confidence": 0.9995458126068115,
+     "box": {
+      "left": 463.0,
+      "top": 223.0,
+      "right": 795.0,
+      "bottom": 260.0
+     }
+    },
+    {
+     "text": "Khata dar",
+     "confidence": 0.9999919533729553,
+     "box": {
+      "left": 109.0,
+      "top": 292.0,
+      "right": 212.0,
+      "bottom": 320.0
+     }
+    },
+    {
+     "text": "Areeb Nawaz Khokhar",
+     "confidence": 0.9999791979789734,
+     "box": {
+      "left": 544.0,
+      "top": 300.0,
+      "right": 758.0,
+      "bottom": 329.0
+     }
+    },
+    {
+     "text": "IBAN",
+     "confidence": 0.9999399185180664,
+     "box": {
+      "left": 107.0,
+      "top": 342.0,
+      "right": 168.0,
+      "bottom": 371.0
+     }
+    },
+    {
+     "text": "PK00ZZZB0000001234567890",
+     "confidence": 0.9881617426872253,
+     "box": {
+      "left": 544.0,
+      "top": 349.0,
+      "right": 821.0,
+      "bottom": 378.0
+     }
+    },
+    {
+     "text": "Muddat",
+     "confidence": 0.9999854564666748,
+     "box": {
+      "left": 105.0,
+      "top": 389.0,
+      "right": 194.0,
+      "bottom": 422.0
+     }
+    },
+    {
+     "text": "01-07-2025 to 31-08-2025",
+     "confidence": 0.9858472943305969,
+     "box": {
+      "left": 542.0,
+      "top": 398.0,
+      "right": 788.0,
+      "bottom": 428.0
+     }
+    },
+    {
+     "text": "Ibtidai balance",
+     "confidence": 0.9999406337738037,
+     "box": {
+      "left": 105.0,
+      "top": 440.0,
+      "right": 259.0,
+      "bottom": 472.0
+     }
+    },
+    {
+     "text": "84,250.00",
+     "confidence": 0.9999867677688599,
+     "box": {
+      "left": 541.0,
+      "top": 448.0,
+      "right": 640.0,
+      "bottom": 481.0
+     }
+    },
+    {
+     "text": "Tareekh",
+     "confidence": 0.999986469745636,
+     "box": {
+      "left": 137.0,
+      "top": 523.0,
+      "right": 221.0,
+      "bottom": 550.0
+     }
+    },
+    {
+     "text": "Tafseel",
+     "confidence": 0.9995492696762085,
+     "box": {
+      "left": 450.0,
+      "top": 524.0,
+      "right": 530.0,
+      "bottom": 557.0
+     }
+    },
+    {
+     "text": "Nikasi",
+     "confidence": 0.9999855160713196,
+     "box": {
+      "left": 755.0,
+      "top": 532.0,
+      "right": 827.0,
+      "bottom": 561.0
+     }
+    },
+    {
+     "text": "Jama",
+     "confidence": 0.9998863935470581,
+     "box": {
+      "left": 897.0,
+      "top": 535.0,
+      "right": 960.0,
+      "bottom": 565.0
+     }
+    },
+    {
+     "text": "Baqaya",
+     "confidence": 0.9999120235443115,
+     "box": {
+      "left": 1031.0,
+      "top": 537.0,
+      "right": 1115.0,
+      "bottom": 572.0
+     }
+    },
+    {
+     "text": "02-07-2025",
+     "confidence": 0.9999947547912598,
+     "box": {
+      "left": 114.0,
+      "top": 572.0,
+      "right": 223.0,
+      "bottom": 599.0
+     }
+    },
+    {
+     "text": "ATM CASH WITHDRAWAL GULBERG",
+     "confidence": 0.999963641166687,
+     "box": {
+      "left": 264.0,
+      "top": 572.0,
+      "right": 607.0,
+      "bottom": 605.0
+     }
+    },
+    {
+     "text": "20,000.00",
+     "confidence": 0.9999719262123108,
+     "box": {
+      "left": 753.0,
+      "top": 583.0,
+      "right": 849.0,
+      "bottom": 610.0
+     }
+    },
+    {
+     "text": "64,250.00",
+     "confidence": 0.999988317489624,
+     "box": {
+      "left": 1041.0,
+      "top": 586.0,
+      "right": 1137.0,
+      "bottom": 614.0
+     }
+    },
+    {
+     "text": "05-07-2025",
+     "confidence": 0.9999963641166687,
+     "box": {
+      "left": 113.0,
+      "top": 621.0,
+      "right": 223.0,
+      "bottom": 649.0
+     }
+    },
+    {
+     "text": "ELECTRICITY BILL LESCO",
+     "confidence": 0.9998751282691956,
+     "box": {
+      "left": 262.0,
+      "top": 621.0,
+      "right": 497.0,
+      "bottom": 651.0
+     }
+    },
+    {
+     "text": "14,250.00",
+     "confidence": 0.9998570680618286,
+     "box": {
+      "left": 753.0,
+      "top": 630.0,
+      "right": 847.0,
+      "bottom": 658.0
+     }
+    },
+    {
+     "text": "50,000.00",
+     "confidence": 0.9999719262123108,
+     "box": {
+      "left": 1039.0,
+      "top": 636.0,
+      "right": 1135.0,
+      "bottom": 663.0
+     }
+    },
+    {
+     "text": "10-07-2025",
+     "confidence": 0.9999946355819702,
+     "box": {
+      "left": 113.0,
+      "top": 669.0,
+      "right": 221.0,
+      "bottom": 696.0
+     }
+    },
+    {
+     "text": "IBFT FROM AHMED RAZA",
+     "confidence": 0.9999586343765259,
+     "box": {
+      "left": 262.0,
+      "top": 670.0,
+      "right": 511.0,
+      "bottom": 702.0
+     }
+    },
+    {
+     "text": "15,000.00",
+     "confidence": 0.9998351335525513,
+     "box": {
+      "left": 897.0,
+      "top": 682.0,
+      "right": 991.0,
+      "bottom": 709.0
+     }
+    },
+    {
+     "text": "65,000.00",
+     "confidence": 0.9999679923057556,
+     "box": {
+      "left": 1039.0,
+      "top": 685.0,
+      "right": 1135.0,
+      "bottom": 713.0
+     }
+    },
+    {
+     "text": "15-07-2025",
+     "confidence": 0.9999483227729797,
+     "box": {
+      "left": 111.0,
+      "top": 718.0,
+      "right": 221.0,
+      "bottom": 745.0
+     }
+    },
+    {
+     "text": "MOBILE TOPUP",
+     "confidence": 0.9999412894248962,
+     "box": {
+      "left": 260.0,
+      "top": 718.0,
+      "right": 412.0,
+      "bottom": 749.0
+     }
+    },
+    {
+     "text": "1,000.00",
+     "confidence": 0.9999113082885742,
+     "box": {
+      "left": 760.0,
+      "top": 727.0,
+      "right": 849.0,
+      "bottom": 760.0
+     }
+    },
+    {
+     "text": "64,000.00",
+     "confidence": 0.9999867677688599,
+     "box": {
+      "left": 1039.0,
+      "top": 734.0,
+      "right": 1135.0,
+      "bottom": 762.0
+     }
+    },
+    {
+     "text": "21-07-2025",
+     "confidence": 0.9999958872795105,
+     "box": {
+      "left": 109.0,
+      "top": 767.0,
+      "right": 221.0,
+      "bottom": 795.0
+     }
+    },
+    {
+     "text": "POS PURCHASE ALFATAH STORE",
+     "confidence": 0.9999793767929077,
+     "box": {
+      "left": 260.0,
+      "top": 769.0,
+      "right": 572.0,
+      "bottom": 800.0
+     }
+    },
+    {
+     "text": "8,730.50",
+     "confidence": 0.999986469745636,
+     "box": {
+      "left": 760.0,
+      "top": 778.0,
+      "right": 845.0,
+      "bottom": 806.0
+     }
+    },
+    {
+     "text": "55,269.50",
+     "confidence": 0.9999509453773499,
+     "box": {
+      "left": 1033.0,
+      "top": 778.0,
+      "right": 1135.0,
+      "bottom": 815.0
+     }
+    },
+    {
+     "text": "28-07-2025",
+     "confidence": 0.9999964833259583,
+     "box": {
+      "left": 109.0,
+      "top": 817.0,
+      "right": 220.0,
+      "bottom": 844.0
+     }
+    },
+    {
+     "text": "SALARY CREDIT ZARNAB TEXTILE MILLS",
+     "confidence": 0.9962767362594604,
+     "box": {
+      "left": 258.0,
+      "top": 818.0,
+      "right": 642.0,
+      "bottom": 850.0
+     }
+    },
+    {
+     "text": "316,435.50",
+     "confidence": 0.9999732971191406,
+     "box": {
+      "left": 1022.0,
+      "top": 827.0,
+      "right": 1133.0,
+      "bottom": 861.0
+     }
+    },
+    {
+     "text": "261,166.00",
+     "confidence": 0.9999920129776001,
+     "box": {
+      "left": 882.0,
+      "top": 829.0,
+      "right": 987.0,
+      "bottom": 857.0
+     }
+    },
+    {
+     "text": "30-07-2025",
+     "confidence": 0.9999973177909851,
+     "box": {
+      "left": 109.0,
+      "top": 866.0,
+      "right": 220.0,
+      "bottom": 892.0
+     }
+    },
+    {
+     "text": "WHT ON CASH WITHDRAWAL",
+     "confidence": 0.9996214509010315,
+     "box": {
+      "left": 258.0,
+      "top": 866.0,
+      "right": 548.0,
+      "bottom": 897.0
+     }
+    },
+    {
+     "text": "120.00",
+     "confidence": 0.9999935030937195,
+     "box": {
+      "left": 775.0,
+      "top": 875.0,
+      "right": 843.0,
+      "bottom": 904.0
+     }
+    },
+    {
+     "text": "316,315.50",
+     "confidence": 0.9999758005142212,
+     "box": {
+      "left": 1024.0,
+      "top": 881.0,
+      "right": 1131.0,
+      "bottom": 908.0
+     }
+    },
+    {
+     "text": "02-08-2025",
+     "confidence": 0.999992847442627,
+     "box": {
+      "left": 107.0,
+      "top": 915.0,
+      "right": 218.0,
+      "bottom": 943.0
+     }
+    },
+    {
+     "text": "SCHOOL FEE BEACONHOUSE",
+     "confidence": 0.9999529123306274,
+     "box": {
+      "left": 256.0,
+      "top": 915.0,
+      "right": 537.0,
+      "bottom": 947.0
+     }
+    },
+    {
+     "text": "32,000.00",
+     "confidence": 0.9999692440032959,
+     "box": {
+      "left": 743.0,
+      "top": 922.0,
+      "right": 842.0,
+      "bottom": 956.0
+     }
+    },
+    {
+     "text": "284,315.50",
+     "confidence": 0.9999563097953796,
+     "box": {
+      "left": 1024.0,
+      "top": 930.0,
+      "right": 1129.0,
+      "bottom": 957.0
+     }
+    },
+    {
+     "text": "06-08-2025",
+     "confidence": 0.9999935030937195,
+     "box": {
+      "left": 107.0,
+      "top": 963.0,
+      "right": 218.0,
+      "bottom": 990.0
+     }
+    },
+    {
+     "text": "GAS BILL SNGPL",
+     "confidence": 0.9999249577522278,
+     "box": {
+      "left": 256.0,
+      "top": 963.0,
+      "right": 415.0,
+      "bottom": 994.0
+     }
+    },
+    {
+     "text": "2,310.00",
+     "confidence": 0.9999157786369324,
+     "box": {
+      "left": 755.0,
+      "top": 972.0,
+      "right": 843.0,
+      "bottom": 1005.0
+     }
+    },
+    {
+     "text": "282,005.50",
+     "confidence": 0.9999895095825195,
+     "box": {
+      "left": 1024.0,
+      "top": 979.0,
+      "right": 1129.0,
+      "bottom": 1007.0
+     }
+    },
+    {
+     "text": "12-08-2025",
+     "confidence": 0.9999940991401672,
+     "box": {
+      "left": 107.0,
+      "top": 1012.0,
+      "right": 216.0,
+      "bottom": 1040.0
+     }
+    },
+    {
+     "text": "IBFT TO HINA TARIQ",
+     "confidence": 0.9999485015869141,
+     "box": {
+      "left": 253.0,
+      "top": 1014.0,
+      "right": 454.0,
+      "bottom": 1043.0
+     }
+    },
+    {
+     "text": "50,000.00",
+     "confidence": 0.997706413269043,
+     "box": {
+      "left": 744.0,
+      "top": 1023.0,
+      "right": 840.0,
+      "bottom": 1051.0
+     }
+    },
+    {
+     "text": "232,005.50",
+     "confidence": 0.9999841451644897,
+     "box": {
+      "left": 1020.0,
+      "top": 1027.0,
+      "right": 1126.0,
+      "bottom": 1054.0
+     }
+    },
+    {
+     "text": "19-08-2025",
+     "confidence": 0.9999950528144836,
+     "box": {
+      "left": 105.0,
+      "top": 1060.0,
+      "right": 216.0,
+      "bottom": 1087.0
+     }
+    },
+    {
+     "text": "PROFIT CREDIT",
+     "confidence": 0.9997752904891968,
+     "box": {
+      "left": 254.0,
+      "top": 1061.0,
+      "right": 406.0,
+      "bottom": 1093.0
+     }
+    },
+    {
+     "text": "232,418.25",
+     "confidence": 0.9992737770080566,
+     "box": {
+      "left": 1020.0,
+      "top": 1072.0,
+      "right": 1128.0,
+      "bottom": 1106.0
+     }
+    },
+    {
+     "text": "412.75",
+     "confidence": 0.9999398589134216,
+     "box": {
+      "left": 912.0,
+      "top": 1074.0,
+      "right": 984.0,
+      "bottom": 1104.0
+     }
+    },
+    {
+     "text": "27-08-2025",
+     "confidence": 0.9999925494194031,
+     "box": {
+      "left": 99.0,
+      "top": 1105.0,
+      "right": 216.0,
+      "bottom": 1142.0
+     }
+    },
+    {
+     "text": "SALARY CREDIT ZARNAB TEXTILE MILLS",
+     "confidence": 0.9999547600746155,
+     "box": {
+      "left": 255.0,
+      "top": 1113.0,
+      "right": 637.0,
+      "bottom": 1144.0
+     }
+    },
+    {
+     "text": "261,166.00",
+     "confidence": 0.9999923706054688,
+     "box": {
+      "left": 876.0,
+      "top": 1124.0,
+      "right": 984.0,
+      "bottom": 1151.0
+     }
+    },
+    {
+     "text": "493,584.25",
+     "confidence": 0.9999828338623047,
+     "box": {
+      "left": 1020.0,
+      "top": 1125.0,
+      "right": 1126.0,
+      "bottom": 1153.0
+     }
+    },
+    {
+     "text": "Akhri balance",
+     "confidence": 0.9999824166297913,
+     "box": {
+      "left": 96.0,
+      "top": 1182.0,
+      "right": 236.0,
+      "bottom": 1210.0
+     }
+    },
+    {
+     "text": "493,584.25",
+     "confidence": 0.9999796748161316,
+     "box": {
+      "left": 527.0,
+      "top": 1185.0,
+      "right": 637.0,
+      "bottom": 1219.0
+     }
+    },
+    {
+     "text": "Page 1 of 1",
+     "confidence": 0.9647254943847656,
+     "box": {
+      "left": 87.0,
+      "top": 1233.0,
+      "right": 203.0,
+      "bottom": 1266.0
+     }
+    },
+    {
+     "text": "SP-",
+     "confidence": 0.5197794437408447,
+     "box": {
+      "left": 389.0,
+      "top": 1346.0,
+      "right": 829.0,
+      "bottom": 1372.0
+     }
+    }
+   ]
+  }
+ ]
+}

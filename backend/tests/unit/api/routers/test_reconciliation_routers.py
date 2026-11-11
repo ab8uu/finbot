@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from finbot.domain.enums import DocumentStatus
 from finbot.domain.models.transaction import MAX_IMPORT_BYTES
 from tests.fakes.reconciliation import DEMO_STATEMENT, ReconciliationHarness
 from tests.unit.api.routers.conftest import API, bearer, log_in
@@ -342,3 +343,63 @@ async def test_reconciliation_flows_never_log_record_content(
     assert "request_completed" in logs
     for content in ("ZARNAB", "SALARY CREDIT", "CITY POWER", "251,166", "251166", "statement.csv"):
         assert content not in logs
+
+
+# --- FR-DOC-01: a scanned statement's rows become records ---------------------------------
+
+STATEMENT_ROWS = {
+    "bank_name": "MERIDIAN BANK LIMITED",
+    "opening_balance": "50000.00",
+    "transactions.001.date": "2025-07-05",
+    "transactions.001.description": "ELECTRICITY BILL PAYMENT",
+    "transactions.001.debit": "14250.00",
+    "transactions.001.balance": "35750.00",
+    "transactions.002.date": "2025-07-28",
+    "transactions.002.description": "SALARY CREDIT ZARNAB TEXTILE MILLS PVT LTD",
+    "transactions.002.credit": "261166.00",
+    "transactions.002.balance": "296916.00",
+}
+
+
+async def test_a_confirmed_statement_is_imported_as_records(
+    client: TestClient, m3: ReconciliationHarness
+) -> None:
+    headers = await _signed_in(client, m3)
+    user = m3.harness.user_by_email("areeb@example.test")
+    document_id = await m3.confirmed_statement(user, STATEMENT_ROWS)
+
+    preview = client.post(f"{IMPORTS}/from-document/{document_id}", headers=headers)
+
+    body = preview.json()
+    assert preview.status_code == 201
+    assert body["rows"] == [
+        ["2025-07-05", "ELECTRICITY BILL PAYMENT", "-14250.00", "35750.00"],
+        ["2025-07-28", "SALARY CREDIT ZARNAB TEXTILE MILLS PVT LTD", "261166.00", "296916.00"],
+    ]
+    assert body["proposal"]["columns"] == {
+        "date": "Date",
+        "description": "Description",
+        "amount": "Amount",
+    }
+    import_id = body["transaction_import"]["import_id"]
+    client.put(f"{IMPORTS}/{import_id}/mapping", json=body["proposal"], headers=headers)
+    await m3.import_runner.run(m3.harness.job_queue.imports[-1])
+    imported = client.get(f"{IMPORTS}/{import_id}", headers=headers).json()
+    assert (imported["status"], imported["accepted_count"]) == ("IMPORTED", 2)
+
+
+async def test_an_unconfirmed_statement_or_another_document_cannot_be_imported(
+    client: TestClient, m3: ReconciliationHarness
+) -> None:
+    headers = await _signed_in(client, m3)
+    user = m3.harness.user_by_email("areeb@example.test")
+    unconfirmed = await m3.confirmed_statement(
+        user, STATEMENT_ROWS, status=DocumentStatus.NEEDS_REVIEW
+    )
+    certificate = await m3.confirmed_certificate(user)
+
+    waiting = client.post(f"{IMPORTS}/from-document/{unconfirmed}", headers=headers)
+    wrong_kind = client.post(f"{IMPORTS}/from-document/{certificate}", headers=headers)
+
+    assert (waiting.status_code, waiting.json()["code"]) == (409, "document.invalid_state")
+    assert wrong_kind.status_code == 422

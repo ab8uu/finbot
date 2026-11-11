@@ -386,3 +386,131 @@ HOLDOUT2_INVOICE_WORDS = {
         "INVOICE", ("Item", "Quantity", "Price", "Amount"), "Total",
     ),
 }  # fmt: skip
+
+
+# --- Bank statement -------------------------------------------------------------------
+
+BANK_NAME = "MERIDIAN BANK LIMITED"
+ACCOUNT_IBAN = data.EMPLOYEE_IBAN
+OPENING_BALANCE = Decimal("84250.00")
+# Each line: its date, narration, debit and credit.
+STATEMENT_LINES: tuple[tuple[str, str, Decimal, Decimal], ...] = (
+    ("02-07-2025", "ATM CASH WITHDRAWAL GULBERG", Decimal("20000"), Decimal(0)),
+    ("05-07-2025", "ELECTRICITY BILL LESCO", Decimal("14250"), Decimal(0)),
+    ("10-07-2025", "IBFT FROM AHMED RAZA", Decimal(0), Decimal("15000")),
+    ("15-07-2025", "MOBILE TOPUP", Decimal("1000"), Decimal(0)),
+    ("21-07-2025", "POS PURCHASE ALFATAH STORE", Decimal("8730.50"), Decimal(0)),
+    ("28-07-2025", "SALARY CREDIT ZARNAB TEXTILE MILLS", Decimal(0), Decimal("261166")),
+    ("30-07-2025", "WHT ON CASH WITHDRAWAL", Decimal("120"), Decimal(0)),
+    ("02-08-2025", "SCHOOL FEE BEACONHOUSE", Decimal("32000"), Decimal(0)),
+    ("06-08-2025", "GAS BILL SNGPL", Decimal("2310"), Decimal(0)),
+    ("12-08-2025", "IBFT TO HINA TARIQ", Decimal("50000"), Decimal(0)),
+    ("19-08-2025", "PROFIT CREDIT", Decimal(0), Decimal("412.75")),
+    ("27-08-2025", "SALARY CREDIT ZARNAB TEXTILE MILLS", Decimal(0), Decimal("261166")),
+)
+
+
+def _balances() -> list[Decimal]:
+    balance, out = OPENING_BALANCE, []
+    for _, _, debit, credit in STATEMENT_LINES:
+        balance = balance - debit + credit
+        out.append(balance)
+    return out
+
+
+CLOSING_BALANCE = _balances()[-1]
+
+STATEMENT_WORDS = {
+    "en": Words(
+        "EN", "ltr",
+        {"account_title": "Account Title", "account_number": "IBAN",
+         "statement_period": "Statement Period", "opening_balance": "Opening Balance",
+         "closing_balance": "Closing Balance"},
+        "ACCOUNT STATEMENT", ("Date", "Description", "Debit", "Credit"), "Balance",
+    ),
+    "roman_ur": Words(
+        "ROMAN_UR", "ltr",
+        {"account_title": "Khata dar", "account_number": "IBAN",
+         "statement_period": "Muddat", "opening_balance": "Ibtidai balance",
+         "closing_balance": "Akhri balance"},
+        "ACCOUNT STATEMENT", ("Tareekh", "Tafseel", "Nikasi", "Jama"), "Baqaya",
+    ),
+    "ur": Words(
+        "UR", "rtl",
+        {"account_title": "کھاتہ دار", "account_number": "اکاؤنٹ نمبر",
+         "statement_period": "مدت", "opening_balance": "ابتدائی بیلنس",
+         "closing_balance": "اختتامی بیلنس"},
+        "اکاؤنٹ اسٹیٹمنٹ", ("تاریخ", "تفصیل", "نکاسی", "جمع"), "بقایا",
+    ),
+}  # fmt: skip
+# Held out: other wordings ("Withdrawal", "Deposit", "Particulars"); scored once.
+HOLDOUT_STATEMENT_WORDS = {
+    "en": Words(
+        "EN", "ltr",
+        {"account_title": "Account Name", "account_number": "Account No",
+         "statement_period": "Period", "opening_balance": "Balance brought forward",
+         "closing_balance": "Balance carried forward"},
+        "STATEMENT OF ACCOUNT", ("Value Date", "Particulars", "Withdrawal", "Deposit"), "Balance",
+    ),
+}  # fmt: skip
+
+
+def statement_values(lines: range | None = None) -> dict[str, str]:
+    """Field -> printed value; ``lines`` picks which transactions (all by default)."""
+    chosen = list(lines) if lines is not None else list(range(len(STATEMENT_LINES)))
+    balances = _balances()
+    values = {
+        "bank_name": BANK_NAME,
+        "account_title": TAXPAYER_NAME,
+        "account_number": ACCOUNT_IBAN,
+        "statement_period": "01-07-2025 to 31-08-2025",
+        "opening_balance": money(OPENING_BALANCE),
+        "closing_balance": money(CLOSING_BALANCE),
+    }
+    for row, index in enumerate(chosen, start=1):
+        when, narration, debit, credit = STATEMENT_LINES[index]
+        prefix = f"transactions.{row:03d}"
+        values[f"{prefix}.date"] = when
+        values[f"{prefix}.description"] = narration
+        if debit:
+            values[f"{prefix}.debit"] = money(debit)
+        if credit:
+            values[f"{prefix}.credit"] = money(credit)
+        values[f"{prefix}.balance"] = money(balances[index])
+    return values
+
+
+def render_statement_html(
+    words: Words, *, inline: bool = False, lines: range | None = None, page: int = 1, pages: int = 1
+) -> str:
+    """One page of the statement; a long statement is split over ``pages`` pages."""
+    del inline  # a statement's header is always a label and value side by side
+    chosen = list(lines) if lines is not None else list(range(len(STATEMENT_LINES)))
+    balances = _balances()
+    values = statement_values()
+    head = (
+        f"<div class='head'><div class='org'>{escape(BANK_NAME)}</div>"
+        "<div class='address' dir='ltr'>Main Boulevard Branch, Lahore</div></div>"
+    )
+    header = ""
+    if page == 1:
+        header = _details([
+            (field, words.labels[field], values[field])
+            for field in ("account_title", "account_number", "statement_period", "opening_balance")
+        ])  # fmt: skip
+    columns = "".join(f"<th>{escape(column)}</th>" for column in (*words.columns, words.total))
+    rows = "".join(
+        f"<tr><td>{escape(when)}</td><td>{escape(narration)}</td>"
+        f'<td class="n">{money(debit) if debit else ""}</td>'
+        f'<td class="n">{money(credit) if credit else ""}</td>'
+        f'<td class="n">{money(balances[index])}</td></tr>'
+        for index in chosen
+        for when, narration, debit, credit in (STATEMENT_LINES[index],)
+    )
+    closing = ""
+    if page == pages:
+        closing = _details([("closing_balance", words.labels["closing_balance"],
+                             values["closing_balance"])])  # fmt: skip
+    footer = f"<p class='inline' dir='ltr'>Page {page} of {pages}</p>"
+    body = f"{header}<table class='items'><tr>{columns}</tr>{rows}</table><br>{closing}{footer}"
+    return _page(words, head, body)

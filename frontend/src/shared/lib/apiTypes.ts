@@ -718,6 +718,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transaction-imports/from-document/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Statement
+         * @description FR-DOC-01: a confirmed scanned statement's rows, offered for mapping like a CSV.
+         */
+        post: operations["import_statement_api_v1_transaction_imports_from_document__document_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transaction-imports/{import_id}": {
         parameters: {
             query?: never;
@@ -1134,7 +1154,7 @@ export interface components {
          * @description Document kinds FinBot can read (FR-DOC-01; ``domain.document_kinds``).
          * @enum {string}
          */
-        DocumentType: "SALARY_CERTIFICATE" | "WITHHOLDING_CERTIFICATE" | "INVOICE";
+        DocumentType: "SALARY_CERTIFICATE" | "WITHHOLDING_CERTIFICATE" | "INVOICE" | "BANK_STATEMENT";
         /**
          * EffectiveDateSource
          * @description Which of UC-12 A1.1's four rules resolved the effective date, in priority order.
@@ -1314,7 +1334,7 @@ export interface components {
          * @description The record files UC-07 accepts.
          * @enum {string}
          */
-        ImportFileFormat: "CSV" | "XLSX";
+        ImportFileFormat: "CSV" | "XLSX" | "JSON";
         /**
          * ImportPreviewResponse
          * @description UC-07 steps 2-3: the first rows and the proposed mapping, before anything is stored.
@@ -4238,9 +4258,10 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The file itself: CSV or XLSX, at most 20 MB and 50,000 rows. */
+        /** @description The file itself: CSV, XLSX or JSON, at most 20 MB and 50,000 rows. */
         requestBody: {
             content: {
+                "application/json": string;
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 "text/csv": string;
             };
@@ -4275,6 +4296,92 @@ export interface operations {
             };
             /** @description Request Entity Too Large */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    import_statement_api_v1_transaction_imports_from_document__document_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A confirmed bank statement's id */
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreviewResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -46,6 +46,16 @@ export function uploadDocument({
   );
 }
 
+/** FR-DOC-01: a confirmed statement's rows, offered for mapping like an uploaded CSV. */
+export function importStatementRecords(documentId: string): Promise<{ importId: string }> {
+  return call(async () => {
+    const { data } = await apiClient.post<Schemas['ImportPreviewResponse']>(
+      `/transaction-imports/from-document/${documentId}`,
+    );
+    return { data: { importId: data.transaction_import.import_id } };
+  });
+}
+
 export function listDocuments(): Promise<DocumentSummary[]> {
   return call(() => apiClient.get<DocumentSummary[]>('/documents'));
 }

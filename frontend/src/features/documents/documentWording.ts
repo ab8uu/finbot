@@ -6,6 +6,7 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
   SALARY_CERTIFICATE: 'Salary certificate',
   WITHHOLDING_CERTIFICATE: 'Withholding tax certificate',
   INVOICE: 'Invoice',
+  BANK_STATEMENT: 'Bank statement',
 };
 
 /** "Invoice, tax year 2026". */
@@ -53,6 +54,7 @@ const ISSUE_MESSAGES: Record<string, string> = {
   amount_not_quantity_times_price: 'Quantity times rate does not equal this amount.',
   items_sum_mismatch: 'Does not equal the sum of the items.',
   total_mismatch: 'Value before tax plus sales tax does not equal the total.',
+  balance_mismatch: 'Does not follow from the balance before it and this row’s debit or credit.',
 };
 
 /** The message for a validation code from the server. */
@@ -94,23 +96,35 @@ const HEADER_FIELD_LABELS: Record<string, string> = {
   total_excl_tax: 'Value excluding sales tax',
   total_sales_tax: 'Sales tax',
   total_amount: 'Total amount',
+  bank_name: 'Bank',
+  account_title: 'Account title',
+  account_number: 'Account number (IBAN)',
+  statement_period: 'Statement period',
+  opening_balance: 'Opening balance',
+  closing_balance: 'Closing balance',
 };
 
 const ITEM_COLUMN_LABELS: Record<string, string> = {
+  date: 'date',
+  debit: 'debit',
+  credit: 'credit',
+  balance: 'balance',
   description: 'description',
   quantity: 'quantity',
   unit_price: 'rate',
   amount: 'amount',
 };
 
-/** "items.03.amount" -> { row: 3, column: "amount" }. */
-export function itemParts(fieldName: string): { row: number; column: string } | null {
-  const match = /^items\.(\d{2})\.(\w+)$/.exec(fieldName);
+/** "items.03.amount" -> { table: "items", row: 3, column: "amount" }. */
+export function itemParts(
+  fieldName: string,
+): { table: string; row: number; column: string } | null {
+  const match = /^(items|transactions)\.(\d+)\.(\w+)$/.exec(fieldName);
   if (match === null) {
     return null;
   }
-  const [, row = '0', column = ''] = match;
-  return { row: Number(row), column };
+  const [, table = '', row = '0', column = ''] = match;
+  return { table, row: Number(row), column };
 }
 
 const COLUMN_LABELS: Record<string, string> = {
@@ -158,7 +172,8 @@ export function fieldLabel(fieldName: string): string {
   }
   const item = itemParts(fieldName);
   if (item !== null) {
-    return `Item ${String(item.row)}, ${ITEM_COLUMN_LABELS[item.column] ?? item.column}`;
+    const noun = item.table === 'transactions' ? 'Transaction' : 'Item';
+    return `${noun} ${String(item.row)}, ${ITEM_COLUMN_LABELS[item.column] ?? item.column}`;
   }
   return HEADER_FIELD_LABELS[fieldName] ?? fieldName;
 }

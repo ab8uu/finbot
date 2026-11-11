@@ -105,6 +105,7 @@ class DocumentType(StrEnum):
     SALARY_CERTIFICATE = "SALARY_CERTIFICATE"
     WITHHOLDING_CERTIFICATE = "WITHHOLDING_CERTIFICATE"
     INVOICE = "INVOICE"
+    BANK_STATEMENT = "BANK_STATEMENT"
 
 
 class DocumentStatus(StrEnum):
@@ -167,6 +168,7 @@ class ImportFileFormat(StrEnum):
 
     CSV = "CSV"
     XLSX = "XLSX"
+    JSON = "JSON"
 
 
 class ImportStatus(StrEnum):

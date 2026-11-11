@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from finbot.domain.document_kinds import (
+    BANK_STATEMENT,
     INVOICE,
     INVOICE_ITEMS,
     KINDS,
@@ -99,3 +100,38 @@ def test_invoice_rules_flag_each_arithmetic_error() -> None:
         "total_excl_tax": ["items_sum_mismatch"],
         "total_amount": ["total_mismatch"],
     }
+
+
+def test_statement_rows_are_numbered_to_sort_as_numbers() -> None:
+    assert BANK_STATEMENT.table is not None
+    assert BANK_STATEMENT.table.row_field(7, "balance") == "transactions.007.balance"
+    assert INVOICE_ITEMS.row_field(7, "amount") == "items.07.amount"
+
+
+def test_each_statement_balance_must_follow_from_the_one_before() -> None:
+    values = {
+        "opening_balance": "1000.00",
+        "transactions.001.debit": "200.00",
+        "transactions.001.balance": "800.00",
+        "transactions.002.credit": "500.00",
+        "transactions.002.balance": "1400.00",
+        "closing_balance": "1300.00",
+    }
+
+    assert _codes(BANK_STATEMENT.check_consistency(values, TAX_YEAR)) == {
+        "transactions.002.balance": ["balance_mismatch"],
+        "closing_balance": ["balance_mismatch"],
+    }
+
+
+def test_a_consistent_statement_has_no_warnings() -> None:
+    values = {
+        "opening_balance": "1000.00",
+        "transactions.001.debit": "200.00",
+        "transactions.001.balance": "800.00",
+        "transactions.002.credit": "500.00",
+        "transactions.002.balance": "1300.00",
+        "closing_balance": "1300.00",
+    }
+
+    assert BANK_STATEMENT.check_consistency(values, TAX_YEAR) == {}

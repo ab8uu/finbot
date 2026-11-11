@@ -16,14 +16,25 @@ from typing import Any
 
 import pytest
 
-from finbot.domain.document_kinds import INVOICE, WITHHOLDING_CERTIFICATE, DocumentKind
+from finbot.application.statement_import_service import statement_csv
+from finbot.domain.document_kinds import (
+    BANK_STATEMENT,
+    INVOICE,
+    WITHHOLDING_CERTIFICATE,
+    DocumentKind,
+)
 from finbot.domain.field_values import ValueFormatError, normalize
 from finbot.interfaces.ocr_engine import BoundingBox, OcrLine, OcrPage, OcrResult
 from finbot.services.document_intelligence.document_classifier import is_kind
 from finbot.services.document_intelligence.field_extractor import extract_document
+from finbot.services.reconciliation.record_file import read_record_file
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "documents"
-KINDS = {"withholding_certificate": WITHHOLDING_CERTIFICATE, "invoice": INVOICE}
+KINDS = {
+    "withholding_certificate": WITHHOLDING_CERTIFICATE,
+    "invoice": INVOICE,
+    "bank_statement": BANK_STATEMENT,
+}
 
 # (scan, its kind, the fields it is known to miss)
 SCANS: tuple[tuple[str, str, frozenset[str]], ...] = (
@@ -51,6 +62,11 @@ SCANS: tuple[tuple[str, str, frozenset[str]], ...] = (
     ),
     ("holdout2_invoice_en", "invoice", frozenset()),
     ("holdout2_invoice_ur", "invoice", frozenset({"seller_ntn"})),  # bare "NTN" label
+    ("bank_statement_en", "bank_statement", frozenset()),
+    ("bank_statement_roman_ur", "bank_statement", frozenset()),
+    ("bank_statement_ur", "bank_statement", frozenset()),
+    ("bank_statement_two_pages_en", "bank_statement", frozenset()),  # rows run on to page 2
+    ("holdout_bank_statement_en", "bank_statement", frozenset()),  # held out, scored once
 )
 
 
@@ -108,3 +124,15 @@ def test_each_scan_reads_as_recorded(
 def test_each_scan_is_recognised_as_its_own_kind_only(scan: str, kind_name: str) -> None:
     for name, kind in KINDS.items():
         assert is_kind(kind.document_type, _scan(scan)) is (name == kind_name)
+
+
+def test_a_scanned_statement_becomes_a_record_file_the_import_reads() -> None:
+    fields = extract_document(BANK_STATEMENT, _scan("bank_statement_two_pages_en"), 2026)
+    values = {
+        f.spec.name: normalize(f.spec.kind, f.raw_text) for f in fields if f.raw_text is not None
+    }
+
+    table = read_record_file(statement_csv(values))
+
+    assert len(table.rows) == 12
+    assert table.rows[5].cells[1:3] == ("SALARY CREDIT ZARNAB TEXTILE MILLS", "261166.00")

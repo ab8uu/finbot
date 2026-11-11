@@ -42,10 +42,13 @@ class TableLayout:
     # The row labelled total, if the table has one: column -> the header field it fills.
     totals: Mapping[str, str] = field(default_factory=dict)
     total_labels: tuple[str, ...] = ("total", "grand total", "kul", "کل", "میزان")
+    # Lines that end the table but are the document's own fields, not the table's
+    # (a statement's closing balance).
+    end_labels: tuple[str, ...] = ()
 
     def row_field(self, row: int, column: str) -> str:
-        """The field name of one cell, e.g. ``items.03.amount``."""
-        return f"{self.prefix}.{row:02d}.{column}"
+        """The field name of one cell, e.g. ``items.03.amount``; rows sort as numbers."""
+        return f"{self.prefix}.{row:0{len(str(self.max_rows))}d}.{column}"
 
     def row_specs(self, rows: int) -> tuple[FieldSpec, ...]:
         """Every cell of the first ``rows`` rows."""
@@ -317,8 +320,100 @@ INVOICE = DocumentKind(
 )
 
 
+# --- Bank statement (scanned or PDF); its rows become transaction records (UC-07) ----------
+
+STATEMENT_LABELS: dict[str, tuple[str, ...]] = {
+    "account_title": ("account title", "account name", "account holder", "khata dar", "کھاتہ دار"),
+    "account_number": ("account number", "account no", "iban", "a/c no", "اکاؤنٹ نمبر"),
+    "statement_period": ("statement period", "period", "from", "muddat", "مدت"),
+    "opening_balance": (
+        "opening balance",
+        "balance brought forward",
+        "ibtidai balance",
+        "ابتدائی بیلنس",
+    ),
+    "closing_balance": (
+        "closing balance",
+        "balance carried forward",
+        "akhri balance",
+        "اختتامی بیلنس",
+    ),
+}
+STATEMENT_HEADER: tuple[FieldSpec, ...] = (
+    FieldSpec("bank_name", ValueKind.TEXT),
+    FieldSpec("account_title", ValueKind.NAME, required=False),
+    FieldSpec("account_number", ValueKind.IBAN, required=False),
+    FieldSpec("statement_period", ValueKind.TEXT, required=False),
+    FieldSpec("opening_balance", ValueKind.MONEY, required=False),
+    FieldSpec("closing_balance", ValueKind.MONEY, required=False),
+)
+STATEMENT_TRANSACTIONS = TableLayout(
+    prefix="transactions",
+    columns={
+        "date": (
+            ValueKind.DATE,
+            ("date", "txn date", "transaction date", "value date", "tareekh", "تاریخ"),
+        ),
+        # A narration names people and employers, so it is encrypted like a name.
+        "description": (
+            ValueKind.NAME,
+            ("description", "narration", "particulars", "details", "tafseel", "تفصیل"),
+        ),
+        "debit": (
+            ValueKind.MONEY,
+            ("debit", "withdrawal", "withdrawals", "nikasi", "نکاسی", "ڈیبٹ"),
+        ),
+        "credit": (ValueKind.MONEY, ("credit", "deposit", "deposits", "jama", "جمع", "کریڈٹ")),
+        "balance": (ValueKind.MONEY, ("balance", "baqaya", "بقایا", "بیلنس")),
+    },
+    max_rows=500,
+    total_labels=("total", "کل"),
+    end_labels=STATEMENT_LABELS["closing_balance"],
+)
+
+
+def _statement_checks(values: Mapping[str, str], tax_year: int) -> Issues:
+    """Each balance must follow from the one before it and the row's movement."""
+    del tax_year  # a statement may run across tax years
+    issues: dict[str, list[ValidationIssue]] = {}
+    rows = STATEMENT_TRANSACTIONS
+    previous = _money(values, "opening_balance")
+    for row in range(1, rows.max_rows + 1):
+        balance = _money(values, rows.row_field(row, "balance"))
+        if balance is None:
+            if _money(values, rows.row_field(row, "debit")) is None and not values.get(
+                rows.row_field(row, "date")
+            ):
+                break
+            previous = None
+            continue
+        debit = _money(values, rows.row_field(row, "debit")) or Decimal(0)
+        credit = _money(values, rows.row_field(row, "credit")) or Decimal(0)
+        if previous is not None and previous - debit + credit != balance:
+            _warn(issues, rows.row_field(row, "balance"), "balance_mismatch")
+        previous = balance
+    closing = _money(values, "closing_balance")
+    if closing is not None and previous is not None and closing != previous:
+        _warn(issues, "closing_balance", "balance_mismatch")
+    return {name: tuple(found) for name, found in issues.items()}
+
+
+BANK_STATEMENT = DocumentKind(
+    document_type=DocumentType.BANK_STATEMENT,
+    title_words=("statement", "اسٹیٹمنٹ", "گوشوارہ"),
+    header=STATEMENT_HEADER,
+    labels=STATEMENT_LABELS,
+    letterhead_field="bank_name",
+    table=STATEMENT_TRANSACTIONS,
+    checker=_statement_checks,
+    min_labels_found=1,
+    signature_labels=("account_number", "opening_balance", "closing_balance", "account_title"),
+)
+
+
 KINDS: Mapping[DocumentType, DocumentKind] = {
-    kind.document_type: kind for kind in (SALARY_CERTIFICATE, WITHHOLDING_CERTIFICATE, INVOICE)
+    kind.document_type: kind
+    for kind in (SALARY_CERTIFICATE, WITHHOLDING_CERTIFICATE, INVOICE, BANK_STATEMENT)
 }
 
 

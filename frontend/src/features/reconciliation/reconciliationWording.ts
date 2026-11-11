@@ -54,7 +54,11 @@ export const FILE_REASON_TEXT: Readonly<Record<string, string>> = {
   header_too_long: 'a column header is too long',
   no_header_row: 'the file is empty',
   no_data_rows: 'the file has a header but no rows',
-  not_a_text_file: 'the file is not a CSV or XLSX file',
+  not_a_text_file: 'the file is not a CSV, XLSX or JSON file',
+  malformed_json: 'the JSON is malformed',
+  no_record_list: 'the JSON holds no single list of records',
+  records_not_objects: 'the JSON list holds values that are not records',
+  nested_value: 'a JSON record holds a nested object or list',
   unreadable_spreadsheet: 'the spreadsheet cannot be opened',
 };
 

@@ -63,6 +63,7 @@ from finbot.application.reconciliation_consent_participants import (
 from finbot.application.reconciliation_service import ReconciliationService
 from finbot.application.reconciliation_views import ReconciliationQueryService
 from finbot.application.registration_service import RegistrationService
+from finbot.application.statement_import_service import StatementImportService
 from finbot.application.tax_calculation_service import TaxCalculationService
 from finbot.application.tax_consent_participant import TaxConsentParticipant
 from finbot.application.tax_question_service import TaxQuestionService
@@ -248,17 +249,19 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         rate_limiter=rate_limiter,
         upload_limit=rate_limit,
     )
+    imports = TransactionImportService(
+        unit_of_work=unit_of_work,
+        blob_store=blobs,
+        cipher=cipher,
+        job_queue=job_queue,
+        clock=clock,
+    )
     reconciliation = ReconciliationServices(
-        imports=TransactionImportService(
-            unit_of_work=unit_of_work,
-            blob_store=blobs,
-            cipher=cipher,
-            job_queue=job_queue,
-            clock=clock,
-        ),
+        imports=imports,
         runs=ReconciliationService(unit_of_work=unit_of_work, job_queue=job_queue, clock=clock),
         queries=ReconciliationQueryService(unit_of_work=unit_of_work, cipher=cipher),
         findings=FindingService(unit_of_work=unit_of_work, cipher=cipher, clock=clock),
+        statements=StatementImportService(queries=documents.queries, imports=imports),
         rate_limiter=rate_limiter,
         import_limit=rate_limit,
     )

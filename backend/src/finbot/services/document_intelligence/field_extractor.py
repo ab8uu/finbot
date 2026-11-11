@@ -378,16 +378,18 @@ def extract_document(kind: DocumentKind, ocr: OcrResult, tax_year: int) -> tuple
     """Every field of a document of ``kind``; missing header fields carry no value.
 
     Table rows are returned only as far as the page has them: a missing row is
-    not a missing field, so an invoice with three items has three rows.
+    not a missing field, so an invoice with three items has three rows. A table
+    that runs on to the next page carries on numbering its rows there.
     """
     if kind.document_type is DocumentType.SALARY_CERTIFICATE:
         return extract_salary_certificate(ocr, tax_year)
     specs = {spec.name: spec for spec in kind.field_specs(tax_year)}
     found: dict[str, RawField] = {}
+    rows_so_far = 0
     for page in ocr.pages:
         outside = page
         if kind.table is not None:
-            cells, table_lines = _kind_table(kind.table, page, specs)
+            cells, table_lines, rows_so_far = _kind_table(kind.table, page, specs, rows_so_far)
             for name, raw in cells.items():
                 found.setdefault(name, raw)
             # A table's own total row is not the document's total.
@@ -481,9 +483,9 @@ def _letterhead(page: OcrPage, spec: FieldSpec) -> RawField | None:
 
 
 def _kind_table(
-    table: TableLayout, page: OcrPage, specs: Mapping[str, FieldSpec]
-) -> tuple[dict[str, RawField], set[OcrLine]]:
-    """The table's cells, and every line from its header row to its total row."""
+    table: TableLayout, page: OcrPage, specs: Mapping[str, FieldSpec], rows_before: int = 0
+) -> tuple[dict[str, RawField], set[OcrLine], int]:
+    """The table's cells, every line from its header row to its total row, and rows so far."""
     best: dict[str, _Column] = {}
     for line in page.lines:
         for name, (_, wordings) in table.columns.items():
@@ -493,13 +495,17 @@ def _kind_table(
                 best[name] = _Column(name, line.box.left, line.box.right, line.box.bottom, score)
     columns = list(best.values())
     if len(columns) < 2:  # noqa: PLR2004 - without two headers there is no table to read
-        return {}, set()
+        return {}, set(), rows_before
     header_bottom = max(column.bottom for column in columns)
     fields: dict[str, RawField] = {}
     header_top = min(_header_top(page, column) for column in columns)
     table_lines = {line for line in page.lines if header_top <= line.box.center_y <= header_bottom}
-    number = 0
+    number = rows_before
     for row in _rows([line for line in page.lines if line.box.center_y > header_bottom]):
+        if any(
+            best_similarity(line.text, table.end_labels) >= LABEL_MATCH_THRESHOLD for line in row
+        ):
+            break
         table_lines.update(row)
         if any(
             best_similarity(line.text, table.total_labels) >= LABEL_MATCH_THRESHOLD for line in row
@@ -508,9 +514,9 @@ def _kind_table(
         cells = _row_cells(row, columns)
         if not cells:
             continue
-        number += 1
-        if number > table.max_rows:
+        if number == table.max_rows:
             break
+        number += 1
         for column, line in cells.items():
             spec = specs[table.row_field(number, column.name)]
             value = _typed_value(spec, line.text)
@@ -523,7 +529,7 @@ def _kind_table(
                     page.number,
                     line.box,
                 )
-    return fields, table_lines
+    return fields, table_lines, number
 
 
 def _header_top(page: OcrPage, column: _Column) -> float:
@@ -535,16 +541,32 @@ def _header_top(page: OcrPage, column: _Column) -> float:
 
 
 def _row_cells(row: Sequence[OcrLine], columns: Sequence[_Column]) -> dict[_Column, OcrLine]:
-    """Each line of a row under the column whose header it overlaps most, or is nearest to."""
+    """Each line of a row under its own column, overlapping lines first.
+
+    The lines that overlap a header take that column; the rest each go to the
+    nearest column still free.
+
+    Placing overlaps first matters when text is aligned away from its header:
+    an Urdu narration sits flush right under a centred heading, nearer the date
+    column's edge than its own, and must not take the date's place.
+    """
+
+    def overlap(column: _Column, line: OcrLine) -> float:
+        return min(column.right, line.box.right) - max(column.left, line.box.left)
+
     cells: dict[_Column, OcrLine] = {}
+    waiting: list[OcrLine] = []
     for line in row:
-
-        def distance(column: _Column, line: OcrLine = line) -> float:
-            overlap = min(column.right, line.box.right) - max(column.left, line.box.left)
-            return -overlap if overlap > 0 else abs(column.right - line.box.right)
-
-        column = min(columns, key=distance)
-        cells.setdefault(column, line)
+        column = max(columns, key=lambda candidate: overlap(candidate, line))
+        if overlap(column, line) > 0 and column not in cells:
+            cells[column] = line
+        else:
+            waiting.append(line)
+    for line in waiting:
+        free = [column for column in columns if column not in cells]
+        if free:
+            centre = (line.box.left + line.box.right) / 2
+            cells[min(free, key=lambda c: abs((c.left + c.right) / 2 - centre))] = line
     has_amount = any(_AMOUNT.match(cell.text.replace(" ", "")) for cell in cells.values())
     return cells if has_amount else {}
 
