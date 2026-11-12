@@ -3,6 +3,13 @@
 Thresholds were calibrated on the demo fixtures (decisions log): clean scans
 measure a sharpness of roughly 280-410 and the same pages blurred measure
 about 2.5, so 20 separates them with a wide margin either way.
+
+Contrast is ink against paper: the median brightness (the paper, on any page
+that is mostly paper) less the darkest tenth of a percent (the ink). A spread of
+all pixels would call a crisp but sparse page - a one-page invoice, mostly
+white - faint. On every synthetic scan the ink stands 171-181 levels below
+the paper, and on a short invoice of a dozen lines 229. The same pages washed
+out stand 26-35 below, and a blank page with scanner noise 7.
 """
 
 from __future__ import annotations
@@ -18,8 +25,9 @@ from finbot.services.document_intelligence.page_renderer import PageImage, Pixel
 MIN_SHORT_SIDE_PX = 700
 # Variance of the Laplacian: how much edge detail the page has.
 MIN_SHARPNESS = 20.0
-# Spread between dark and light pixels; a blank or washed-out page has none.
-MIN_CONTRAST = 25.0
+# How far the ink stands below the paper; a blank or washed-out page barely differs.
+MIN_CONTRAST = 50.0
+INK_PERCENTILE = 0.1
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,8 +52,8 @@ def sharpness(gray: Pixels) -> float:
 
 
 def contrast(gray: Pixels) -> float:
-    """Spread between the 5th and 95th percentile brightness."""
-    return float(np.percentile(gray, 95) - np.percentile(gray, 5))
+    """Paper (median brightness) less ink (the darkest tenth of a percent)."""
+    return float(np.percentile(gray, 50) - np.percentile(gray, INK_PERCENTILE))
 
 
 def assess(pages: Sequence[PageImage]) -> QualityAssessment:
