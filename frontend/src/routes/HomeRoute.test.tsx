@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
 import { server } from '../test/setup';
@@ -14,7 +15,11 @@ describe('HomeRoute', () => {
       ),
     );
 
-    renderWithQueryClient(<HomeRoute />);
+    renderWithQueryClient(
+      <MemoryRouter>
+        <HomeRoute />
+      </MemoryRouter>,
+    );
 
     expect(screen.getByRole('heading', { name: 'FinBot' })).toBeInTheDocument();
   });

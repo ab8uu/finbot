@@ -9,6 +9,23 @@ import { sessionStore } from '../shared/session/sessionStore';
 
 export const server = setupServer();
 
+// jsdom does not lay out or scroll; the chat's follow-the-newest scroll is a no-op here.
+Element.prototype.scrollIntoView = () => undefined;
+// jsdom has no media queries; the theme falls back to light.
+if (typeof window.matchMedia !== 'function') {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
+}
+
 // jsdom has no object URLs; page previews only need a URL-shaped string.
 if (typeof URL.createObjectURL !== 'function') {
   URL.createObjectURL = () => 'blob:finbot-test';

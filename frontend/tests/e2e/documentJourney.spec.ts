@@ -18,7 +18,7 @@ test('upload a certificate, correct the flagged value and confirm', async ({ pag
   test.setTimeout(PROCESSING_TIMEOUT_MS + 60_000);
   await signedInWithConsent(page, request);
 
-  await page.getByRole('link', { name: 'Documents' }).click();
+  await page.goto('/documents');
   await page.getByLabel('Tax year').selectOption('2026');
   await page.getByLabel('Document file').setInputFiles(CERTIFICATE);
   await page.getByRole('button', { name: 'Upload' }).click();

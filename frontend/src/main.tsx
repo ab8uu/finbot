@@ -5,6 +5,9 @@ import { RouterProvider } from 'react-router-dom';
 
 import './index.css';
 import { router } from './routes/router';
+import { applyInitialTheme } from './shared/hooks/useTheme';
+
+applyInitialTheme();
 
 const rootElement = document.getElementById('root');
 if (rootElement === null) {

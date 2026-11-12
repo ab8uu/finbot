@@ -17,6 +17,8 @@ import { AskPage } from '../features/tax/pages/AskPage';
 import { CalculatePage } from '../features/tax/pages/CalculatePage';
 import { CalculationPage } from '../features/tax/pages/CalculationPage';
 import { AppLayout } from './AppLayout';
+import { ChatRoute } from './ChatRoute';
+import { ChatShell } from './ChatShell';
 import { HomeRoute } from './HomeRoute';
 import { RequireSession } from './RequireSession';
 
@@ -34,17 +36,23 @@ export const routes: RouteObject[] = [
       {
         element: <RequireSession />,
         children: [
-          { path: '/profile', element: <ProfilePage /> },
-          { path: '/documents', element: <DocumentsPage /> },
-          { path: '/documents/:documentId', element: <DocumentReviewPage /> },
-          { path: '/transactions', element: <ImportsPage /> },
-          { path: '/transactions/:importId', element: <ImportPage /> },
-          { path: '/reconciliation', element: <ReconciliationPage /> },
-          { path: '/reconciliation/:runId', element: <RunReportPage /> },
-          { path: '/findings/:findingId', element: <FindingPage /> },
-          { path: '/ask', element: <AskPage /> },
-          { path: '/calculate', element: <CalculatePage /> },
-          { path: '/calculations/:calculationId', element: <CalculationPage /> },
+          {
+            element: <ChatShell />,
+            children: [
+              { path: '/c/:conversationId', element: <ChatRoute /> },
+              { path: '/profile', element: <ProfilePage /> },
+              { path: '/documents', element: <DocumentsPage /> },
+              { path: '/documents/:documentId', element: <DocumentReviewPage /> },
+              { path: '/transactions', element: <ImportsPage /> },
+              { path: '/transactions/:importId', element: <ImportPage /> },
+              { path: '/reconciliation', element: <ReconciliationPage /> },
+              { path: '/reconciliation/:runId', element: <RunReportPage /> },
+              { path: '/findings/:findingId', element: <FindingPage /> },
+              { path: '/ask', element: <AskPage /> },
+              { path: '/calculate', element: <CalculatePage /> },
+              { path: '/calculations/:calculationId', element: <CalculationPage /> },
+            ],
+          },
         ],
       },
     ],

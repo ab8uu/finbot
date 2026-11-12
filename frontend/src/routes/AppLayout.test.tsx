@@ -9,6 +9,7 @@ import { sessionStore } from '../shared/session/sessionStore';
 import { aSession } from '../test/sessionFixtures';
 import { server } from '../test/setup';
 import { AppLayout } from './AppLayout';
+import { ChatShell } from './ChatShell';
 import { RequireSession } from './RequireSession';
 
 const TOKENS_URL = '/api/v1/auth/tokens';
@@ -18,6 +19,7 @@ function noSession() {
 }
 
 function renderApp(at: string) {
+  server.use(http.get('/api/v1/tax-questions', () => HttpResponse.json([])));
   const router = createMemoryRouter(
     [
       {
@@ -27,7 +29,12 @@ function renderApp(at: string) {
           { path: '/login', element: <p>login page</p> },
           {
             element: <RequireSession />,
-            children: [{ path: '/profile', element: <p>profile page</p> }],
+            children: [
+              {
+                element: <ChatShell />,
+                children: [{ path: '/profile', element: <p>profile page</p> }],
+              },
+            ],
           },
         ],
       },

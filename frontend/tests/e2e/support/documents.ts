@@ -10,7 +10,7 @@ export const PROCESSING_TIMEOUT_MS = 240_000;
 
 /** UC-04 and UC-06: upload the demo certificate, correct its smudged total and confirm it. */
 export async function confirmDemoCertificate(page: Page): Promise<void> {
-  await page.getByRole('link', { name: 'Documents' }).click();
+  await page.goto('/documents');
   await page.getByLabel('Tax year').selectOption('2026');
   await page.getByLabel('Document file').setInputFiles(CERTIFICATE);
   await page.getByRole('button', { name: 'Upload' }).click();
