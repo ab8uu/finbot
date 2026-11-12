@@ -184,7 +184,7 @@ function Sources({ items, label }: { items: readonly Evidence[]; label: string }
   }
   return (
     <div className="space-y-2">
-      <p className="text-muted text-xs font-medium tracking-wide uppercase">{label}</p>
+      <p className="ui-mono text-muted text-xs font-medium tracking-wide uppercase">{label}</p>
       <ul aria-label={label} className="flex flex-wrap gap-2">
         {items.map((item, index) => (
           <li key={item.evidence_id}>
@@ -193,7 +193,7 @@ function Sources({ items, label }: { items: readonly Evidence[]; label: string }
               onClick={() => {
                 panel.open({ title: item.section_ref, body: <SourcePanel item={item} /> });
               }}
-              className="group glass border-line hover:border-accent/50 hover:shadow-float flex max-w-xs items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all hover:-translate-y-px"
+              className="group glass card-light border-line hover:border-ink/40 hover:shadow-float flex max-w-xs items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all hover:-translate-y-px"
             >
               <span className="brand-gradient flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold text-white">
                 {index + 1}
@@ -242,8 +242,8 @@ function Answer({ question }: { question: Question }) {
     question.retrieval_mode === null ? undefined : DEGRADED_TEXT[question.retrieval_mode];
   return (
     <div className="space-y-4">
-      <h2 className="text-ok flex items-center gap-1.5 text-sm font-semibold">
-        <ShieldCheck size={15} aria-hidden />
+      <h2 className="ui-tag font-semibold">
+        <ShieldCheck size={14} aria-hidden />
         {OUTCOME_TEXT[question.outcome ?? 'ANSWERED']}
       </h2>
       <p

@@ -31,9 +31,9 @@ function Greeting({ onPick }: { onPick: (text: string) => void }) {
   const first = account?.full_name.split(' ')[0] ?? 'there';
   return (
     <div className="animate-rise space-y-8">
-      <h1 className="font-display text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
+      <h1 className="font-display text-4xl leading-tight font-semibold tracking-[-0.03em] sm:text-6xl">
         <span className="brand-gradient brand-text">{`Hello, ${first}`}</span>
-        <span className="text-muted mt-1 block text-2xl font-medium sm:text-3xl">
+        <span className="ui-serif text-muted mt-1 block text-2xl font-medium sm:text-[2.6rem] sm:leading-tight">
           How can I help with your taxes today?
         </span>
       </h1>
@@ -49,12 +49,12 @@ function Greeting({ onPick }: { onPick: (text: string) => void }) {
               onClick={() => {
                 onPick(suggestion.title);
               }}
-              className="group glass border-line hover:border-accent/40 hover:shadow-float h-full w-full rounded-2xl border p-4 text-left transition-all hover:-translate-y-1"
+              className="group glass card-light border-line hover:border-ink/40 hover:shadow-float h-full w-full rounded-2xl border p-4 text-left transition-all hover:-translate-y-1"
             >
               <span lang={suggestion.lang} dir="auto" className="block text-[15px]">
                 {suggestion.title}
               </span>
-              <span className="text-faint group-hover:text-accent mt-2 block text-xs">
+              <span className="ui-mono text-faint group-hover:text-accent mt-2 block text-xs">
                 {suggestion.hint}
               </span>
             </button>

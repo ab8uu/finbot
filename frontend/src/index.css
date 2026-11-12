@@ -11,21 +11,23 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
-  --color-paper: #e9f2ef;
-  --color-sidebar: rgb(248 252 251 / 0.72);
-  --color-surface: rgb(250 253 252 / 0.86);
-  --color-solid: #fbfdfc;
-  --color-raised: rgb(8 60 52 / 0.08);
-  --color-line: rgb(8 60 52 / 0.15);
-  --color-ink: #06201b;
-  --color-muted: #2f4a45;
-  --color-faint: #587470;
+  --color-paper: #eaf2f9;
+  --color-sidebar: rgb(255 255 255 / 0.62);
+  --color-surface: rgb(255 255 255 / 0.92);
+  --color-solid: #ffffff;
+  --color-raised: rgb(10 10 10 / 0.05);
+  --color-line: rgb(10 10 10 / 0.12);
+  --color-ink: #0a0a0a;
+  --color-muted: #3d3f44;
+  --color-faint: #6b6f76;
+  --color-highlight: #fff04a;
+  --color-link: #2f7de1;
   --color-composer: var(--color-surface);
   --color-glow-4: #f59e0b;
   --color-glow-5: #ec4899;
-  --color-accent: #0e9f7e;
-  --color-accent-strong: #0a8468;
-  --color-accent-soft: rgb(14 159 126 / 0.12);
+  --color-accent: #2f7de1;
+  --color-accent-strong: #1d63c2;
+  --color-accent-soft: rgb(47 125 225 / 0.1);
   --color-glow-1: #10b981;
   --color-glow-2: #06b6d4;
   --color-glow-3: #8b5cf6;
@@ -41,6 +43,8 @@
     sans-serif;
   --font-display: 'Segoe UI Variable Display', ui-sans-serif, 'Segoe UI', system-ui, sans-serif;
   --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Segoe UI', sans-serif;
+  --font-serif: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
 
   --radius-bubble: 1.25rem;
   --shadow-float: 0 1px 2px rgb(13 31 29 / 0.05), 0 12px 32px -12px rgb(13 31 29 / 0.18);
@@ -123,6 +127,8 @@
   --color-muted: #9db8b2;
   --color-faint: #6f8b86;
   --color-accent: #2dd4a7;
+  --color-highlight: #2dd4a7;
+  --color-link: #5ee6c0;
   --color-accent-strong: #5ee6c0;
   --color-accent-soft: rgb(45 212 167 / 0.14);
   --color-ok: #4ade9f;
@@ -385,6 +391,120 @@
   .scroll-thin {
     scrollbar-width: thin;
     scrollbar-color: var(--color-line) transparent;
+  }
+}
+
+/*
+ * Light mode, after the "Modern clean SaaS" reference: a sky that warms to
+ * cream, clouds of light drifting across it, crisp white cards with hairline
+ * borders, a serif beside a tight grotesk, monospaced labels, black
+ * rectangular buttons, yellow highlights and blue links. Dark mode keeps the
+ * emerald aurora.
+ */
+:root:not([data-theme='dark']) {
+  background: linear-gradient(180deg, #a9d3fb 0%, #cfe6fb 38%, #eef0ec 70%, #f6eedd 100%) fixed;
+}
+:root:not([data-theme='dark']) .aurora::after {
+  background-image: radial-gradient(rgb(10 10 10 / 0.07) 1px, transparent 1px);
+}
+:root:not([data-theme='dark']) .aurora-field {
+  filter: blur(60px);
+  mix-blend-mode: normal;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(1) {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95), transparent 62%);
+  opacity: 0.85;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(2) {
+  background: radial-gradient(circle, rgb(120 182 245 / 0.9), transparent 62%);
+  opacity: 0.5;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(3) {
+  background: radial-gradient(circle, rgb(255 236 190 / 0.95), transparent 62%);
+  opacity: 0.75;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(4) {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.9), transparent 62%);
+  opacity: 0.7;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(5) {
+  background: radial-gradient(circle, rgb(255 240 74 / 0.7), transparent 62%);
+  opacity: 0.25;
+}
+:root:not([data-theme='dark']) .aurora-sheen {
+  mix-blend-mode: overlay;
+}
+:root:not([data-theme='dark']) .aurora-particle {
+  background: #ffffff !important;
+  box-shadow: 0 0 10px 3px rgb(255 255 255 / 0.9) !important;
+}
+:root:not([data-theme='dark']) body,
+:root:not([data-theme='dark']) .bg-paper {
+  background: transparent;
+}
+
+/* Black, near-square buttons and FinBot's mark, as in the reference. */
+:root:not([data-theme='dark']) .brand-gradient {
+  background-image: none;
+  background-color: #0a0a0a;
+  box-shadow: none;
+}
+:root:not([data-theme='dark']) .brand-text {
+  color: var(--color-ink);
+  animation: none;
+}
+
+/* The composer: a white card with a firm outline. */
+:root:not([data-theme='dark']) .composer {
+  background: #ffffff;
+  border-color: rgb(10 10 10 / 0.85);
+  border-width: 1.5px;
+  border-radius: 1.25rem;
+  backdrop-filter: none;
+}
+:root:not([data-theme='dark']) .composer button[type='submit'] {
+  border-radius: 0.5rem;
+}
+
+/* Cards: white, hairline, small radius. */
+:root:not([data-theme='dark']) .glass {
+  background: rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(12px);
+}
+:root:not([data-theme='dark']) .card-light {
+  border-radius: 0.6rem;
+}
+
+@layer components {
+  /* A label set in monospace in light mode (sans in dark). */
+  .ui-mono {
+    font-family: var(--font-sans);
+  }
+  :root:not([data-theme='dark']) .ui-mono {
+    font-family: var(--font-mono);
+    letter-spacing: -0.01em;
+  }
+  /* The greeting's second line: serif in light mode, as in the reference. */
+  :root:not([data-theme='dark']) .ui-serif {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  /* A tag such as "Verified": yellow in light mode, as the reference's "Forecast". */
+  .ui-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    background: var(--color-ok-soft);
+    color: var(--color-ok);
+  }
+  :root:not([data-theme='dark']) .ui-tag {
+    background: var(--color-highlight);
+    color: #0a0a0a;
+    font-family: var(--font-mono);
   }
 }
 
