@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,13 @@ import { sessionStore } from '../../../shared/session/sessionStore';
 import { renderAtRoute } from '../../../test/renderWithProviders';
 import { aSession } from '../../../test/sessionFixtures';
 import { server } from '../../../test/setup';
-import { aQuestion, anEvidence, CONVERSATION_ID } from '../../../test/taxFixtures';
+import {
+  aCalculation,
+  aQuestion,
+  anEvidence,
+  CALCULATION_ID,
+  CONVERSATION_ID,
+} from '../../../test/taxFixtures';
 import { ChatPage } from './ChatPage';
 import { groupByDate, summarise } from './conversations';
 
@@ -46,7 +52,7 @@ describe('ChatPage', () => {
         sent = await request.json();
         return HttpResponse.json(aQuestion({ status: 'QUEUED', outcome: null }), { status: 202 });
       }),
-      http.get('/api/v1/tax-questions', () => HttpResponse.json([])),
+      http.get('/api/v1/conversations', () => HttpResponse.json([])),
       http.get(CONVERSATION_URL, () => HttpResponse.json([aQuestion()])),
     );
     act(() => {
@@ -120,34 +126,100 @@ describe('ChatPage', () => {
   });
 });
 
+describe('ChatPage work from the chat box', () => {
+  async function chooseMode(label: string) {
+    await userEvent.click(screen.getByRole('button', { name: /What is this message for/ }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: new RegExp(label) }));
+  }
+
+  it('calculates from the income typed, in a new chat, and shows the result there', async () => {
+    let calculated: unknown;
+    let linked: unknown;
+    server.use(
+      http.post('/api/v1/conversations', () =>
+        HttpResponse.json(
+          { conversation_id: CONVERSATION_ID, created_at: '2026-11-12T10:00:00Z' },
+          { status: 201 },
+        ),
+      ),
+      http.post('/api/v1/tax-calculations', async ({ request }) => {
+        calculated = await request.json();
+        return HttpResponse.json(aCalculation({ status: 'QUEUED', outcome: null }), {
+          status: 202,
+        });
+      }),
+      http.post(`/api/v1/conversations/${CONVERSATION_ID}/items`, async ({ request }) => {
+        linked = await request.json();
+        return HttpResponse.json(
+          {
+            item_id: 'i',
+            kind: 'TAX_CALCULATION',
+            subject_id: CALCULATION_ID,
+            created_at: '2026-11-12T10:00:01Z',
+          },
+          { status: 201 },
+        );
+      }),
+      http.get('/api/v1/conversations', () => HttpResponse.json([])),
+    );
+    act(() => {
+      sessionStore.start(aSession());
+    });
+    const { router } = renderAtRoute('/', <ChatPage />, {
+      routes: [{ path: '/c/:conversationId', element: <p>conversation</p> }],
+    });
+
+    await chooseMode('Calculate my tax');
+    await userEvent.type(screen.getByLabelText('Your question'), 'I earn 1.5 lakh a month{Enter}');
+
+    expect(await screen.findByText('conversation')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/c/${CONVERSATION_ID}`);
+    expect(calculated).toMatchObject({ rule_id: 'salary_tax', taxable_income: '1800000' });
+    expect(linked).toEqual({ kind: 'TAX_CALCULATION', subject_id: CALCULATION_ID });
+  });
+
+  it('asks for an income when none was typed', async () => {
+    act(() => {
+      sessionStore.start(aSession());
+    });
+    renderAtRoute('/', <ChatPage />);
+
+    await chooseMode('Calculate my tax');
+    await userEvent.type(screen.getByLabelText('Your question'), 'how much do I owe?{Enter}');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tell me the income');
+  });
+
+  it('shows a calculation linked to the chat among its questions', async () => {
+    server.use(
+      http.get(CONVERSATION_URL, () => HttpResponse.json([aQuestion()])),
+      http.get(`/api/v1/conversations/${CONVERSATION_ID}/items`, () =>
+        HttpResponse.json([
+          {
+            item_id: 'i',
+            kind: 'TAX_CALCULATION',
+            subject_id: CALCULATION_ID,
+            created_at: '2030-01-01T00:00:00Z',
+          },
+        ]),
+      ),
+      http.get(`/api/v1/tax-calculations/${CALCULATION_ID}`, () =>
+        HttpResponse.json(aCalculation()),
+      ),
+    );
+    renderChat(`/c/${CONVERSATION_ID}`);
+
+    const card = await screen.findByRole('article', { name: 'Tax calculation' });
+    expect(await within(card).findByText('Calculated')).toBeInTheDocument();
+  });
+});
+
 describe('conversation history', () => {
-  it('titles a conversation by its first question and groups by date', () => {
+  it('lists the server titles and groups them by date', () => {
     const now = new Date('2026-11-12T12:00:00');
     const summaries = summarise([
-      {
-        query_id: '1',
-        conversation_id: 'a',
-        status: 'COMPLETED',
-        question: 'First question',
-        outcome: 'ANSWERED',
-        asked_at: '2026-11-12T09:00:00',
-      },
-      {
-        query_id: '2',
-        conversation_id: 'a',
-        status: 'COMPLETED',
-        question: 'Follow-up',
-        outcome: 'ANSWERED',
-        asked_at: '2026-11-12T10:00:00',
-      },
-      {
-        query_id: '3',
-        conversation_id: 'b',
-        status: 'COMPLETED',
-        question: 'Older one',
-        outcome: 'ANSWERED',
-        asked_at: '2026-11-01T10:00:00',
-      },
+      { conversation_id: 'a', title: 'First question', last_activity_at: '2026-11-12T10:00:00' },
+      { conversation_id: 'b', title: 'Older one', last_activity_at: '2026-11-01T10:00:00' },
     ]);
 
     const groups = groupByDate(summaries, now);

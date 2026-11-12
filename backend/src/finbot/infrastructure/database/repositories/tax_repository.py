@@ -154,6 +154,7 @@ class SqlTaxRepository:
                 user_id=conversation.user_id,
                 created_at=conversation.created_at,
                 last_activity_at=conversation.last_activity_at,
+                title=conversation.title,
             )
         )
         await self._session.flush()
@@ -171,12 +172,21 @@ class SqlTaxRepository:
         return _to_conversation(row) if row is not None else None
 
     async def save_conversation(self, conversation: Conversation) -> None:
-        """Persist a conversation's last activity."""
+        """Persist a conversation's last activity and title."""
         row = await self._session.get(tables.Conversation, conversation.conversation_id)
         if row is None:
             raise LookupError("conversation to save does not exist")
         row.last_activity_at = conversation.last_activity_at
+        row.title = conversation.title
         await self._session.flush()
+
+    async def delete_conversation(self, conversation_id: UUID) -> None:
+        """Its questions and items go with it (ON DELETE CASCADE); linked work stays."""
+        await self._session.execute(
+            delete(tables.Conversation).where(
+                tables.Conversation.conversation_id == conversation_id
+            )
+        )
 
     async def list_conversations(self, user_id: UUID, *, limit: int = 50) -> Sequence[Conversation]:
         """The user's conversations, most recently active first."""
@@ -387,6 +397,7 @@ def _to_conversation(row: tables.Conversation) -> Conversation:
         user_id=row.user_id,
         created_at=row.created_at,
         last_activity_at=row.last_activity_at,
+        title=row.title,
     )
 
 

@@ -11,7 +11,7 @@ from http import HTTPStatus
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Response
 
 from finbot.api.dependencies import CurrentUser, Tax, question_rate_limited
 from finbot.api.errors import problem_responses
@@ -22,6 +22,7 @@ from finbot.api.schemas.tax import (
     CalculationTypeResponse,
     ConversationItemRequest,
     ConversationItemResponse,
+    ConversationRenameRequest,
     ConversationResponse,
     ConversationSummaryResponse,
     QuestionRequest,
@@ -61,6 +62,35 @@ async def list_conversations(user: CurrentUser, services: Tax) -> list[Conversat
         ConversationSummaryResponse.of(summary)
         for summary in await services.conversations.history(user.user_id)
     ]
+
+
+@router.patch(
+    "/conversations/{conversation_id}",
+    responses=problem_responses(_MALFORMED, _UNAUTHORIZED, _NOT_FOUND, _INVALID, _UNAVAILABLE),
+)
+async def rename_conversation(
+    conversation_id: ConversationId,
+    body: ConversationRenameRequest,
+    user: CurrentUser,
+    services: Tax,
+) -> ConversationSummaryResponse:
+    """Give a chat the user's own title."""
+    summary = await services.conversations.rename(user.user_id, conversation_id, body.title)
+    return ConversationSummaryResponse.of(summary)
+
+
+@router.delete(
+    "/conversations/{conversation_id}",
+    status_code=HTTPStatus.NO_CONTENT,
+    response_class=Response,
+    responses=problem_responses(_UNAUTHORIZED, _NOT_FOUND, _UNAVAILABLE),
+)
+async def delete_conversation(
+    conversation_id: ConversationId, user: CurrentUser, services: Tax
+) -> Response:
+    """Delete a chat and its questions; the documents and work linked to it stay."""
+    await services.conversations.delete(user.user_id, conversation_id)
+    return Response(status_code=HTTPStatus.NO_CONTENT)
 
 
 @router.get(

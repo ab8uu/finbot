@@ -105,3 +105,52 @@ export function getCalculation(calculationId: string): Promise<Calculation> {
 export function listCalculations(): Promise<CalculationSummary[]> {
   return call(() => apiClient.get<CalculationSummary[]>('/tax-calculations'));
 }
+
+// The chat's conversations: the history, renaming and deleting, and the
+// documents, imports, runs and calculations shown in each.
+export type ConversationSummaryResponse = Schemas['ConversationSummaryResponse'];
+export type ConversationItem = Schemas['ConversationItemResponse'];
+export type ConversationItemKind = Schemas['ConversationItemKind'];
+
+export const CONVERSATIONS_QUERY_KEY = ['conversations'] as const;
+export const conversationItemsQueryKey = (conversationId: string) =>
+  ['conversations', conversationId, 'items'] as const;
+
+export function listConversations(): Promise<ConversationSummaryResponse[]> {
+  return call(() => apiClient.get<ConversationSummaryResponse[]>('/conversations'));
+}
+
+/** A chat that begins with an upload or a calculation, before any question. */
+export function startConversation(): Promise<{ conversation_id: string }> {
+  return call(() => apiClient.post<{ conversation_id: string }>('/conversations'));
+}
+
+export function renameConversation(
+  conversationId: string,
+  title: string,
+): Promise<ConversationSummaryResponse> {
+  return call(() =>
+    apiClient.patch<ConversationSummaryResponse>(`/conversations/${conversationId}`, { title }),
+  );
+}
+
+export async function deleteConversation(conversationId: string): Promise<void> {
+  await call(() => apiClient.delete<undefined>(`/conversations/${conversationId}`));
+}
+
+export function listConversationItems(conversationId: string): Promise<ConversationItem[]> {
+  return call(() => apiClient.get<ConversationItem[]>(`/conversations/${conversationId}/items`));
+}
+
+export function linkConversationItem(
+  conversationId: string,
+  kind: ConversationItemKind,
+  subjectId: string,
+): Promise<ConversationItem> {
+  return call(() =>
+    apiClient.post<ConversationItem>(`/conversations/${conversationId}/items`, {
+      kind,
+      subject_id: subjectId,
+    }),
+  );
+}

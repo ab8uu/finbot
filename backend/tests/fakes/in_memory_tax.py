@@ -69,6 +69,13 @@ class InMemoryTaxRepository:
     async def save_conversation(self, conversation: Conversation) -> None:
         self._state.conversations[conversation.conversation_id] = conversation
 
+    async def delete_conversation(self, conversation_id: UUID) -> None:
+        self._state.conversations.pop(conversation_id, None)
+        self._state.queries = {
+            k: q for k, q in self._state.queries.items() if q.conversation_id != conversation_id
+        }
+        self._state.items = [i for i in self._state.items if i.conversation_id != conversation_id]
+
     async def list_conversations(self, user_id: UUID, *, limit: int = 50) -> Sequence[Conversation]:
         found = [c for c in self._state.conversations.values() if c.user_id == user_id]
         return sorted(found, key=lambda c: c.last_activity_at, reverse=True)[:limit]

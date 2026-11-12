@@ -19,7 +19,7 @@ function noSession() {
 }
 
 function renderApp(at: string) {
-  server.use(http.get('/api/v1/tax-questions', () => HttpResponse.json([])));
+  server.use(http.get('/api/v1/conversations', () => HttpResponse.json([])));
   const router = createMemoryRouter(
     [
       {

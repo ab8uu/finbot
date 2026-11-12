@@ -1,13 +1,18 @@
-// The user's conversations, built from their questions (newest first): each is
-// titled by its first question, as masked, and dated by its latest one.
+// The user's conversations, most recently active first: each titled by the
+// user's own name for it, or else by its first question (as masked) or the
+// first thing done in it.
 import { useQuery } from '@tanstack/react-query';
 
-import { listQuestions, QUESTIONS_QUERY_KEY, type QuestionSummary } from '../api/taxApi';
+import {
+  CONVERSATIONS_QUERY_KEY,
+  listConversations,
+  type ConversationSummaryResponse,
+} from '../api/taxApi';
 
 export interface ConversationSummary {
   conversationId: string;
   title: string;
-  lastAskedAt: Date;
+  lastActivityAt: Date;
 }
 
 export interface ConversationGroup {
@@ -16,27 +21,16 @@ export interface ConversationGroup {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const TITLE_LENGTH = 60;
 
-export function summarise(questions: readonly QuestionSummary[]): ConversationSummary[] {
-  const byConversation = new Map<string, QuestionSummary[]>();
-  for (const question of questions) {
-    const list = byConversation.get(question.conversation_id) ?? [];
-    list.push(question);
-    byConversation.set(question.conversation_id, list);
-  }
-  return [...byConversation.entries()]
-    .map(([conversationId, asked]) => {
-      const ordered = [...asked].sort((a, b) => a.asked_at.localeCompare(b.asked_at));
-      const first = ordered[0]?.question ?? 'New conversation';
-      const last = ordered[ordered.length - 1]?.asked_at ?? '';
-      return {
-        conversationId,
-        title: first.length > TITLE_LENGTH ? `${first.slice(0, TITLE_LENGTH).trimEnd()}…` : first,
-        lastAskedAt: new Date(last),
-      };
-    })
-    .sort((a, b) => b.lastAskedAt.getTime() - a.lastAskedAt.getTime());
+/** The server's history, as the sidebar lists it. */
+export function summarise(
+  conversations: readonly ConversationSummaryResponse[],
+): ConversationSummary[] {
+  return conversations.map((conversation) => ({
+    conversationId: conversation.conversation_id,
+    title: conversation.title,
+    lastActivityAt: new Date(conversation.last_activity_at),
+  }));
 }
 
 /** Today, Yesterday, Previous 7 days, Older - as both assistants group them. */
@@ -52,7 +46,7 @@ export function groupByDate(
     { label: 'Older', conversations: [] },
   ];
   for (const conversation of conversations) {
-    const at = conversation.lastAskedAt.getTime();
+    const at = conversation.lastActivityAt.getTime();
     const index =
       at >= startOfToday
         ? 0
@@ -68,8 +62,8 @@ export function groupByDate(
 
 export function useConversations() {
   return useQuery({
-    queryKey: QUESTIONS_QUERY_KEY,
-    queryFn: listQuestions,
+    queryKey: CONVERSATIONS_QUERY_KEY,
+    queryFn: listConversations,
     select: summarise,
   });
 }

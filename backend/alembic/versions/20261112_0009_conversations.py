@@ -31,7 +31,9 @@ def upgrade() -> None:
         sa.Column(
             "user_id",
             sa.Uuid(),
-            sa.ForeignKey("users.user_id", ondelete="CASCADE", name="fk_conversations_user_id_users"),
+            sa.ForeignKey(
+                "users.user_id", ondelete="CASCADE", name="fk_conversations_user_id_users"
+            ),
             nullable=False,
         ),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),

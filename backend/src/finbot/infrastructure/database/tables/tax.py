@@ -52,6 +52,7 @@ from finbot.infrastructure.database.tables.reconciliation import run_status_enum
 
 RULE_ID_MAX_LENGTH = 64
 FAILURE_REASON_MAX_LENGTH = 64
+CONVERSATION_TITLE_LENGTH = 80
 
 
 def _values_enum(enum_class: type[Any], name: str) -> Enum:
@@ -239,6 +240,7 @@ class Conversation(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     last_activity_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    title: Mapped[str | None] = mapped_column(String(CONVERSATION_TITLE_LENGTH), nullable=True)
 
 
 class ConversationItem(Base):

@@ -351,3 +351,27 @@ async def test_a_conversations_items_are_linked_once_and_go_with_the_users_data(
     async with SqlAlchemyUnitOfWork(session_factory) as unit:
         assert await unit.tax.list_conversations(user_id) == []
         assert await unit.tax.list_items(later.conversation_id) == []
+
+
+async def test_a_renamed_conversation_keeps_its_title_and_deleting_it_takes_its_questions(
+    session_factory: SessionFactory,
+) -> None:
+    user_id, _ = await _setup(session_factory)
+    conversation_id = _conversation_of(user_id)
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        await unit.tax.add_query(_query(user_id))
+        found = await unit.tax.get_conversation(conversation_id)
+        assert found is not None
+        await unit.tax.save_conversation(found.renamed("My 2026 return"))
+        await unit.commit()
+
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        reread = await unit.tax.get_conversation(conversation_id)
+        assert reread is not None
+        assert reread.title == "My 2026 return"
+        await unit.tax.delete_conversation(conversation_id)
+        await unit.commit()
+
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        assert await unit.tax.get_conversation(conversation_id) is None
+        assert await unit.tax.list_queries(user_id) == []

@@ -71,7 +71,11 @@ class ITaxRepository(Protocol):
         ...
 
     async def save_conversation(self, conversation: Conversation) -> None:
-        """Persist a conversation's last activity."""
+        """Persist a conversation's last activity and title."""
+        ...
+
+    async def delete_conversation(self, conversation_id: UUID) -> None:
+        """Delete a conversation with its questions and items, not the work linked to it."""
         ...
 
     async def list_conversations(self, user_id: UUID, *, limit: int = 50) -> Sequence[Conversation]:

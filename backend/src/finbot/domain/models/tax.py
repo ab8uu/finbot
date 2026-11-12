@@ -288,10 +288,16 @@ class Conversation:
     user_id: UUID
     created_at: datetime
     last_activity_at: datetime
+    # Set when the user renames the chat; otherwise it is titled by its first question.
+    title: str | None = None
 
     def touched(self, now: datetime) -> Conversation:
         """The same conversation, active now."""
         return replace(self, last_activity_at=max(now, self.last_activity_at))
+
+    def renamed(self, title: str) -> Conversation:
+        """The same conversation under the user's own title."""
+        return replace(self, title=title)
 
 
 @dataclass(frozen=True, slots=True)

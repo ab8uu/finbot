@@ -59,7 +59,15 @@ const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
 const FALLBACK_REASON = 'This value was not accepted.';
 
 /** One sentence describing why a request failed, with a support reference when unexpected. */
+/** A refusal the browser itself explains, before anything reaches the server. */
+export class UserFacingError extends Error {
+  override name = 'UserFacingError';
+}
+
 export function describeError(error: unknown): string {
+  if (error instanceof UserFacingError) {
+    return error.message;
+  }
   const apiError = error instanceof ApiError ? error : null;
   const known = apiError !== null ? MESSAGES_BY_CODE[apiError.code] : undefined;
   if (known !== undefined) {

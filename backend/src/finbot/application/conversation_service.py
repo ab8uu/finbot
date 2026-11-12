@@ -24,6 +24,7 @@ from finbot.interfaces.clock import IClock
 from finbot.interfaces.repositories.unit_of_work import IUnitOfWork, UnitOfWorkFactory
 
 TITLE_LENGTH = 60
+MAX_TITLE_LENGTH = 80
 NEW_CHAT_TITLE = "New chat"
 ITEM_TITLES = {
     ConversationItemKind.DOCUMENT: "Document review",
@@ -75,7 +76,8 @@ class ConversationService:
         return [
             ConversationSummary(
                 conversation.conversation_id,
-                _title(
+                conversation.title
+                or _title(
                     first_question.get(conversation.conversation_id),
                     first_item.get(conversation.conversation_id),
                 ),
@@ -83,6 +85,27 @@ class ConversationService:
             )
             for conversation in conversations
         ]
+
+    async def rename(self, user_id: UUID, conversation_id: UUID, title: str) -> ConversationSummary:
+        """Give a chat the user's own title; blank or overlong titles are refused."""
+        cleaned = " ".join(title.split())
+        if not cleaned:
+            raise FieldValidationError("title", ["blank"])
+        if len(cleaned) > MAX_TITLE_LENGTH:
+            raise FieldValidationError("title", ["too_long"])
+        async with self._unit_of_work() as unit:
+            conversation = await _owned(unit, user_id, conversation_id, for_update=True)
+            renamed = conversation.renamed(cleaned)
+            await unit.tax.save_conversation(renamed)
+            await unit.commit()
+        return ConversationSummary(conversation_id, cleaned, renamed.last_activity_at)
+
+    async def delete(self, user_id: UUID, conversation_id: UUID) -> None:
+        """Delete a chat and its questions; documents and other work linked to it stay."""
+        async with self._unit_of_work() as unit:
+            await _owned(unit, user_id, conversation_id, for_update=True)
+            await unit.tax.delete_conversation(conversation_id)
+            await unit.commit()
 
     async def items(self, user_id: UUID, conversation_id: UUID) -> Sequence[ConversationItem]:
         """What was done in a conversation, oldest first."""

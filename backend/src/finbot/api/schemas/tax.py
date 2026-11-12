@@ -330,6 +330,12 @@ class ConversationSummaryResponse(BaseModel):
         )
 
 
+class ConversationRenameRequest(_Request):
+    """A chat's new title, as the user typed it."""
+
+    title: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+
+
 class ConversationItemRequest(_Request):
     """Show the user's own document, import, run or calculation in a conversation."""
 

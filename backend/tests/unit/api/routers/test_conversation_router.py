@@ -107,3 +107,57 @@ async def test_an_unknown_conversation_is_refused_for_a_question(
     )
 
     assert asked.status_code == 422
+
+
+async def test_a_chat_can_be_renamed_and_keeps_its_new_title(
+    client: TestClient, m3: ReconciliationHarness
+) -> None:
+    headers = await _signed_in(client, m3)
+    conversation_id = client.post(CONVERSATIONS, headers=headers).json()["conversation_id"]
+
+    renamed = client.patch(
+        f"{CONVERSATIONS}/{conversation_id}", json={"title": "  My   2026 return "}, headers=headers
+    )
+    blank = client.patch(
+        f"{CONVERSATIONS}/{conversation_id}", json={"title": "   "}, headers=headers
+    )
+
+    assert (renamed.status_code, renamed.json()["title"]) == (200, "My 2026 return")
+    assert blank.status_code == 422
+    history = client.get(CONVERSATIONS, headers=headers).json()
+    assert [c["title"] for c in history] == ["My 2026 return"]
+
+
+async def test_a_deleted_chat_is_gone_but_its_document_stays(
+    client: TestClient, m3: ReconciliationHarness
+) -> None:
+    headers = await _signed_in(client, m3)
+    user = m3.harness.user_by_email("areeb@example.test")
+    document_id = await m3.confirmed_certificate(user)
+    conversation_id = client.post(CONVERSATIONS, headers=headers).json()["conversation_id"]
+    client.post(
+        f"{CONVERSATIONS}/{conversation_id}/items",
+        json={"kind": "DOCUMENT", "subject_id": str(document_id)},
+        headers=headers,
+    )
+
+    deleted = client.delete(f"{CONVERSATIONS}/{conversation_id}", headers=headers)
+    again = client.delete(f"{CONVERSATIONS}/{conversation_id}", headers=headers)
+
+    assert (deleted.status_code, again.status_code) == (204, 404)
+    assert client.get(CONVERSATIONS, headers=headers).json() == []
+    assert client.get(f"{API}/documents/{document_id}", headers=headers).status_code == 200
+
+
+async def test_someone_elses_chat_cannot_be_renamed_or_deleted(
+    client: TestClient, m3: ReconciliationHarness
+) -> None:
+    headers = await _signed_in(client, m3)
+    theirs = client.post(CONVERSATIONS, headers=headers).json()["conversation_id"]
+    await m3.user("other@example.test")
+    other = bearer(log_in(client, "other@example.test"))
+
+    renamed = client.patch(f"{CONVERSATIONS}/{theirs}", json={"title": "Mine"}, headers=other)
+    deleted = client.delete(f"{CONVERSATIONS}/{theirs}", headers=other)
+
+    assert (renamed.status_code, deleted.status_code) == (404, 404)

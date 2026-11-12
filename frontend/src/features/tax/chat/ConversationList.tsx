@@ -1,8 +1,23 @@
 // The sidebar's history: a search box, pinned chats first, then the rest by date,
-// the open one marked with a bar. Pins are a convenience kept in this browser.
-import { MessageSquare, Pin, PinOff, Search, Sparkles, X } from 'lucide-react';
+// the open one marked with a bar. Each chat's menu pins, renames or deletes it.
+// Pins are a convenience kept in this browser; names and deletions are saved.
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  MessageSquare,
+  MoreHorizontal,
+  Pencil,
+  Pin,
+  PinOff,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate, useParams } from 'react-router-dom';
+
+import { Dropdown, type DropdownOption } from '../../../shared/components/Dropdown';
+import { CONVERSATIONS_QUERY_KEY, deleteConversation, renameConversation } from '../api/taxApi';
 
 import { groupByDate, useConversations, type ConversationSummary } from './conversations';
 
@@ -33,6 +48,8 @@ function usePins(): [Set<string>, (id: string) => void] {
   return [useMemo(() => new Set(pins), [pins]), toggle];
 }
 
+type ChatAction = 'pin' | 'rename' | 'delete';
+
 function ChatLink({
   conversation,
   pinned,
@@ -46,13 +63,110 @@ function ChatLink({
   onNavigate?: (() => void) | undefined;
   index: number;
 }) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { conversationId: openId } = useParams();
+  const [mode, setMode] = useState<'view' | 'rename' | 'delete'>('view');
+  const [title, setTitle] = useState(conversation.title);
+  const id = conversation.conversationId;
+  const refresh = () => queryClient.invalidateQueries({ queryKey: CONVERSATIONS_QUERY_KEY });
+
+  const rename = useMutation({
+    mutationFn: () => renameConversation(id, title),
+    onSuccess: async () => {
+      await refresh();
+      setMode('view');
+    },
+  });
+  const remove = useMutation({
+    mutationFn: () => deleteConversation(id),
+    onSuccess: async () => {
+      if (pinned) onPin();
+      if (openId === id) await navigate('/');
+      await refresh();
+    },
+  });
+
+  const options: DropdownOption<ChatAction>[] = [
+    {
+      value: 'pin',
+      label: pinned ? 'Unpin' : 'Pin',
+      icon: pinned ? <PinOff size={15} aria-hidden /> : <Pin size={15} aria-hidden />,
+    },
+    { value: 'rename', label: 'Rename', icon: <Pencil size={15} aria-hidden /> },
+    { value: 'delete', label: 'Delete', icon: <Trash2 size={15} aria-hidden /> },
+  ];
+
+  if (mode === 'rename') {
+    return (
+      <li className="mx-2">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (title.trim() !== '') rename.mutate();
+          }}
+        >
+          <input
+            autoFocus
+            value={title}
+            maxLength={80}
+            aria-label={`New name for ${conversation.title}`}
+            onChange={(event) => {
+              setTitle(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setTitle(conversation.title);
+                setMode('view');
+              }
+            }}
+            onBlur={() => {
+              if (!rename.isPending) setMode('view');
+            }}
+            className="border-accent/50 bg-surface w-full rounded-lg border px-3 py-1.5 text-sm outline-none"
+          />
+        </form>
+      </li>
+    );
+  }
+
+  if (mode === 'delete') {
+    return (
+      <li className="bg-danger-soft mx-2 rounded-lg px-3 py-2 text-sm">
+        <p className="truncate">{`Delete “${conversation.title}”?`}</p>
+        <p className="text-muted text-xs">Its questions go too; documents you added stay.</p>
+        <div className="mt-2 flex gap-2">
+          <button
+            type="button"
+            disabled={remove.isPending}
+            onClick={() => {
+              remove.mutate();
+            }}
+            className="bg-danger rounded-md px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60"
+          >
+            {remove.isPending ? 'Deleting…' : 'Delete'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('view');
+            }}
+            className="border-line rounded-md border px-2.5 py-1 text-xs"
+          >
+            Cancel
+          </button>
+        </div>
+      </li>
+    );
+  }
+
   return (
     <li
       className="group/chat animate-rise relative"
       style={{ animationDelay: `${String(Math.min(index, 12) * 35)}ms` }}
     >
       <NavLink
-        to={`/c/${conversation.conversationId}`}
+        to={`/c/${id}`}
         onClick={onNavigate}
         className={({ isActive }) =>
           `chat-link mx-2 flex items-center gap-2 rounded-lg py-1.5 pr-8 pl-3 text-sm transition-all duration-200 ${
@@ -62,21 +176,27 @@ function ChatLink({
           }`
         }
       >
-        <MessageSquare size={14} aria-hidden className="shrink-0 opacity-60" />
+        {pinned ? (
+          <Pin size={13} aria-hidden className="shrink-0 opacity-60" />
+        ) : (
+          <MessageSquare size={14} aria-hidden className="shrink-0 opacity-60" />
+        )}
         <span className="truncate">{conversation.title}</span>
       </NavLink>
-      <button
-        type="button"
-        aria-label={pinned ? `Unpin ${conversation.title}` : `Pin ${conversation.title}`}
-        onClick={onPin}
-        className={`text-faint hover:text-ink absolute top-1/2 right-3.5 -translate-y-1/2 rounded-md p-1 transition-all duration-200 ${
-          pinned
-            ? 'opacity-100'
-            : 'opacity-0 group-hover/chat:opacity-100 focus-visible:opacity-100'
-        }`}
-      >
-        {pinned ? <PinOff size={13} aria-hidden /> : <Pin size={13} aria-hidden />}
-      </button>
+      <div className="absolute top-1/2 right-3.5 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover/chat:opacity-100 focus-within:opacity-100">
+        <Dropdown
+          label={`Options for ${conversation.title}`}
+          options={options}
+          placement="below"
+          align="end"
+          onChoose={(action) => {
+            if (action === 'pin') onPin();
+            else setMode(action);
+          }}
+          triggerClassName="text-faint hover:text-ink rounded-md p-1"
+          trigger={() => <MoreHorizontal size={14} aria-hidden />}
+        />
+      </div>
     </li>
   );
 }
