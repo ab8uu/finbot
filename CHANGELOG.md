@@ -27,11 +27,13 @@ the change.
   breach (checked with Pwned Passwords; only a five-character hash prefix
   leaves the server). Sign-up, reset and change show a live strength meter
   and checklist.
-- A back arrow on every page other than the chat.
+- A back arrow on every page other than the chat: a bare arrow whose shaft
+  stretches as it leads left on hover.
 
 ### Changed
 - Landing page: a larger logo at the far left, and a transparent header.
-- Sign-in and sign-up: the showcase panel uses the brand's navy instead of black.
+- Sign-in and sign-up: the showcase panel is frosted glass over the same sky as
+  the rest of the site, with the site's black, white and blue accents.
 - Profile: the summary card lines up with the cards below it.
 - "Verified answer" is a calm green instead of bright yellow; the law panel that
   opens beside the chat matches the page's colours.
