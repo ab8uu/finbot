@@ -44,11 +44,12 @@ docker compose up --build       # stores, mailhog, migrate, prepare-models, publ
 
 ### The language model (tax questions)
 
-Questions are drafted and verified by **Gemini 3.5 Flash-Lite on Google's free tier**, falling back to Gemini 3.1 Flash-Lite when its daily quota runs out (500 requests a day each, about 125–166 questions). Create a free key at https://aistudio.google.com/apikey and put it in `.env` as `FINBOT_GEMINI_API_KEY`. Never paste it anywhere else.
+Questions are drafted and verified by **Claude Sonnet 5.5** through Anthropic's Messages API (`FINBOT_LLM_PROVIDER=anthropic`), at `high` effort. Put the key in the root `.env` as `FINBOT_ANTHROPIC_API_KEY` and nowhere else, and never paste it into chat or commit it.
 
-- Only masked text and public law are ever sent. Google may use free-tier prompts to improve its products.
+- Every reply is priced into `backend/var/llm-spend.json`, and FinBot stops calling the model at `FINBOT_LLM_BUDGET_USD`. `docs/credit-usage.md` is the audit; regenerate it with `uv run python -m scripts.credit_audit`, and label spend with `FINBOT_LLM_SPEND_PURPOSE`.
+- Only masked text and public law are ever sent.
 - Without a key FinBot still runs: questions are answered with the law it found and no explanation (UC-10 E2.4), and calculations are shown unexplained.
-- `FINBOT_LLM_PROVIDER=vllm` uses your own OpenAI-compatible server instead (`FINBOT_VLLM_BASE_URL`, `FINBOT_VLLM_MODEL`); `recorded` replays the recorded replies in `backend/tests/fixtures/llm/` and needs no key.
+- `FINBOT_LLM_PROVIDER=gemini` or `vllm` use Google's free tier or your own OpenAI-compatible server. `recorded` replays the replies in `backend/tests/fixtures/llm/` and needs no key; the e2e suite uses it.
 
 Frontend dev server (proxies `/api` to the backend on :8000):
 

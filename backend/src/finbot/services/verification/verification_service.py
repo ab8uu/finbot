@@ -196,6 +196,8 @@ class VerificationService:
                 " anything it says contradicts the evidence or is not stated in it, if it"
                 " leaves out a condition without which it would be wrong, or if the verified"
                 " answer says the evidence does not say. Leaving out other details is fine."
+                " The claims are parts of one answer, read together: a condition or exception"
+                " that another claim states is not missing from this one."
                 " Claims may be in Urdu or Roman Urdu; judge their meaning.",
                 "",
                 "Evidence:",

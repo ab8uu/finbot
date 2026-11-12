@@ -148,7 +148,7 @@ class OpenAiCompatibleLlmService:
     def _json_schema(self, schema: Mapping[str, Any]) -> dict[str, Any]:
         if not self._options.strict_schema:
             return {"name": "reply", "schema": dict(schema)}
-        return {"name": "reply", "schema": _strict(schema), "strict": True}
+        return {"name": "reply", "schema": strict_schema(schema), "strict": True}
 
     def _reply(self, response: httpx.Response, *, parse: bool) -> LlmResponse:
         if response.is_error:
@@ -187,14 +187,14 @@ def _retry_after(response: httpx.Response, attempt: int) -> float:
         return 2.0**attempt
 
 
-def _strict(schema: Mapping[str, Any]) -> dict[str, Any]:
+def strict_schema(schema: Mapping[str, Any]) -> dict[str, Any]:
     """The schema with every object closed and every property required, recursively."""
     strict: dict[str, Any] = dict(schema)
     if strict.get("type") == "object":
-        properties = {k: _strict(v) for k, v in strict.get("properties", {}).items()}
+        properties = {k: strict_schema(v) for k, v in strict.get("properties", {}).items()}
         strict["properties"] = properties
         strict["required"] = list(properties)
         strict["additionalProperties"] = False
     if isinstance(strict.get("items"), Mapping):
-        strict["items"] = _strict(strict["items"])
+        strict["items"] = strict_schema(strict["items"])
     return strict

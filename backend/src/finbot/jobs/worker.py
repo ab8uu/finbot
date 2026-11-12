@@ -43,13 +43,9 @@ from finbot.infrastructure.email.arq_outbox import SEND_EMAIL_JOB, ArqEmailOutbo
 from finbot.infrastructure.email.smtp_sender import SmtpEmailSender, SmtpSettings
 from finbot.infrastructure.embedding.local_embedding_service import LocalEmbeddingService
 from finbot.infrastructure.graph.neo4j_knowledge_graph import Neo4jKnowledgeGraph
+from finbot.infrastructure.llm.anthropic_llm_service import AnthropicLlmService
 from finbot.infrastructure.llm.budgeted_llm_service import SONNET_5_5, BudgetedLlmService
 from finbot.infrastructure.llm.gemini_llm_service import GeminiLlmService
-from finbot.infrastructure.llm.openai_compatible_llm_service import (
-    EndpointOptions,
-    JsonMode,
-    OpenAiCompatibleLlmService,
-)
 from finbot.infrastructure.llm.recorded_llm_service import RecordedLlmService, RecordingMode
 from finbot.infrastructure.llm.unconfigured_llm_service import UnconfiguredLlmService
 from finbot.infrastructure.llm.vllm_llm_service import VllmLlmService
@@ -287,14 +283,11 @@ def _live_llm(settings: Settings, provider: LlmProvider) -> tuple[ILlmService, l
         if key is None or not key.get_secret_value():
             _logger.warning("llm_not_configured", provider=provider.value)
             return UnconfiguredLlmService("FINBOT_ANTHROPIC_API_KEY is not set"), []
-        claude = OpenAiCompatibleLlmService(
-            settings.anthropic_base_url,
+        claude = AnthropicLlmService(
             settings.anthropic_model,
             api_key=key.get_secret_value(),
-            # Anthropic's endpoint takes only a strict json_schema, and Sonnet 5.5 no temperature.
-            options=EndpointOptions(
-                json_mode=JsonMode.SCHEMA, strict_schema=True, send_temperature=False
-            ),
+            effort=settings.anthropic_effort,
+            base_url=settings.anthropic_base_url,
         )
         budgeted = BudgetedLlmService(
             claude,
