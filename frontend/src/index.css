@@ -43,6 +43,7 @@
     sans-serif;
   --font-display: 'Segoe UI Variable Display', ui-sans-serif, 'Segoe UI', system-ui, sans-serif;
   --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Segoe UI', sans-serif;
+  --font-brand: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
 
@@ -596,6 +597,19 @@
 }
 .chat-link-active::before {
   transform: scaleY(1);
+}
+
+/* The left panel in Geist, a crisp modern face shipped with the site. */
+.sidebar-panel,
+.sidebar-panel input,
+.sidebar-panel button {
+  font-family: var(--font-brand);
+}
+/* The logo's gradient: emerald to violet in dark mode, ink to blue in light. */
+:root:not([data-theme='dark']) .logo-mark {
+  --logo-from: #0a0a0a;
+  --logo-via: #1d3f73;
+  --logo-to: #2f7de1;
 }
 
 @property --angle {

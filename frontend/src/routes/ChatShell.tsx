@@ -10,8 +10,8 @@ import { Link, Outlet, useNavigate } from 'react-router-dom';
 
 import { ConversationList } from '../features/tax/chat/ConversationList';
 import { Aurora } from '../shared/components/Aurora';
-import { FinBotMark } from '../shared/components/FinBotMark';
-import { useTheme } from '../shared/hooks/useTheme';
+import { Logo } from '../shared/components/Logo';
+import { DARK_MODE_ENABLED, useTheme } from '../shared/hooks/useTheme';
 import { SidePanel, SidePanelProvider } from '../shared/panel/SidePanel';
 import { logOut } from '../shared/session/sessionApi';
 import { useSession } from '../shared/session/useSession';
@@ -78,8 +78,7 @@ export function ChatShell({ children }: { children?: ReactNode }) {
     <div className="flex h-full w-72 flex-col">
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <Link to="/" onClick={close} className="flex items-center gap-2 px-1">
-          <FinBotMark size={26} />
-          <span className="font-display text-lg font-semibold tracking-tight">FinBot</span>
+          <Logo size={28} className="text-lg" />
         </Link>
         <span className="flex-1" />
         <span className="hidden lg:inline">
@@ -138,9 +137,11 @@ export function ChatShell({ children }: { children?: ReactNode }) {
           </span>
           <span className="truncate text-sm">{account?.full_name}</span>
         </Link>
-        <RailButton label={theme === 'dark' ? 'Light mode' : 'Dark mode'} onClick={toggle}>
-          {theme === 'dark' ? <Sun size={17} aria-hidden /> : <Moon size={17} aria-hidden />}
-        </RailButton>
+        {DARK_MODE_ENABLED && (
+          <RailButton label={theme === 'dark' ? 'Light mode' : 'Dark mode'} onClick={toggle}>
+            {theme === 'dark' ? <Sun size={17} aria-hidden /> : <Moon size={17} aria-hidden />}
+          </RailButton>
+        )}
         <button
           type="button"
           title="Sign out"
@@ -234,8 +235,7 @@ export function ChatShell({ children }: { children?: ReactNode }) {
             >
               <Menu size={20} aria-hidden />
             </RailButton>
-            <FinBotMark size={22} />
-            <span className="font-display font-semibold tracking-tight">FinBot</span>
+            <Logo size={24} />
           </header>
           <div className="flex min-h-0 flex-1">
             <div className="scroll-thin min-w-0 flex-1 overflow-y-auto">

@@ -4,9 +4,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
 export type Theme = 'light' | 'dark';
+
+/** Dark mode is switched off for now; its styles stay so it can return with this flag. */
+export const DARK_MODE_ENABLED: boolean = false;
 const STORAGE_KEY = 'finbot.theme';
 
 function storedTheme(): Theme | null {
+  if (!DARK_MODE_ENABLED) return 'light';
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
     return value === 'light' || value === 'dark' ? value : null;

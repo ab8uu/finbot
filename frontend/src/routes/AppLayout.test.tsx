@@ -69,10 +69,10 @@ describe('AppLayout and RequireSession', () => {
     expect(router.state.location.state).toEqual({ from: '/profile' });
   });
 
-  it('offers sign-in and registration to visitors', async () => {
+  it('offers sign-in and registration to visitors away from the landing page', async () => {
     server.use(http.post(TOKENS_URL, noSession));
 
-    renderApp('/');
+    renderApp('/login');
 
     expect(await screen.findByRole('link', { name: 'Create account' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();

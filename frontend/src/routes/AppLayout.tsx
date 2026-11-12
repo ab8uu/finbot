@@ -1,14 +1,15 @@
 // Frame for every page: restores the session once per load (from the httpOnly
 // refresh cookie). A signed-in user's navigation is the chat shell's sidebar;
 // a visitor gets a slim public header.
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
-import { FinBotMark } from '../shared/components/FinBotMark';
+import { Logo } from '../shared/components/Logo';
 import { useRestoreSession, useSession } from '../shared/session/useSession';
 
 export function AppLayout() {
   const { isRestoring } = useRestoreSession();
   const { account } = useSession();
+  const { pathname } = useLocation();
 
   // Signed in, the chat shell is the frame; a visitor gets the public header.
   if (isRestoring) {
@@ -18,7 +19,8 @@ export function AppLayout() {
       </p>
     );
   }
-  if (account !== null) {
+  // The landing page brings its own navigation.
+  if (account !== null || pathname === '/') {
     return <Outlet />;
   }
   return (
@@ -26,8 +28,7 @@ export function AppLayout() {
       <header className="glass border-line sticky top-0 z-20 border-b">
         <nav aria-label="Main" className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3">
           <Link to="/" className="flex items-center gap-2">
-            <FinBotMark size={24} />
-            <span className="font-display text-lg font-semibold tracking-tight">FinBot</span>
+            <Logo size={26} className="text-lg" />
           </Link>
           <span className="flex-1" />
           <Link to="/login" className="text-muted hover:text-ink text-sm">

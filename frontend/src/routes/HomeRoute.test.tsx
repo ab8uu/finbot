@@ -8,7 +8,7 @@ import { renderWithQueryClient } from '../test/renderWithQueryClient';
 import { HomeRoute } from './HomeRoute';
 
 describe('HomeRoute', () => {
-  it('renders the FinBot heading', () => {
+  it('renders the landing page', () => {
     server.use(
       http.get('/api/v1/health/ready', () =>
         HttpResponse.json({ status: 'ready', dependencies: [] }),
@@ -21,6 +21,8 @@ describe('HomeRoute', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('heading', { name: 'FinBot' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /checked against the law/ }),
+    ).toBeInTheDocument();
   });
 });

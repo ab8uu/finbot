@@ -15,7 +15,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { FinBotMark } from '../../../shared/components/FinBotMark';
+import { LogoMark } from '../../../shared/components/Logo';
 import { useSidePanel } from '../../../shared/panel/SidePanel';
 import { WORKING_STATUSES, type Evidence, type Question } from '../api/taxApi';
 import {
@@ -292,7 +292,7 @@ export function AssistantMessage({ question }: { question: Question }) {
   const supported = question.answer !== null && question.support_status === 'SUPPORTED';
   return (
     <article aria-label="FinBot's reply" className="animate-rise flex gap-3">
-      <FinBotMark size={28} thinking={working} />
+      <LogoMark size={30} thinking={working} />
       <div className="min-w-0 flex-1 space-y-4 pt-0.5">
         <Thinking question={question} />
         {question.status === 'FAILED' && (
