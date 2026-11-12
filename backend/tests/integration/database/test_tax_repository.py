@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 import pytest
 from sqlalchemy import text
@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from finbot.domain.enums import (
     CalculationOutcome,
+    ConversationItemKind,
     EffectiveDateSource,
     KnowledgeBaseStatus,
     QueryLanguage,
@@ -31,6 +32,8 @@ from finbot.domain.models.knowledge_base import (
 from finbot.domain.models.tax import (
     CalculationResult,
     CalculationStep,
+    Conversation,
+    ConversationItem,
     QueryResult,
     TaxCalculation,
     TaxQuery,
@@ -75,15 +78,28 @@ async def _setup(session_factory: SessionFactory) -> tuple[UUID, list[UUID]]:
     ]
     async with SqlAlchemyUnitOfWork(session_factory) as unit:
         await unit.users.add(user)
+        await unit.tax.add_conversation(
+            Conversation(_conversation_of(user.user_id), user.user_id, NOW, NOW)
+        )
         await unit.knowledge_base.add_version(version)
         await unit.knowledge_base.record_evidence(records)
         await unit.commit()
     return user.user_id, [r.evidence_id for r in records]
 
 
+def _conversation_of(user_id: UUID) -> UUID:
+    """Each test user's one conversation: questions must belong to a stored one."""
+    return uuid5(user_id, "conversation")
+
+
 def _query(user_id: UUID) -> TaxQuery:
     return TaxQuery(
-        uuid4(), user_id, uuid4(), "How is [NAME]'s salary taxed?", RunStatus.QUEUED, NOW
+        uuid4(),
+        user_id,
+        _conversation_of(user_id),
+        "How is [NAME]'s salary taxed?",
+        RunStatus.QUEUED,
+        NOW,
     )
 
 
@@ -300,3 +316,38 @@ async def test_saving_an_unknown_question_or_calculation_fails(
             await unit.tax.save_calculation(
                 TaxCalculation(uuid4(), user_id, "salary_tax", 2027, {}, RunStatus.QUEUED, NOW)
             )
+
+
+async def test_a_conversations_items_are_linked_once_and_go_with_the_users_data(
+    session_factory: SessionFactory,
+) -> None:
+    user_id, _ = await _setup(session_factory)
+    later = Conversation(uuid4(), user_id, NOW, NOW + timedelta(minutes=5))
+    subject = uuid4()
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        await unit.tax.add_conversation(later)
+        for _ in range(2):
+            await unit.tax.add_item(
+                ConversationItem(
+                    uuid4(), later.conversation_id, ConversationItemKind.DOCUMENT, subject, NOW
+                )
+            )
+        await unit.commit()
+
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        items = await unit.tax.list_items(later.conversation_id)
+        history = await unit.tax.list_conversations(user_id)
+        mine = await unit.tax.list_items_for_user(user_id)
+    assert [(i.kind, i.subject_id) for i in items] == [(ConversationItemKind.DOCUMENT, subject)]
+    assert [c.conversation_id for c in history] == [
+        later.conversation_id,
+        _conversation_of(user_id),
+    ]
+    assert len(mine) == 1
+
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        await unit.tax.delete_for_user(user_id)
+        await unit.commit()
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        assert await unit.tax.list_conversations(user_id) == []
+        assert await unit.tax.list_items(later.conversation_id) == []

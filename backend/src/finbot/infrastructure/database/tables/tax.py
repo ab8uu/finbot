@@ -32,12 +32,14 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from finbot.domain.enums import (
     CalculationOutcome,
+    ConversationItemKind,
     EffectiveDateSource,
     QueryLanguage,
     QueryOutcome,
@@ -103,7 +105,9 @@ class TaxQuery(TimestampsMixin, Base):
     user_id: Mapped[UUID] = mapped_column(
         ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
     )
-    conversation_id: Mapped[UUID] = mapped_column(nullable=False)
+    conversation_id: Mapped[UUID] = mapped_column(
+        ForeignKey("conversations.conversation_id", ondelete="CASCADE"), nullable=False
+    )
     question_text: Mapped[str | None] = mapped_column(Text)
     sealed_question: Mapped[bytes | None] = mapped_column(LargeBinary)
     wrapped_question_key: Mapped[bytes | None] = mapped_column(LargeBinary)
@@ -216,3 +220,44 @@ class VerificationResult(CreatedAtMixin, Base):
     support_status: Mapped[SupportStatus] = mapped_column(support_status_enum, nullable=False)
     verification_notes: Mapped[str] = mapped_column(Text, nullable=False)
     verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+conversation_item_kind_enum = _values_enum(ConversationItemKind, "conversation_item_kind")
+
+
+class Conversation(Base):
+    """A chat: its questions point here, and so do the items its chat box started."""
+
+    __tablename__ = "conversations"
+    __table_args__ = (
+        Index("ix_conversations_user_id_last_activity_at", "user_id", "last_activity_at"),
+    )
+
+    conversation_id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_activity_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class ConversationItem(Base):
+    """A document, import, run or calculation shown in a chat.
+
+    The subject is referenced by id only: it lives in its own table, and once
+    it is discarded or withdrawn the chat shows it as gone.
+    """
+
+    __tablename__ = "conversation_items"
+    __table_args__ = (
+        UniqueConstraint("conversation_id", "kind", "subject_id", name="one_link_per_subject"),
+        Index("ix_conversation_items_conversation_id", "conversation_id"),
+    )
+
+    item_id: Mapped[UUID] = mapped_column(primary_key=True)
+    conversation_id: Mapped[UUID] = mapped_column(
+        ForeignKey("conversations.conversation_id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[ConversationItemKind] = mapped_column(conversation_item_kind_enum, nullable=False)
+    subject_id: Mapped[UUID] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

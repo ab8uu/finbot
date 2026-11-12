@@ -15,6 +15,7 @@ from finbot.api.reconciliation_services import ReconciliationServices
 from finbot.api.tax_services import TaxServices
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
+from finbot.application.conversation_service import ConversationService
 from finbot.application.document_consent_participant import DocumentConsentParticipant
 from finbot.application.document_query_service import DocumentQueryService
 from finbot.application.document_review_service import DocumentReviewService
@@ -130,6 +131,7 @@ class Harness:
                 job_queue=self.job_queue,
                 clock=self.clock,
             ),
+            conversations=ConversationService(unit_of_work=self.unit_of_work, clock=self.clock),
             calculations=TaxCalculationService(
                 unit_of_work=self.unit_of_work,
                 job_queue=self.job_queue,

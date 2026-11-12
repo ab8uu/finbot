@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID, uuid4
 
 import structlog
@@ -25,7 +26,7 @@ from finbot.domain.exceptions import (
 from finbot.domain.models.audit import query_event
 from finbot.domain.models.job import Job
 from finbot.domain.models.knowledge_base import EvidenceRecord
-from finbot.domain.models.tax import TaxQuery, checked_question, question_context
+from finbot.domain.models.tax import Conversation, TaxQuery, checked_question, question_context
 from finbot.domain.tax_year import FIRST_TAX_YEAR, LAST_TAX_YEAR
 from finbot.interfaces.clock import IClock
 from finbot.interfaces.document_cipher import IDocumentCipher
@@ -88,12 +89,11 @@ class TaxQuestionService:
             key.plaintext, text.encode("utf-8"), context=question_context(query_id)
         )
         async with self._unit_of_work() as unit:
-            if conversation_id is not None:
-                await _require_conversation(unit, user_id, conversation_id)
+            conversation = await _conversation_for(unit, user_id, conversation_id, now)
             query = TaxQuery(
                 query_id=query_id,
                 user_id=user_id,
-                conversation_id=conversation_id or uuid4(),
+                conversation_id=conversation.conversation_id,
                 question_text=None,
                 status=RunStatus.QUEUED,
                 asked_at=now,
@@ -131,13 +131,14 @@ class TaxQuestionService:
             return QueryView(query, await _evidence(unit, query.citations))
 
     async def conversation(self, user_id: UUID, conversation_id: UUID) -> Sequence[QueryView]:
-        """A conversation's questions, oldest first (A3.8)."""
+        """A conversation's questions, oldest first (A3.8); none yet in a chat begun otherwise."""
         async with self._unit_of_work() as unit:
+            found = await unit.tax.get_conversation(conversation_id)
+            if found is None or found.user_id != user_id:
+                raise TaxQueryNotFoundError("no such conversation for this user")
             queries = await unit.tax.list_queries(
                 user_id, conversation_id=conversation_id, limit=CONVERSATION_TURNS
             )
-            if not queries:
-                raise TaxQueryNotFoundError("no such conversation for this user")
             return [QueryView(q, await _evidence(unit, q.citations)) for q in reversed(queries)]
 
     async def recent(self, user_id: UUID) -> Sequence[TaxQuery]:
@@ -146,9 +147,20 @@ class TaxQuestionService:
             return await unit.tax.list_queries(user_id)
 
 
-async def _require_conversation(unit: IUnitOfWork, user_id: UUID, conversation_id: UUID) -> None:
-    if not await unit.tax.list_queries(user_id, conversation_id=conversation_id, limit=1):
+async def _conversation_for(
+    unit: IUnitOfWork, user_id: UUID, conversation_id: UUID | None, now: datetime
+) -> Conversation:
+    """A new conversation, or the user's named one, marked active now."""
+    if conversation_id is None:
+        conversation = Conversation(uuid4(), user_id, now, now)
+        await unit.tax.add_conversation(conversation)
+        return conversation
+    found = await unit.tax.get_conversation(conversation_id, for_update=True)
+    if found is None or found.user_id != user_id:
         raise FieldValidationError("conversation_id", ["unknown_conversation"])
+    touched = found.touched(now)
+    await unit.tax.save_conversation(touched)
+    return touched
 
 
 async def _evidence(unit: IUnitOfWork, evidence_ids: Sequence[UUID]) -> tuple[EvidenceRecord, ...]:

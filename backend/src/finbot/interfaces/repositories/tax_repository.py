@@ -6,7 +6,13 @@ from collections.abc import Sequence
 from typing import Protocol
 from uuid import UUID
 
-from finbot.domain.models.tax import TaxCalculation, TaxQuery, VerificationResult
+from finbot.domain.models.tax import (
+    Conversation,
+    ConversationItem,
+    TaxCalculation,
+    TaxQuery,
+    VerificationResult,
+)
 
 
 class ITaxRepository(Protocol):
@@ -52,6 +58,36 @@ class ITaxRepository(Protocol):
 
     async def add_verification(self, result: VerificationResult) -> None:
         """Record one verdict."""
+        ...
+
+    async def add_conversation(self, conversation: Conversation) -> None:
+        """Record a new conversation."""
+        ...
+
+    async def get_conversation(
+        self, conversation_id: UUID, *, for_update: bool = False
+    ) -> Conversation | None:
+        """One conversation, or None."""
+        ...
+
+    async def save_conversation(self, conversation: Conversation) -> None:
+        """Persist a conversation's last activity."""
+        ...
+
+    async def list_conversations(self, user_id: UUID, *, limit: int = 50) -> Sequence[Conversation]:
+        """The user's conversations, most recently active first."""
+        ...
+
+    async def add_item(self, item: ConversationItem) -> None:
+        """Link work to a conversation; linking the same subject twice changes nothing."""
+        ...
+
+    async def list_items(self, conversation_id: UUID) -> Sequence[ConversationItem]:
+        """A conversation's items, oldest first."""
+        ...
+
+    async def list_items_for_user(self, user_id: UUID) -> Sequence[ConversationItem]:
+        """Every item in the user's conversations, oldest first."""
         ...
 
     async def count_for_user(self, user_id: UUID) -> tuple[int, int]:

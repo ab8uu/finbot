@@ -16,6 +16,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from finbot.application.conversation_service import ConversationSummary
 from finbot.application.tax_calculation_service import (
     CalculationOffer,
     CalculationView,
@@ -24,6 +25,7 @@ from finbot.application.tax_calculation_service import (
 from finbot.application.tax_question_service import QueryView
 from finbot.domain.enums import (
     CalculationOutcome,
+    ConversationItemKind,
     EffectiveDateSource,
     QueryLanguage,
     QueryOutcome,
@@ -32,7 +34,7 @@ from finbot.domain.enums import (
     SupportStatus,
 )
 from finbot.domain.models.knowledge_base import EvidenceRecord
-from finbot.domain.models.tax import TaxCalculation, TaxQuery
+from finbot.domain.models.tax import Conversation, ConversationItem, TaxCalculation, TaxQuery
 from finbot.services.reasoning.calculation_types import SALARY_TAX, InputKind
 
 DISCLAIMER = (
@@ -296,4 +298,59 @@ class CalculationResponse(CalculationSummaryResponse):
             else dict(calculation.escalation_payload),
             completed_at=calculation.completed_at,
             failure_reason=calculation.failure_reason,
+        )
+
+
+class ConversationResponse(BaseModel):
+    """A conversation as started: its id, to ask in or link work to."""
+
+    conversation_id: UUID
+    created_at: datetime
+
+    @classmethod
+    def of(cls, conversation: Conversation) -> ConversationResponse:
+        """Copy a conversation."""
+        return cls(conversation_id=conversation.conversation_id, created_at=conversation.created_at)
+
+
+class ConversationSummaryResponse(BaseModel):
+    """One line of the chat history."""
+
+    conversation_id: UUID
+    title: str
+    last_activity_at: datetime
+
+    @classmethod
+    def of(cls, summary: ConversationSummary) -> ConversationSummaryResponse:
+        """Copy a summary."""
+        return cls(
+            conversation_id=summary.conversation_id,
+            title=summary.title,
+            last_activity_at=summary.last_activity_at,
+        )
+
+
+class ConversationItemRequest(_Request):
+    """Show the user's own document, import, run or calculation in a conversation."""
+
+    kind: ConversationItemKind
+    subject_id: UUID
+
+
+class ConversationItemResponse(BaseModel):
+    """Something done from a conversation's chat box."""
+
+    item_id: UUID
+    kind: ConversationItemKind
+    subject_id: UUID
+    created_at: datetime
+
+    @classmethod
+    def of(cls, item: ConversationItem) -> ConversationItemResponse:
+        """Copy an item."""
+        return cls(
+            item_id=item.item_id,
+            kind=item.kind,
+            subject_id=item.subject_id,
+            created_at=item.created_at,
         )

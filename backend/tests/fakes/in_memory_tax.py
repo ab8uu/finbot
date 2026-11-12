@@ -6,7 +6,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from finbot.domain.models.tax import TaxCalculation, TaxQuery, VerificationResult
+from finbot.domain.models.tax import (
+    Conversation,
+    ConversationItem,
+    TaxCalculation,
+    TaxQuery,
+    VerificationResult,
+)
 
 
 @dataclass
@@ -14,9 +20,17 @@ class TaxState:
     queries: dict[UUID, TaxQuery] = field(default_factory=dict)
     calculations: dict[UUID, TaxCalculation] = field(default_factory=dict)
     verifications: list[VerificationResult] = field(default_factory=list)
+    conversations: dict[UUID, Conversation] = field(default_factory=dict)
+    items: list[ConversationItem] = field(default_factory=list)
 
     def copy(self) -> TaxState:
-        return TaxState(dict(self.queries), dict(self.calculations), list(self.verifications))
+        return TaxState(
+            dict(self.queries),
+            dict(self.calculations),
+            list(self.verifications),
+            dict(self.conversations),
+            list(self.items),
+        )
 
 
 class InMemoryTaxRepository:
@@ -43,6 +57,39 @@ class InMemoryTaxRepository:
             if q.user_id == user_id and conversation_id in (None, q.conversation_id)
         ]
         return sorted(found, key=lambda q: q.asked_at, reverse=True)[:limit]
+
+    async def add_conversation(self, conversation: Conversation) -> None:
+        self._state.conversations[conversation.conversation_id] = conversation
+
+    async def get_conversation(
+        self, conversation_id: UUID, *, for_update: bool = False
+    ) -> Conversation | None:
+        return self._state.conversations.get(conversation_id)
+
+    async def save_conversation(self, conversation: Conversation) -> None:
+        self._state.conversations[conversation.conversation_id] = conversation
+
+    async def list_conversations(self, user_id: UUID, *, limit: int = 50) -> Sequence[Conversation]:
+        found = [c for c in self._state.conversations.values() if c.user_id == user_id]
+        return sorted(found, key=lambda c: c.last_activity_at, reverse=True)[:limit]
+
+    async def add_item(self, item: ConversationItem) -> None:
+        if not any(
+            (i.conversation_id, i.kind, i.subject_id)
+            == (item.conversation_id, item.kind, item.subject_id)
+            for i in self._state.items
+        ):
+            self._state.items.append(item)
+
+    async def list_items(self, conversation_id: UUID) -> Sequence[ConversationItem]:
+        found = [i for i in self._state.items if i.conversation_id == conversation_id]
+        return sorted(found, key=lambda i: i.created_at)
+
+    async def list_items_for_user(self, user_id: UUID) -> Sequence[ConversationItem]:
+        mine = {c for c, conv in self._state.conversations.items() if conv.user_id == user_id}
+        return sorted(
+            (i for i in self._state.items if i.conversation_id in mine), key=lambda i: i.created_at
+        )
 
     async def add_calculation(self, calculation: TaxCalculation) -> None:
         self._state.calculations[calculation.calculation_id] = calculation
@@ -79,6 +126,10 @@ class InMemoryTaxRepository:
             del self._state.queries[i]
         for i in calculations:
             del self._state.calculations[i]
+        conversations = [i for i, c in self._state.conversations.items() if c.user_id == user_id]
+        for i in conversations:
+            del self._state.conversations[i]
+        self._state.items = [i for i in self._state.items if i.conversation_id not in conversations]
         gone = set(queries) | set(calculations)
         self._state.verifications = [
             v for v in self._state.verifications if (v.query_id or v.calculation_id) not in gone

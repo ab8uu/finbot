@@ -374,3 +374,12 @@ class CalculationOutcome(StrEnum):
     CALCULATED = "CALCULATED"
     UNEXPLAINED = "UNEXPLAINED"
     DECLINED = "DECLINED"
+
+
+class ConversationItemKind(StrEnum):
+    """What a conversation can hold besides questions: the work done from its chat box."""
+
+    DOCUMENT = "DOCUMENT"
+    TRANSACTION_IMPORT = "TRANSACTION_IMPORT"
+    RECONCILIATION_RUN = "RECONCILIATION_RUN"
+    TAX_CALCULATION = "TAX_CALCULATION"

@@ -46,6 +46,7 @@ from finbot.api.routers import (
 from finbot.api.tax_services import TaxServices
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
+from finbot.application.conversation_service import ConversationService
 from finbot.application.document_consent_participant import DocumentConsentParticipant
 from finbot.application.document_query_service import DocumentQueryService
 from finbot.application.document_review_service import DocumentReviewService
@@ -270,6 +271,7 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         questions=TaxQuestionService(
             unit_of_work=unit_of_work, cipher=cipher, job_queue=job_queue, clock=clock
         ),
+        conversations=ConversationService(unit_of_work=unit_of_work, clock=clock),
         calculations=TaxCalculationService(
             unit_of_work=unit_of_work, job_queue=job_queue, clock=clock, rules=RuleRegistry()
         ),

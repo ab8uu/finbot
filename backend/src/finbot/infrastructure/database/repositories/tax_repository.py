@@ -8,10 +8,13 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from finbot.domain.models.tax import (
     CalculationStep,
+    Conversation,
+    ConversationItem,
     TaxCalculation,
     TaxQuery,
     VerificationResult,
@@ -143,6 +146,81 @@ class SqlTaxRepository:
         )
         await self._session.flush()
 
+    async def add_conversation(self, conversation: Conversation) -> None:
+        """Record a new conversation."""
+        self._session.add(
+            tables.Conversation(
+                conversation_id=conversation.conversation_id,
+                user_id=conversation.user_id,
+                created_at=conversation.created_at,
+                last_activity_at=conversation.last_activity_at,
+            )
+        )
+        await self._session.flush()
+
+    async def get_conversation(
+        self, conversation_id: UUID, *, for_update: bool = False
+    ) -> Conversation | None:
+        """One conversation, or None."""
+        statement = select(tables.Conversation).where(
+            tables.Conversation.conversation_id == conversation_id
+        )
+        if for_update:
+            statement = statement.with_for_update()
+        row = (await self._session.execute(statement)).scalar_one_or_none()
+        return _to_conversation(row) if row is not None else None
+
+    async def save_conversation(self, conversation: Conversation) -> None:
+        """Persist a conversation's last activity."""
+        row = await self._session.get(tables.Conversation, conversation.conversation_id)
+        if row is None:
+            raise LookupError("conversation to save does not exist")
+        row.last_activity_at = conversation.last_activity_at
+        await self._session.flush()
+
+    async def list_conversations(self, user_id: UUID, *, limit: int = 50) -> Sequence[Conversation]:
+        """The user's conversations, most recently active first."""
+        statement = (
+            select(tables.Conversation)
+            .where(tables.Conversation.user_id == user_id)
+            .order_by(tables.Conversation.last_activity_at.desc())
+            .limit(limit)
+        )
+        return [_to_conversation(row) for row in (await self._session.execute(statement)).scalars()]
+
+    async def add_item(self, item: ConversationItem) -> None:
+        """Link work to a conversation; linking the same subject twice changes nothing."""
+        await self._session.execute(
+            insert(tables.ConversationItem)
+            .values(
+                item_id=item.item_id,
+                conversation_id=item.conversation_id,
+                kind=item.kind,
+                subject_id=item.subject_id,
+                created_at=item.created_at,
+            )
+            .on_conflict_do_nothing(constraint="one_link_per_subject")
+        )
+
+    async def list_items(self, conversation_id: UUID) -> Sequence[ConversationItem]:
+        """A conversation's items, oldest first."""
+        statement = (
+            select(tables.ConversationItem)
+            .where(tables.ConversationItem.conversation_id == conversation_id)
+            .order_by(tables.ConversationItem.created_at)
+        )
+        return [_to_item(row) for row in (await self._session.execute(statement)).scalars()]
+
+    async def list_items_for_user(self, user_id: UUID) -> Sequence[ConversationItem]:
+        """Every item in the user's conversations, oldest first."""
+        statement = (
+            select(tables.ConversationItem)
+            .join(tables.Conversation)
+            .where(tables.Conversation.user_id == user_id)
+            .order_by(tables.ConversationItem.created_at)
+        )
+        return [_to_item(row) for row in (await self._session.execute(statement)).scalars()]
+
     async def count_for_user(self, user_id: UUID) -> tuple[int, int]:
         """Questions and calculations, counted."""
         return (
@@ -159,6 +237,10 @@ class SqlTaxRepository:
         )
         await self._session.execute(
             delete(tables.TaxCalculation).where(tables.TaxCalculation.user_id == user_id)
+        )
+        # Items go with their conversations (ON DELETE CASCADE).
+        await self._session.execute(
+            delete(tables.Conversation).where(tables.Conversation.user_id == user_id)
         )
         return queries, calculations
 
@@ -296,4 +378,23 @@ def _to_calculation(row: tables.TaxCalculation, citations: Sequence[UUID]) -> Ta
         citations=tuple(citations),
         completed_at=row.completed_at,
         failure_reason=row.failure_reason,
+    )
+
+
+def _to_conversation(row: tables.Conversation) -> Conversation:
+    return Conversation(
+        conversation_id=row.conversation_id,
+        user_id=row.user_id,
+        created_at=row.created_at,
+        last_activity_at=row.last_activity_at,
+    )
+
+
+def _to_item(row: tables.ConversationItem) -> ConversationItem:
+    return ConversationItem(
+        item_id=row.item_id,
+        conversation_id=row.conversation_id,
+        kind=row.kind,
+        subject_id=row.subject_id,
+        created_at=row.created_at,
     )
