@@ -124,7 +124,7 @@ export function Composer({ onSend, sending, plus, autoFocus, followUp = false }:
         event.preventDefault();
         send();
       }}
-      className="glow-ring composer border-line rounded-[1.75rem] border p-2 shadow-sm transition-shadow"
+      className="composer border-line focus-within:border-accent/35 rounded-[1.75rem] border p-2 shadow-sm transition-colors"
     >
       <label htmlFor="composer" className="sr-only">
         Your question
