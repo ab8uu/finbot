@@ -99,6 +99,10 @@ Frontend (`cd frontend`):
 
 Pre-commit runs everything above on each commit: `cd backend && uv run pre-commit install`.
 
+## Running it for real
+
+[docs/operations.md](docs/operations.md) covers secrets, backups and restore, monitoring and alerts, security checks, capacity and the demo account.
+
 ## Architecture in one paragraph
 
 `frontend → api (gateway) → application services | orchestration graphs → services → interfaces ← infrastructure → stores`.

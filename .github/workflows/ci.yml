@@ -93,6 +93,8 @@ jobs:
         run: pnpm typecheck
       - name: 9d. vitest + 70% coverage floor
         run: pnpm test:coverage
+      - name: 9e. pnpm audit (production dependencies, high and critical)
+        run: pnpm audit --prod --audit-level high
 
   e2e:
     name: playwright e2e
@@ -176,6 +178,17 @@ jobs:
           path: |
             frontend/playwright-report
             backend/worker.log
+
+  secret-scan:
+    name: secret scan (gitleaks, full history)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - name: 12. gitleaks (published test keys are allowed by exact value, .gitleaks.toml)
+        run: >
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0
+          git /repo --config /repo/.gitleaks.toml --redact --no-banner
 
   docker-build:
     name: docker images build
