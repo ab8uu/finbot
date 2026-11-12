@@ -1,0 +1,4 @@
+# pnpm settings. A transitive dependency is pinned here when its parent lags a security fix.
+overrides:
+  # axios -> follow-redirects: GHSA-mrwp-f3q8-3g9p, fixed in 1.16.2.
+  follow-redirects: '>=1.16.2'

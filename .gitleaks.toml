@@ -1,0 +1,15 @@
+# Secret scanning (M6). The default rules, with two exceptions: the throwaway
+# master keys the CI run and the unit tests encrypt with. They are allowed by
+# exact value, not by file, so a real key added to either file is still caught.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Published test-only keys"
+regexTarget = "match"
+regexes = [
+  # base64 of "finbot-ci-only-master-key-32-byt" (.github/workflows/ci.yml)
+  '''ZmluYm90LWNpLW9ubHktbWFzdGVyLWtleS0zMi1ieXQ=''',
+  # base64 of "test-only-master-key-of-32-bytes" (backend/tests/conftest.py)
+  '''dGVzdC1vbmx5LW1hc3Rlci1rZXktb2YtMzItYnl0ZXM=''',
+]
