@@ -9,6 +9,16 @@ the change.
 
 ## [Unreleased]
 
+### Added
+- Five tax years instead of two: questions and salary tax calculations now
+  cover tax years 2023 to 2027. The law for each year comes from the FBR
+  edition in force when that year began (the Finance Acts of 2022 to 2026),
+  and every version is checked word for word against those editions.
+
+### Fixed
+- A calculation from the chat used the current tax year even when another
+  year was chosen in the composer.
+
 ## [0.4.0] - 2026-11-12
 
 ### Added

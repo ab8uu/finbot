@@ -31,6 +31,8 @@ test('calculate and upload from the chat, then rename and delete it', async ({ p
     timeout: WORK_TIMEOUT_MS,
   });
   await expect(calculation.getByText('Income tax', { exact: true })).toBeVisible();
+  // The year chosen in the composer is the year calculated: Rs 466,000 for TY2026.
+  await expect(calculation.getByText('Rs 466,000.00').first()).toBeVisible();
 
   // The + menu uploads a certificate into the same chat.
   await page.getByRole('button', { name: 'Add to the chat' }).click();

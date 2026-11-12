@@ -177,13 +177,13 @@ export function ChatPage({ plus, renderItem, reconcile }: ChatPageProps) {
   });
 
   // Calculate and reconcile modes: the work is started, then attached to the chat.
-  const calculate = async (text: string) => {
+  const calculate = async (text: string, year: number) => {
     const income = readIncome(text);
     if (income === null) {
       throw new UserFacingError(NO_INCOME);
     }
     const calculation = await requestCalculation({
-      taxYear: actions.taxYear,
+      taxYear: year,
       taxableIncome: income.yearly,
       salaryExceeds75Percent: true,
       taxAlreadyDeducted: '',
@@ -198,7 +198,7 @@ export function ChatPage({ plus, renderItem, reconcile }: ChatPageProps) {
       setPending(text);
       ask.mutate({ question: text, taxYear: year, conversationId: conversationId ?? null });
     } else if (mode === 'calculate') {
-      work.mutate(() => calculate(text));
+      work.mutate(() => calculate(text, year ?? currentTaxYear()));
     } else if (reconcile !== undefined) {
       work.mutate(() => reconcile({ ...actions, taxYear: year ?? currentTaxYear() }));
     }

@@ -211,7 +211,7 @@ async def test_the_offer_lists_the_tested_years_and_prefills_from_a_confirmed_ce
     (no_year,) = await m5.calculations.offers(user.user_id)
     (other_year,) = await m5.calculations.offers(user.user_id, 2027)
 
-    assert (offer.kind.rule_id, offer.tax_years) == ("salary_tax", (2026, 2027))
+    assert (offer.kind.rule_id, offer.tax_years) == ("salary_tax", (2023, 2024, 2025, 2026, 2027))
     assert offer.prefill is not None
     assert offer.prefill.document_id == document.document_id
     assert offer.prefill.values == {

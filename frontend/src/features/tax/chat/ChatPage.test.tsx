@@ -17,6 +17,7 @@ import {
 } from '../../../test/taxFixtures';
 import { ChatPage } from './ChatPage';
 import { groupByDate, summarise } from './conversations';
+import { currentTaxYear } from './income';
 
 const CONVERSATION_URL = `/api/v1/tax-conversations/${CONVERSATION_ID}`;
 
@@ -174,7 +175,11 @@ describe('ChatPage work from the chat box', () => {
 
     expect(await screen.findByText('conversation')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/c/${CONVERSATION_ID}`);
-    expect(calculated).toMatchObject({ rule_id: 'salary_tax', taxable_income: '1800000' });
+    expect(calculated).toMatchObject({
+      rule_id: 'salary_tax',
+      tax_year: currentTaxYear(),
+      taxable_income: '1800000',
+    });
     expect(linked).toEqual({ kind: 'TAX_CALCULATION', subject_id: CALCULATION_ID });
   });
 

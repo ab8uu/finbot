@@ -46,7 +46,7 @@ export const QUESTION_EXPLAINED: Partial<Record<QueryOutcome, string>> = {
   ESCALATED_UNSUPPORTED:
     'FinBot drafted an answer but could not verify every part of it against the law, so it is not shown. These are the provisions it found.',
   OUT_OF_SCOPE:
-    'FinBot holds no provision that answers this question. It covers income tax on salary under the Income Tax Ordinance, 2001, for tax years 2026 and 2027.',
+    'FinBot holds no provision that answers this question. It covers income tax on salary under the Income Tax Ordinance, 2001, for tax years 2023 to 2027.',
 };
 
 /** The case summary's reason codes. */

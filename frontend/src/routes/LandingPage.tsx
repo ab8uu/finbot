@@ -133,7 +133,7 @@ const FAQ = [
   },
   {
     q: 'Which tax years does it cover?',
-    a: 'FinBot follows the Income Tax Ordinance 2001 as amended by the latest Finance Acts, for tax years 2026 and 2027.',
+    a: 'FinBot follows the Income Tax Ordinance 2001 as amended by each year’s Finance Act, for the last five tax years: 2023 to 2027.',
   },
   {
     q: 'Is my financial information safe?',

@@ -156,12 +156,12 @@ async def test_a_year_no_knowledge_base_covers_is_declined_with_the_reason(
     m5 = ReasoningHarness(harness, stores)
     stores.ask(WHO, WEIGHTS)
 
-    query = await m5.ask(user, WHO, tax_year=2025)
+    query = await m5.ask(user, WHO, tax_year=2022)
 
     assert query.outcome is QueryOutcome.OUT_OF_SCOPE
     assert query.escalation_payload is not None
     assert query.escalation_payload["reason"] == "date_outside_coverage"
-    assert query.effective_date == date(2025, 6, 30)
+    assert query.effective_date == date(2022, 6, 30)
 
 
 async def test_with_no_model_the_evidence_is_shown_without_an_explanation(

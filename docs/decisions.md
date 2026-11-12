@@ -2,6 +2,21 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Five tax years: 2023 to 2027 (2026-11-12)
+
+### Decisions
+- **Each tax year's law comes from the FBR edition amended up to the 30 June on which that year began**: 30.06.2022 for TY2023 (Finance Act, 2022), 30.06.2023 for TY2024, 30.06.2024 for TY2025. A version is also checked against the next edition wherever its text did not change. `scripts/verify_corpus.py` passes all 96 checks over 28 versions and five editions.
+- **Unchanged provisions keep one version**, now running from 1 July 2022. Only what changed got new versions: the salaried table (each year), the non-salaried table (TY2023, TY2024), section 149(1) (before the Finance Act, 2024) and the surcharge.
+- **The surcharge did not exist before tax year 2025.** Section 4(4AB) was added by the Finance Act, 2024 at ten percent for every individual; the lower nine percent for salaried individuals came in 2025, and none in 2026. The corpus has no surcharge version before 1 July 2024, and the TY2023 and TY2024 rules have none.
+- **Three new rule versions** (`salary_tax_ty2023_v1` to `ty2025_v1`) each carry worked cases at every slab boundary; the worker refuses a rule that fails its own cases.
+
+### Checked live
+- 36 lakh salary: Rs 405,000 (TY2023), Rs 435,000 (TY2024), Rs 550,000 (TY2025), Rs 466,000 (TY2026), calculated from the chat with the year chosen in the composer.
+- A TY2024 question was answered from the Finance Act, 2023 table, every claim verified.
+
+### Known limits
+- Super tax on high earners (section 4C) is not in the corpus for any year; the rules decline nothing for it, as before.
+
 ## Chat-first interface and production deployment (2026-11-12)
 
 ### Decisions

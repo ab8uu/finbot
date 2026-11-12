@@ -194,7 +194,7 @@ async def test_the_calculation_types_list_the_tested_years_and_inputs(
 
     assert (kind["rule_id"], kind["tax_years"], kind["prefill_document_id"]) == (
         "salary_tax",
-        [2026, 2027],
+        [2023, 2024, 2025, 2026, 2027],
         None,
     )
     assert [i["name"] for i in kind["inputs"]] == [

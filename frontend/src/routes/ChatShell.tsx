@@ -119,7 +119,7 @@ export function ChatShell({ children }: { children?: ReactNode }) {
           <p className="ui-mono text-muted mt-2 text-[11px] leading-relaxed">
             Income Tax Ordinance 2001
             <br />
-            TY2026 · TY2027 · checked every answer
+            TY2023 – TY2027 · checked every answer
           </p>
         </div>
       </div>

@@ -20,6 +20,9 @@ def _broken(rule: SalaryTaxRule) -> SalaryTaxRule:
 @pytest.mark.parametrize(
     ("day", "version"),
     [
+        (date(2022, 7, 1), "ty2023_v1"),
+        (date(2024, 6, 30), "ty2024_v1"),
+        (date(2024, 7, 1), "ty2025_v1"),
         (date(2025, 7, 1), "ty2026_v1"),
         (date(2026, 6, 30), "ty2026_v1"),
         (date(2026, 7, 1), "ty2027_v1"),
@@ -29,7 +32,7 @@ def test_the_version_in_force_on_the_date_is_selected(day: date, version: str) -
     assert RuleRegistry().select("salary_tax", day).version == version
 
 
-@pytest.mark.parametrize("day", [date(2025, 6, 30), date(2027, 7, 1)])
+@pytest.mark.parametrize("day", [date(2022, 6, 30), date(2027, 7, 1)])
 def test_a_date_no_version_covers_is_declined(day: date) -> None:
     with pytest.raises(RuleUnavailableError) as declined:
         RuleRegistry().select("salary_tax", day)
@@ -54,7 +57,7 @@ def test_the_shipped_rules_all_pass() -> None:
     registry = RuleRegistry()
 
     assert registry.blocked == ()
-    assert registry.tax_years("salary_tax") == (2026, 2027)
+    assert registry.tax_years("salary_tax") == (2023, 2024, 2025, 2026, 2027)
 
 
 def test_a_version_registered_twice_is_refused() -> None:

@@ -17,7 +17,7 @@ AI-based neuro-symbolic tax compliance and financial discrepancy intelligence pl
 | M2 | Documents (UC-04 to UC-06): upload, local OCR, PII masking, extraction with confidence, review and correction | done |
 | M3 | Transactions and reconciliation (UC-07 to UC-09): CSV/XLSX import with column mapping, exact, fuzzy and semantic matching, findings with explanations, resolve, accept and escalate | done |
 | M4 | Knowledge base and retrieval (UC-12): curated, verified Income Tax Ordinance corpus, Qdrant index and Neo4j provision graph with effective dates, version-correct two-level retrieval with degraded modes | done |
-| M5 | Reasoning and verification (UC-10, UC-11): tax questions in three languages answered only when every claim is verified against the law (Chain-of-Verification), versioned and self-checking salary tax rules for tax years 2026 and 2027, escalation with a case summary | done |
+| M5 | Reasoning and verification (UC-10, UC-11): tax questions in three languages answered only when every claim is verified against the law (Chain-of-Verification), versioned and self-checking salary tax rules for tax years 2023 to 2027, escalation with a case summary | done |
 | M6 | Hardening: monitoring, backups, security scans, accessibility, load test | done |
 | UI | Chat-first interface, landing and account pages, production deployment | done |
 
