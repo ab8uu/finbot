@@ -7,7 +7,6 @@ import {
   Calculator,
   CalendarDays,
   ChevronDown,
-  FileSearch,
   GitCompareArrows,
   MessageCircleQuestion,
   Plus,
@@ -22,7 +21,8 @@ const MAX_HEIGHT_PX = 220;
 const NEWEST_TAX_YEAR = 2027;
 const YEARS_OFFERED = 5;
 
-export type ChatMode = 'ask' | 'calculate' | 'document' | 'reconcile';
+// What the message is for; adding a document or records is the + menu's job.
+export type ChatMode = 'ask' | 'calculate' | 'reconcile';
 
 const MODES: readonly DropdownOption<ChatMode>[] = [
   {
@@ -38,12 +38,6 @@ const MODES: readonly DropdownOption<ChatMode>[] = [
     icon: <Calculator size={17} aria-hidden />,
   },
   {
-    value: 'document',
-    label: 'Review a document',
-    description: 'Certificates, invoices and statements, read and checked',
-    icon: <FileSearch size={17} aria-hidden />,
-  },
-  {
     value: 'reconcile',
     label: 'Reconcile my records',
     description: 'Compare documents with bank records for discrepancies',
@@ -54,7 +48,6 @@ const MODES: readonly DropdownOption<ChatMode>[] = [
 const PLACEHOLDERS: Record<ChatMode, string> = {
   ask: 'Ask FinBot about your tax…',
   calculate: 'e.g. “Tax on a salary of 36 lakh for 2026”',
-  document: 'Add a document with +, or ask about one you have added…',
   reconcile: 'e.g. “Compare my salary certificate with my bank statement”',
 };
 

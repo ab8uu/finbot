@@ -1,20 +1,21 @@
-// The chat, with the composer's + menu: add a document or bank records, or
-// start a calculation or a reconciliation. Uploads open their pages for now;
-// they move into the chat itself once the interface is settled.
-import { Calculator, FileUp, GitCompareArrows, ReceiptText } from 'lucide-react';
+// The chat, with the composer's + menu for adding things: a document, bank
+// records, or something already added. They open their pages for now; they
+// move into the chat itself once the interface is settled.
+import { FileUp, FolderOpen, ReceiptText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { ChatPage } from '../features/tax/chat/ChatPage';
 import { PlusTrigger } from '../features/tax/chat/Composer';
 import { Dropdown, type DropdownOption } from '../shared/components/Dropdown';
 
-type PlusAction = 'document' | 'records' | 'calculate' | 'reconcile';
+type PlusAction = 'document' | 'records' | 'library';
 
+// The + menu adds things to the chat; what to do with them is the mode picker's job.
 const PLUS_OPTIONS: readonly DropdownOption<PlusAction>[] = [
   {
     value: 'document',
     label: 'Upload a document',
-    description: 'Salary or withholding certificate, invoice, bank statement',
+    description: 'Salary or withholding certificate, invoice, bank statement (PDF or photo)',
     icon: <FileUp size={17} aria-hidden />,
   },
   {
@@ -24,24 +25,17 @@ const PLUS_OPTIONS: readonly DropdownOption<PlusAction>[] = [
     icon: <ReceiptText size={17} aria-hidden />,
   },
   {
-    value: 'calculate',
-    label: 'Calculate tax',
-    description: 'Income tax on a salary, by FinBot’s tested rules',
-    icon: <Calculator size={17} aria-hidden />,
-  },
-  {
-    value: 'reconcile',
-    label: 'Reconcile records',
-    description: 'Find missing, duplicate and mismatched payments',
-    icon: <GitCompareArrows size={17} aria-hidden />,
+    value: 'library',
+    label: 'Choose from your files',
+    description: 'A document or record set you have already added',
+    icon: <FolderOpen size={17} aria-hidden />,
   },
 ];
 
 const DESTINATIONS: Record<PlusAction, string> = {
   document: '/documents',
   records: '/transactions',
-  calculate: '/calculate',
-  reconcile: '/reconciliation',
+  library: '/documents',
 };
 
 function PlusMenu() {
@@ -49,7 +43,7 @@ function PlusMenu() {
   return (
     <Dropdown
       label="Add to the chat"
-      heading="Add or start"
+      heading="Add to the chat"
       options={PLUS_OPTIONS}
       onChoose={(action) => {
         void navigate(DESTINATIONS[action]);
