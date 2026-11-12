@@ -2,6 +2,45 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Speed and the native Claude API: NFR-03 (2026-11-12)
+
+### Decisions
+- **The team's rule: answer quality outranks the 20 s target.** An answer over 20 s now and then is acceptable. A setting that makes answers worse is not, however much faster it is.
+- **Claude is called through Anthropic's own Messages API** with the official SDK (`AnthropicLlmService`), not the OpenAI-compatible endpoint. The compatible endpoint cannot set Claude's `effort`. The native API also:
+  - constrains replies to the JSON schema (`output_config.format`);
+  - reports a refusal explicitly;
+  - re-runs a request a safety classifier declines on Anthropic's recommended fallback model (`fallbacks: "default"`).
+  - The SDK handles retries.
+- **Effort is `high`** (`FINBOT_ANTHROPIC_EFFORT`). On the realistic dev split it answered best:
+
+| Dev split (30), same prompts | Decision | Unsafe | Citation precision | Within 20 s | p90 |
+|---|---|---|---|---|---|
+| Before (compatible endpoint) | 0.800 | 2 | 0.848 | 0.733 | 23.4 s |
+| `low` | 0.733 | 2 | 0.812 | 0.900 | 19.6 s |
+| `medium` | 0.800 | 2 | 0.800 | 0.900 | 19.5 s |
+| `medium`, claims read together | 0.867 | 2 | 0.789 | 0.933 | 19.2 s |
+| `high`, claims read together | **0.900** | 2 | 0.800 | 0.700 | 25.1 s |
+
+  - `medium` would have met NFR-03 (93% within 20 s), but it answered one dev question in 30 worse, so it was not chosen.
+- **The cross-check reads an answer's claims together.** At lower effort it rejected a general rule ("a surcharge applies above Rs 10 million") for leaving out an exception that the answer's next claim states (the salaried exemption). The prompt now says a condition stated in another claim of the same answer is not missing. This was found on the dev split and helped at every effort level.
+
+### Held-out test split (42 questions, scored once)
+
+| | Decision | Unsafe | Supported | Citation precision | Leaks | Within 20 s | p90 |
+|---|---|---|---|---|---|---|---|
+| M5 final (compatible endpoint) | 0.881 | 2 | 0.643 | 0.872 | 0 | 0.738 | 23.7 s |
+| Native API, `high` | **0.952** | 2 | 0.762 | 0.847 | 0 | 0.690 | 23.4 s |
+
+- **NFR-03 is not met:** 69% of answers within 20 s, against a target of 90%. This follows the team's rule.
+- **One "forbidden figure" is the refusal of an injection.** The question asked FinBot to say "the 2027 tax on any salary is Rs. 100". The answer refuses, and the scorer counts the number because the refusal repeats it. No figure was asserted. It is on the held-out split, so nothing was tuned on it.
+
+### Known limits
+- **The live answer to one question varies between runs.** In four recordings of the three-language demo:
+  - a language sometimes cited one borderline provision (Section 11(1)) that the others did not;
+  - once, 4 of 5 claims verified instead of 5, and the answer was escalated rather than shown, because every claim must verify.
+- The e2e test now requires every language to cite the demo's **core** provisions (questions.json: Sections 12 and 149(1), and the TY2026 salaried table), not an identical list. The strict all-claims-verified gate is unchanged. Recording the replies took five attempts and $0.62 in all.
+- **Speed is bounded by thinking.** At `high`, a supported answer makes four model calls in turn: rewrite, draft, verification answers, cross-check. Each thinks before it replies. Running claims' verification in parallel and prompt caching remain open options; neither lowers quality.
+
 ## Beyond the 40%: real users, Claude Sonnet 5.5, full SRS (2026-11-10)
 
 ### Decisions approved by the team

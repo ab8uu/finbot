@@ -13,6 +13,7 @@ import binascii
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, PositiveFloat, PositiveInt, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -150,7 +151,10 @@ class Settings(BaseSettings):
     llm_record_provider: LlmProvider = LlmProvider.GEMINI
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-sonnet-5-5"
-    anthropic_base_url: str = "https://api.anthropic.com/v1"
+    anthropic_base_url: str = "https://api.anthropic.com"
+    # How deeply Claude thinks before each reply. ``high`` answered best on the dev split;
+    # ``medium`` is faster, but answer quality outranks the 20 s target (decisions log).
+    anthropic_effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
     # Dollars of prepaid credit FinBot may spend in total; the ledger survives restarts.
     llm_budget_usd: PositiveFloat = 18.0
     llm_spend_ledger: Path = Path("var/llm-spend.json")
