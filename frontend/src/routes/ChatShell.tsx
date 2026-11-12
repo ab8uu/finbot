@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 
 import { ConversationList } from '../features/tax/chat/ConversationList';
+import { Aurora } from '../shared/components/Aurora';
 import { FinBotMark } from '../shared/components/FinBotMark';
 import { useTheme } from '../shared/hooks/useTheme';
 import { SidePanel, SidePanelProvider } from '../shared/panel/SidePanel';
@@ -64,7 +65,7 @@ export function ChatShell({ children }: { children?: ReactNode }) {
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <Link to="/" onClick={close} className="flex items-center gap-2 px-1">
           <FinBotMark size={26} />
-          <span className="font-serif text-lg font-semibold">FinBot</span>
+          <span className="font-display text-lg font-semibold tracking-tight">FinBot</span>
         </Link>
         <span className="flex-1" />
         <span className="hidden lg:inline">
@@ -82,9 +83,11 @@ export function ChatShell({ children }: { children?: ReactNode }) {
         <Link
           to="/"
           onClick={close}
-          className="border-line bg-surface hover:border-accent/50 hover:shadow-float flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-all"
+          className="group glass border-line hover:shadow-float flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-all hover:-translate-y-px"
         >
-          <Plus size={16} aria-hidden className="text-accent" />
+          <span className="brand-gradient flex h-5 w-5 items-center justify-center rounded-md text-white transition-transform group-hover:rotate-90">
+            <Plus size={13} aria-hidden />
+          </span>
           New chat
         </Link>
       </div>
@@ -126,10 +129,11 @@ export function ChatShell({ children }: { children?: ReactNode }) {
 
   return (
     <SidePanelProvider>
-      <div className="bg-paper text-ink flex h-dvh overflow-hidden">
+      <div className="bg-paper text-ink relative flex h-dvh overflow-hidden">
+        <Aurora />
         {/* Desktop: the full sidebar, or a rail of icons when collapsed. */}
         <aside
-          className={`bg-sidebar border-line hidden shrink-0 border-r transition-[width] duration-300 lg:block ${
+          className={`glass border-line relative z-10 hidden shrink-0 border-r [background:var(--color-sidebar)] transition-[width] duration-300 lg:block ${
             expanded ? 'w-72' : 'w-14'
           }`}
         >
@@ -165,12 +169,12 @@ export function ChatShell({ children }: { children?: ReactNode }) {
               onClick={close}
               className="animate-fade absolute inset-0 bg-black/30"
             />
-            <aside className="bg-sidebar animate-slide-in relative h-full w-72 shadow-xl">
+            <aside className="glass bg-solid animate-slide-in relative h-full w-72 shadow-xl">
               {sidebar}
             </aside>
           </div>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="relative z-10 flex min-w-0 flex-1 flex-col">
           <header className="flex items-center gap-2 px-3 py-2 lg:hidden">
             <RailButton
               label="Open menu"
@@ -181,7 +185,7 @@ export function ChatShell({ children }: { children?: ReactNode }) {
               <Menu size={20} aria-hidden />
             </RailButton>
             <FinBotMark size={22} />
-            <span className="font-serif font-semibold">FinBot</span>
+            <span className="font-display font-semibold tracking-tight">FinBot</span>
           </header>
           <div className="flex min-h-0 flex-1">
             <div className="scroll-thin min-w-0 flex-1 overflow-y-auto">

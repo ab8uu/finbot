@@ -1,29 +1,99 @@
-// The message box: grows with what is typed, sends on Enter (Shift+Enter for a
-// new line), writes right to left as soon as Urdu script appears, and carries
-// the tax year and an attach slot that the shell fills.
-import { ArrowUp, ChevronDown } from 'lucide-react';
+// The message box, after the Gemini and Claude composers: a + menu for adding
+// things, a mode picker for what the message is for, the tax year, and send.
+// It grows with what is typed, sends on Enter (Shift+Enter for a new line) and
+// writes right to left as soon as Urdu script appears.
+import {
+  ArrowUp,
+  Calculator,
+  CalendarDays,
+  ChevronDown,
+  FileSearch,
+  GitCompareArrows,
+  MessageCircleQuestion,
+  Plus,
+} from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
+import { Dropdown, type DropdownOption } from '../../../shared/components/Dropdown';
 import { isUrduScript } from './language';
 
-export const TAX_YEARS = [2027, 2026] as const;
 const MAX_LENGTH = 1000;
 const MAX_HEIGHT_PX = 220;
+const NEWEST_TAX_YEAR = 2027;
+const YEARS_OFFERED = 5;
+
+export type ChatMode = 'ask' | 'calculate' | 'document' | 'reconcile';
+
+const MODES: readonly DropdownOption<ChatMode>[] = [
+  {
+    value: 'ask',
+    label: 'Ask a tax question',
+    description: 'Answered from the law, every claim checked',
+    icon: <MessageCircleQuestion size={17} aria-hidden />,
+  },
+  {
+    value: 'calculate',
+    label: 'Calculate my tax',
+    description: 'A figure from FinBot’s tested rules, step by step',
+    icon: <Calculator size={17} aria-hidden />,
+  },
+  {
+    value: 'document',
+    label: 'Review a document',
+    description: 'Certificates, invoices and statements, read and checked',
+    icon: <FileSearch size={17} aria-hidden />,
+  },
+  {
+    value: 'reconcile',
+    label: 'Reconcile my records',
+    description: 'Compare documents with bank records for discrepancies',
+    icon: <GitCompareArrows size={17} aria-hidden />,
+  },
+];
+
+const PLACEHOLDERS: Record<ChatMode, string> = {
+  ask: 'Ask FinBot about your tax…',
+  calculate: 'e.g. “Tax on a salary of 36 lakh for 2026”',
+  document: 'Add a document with +, or ask about one you have added…',
+  reconcile: 'e.g. “Compare my salary certificate with my bank statement”',
+};
+
+// 'current', or a year such as '2026'.
+export type TaxYearChoice = string;
+
+export const TAX_YEARS: readonly DropdownOption<TaxYearChoice>[] = [
+  { value: 'current', label: 'Current tax year', description: 'FinBot picks the year in force' },
+  ...Array.from({ length: YEARS_OFFERED }, (_, index) => {
+    const year = NEWEST_TAX_YEAR - index;
+    return {
+      value: String(year),
+      label: `Tax year ${String(year)}`,
+      description: `July ${String(year - 1)} – June ${String(year)}`,
+    };
+  }),
+];
 
 interface ComposerProps {
-  onSend: (text: string, taxYear: number | null) => void;
+  onSend: (text: string, taxYear: number | null, mode: ChatMode) => void;
   sending: boolean;
-  placeholder?: string;
-  attach?: ReactNode;
+  plus?: ReactNode;
   autoFocus?: boolean;
+  followUp?: boolean;
 }
 
-export function Composer({ onSend, sending, placeholder, attach, autoFocus }: ComposerProps) {
+const CHIP =
+  'text-muted hover:bg-raised hover:text-ink flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors';
+
+export function Composer({ onSend, sending, plus, autoFocus, followUp = false }: ComposerProps) {
   const [text, setText] = useState('');
-  const [taxYear, setTaxYear] = useState<string>('');
+  const [taxYear, setTaxYear] = useState<TaxYearChoice>('current');
+  const [mode, setMode] = useState<ChatMode>('ask');
   const box = useRef<HTMLTextAreaElement>(null);
   const trimmed = text.trim();
   const tooLong = text.length > MAX_LENGTH;
+  const urdu = isUrduScript(text);
+  const modeOption = MODES.find((option) => option.value === mode) ?? MODES[0];
+  const yearOption = TAX_YEARS.find((option) => option.value === taxYear);
 
   useEffect(() => {
     const element = box.current;
@@ -37,7 +107,7 @@ export function Composer({ onSend, sending, placeholder, attach, autoFocus }: Co
     if (trimmed === '' || sending || tooLong) {
       return;
     }
-    onSend(trimmed, taxYear === '' ? null : Number(taxYear));
+    onSend(trimmed, taxYear === 'current' ? null : Number(taxYear), mode);
     setText('');
   };
 
@@ -54,7 +124,7 @@ export function Composer({ onSend, sending, placeholder, attach, autoFocus }: Co
         event.preventDefault();
         send();
       }}
-      className="border-line bg-surface shadow-float focus-within:border-accent/50 focus-within:shadow-glow rounded-3xl border p-2 transition-shadow"
+      className="glow-ring composer border-line shadow-float rounded-[1.75rem] border p-2 transition-shadow focus-within:border-transparent"
     >
       <label htmlFor="composer" className="sr-only">
         Your question
@@ -65,35 +135,55 @@ export function Composer({ onSend, sending, placeholder, attach, autoFocus }: Co
         rows={1}
         value={text}
         autoFocus={autoFocus}
-        dir={isUrduScript(text) ? 'rtl' : 'auto'}
-        lang={isUrduScript(text) ? 'ur' : undefined}
-        placeholder={placeholder ?? 'Ask FinBot about your taxes…'}
+        dir={urdu ? 'rtl' : 'auto'}
+        lang={urdu ? 'ur' : undefined}
+        placeholder={followUp && mode === 'ask' ? 'Ask a follow-up…' : PLACEHOLDERS[mode]}
         onChange={(event) => {
           setText(event.target.value);
         }}
         onKeyDown={onKeyDown}
-        className="scroll-thin placeholder:text-faint block w-full resize-none bg-transparent px-3 py-2 text-[15px] outline-none"
+        className="scroll-thin placeholder:text-faint block w-full resize-none bg-transparent px-3 py-2.5 text-[15px] outline-none"
       />
       <div className="flex items-center gap-1 px-1">
-        {attach}
-        <label className="text-muted hover:bg-raised relative flex items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-colors">
-          <span className="sr-only">Tax year</span>
-          <select
-            value={taxYear}
-            onChange={(event) => {
-              setTaxYear(event.target.value);
-            }}
-            className="cursor-pointer appearance-none bg-transparent pr-4 outline-none"
-          >
-            <option value="">Tax year: current</option>
-            {TAX_YEARS.map((year) => (
-              <option key={year} value={year}>
-                {`Tax year ${String(year)}`}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={14} aria-hidden className="pointer-events-none absolute right-2" />
-        </label>
+        {plus}
+        <Dropdown
+          label="What is this message for"
+          heading="What would you like to do?"
+          options={MODES}
+          selected={mode}
+          onChoose={setMode}
+          triggerClassName={CHIP}
+          trigger={(open) => (
+            <>
+              <span className="text-accent">{modeOption?.icon}</span>
+              <span className="hidden sm:inline">{modeOption?.label}</span>
+              <ChevronDown
+                size={14}
+                aria-hidden
+                className={`transition-transform ${open ? 'rotate-180' : ''}`}
+              />
+            </>
+          )}
+        />
+        <Dropdown
+          label="Tax year"
+          heading="Which tax year?"
+          options={TAX_YEARS}
+          selected={taxYear}
+          onChoose={setTaxYear}
+          triggerClassName={CHIP}
+          trigger={(open) => (
+            <>
+              <CalendarDays size={15} aria-hidden />
+              <span>{taxYear === 'current' ? 'Current year' : yearOption?.label}</span>
+              <ChevronDown
+                size={14}
+                aria-hidden
+                className={`transition-transform ${open ? 'rotate-180' : ''}`}
+              />
+            </>
+          )}
+        />
         <span className="flex-1" />
         {tooLong && (
           <span className="text-danger text-xs">{`${String(text.length)} / ${String(MAX_LENGTH)}`}</span>
@@ -102,11 +192,22 @@ export function Composer({ onSend, sending, placeholder, attach, autoFocus }: Co
           type="submit"
           aria-label="Send"
           disabled={trimmed === '' || sending || tooLong}
-          className="bg-accent hover:bg-accent-strong disabled:bg-raised disabled:text-faint flex h-9 w-9 items-center justify-center rounded-full text-white transition-all active:scale-95"
+          className="brand-gradient disabled:bg-raised disabled:text-faint flex h-9 w-9 items-center justify-center rounded-full text-white shadow-[0_4px_14px_-4px_rgb(14_159_126/0.7)] transition-all hover:scale-105 active:scale-95 disabled:[background-image:none] disabled:shadow-none"
         >
           <ArrowUp size={18} aria-hidden />
         </button>
       </div>
     </form>
+  );
+}
+
+/** The + button's look, for the menu the page fills in. */
+export function PlusTrigger({ open }: { open: boolean }) {
+  return (
+    <Plus
+      size={19}
+      aria-hidden
+      className={`transition-transform duration-200 ${open ? 'rotate-45' : ''}`}
+    />
   );
 }

@@ -69,7 +69,7 @@ export function SidePanel() {
   return (
     <aside
       aria-label={content.title}
-      className="animate-slide-in border-line bg-surface fixed inset-0 z-40 flex flex-col lg:static lg:z-auto lg:w-[min(46%,40rem)] lg:border-l"
+      className="animate-slide-in glass border-line bg-solid fixed inset-0 z-40 flex flex-col lg:static lg:z-auto lg:w-[min(46%,40rem)] lg:border-l lg:[background:var(--color-surface)]"
     >
       <header className="border-line flex items-center gap-3 border-b px-5 py-3">
         <h2 className="flex-1 truncate font-semibold">{content.title}</h2>

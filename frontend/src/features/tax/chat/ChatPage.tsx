@@ -31,11 +31,9 @@ function Greeting({ onPick }: { onPick: (text: string) => void }) {
   const first = account?.full_name.split(' ')[0] ?? 'there';
   return (
     <div className="animate-rise space-y-8">
-      <h1 className="text-4xl leading-tight font-medium tracking-tight sm:text-5xl">
-        <span className="from-accent bg-gradient-to-r via-[#d98a55] to-[#7d6bd1] bg-clip-text text-transparent">
-          {`Hello, ${first}`}
-        </span>
-        <span className="text-faint block font-serif text-3xl sm:text-4xl">
+      <h1 className="font-display text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
+        <span className="brand-gradient brand-text">{`Hello, ${first}`}</span>
+        <span className="text-muted mt-1 block text-2xl font-medium sm:text-3xl">
           How can I help with your taxes today?
         </span>
       </h1>
@@ -51,7 +49,7 @@ function Greeting({ onPick }: { onPick: (text: string) => void }) {
               onClick={() => {
                 onPick(suggestion.title);
               }}
-              className="group border-line bg-surface hover:border-accent/50 hover:shadow-float h-full w-full rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5"
+              className="group glass border-line hover:border-accent/40 hover:shadow-float h-full w-full rounded-2xl border p-4 text-left transition-all hover:-translate-y-1"
             >
               <span lang={suggestion.lang} dir="auto" className="block text-[15px]">
                 {suggestion.title}
@@ -67,7 +65,7 @@ function Greeting({ onPick }: { onPick: (text: string) => void }) {
   );
 }
 
-export function ChatPage({ attach }: { attach?: ReactNode }) {
+export function ChatPage({ plus }: { plus?: ReactNode }) {
   const { conversationId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -156,20 +154,14 @@ export function ChatPage({ attach }: { attach?: ReactNode }) {
           <div ref={bottom} />
         </div>
       </div>
-      <div className="bg-gradient-to-t from-[var(--color-paper)] via-[var(--color-paper)] to-transparent px-4 pt-2 pb-4">
+      <div className="px-4 pt-2 pb-4">
         <div className="mx-auto w-full max-w-3xl space-y-2">
           {ask.isError && (
             <p className="bg-danger-soft text-danger rounded-xl px-3 py-2 text-sm">
               {describeError(ask.error)}
             </p>
           )}
-          <Composer
-            onSend={send}
-            sending={ask.isPending}
-            attach={attach}
-            autoFocus
-            placeholder={empty ? 'Ask FinBot anything about your tax…' : 'Ask a follow-up…'}
-          />
+          <Composer onSend={send} sending={ask.isPending} plus={plus} autoFocus followUp={!empty} />
           <p className="text-faint text-center text-xs">
             FinBot gives decision support, not legal or tax advice. Every answer is checked against
             the law before you see it.

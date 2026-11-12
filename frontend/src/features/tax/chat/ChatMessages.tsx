@@ -73,7 +73,7 @@ export function UserMessage({ text }: { text: string }) {
       <p
         dir={urdu ? 'rtl' : 'auto'}
         lang={urdu ? 'ur' : undefined}
-        className="bg-raised max-w-[85%] rounded-[var(--radius-bubble)] rounded-br-md px-4 py-2.5 whitespace-pre-line"
+        className="bg-accent-soft border-accent/15 max-w-[85%] rounded-[var(--radius-bubble)] rounded-br-md border px-4 py-2.5 whitespace-pre-line backdrop-blur"
       >
         {text}
       </p>
@@ -159,10 +159,10 @@ function SourcePanel({ item }: { item: Evidence }) {
     <article className="space-y-4">
       <div>
         <p className="text-muted text-sm">{item.source_title}</p>
-        <p className="font-serif text-xl">{item.section_ref}</p>
+        <p className="font-display text-xl font-semibold">{item.section_ref}</p>
         <p className="text-faint mt-1 text-sm">{`In force from ${item.effective_date}`}</p>
       </div>
-      <blockquote className="border-accent bg-paper rounded-r-lg border-l-4 px-4 py-3 font-serif leading-relaxed">
+      <blockquote className="border-accent bg-accent-soft rounded-r-xl border-l-4 px-4 py-3 leading-relaxed">
         {item.snippet}
       </blockquote>
       <a
@@ -193,9 +193,9 @@ function Sources({ items, label }: { items: readonly Evidence[]; label: string }
               onClick={() => {
                 panel.open({ title: item.section_ref, body: <SourcePanel item={item} /> });
               }}
-              className="group border-line bg-surface hover:border-accent/60 hover:shadow-float flex max-w-xs items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all"
+              className="group glass border-line hover:border-accent/50 hover:shadow-float flex max-w-xs items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all hover:-translate-y-px"
             >
-              <span className="bg-accent-soft text-accent flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold">
+              <span className="brand-gradient flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold text-white">
                 {index + 1}
               </span>
               <span className="truncate">{item.section_ref}</span>
@@ -249,7 +249,7 @@ function Answer({ question }: { question: Question }) {
       <p
         dir={urdu ? 'rtl' : 'auto'}
         lang={urdu ? 'ur' : undefined}
-        className="font-serif text-[17px] leading-relaxed whitespace-pre-line"
+        className="text-[16px] leading-7 whitespace-pre-line"
       >
         {text}
       </p>
@@ -269,7 +269,7 @@ function NoAnswer({ question }: { question: Question }) {
   const reason = question.case_summary?.reason;
   return (
     <div className="space-y-4">
-      <div className="border-warn/30 bg-warn-soft space-y-2 rounded-2xl border p-4">
+      <div className="border-warn/30 bg-warn-soft space-y-2 rounded-2xl border p-4 backdrop-blur">
         <h2 className="text-warn flex items-center gap-2 font-semibold">
           <AlertTriangle size={17} aria-hidden />
           {outcome !== null ? OUTCOME_TEXT[outcome] : 'No verified answer'}
@@ -310,7 +310,7 @@ export function AssistantMessage({ question }: { question: Question }) {
                     ? '/calculate'
                     : `/calculate?tax_year=${String(question.calculation_offer.tax_year)}`
                 }
-                className="border-line hover:border-accent/60 hover:bg-surface inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors"
+                className="glass border-line hover:border-accent/50 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-all hover:-translate-y-px"
               >
                 <Calculator size={15} aria-hidden className="text-accent" />
                 Calculate the figure with FinBot’s tested rule

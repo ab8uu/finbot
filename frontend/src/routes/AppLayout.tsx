@@ -23,11 +23,11 @@ export function AppLayout() {
   }
   return (
     <>
-      <header className="border-line border-b">
+      <header className="glass border-line sticky top-0 z-20 border-b">
         <nav aria-label="Main" className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3">
           <Link to="/" className="flex items-center gap-2">
             <FinBotMark size={24} />
-            <span className="font-serif text-lg font-semibold">FinBot</span>
+            <span className="font-display text-lg font-semibold tracking-tight">FinBot</span>
           </Link>
           <span className="flex-1" />
           <Link to="/login" className="text-muted hover:text-ink text-sm">
@@ -35,7 +35,7 @@ export function AppLayout() {
           </Link>
           <Link
             to="/register"
-            className="bg-accent hover:bg-accent-strong rounded-full px-4 py-1.5 text-sm font-medium text-white"
+            className="brand-gradient rounded-full px-4 py-1.5 text-sm font-medium text-white"
           >
             Create account
           </Link>
