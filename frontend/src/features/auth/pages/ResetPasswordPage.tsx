@@ -48,7 +48,10 @@ export function ResetPasswordPage() {
         <FormAlert tone="error">
           This reset link is incomplete. Open the link from your email again.
         </FormAlert>
-        <Link to="/forgot-password" className="underline">
+        <Link
+          to="/forgot-password"
+          className="text-ink text-sm font-medium underline underline-offset-4"
+        >
           Request a new link
         </Link>
       </AuthPage>
@@ -60,7 +63,7 @@ export function ResetPasswordPage() {
         <FormAlert tone="success">
           Your password has been changed and every device has been signed out.
         </FormAlert>
-        <Link to="/login" className="underline">
+        <Link to="/login" className="text-ink text-sm font-medium underline underline-offset-4">
           Sign in with your new password
         </Link>
       </AuthPage>
@@ -97,13 +100,17 @@ export function ResetPasswordPage() {
           <FormAlert tone="error">{describeError(mutation.error)}</FormAlert>
         )}
         <SubmitButton
+          block
           isPending={mutation.isPending}
           label="Change password"
           pendingLabel="Changing…"
         />
       </form>
       {mutation.isError && (
-        <Link to="/forgot-password" className="underline">
+        <Link
+          to="/forgot-password"
+          className="text-ink text-sm font-medium underline underline-offset-4"
+        >
           Request a new link
         </Link>
       )}

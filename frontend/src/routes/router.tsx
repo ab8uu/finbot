@@ -19,6 +19,7 @@ import { CalculationPage } from '../features/tax/pages/CalculationPage';
 import { AppLayout } from './AppLayout';
 import { ChatRoute } from './ChatRoute';
 import { ChatShell } from './ChatShell';
+import { StatusPage } from './StatusPage';
 import { HomeRoute } from './HomeRoute';
 import { RequireSession } from './RequireSession';
 
@@ -33,6 +34,7 @@ export const routes: RouteObject[] = [
       { path: '/verify-email', element: <VerifyEmailPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
+      { path: '/status', element: <StatusPage /> },
       {
         element: <RequireSession />,
         children: [

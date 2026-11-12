@@ -11,7 +11,7 @@ import { LoginPage } from './LoginPage';
 
 const SESSIONS_URL = '/api/v1/auth/sessions';
 const destinations = [
-  { path: '/profile', element: <p>profile page</p> },
+  { path: '/', element: <p>chat page</p> },
   { path: '/documents', element: <p>documents page</p> },
 ];
 
@@ -28,12 +28,12 @@ async function signInThroughForm(state?: unknown) {
 }
 
 describe('LoginPage', () => {
-  it('starts a session and opens the profile', async () => {
+  it('starts a session and opens the chat', async () => {
     server.use(http.post(SESSIONS_URL, () => HttpResponse.json(aSession(), { status: 201 })));
 
     await signInThroughForm();
 
-    expect(await screen.findByText('profile page')).toBeInTheDocument();
+    expect(await screen.findByText('chat page')).toBeInTheDocument();
     expect(sessionStore.getSnapshot().account?.email).toBe('areeb@example.com');
   });
 
@@ -50,7 +50,7 @@ describe('LoginPage', () => {
 
     await signInThroughForm({ from: 'https://evil.example.com' });
 
-    expect(await screen.findByText('profile page')).toBeInTheDocument();
+    expect(await screen.findByText('chat page')).toBeInTheDocument();
   });
 
   it('shows one message for every credential failure', async () => {

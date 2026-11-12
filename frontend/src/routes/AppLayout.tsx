@@ -6,6 +6,17 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Logo } from '../shared/components/Logo';
 import { useRestoreSession, useSession } from '../shared/session/useSession';
 
+// Pages that bring their own navigation: the landing page and the sign-in frame.
+const OWN_FRAME = [
+  '/',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/status',
+];
+
 export function AppLayout() {
   const { isRestoring } = useRestoreSession();
   const { account } = useSession();
@@ -19,8 +30,7 @@ export function AppLayout() {
       </p>
     );
   }
-  // The landing page brings its own navigation.
-  if (account !== null || pathname === '/') {
+  if (account !== null || OWN_FRAME.includes(pathname)) {
     return <Outlet />;
   }
   return (

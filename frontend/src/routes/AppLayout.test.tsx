@@ -27,6 +27,7 @@ function renderApp(at: string) {
         children: [
           { path: '/', element: <p>home page</p> },
           { path: '/login', element: <p>login page</p> },
+          { path: '/help', element: <p>help page</p> },
           {
             element: <RequireSession />,
             children: [
@@ -69,10 +70,10 @@ describe('AppLayout and RequireSession', () => {
     expect(router.state.location.state).toEqual({ from: '/profile' });
   });
 
-  it('offers sign-in and registration to visitors away from the landing page', async () => {
+  it('offers sign-in and registration to visitors on public pages without their own frame', async () => {
     server.use(http.post(TOKENS_URL, noSession));
 
-    renderApp('/login');
+    renderApp('/help');
 
     expect(await screen.findByRole('link', { name: 'Create account' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();

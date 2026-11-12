@@ -30,7 +30,7 @@ export function ForgotPasswordPage() {
           If an account uses that address, we have sent it a link to choose a new password. The link
           expires in 30 minutes.
         </FormAlert>
-        <Link to="/login" className="underline">
+        <Link to="/login" className="text-ink text-sm font-medium underline underline-offset-4">
           Back to sign in
         </Link>
       </AuthPage>
@@ -57,6 +57,7 @@ export function ForgotPasswordPage() {
         />
         {mutation.isError && <FormAlert tone="error">{describeError(mutation.error)}</FormAlert>}
         <SubmitButton
+          block
           isPending={mutation.isPending}
           label="Send reset link"
           pendingLabel="Sending…"

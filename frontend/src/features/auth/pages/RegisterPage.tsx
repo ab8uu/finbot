@@ -2,7 +2,8 @@
 // the email already had an account (A1.3): either way an email is on its way.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
+import { Briefcase, MailCheck, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { FormAlert } from '../../../shared/components/FormAlert';
@@ -19,6 +20,44 @@ import {
   type RegistrationValues,
 } from '../formSchemas';
 
+const ROLES = [
+  { value: 'CITIZEN', icon: User, title: 'An individual taxpayer', body: 'I file my own taxes' },
+  {
+    value: 'TAX_PROFESSIONAL',
+    icon: Briefcase,
+    title: 'A tax professional',
+    body: 'I advise clients',
+  },
+] as const;
+
+const STRENGTH = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'] as const;
+
+/** A rough guide only: length first, then variety. The server sets the rule. */
+function strengthOf(password: string): number {
+  if (password.length < MIN_PASSWORD_LENGTH) return 0;
+  const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(password)).length;
+  return Math.min(4, 1 + Math.floor(kinds / 2) + (password.length >= 16 ? 1 : 0));
+}
+
+function PasswordStrength({ password }: { password: string }) {
+  if (password === '') return null;
+  const score = strengthOf(password);
+  const colour = score >= 3 ? 'bg-ok' : score === 2 ? 'bg-warn' : 'bg-danger';
+  return (
+    <div className="flex items-center gap-3" aria-live="polite">
+      <div className="flex flex-1 gap-1">
+        {[1, 2, 3, 4].map((step) => (
+          <span
+            key={step}
+            className={`h-1 flex-1 rounded-full transition-colors ${step <= score ? colour : 'bg-line'}`}
+          />
+        ))}
+      </div>
+      <span className="ui-mono text-muted text-xs">{STRENGTH[score]}</span>
+    </div>
+  );
+}
+
 const SERVER_FIELDS = ['full_name', 'email', 'password', 'role'] as const;
 
 export function RegisterPage() {
@@ -33,6 +72,7 @@ export function RegisterPage() {
     },
   });
   const { errors } = form.formState;
+  const password = useWatch({ control: form.control, name: 'password' });
   const mutation = useMutation({
     mutationFn: (values: RegistrationValues) => register(toRegistrationRequest(values)),
     onError: (error) => {
@@ -42,11 +82,15 @@ export function RegisterPage() {
 
   if (mutation.isSuccess) {
     return (
-      <AuthPage title="Check your email">
+      <AuthPage title="Check your email" subtitle="One more step and you are in.">
+        <MailCheck size={40} aria-hidden className="text-ok" />
         <FormAlert tone="success">
           {`We have sent a message to ${mutation.variables.email}. Follow the link in it to confirm your address, then sign in.`}
         </FormAlert>
-        <Link to="/login" className="underline">
+        <Link
+          to="/login"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-[#0a0a0a] px-5 py-2.5 font-medium text-white"
+        >
           Go to sign in
         </Link>
       </AuthPage>
@@ -54,7 +98,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthPage title="Create your FinBot account">
+    <AuthPage title="Create your account" subtitle="Free, private, and ready in a minute.">
       <form
         noValidate
         className="space-y-4"
@@ -67,6 +111,7 @@ export function RegisterPage() {
         <TextField
           label="Full name"
           autoComplete="name"
+          placeholder="Areeb Khokhar"
           error={errors.full_name?.message}
           {...form.register('full_name')}
         />
@@ -74,6 +119,7 @@ export function RegisterPage() {
           label="Email"
           type="email"
           autoComplete="email"
+          placeholder="you@example.com"
           error={errors.email?.message}
           {...form.register('email')}
         />
@@ -85,6 +131,7 @@ export function RegisterPage() {
           error={errors.password?.message}
           {...form.register('password')}
         />
+        <PasswordStrength password={password} />
         <TextField
           label="Confirm password"
           type="password"
@@ -93,28 +140,40 @@ export function RegisterPage() {
           {...form.register('confirmPassword')}
         />
         <fieldset className="space-y-2">
-          <legend className="font-medium">I am registering as</legend>
-          <label className="flex items-center gap-2">
-            <input type="radio" value="CITIZEN" {...form.register('role')} />
-            An individual taxpayer
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" value="TAX_PROFESSIONAL" {...form.register('role')} />A tax
-            professional
-          </label>
+          <legend className="mb-1.5 text-sm font-medium">I am registering as</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {ROLES.map(({ value, icon: Icon, title, body }) => (
+              <label
+                key={value}
+                className="border-line bg-solid has-checked:border-ink has-checked:ring-ink/10 has-focus-visible:ring-ink/20 flex cursor-pointer flex-col gap-1 rounded-xl border p-3 transition-all has-checked:ring-4"
+              >
+                <input
+                  type="radio"
+                  value={value}
+                  aria-label={title}
+                  className="sr-only"
+                  {...form.register('role')}
+                />
+                <Icon size={18} aria-hidden />
+                <span className="text-sm font-medium">{title}</span>
+                <span className="text-muted text-xs">{body}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
         {mutation.isError && !hasFieldErrors(errors) && (
           <FormAlert tone="error">{describeError(mutation.error)}</FormAlert>
         )}
         <SubmitButton
+          block
           isPending={mutation.isPending}
           label="Create account"
           pendingLabel="Creating account…"
         />
       </form>
-      <p>
-        Already registered?{' '}
-        <Link to="/login" className="underline">
+      <p className="text-muted text-center text-sm">
+        Already have an account?{' '}
+        <Link to="/login" className="text-ink font-medium underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

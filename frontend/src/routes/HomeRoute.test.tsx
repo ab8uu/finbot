@@ -22,7 +22,7 @@ describe('HomeRoute', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /checked against the law/ }),
+      screen.getByRole('heading', { level: 1, name: /Understand your taxes/ }),
     ).toBeInTheDocument();
   });
 });

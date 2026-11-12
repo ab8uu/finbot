@@ -46,17 +46,27 @@ export function ConsentSection({ account }: { account: Account }) {
   const grant = useMutation({ mutationFn: grantConsent, onSuccess: saveAccount });
 
   return (
-    <section aria-labelledby="consent-heading" className="space-y-4">
-      <h2 id="consent-heading" className="text-xl font-semibold">
-        Consent to process your financial documents
-      </h2>
+    <section
+      aria-labelledby="consent-heading"
+      id="privacy"
+      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6 backdrop-blur"
+    >
+      <header>
+        <h2 id="consent-heading" className="font-display text-lg font-semibold tracking-tight">
+          Consent to process your financial documents
+        </h2>
+        <p className="text-muted mt-0.5 text-sm">
+          FinBot reads your documents only with your permission. You can change your mind at any
+          time.
+        </p>
+      </header>
       {account.consent_granted_at === null ? (
         <>
           <p>
             FinBot needs your consent before it can read the documents and statements you upload.
           </p>
           {!account.email_verified && (
-            <p className="text-amber-800">Confirm your email address before giving consent.</p>
+            <p className="text-warn text-sm">Confirm your email address before giving consent.</p>
           )}
           <button
             type="button"
@@ -64,7 +74,7 @@ export function ConsentSection({ account }: { account: Account }) {
             onClick={() => {
               grant.mutate();
             }}
-            className="rounded bg-blue-700 px-4 py-2 font-medium text-white disabled:opacity-60"
+            className="rounded-xl bg-[#0a0a0a] px-5 py-2.5 font-medium text-white transition-transform hover:-translate-y-px disabled:opacity-60"
           >
             {grant.isPending ? 'Saving…' : 'Give consent'}
           </button>
@@ -72,7 +82,10 @@ export function ConsentSection({ account }: { account: Account }) {
         </>
       ) : (
         <>
-          <p role="status">{`You gave consent on ${formatDate(account.consent_granted_at)}.`}</p>
+          <p
+            role="status"
+            className="bg-ok-soft text-ok inline-flex rounded-full px-3 py-1 text-sm font-medium"
+          >{`You gave consent on ${formatDate(account.consent_granted_at)}.`}</p>
           {isWithdrawing ? (
             <WithdrawalConfirmation
               onDone={(updated) => {
@@ -89,7 +102,7 @@ export function ConsentSection({ account }: { account: Account }) {
               onClick={() => {
                 setIsWithdrawing(true);
               }}
-              className="rounded border border-red-700 px-4 py-2 text-red-800"
+              className="border-danger/40 text-danger hover:bg-danger-soft rounded-xl border px-4 py-2 text-sm font-medium transition-colors"
             >
               Withdraw consent…
             </button>
@@ -119,7 +132,11 @@ function WithdrawalConfirmation({ onDone, onCancel }: WithdrawalConfirmationProp
   });
 
   return (
-    <div role="dialog" aria-labelledby={headingId} className="space-y-4 rounded border p-4">
+    <div
+      role="dialog"
+      aria-labelledby={headingId}
+      className="border-danger/30 bg-danger-soft space-y-4 rounded-xl border p-5"
+    >
       <h3 id={headingId} className="text-lg font-semibold">
         Withdraw consent?
       </h3>
@@ -128,7 +145,7 @@ function WithdrawalConfirmation({ onDone, onCancel }: WithdrawalConfirmationProp
       {impact.isSuccess && (
         <>
           <p>Withdrawing consent will have these effects:</p>
-          <ul className="list-disc space-y-1 pl-6">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
             {impact.data.consequences.map((consequence) => (
               <li key={consequence}>{CONSEQUENCE_TEXT[consequence]}</li>
             ))}
@@ -160,11 +177,15 @@ function WithdrawalConfirmation({ onDone, onCancel }: WithdrawalConfirmationProp
           onClick={() => {
             withdraw.mutate();
           }}
-          className="rounded bg-red-700 px-4 py-2 font-medium text-white disabled:opacity-60"
+          className="bg-danger rounded-xl px-4 py-2 font-medium text-white disabled:opacity-60"
         >
           {withdraw.isPending ? 'Withdrawing…' : 'Withdraw consent'}
         </button>
-        <button type="button" onClick={onCancel} className="rounded border px-4 py-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="border-line bg-solid rounded-xl border px-4 py-2 font-medium"
+        >
           Keep consent
         </button>
       </div>

@@ -37,10 +37,17 @@ export function PasswordChangeForm() {
   });
 
   return (
-    <section aria-labelledby="password-heading" className="space-y-4">
-      <h2 id="password-heading" className="text-xl font-semibold">
-        Password
-      </h2>
+    <section
+      aria-labelledby="password-heading"
+      id="security"
+      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6 backdrop-blur"
+    >
+      <header>
+        <h2 id="password-heading" className="font-display text-lg font-semibold tracking-tight">
+          Password
+        </h2>
+        <p className="text-muted mt-0.5 text-sm">Changing it signs you out everywhere else.</p>
+      </header>
       <form
         noValidate
         className="space-y-4"
