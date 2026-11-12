@@ -25,6 +25,7 @@ from finbot.orchestration.nodes.reasoning.dependencies import ReasoningDependenc
 from finbot.orchestration.reasoning_graph import build_calculation_graph, build_question_graph
 from finbot.orchestration.reasoning_runner import CalculationRunner, QuestionRunner
 from finbot.services.reasoning.explanation_drafter import ExplanationDrafter
+from finbot.services.reasoning.general_replier import GeneralReplier
 from finbot.services.reasoning.question_translator import QuestionTranslator
 from finbot.services.reasoning.rule_registry import RuleRegistry
 from finbot.services.verification.verification_service import VerificationService
@@ -68,6 +69,7 @@ class ReasoningHarness:
             ),
             translator=QuestionTranslator(self.llm),
             drafter=ExplanationDrafter(self.llm),
+            general=GeneralReplier(self.llm),
             verifier=VerificationService(self.llm),
             rules=self.rules,
             clock=harness.clock,

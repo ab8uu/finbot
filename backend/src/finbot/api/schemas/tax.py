@@ -2,7 +2,9 @@
 
 A response carries generated text only when verification supported it: an
 answer only with ``support_status`` SUPPORTED, an explanation only with
-outcome CALCULATED (R3). Whatever else the user is shown - the evidence
+outcome CALCULATED (R3). The one other text is a general reply to a message
+that is not about tax law (outcome GENERAL_REPLY): it cites nothing and claims
+no verification. Whatever else the user is shown - the evidence
 found, a case summary - is FinBot's own record, never the model's draft.
 Every response carries the decision-support disclaimer (UC-10 qualities).
 """
@@ -122,7 +124,9 @@ class QuestionResponse(QuestionSummaryResponse):
     language: QueryLanguage | None
     tax_year: int | None
     support_status: SupportStatus | None
-    answer: str | None = Field(description="Present only when verification supported it")
+    answer: str | None = Field(
+        description="Present when verification supported it, or as a general reply"
+    )
     confidence: float | None
     effective_date: date | None
     effective_date_source: EffectiveDateSource | None
@@ -145,12 +149,13 @@ class QuestionResponse(QuestionSummaryResponse):
         answered = query.outcome in ANSWER_OUTCOMES and (
             query.support_status is SupportStatus.SUPPORTED
         )
+        general = query.outcome is QueryOutcome.GENERAL_REPLY and query.support_status is None
         return cls(
             **QuestionSummaryResponse.of(query).model_dump(),
             language=query.language,
             tax_year=query.tax_year,
             support_status=query.support_status,
-            answer=query.answer_text if answered else None,
+            answer=query.answer_text if answered or general else None,
             confidence=query.confidence,
             effective_date=query.effective_date,
             effective_date_source=query.effective_date_source,

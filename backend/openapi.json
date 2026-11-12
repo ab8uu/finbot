@@ -1995,13 +1995,14 @@
         "type": "string"
       },
       "QueryOutcome": {
-        "description": "What the user actually received (UC-10 post-condition 2) - not the verdict.\n\nANSWERED               a verified answer with citations\nESCALATED_UNSUPPORTED  verification failed: evidence and a case summary, no answer (A2.6)\nOUT_OF_SCOPE           no relevant law, or none for the date: escalation offered (E1.3)\nEVIDENCE_ONLY          the language model was unavailable: evidence, no explanation (E2.4)\nDEGRADED_RETRIEVAL     a verified answer found while a store was down (UC-12 E2.3, E3.4)",
+        "description": "What the user actually received (UC-10 post-condition 2) - not the verdict.\n\nANSWERED               a verified answer with citations\nESCALATED_UNSUPPORTED  verification failed: evidence and a case summary, no answer (A2.6)\nOUT_OF_SCOPE           no relevant law, or none for the date: escalation offered (E1.3)\nEVIDENCE_ONLY          the language model was unavailable: evidence, no explanation (E2.4)\nDEGRADED_RETRIEVAL     a verified answer found while a store was down (UC-12 E2.3, E3.4)\nGENERAL_REPLY          not a tax-law question (a greeting, general knowledge): a short\n                       general reply, never shown as verified and carrying no tax figures",
         "enum": [
           "ANSWERED",
           "ESCALATED_UNSUPPORTED",
           "OUT_OF_SCOPE",
           "EVIDENCE_ONLY",
-          "DEGRADED_RETRIEVAL"
+          "DEGRADED_RETRIEVAL",
+          "GENERAL_REPLY"
         ],
         "title": "QueryOutcome",
         "type": "string"
@@ -2060,7 +2061,7 @@
                 "type": "null"
               }
             ],
-            "description": "Present only when verification supported it",
+            "description": "Present when verification supported it, or as a general reply",
             "title": "Answer"
           },
           "asked_at": {

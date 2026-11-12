@@ -79,7 +79,9 @@ class TaxQuery(TimestampsMixin, Base):
             "(status = 'FAILED') = (failure_reason IS NOT NULL)", name="failed_has_reason"
         ),
         CheckConstraint(
-            "answer_text IS NULL OR support_status = 'SUPPORTED'", name="only_verified_answers"
+            "CASE WHEN outcome = 'GENERAL_REPLY' THEN support_status IS NULL"
+            " ELSE answer_text IS NULL OR support_status = 'SUPPORTED' END",
+            name="only_verified_answers",
         ),
         CheckConstraint(
             "confidence IS NULL OR (confidence >= 0 AND confidence <= 1)",

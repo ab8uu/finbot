@@ -2,6 +2,13 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## General replies to everyday messages (2026-11-12)
+
+- **A message that finds no law is classified before it escalates.** One model call decides whether it asks about Pakistan's tax law (it escalates, as before) or is anything else: a greeting, thanks, "what can you do?", or a general question such as what inflation is. Only messages that found no law pay for this call, so tax questions are as fast as before.
+- **A general reply is the one unverified text a user sees, and it is labelled.** Outcome `GENERAL_REPLY` carries no citations and no verdict; the domain, the API and a database constraint (migration 0011) all refuse a general reply that claims verification. R3 still holds for everything about tax law.
+- **A general reply must not state tax specifics.** The prompt forbids rates, amounts, sections, tax years and deadlines; a reply that contains one anyway (a percentage, "Rs" with a figure, "section" with a number, "tax year" with a year) is withheld and the message escalates instead.
+- Checked live: "hello", "what can you do?", "what is inflation?" and "assalam o alaikum, kaise ho?" were answered as general replies; "What is the sales tax rate on new cars?" was still treated as tax law.
+
 ## Five tax years: 2023 to 2027 (2026-11-12)
 
 ### Decisions

@@ -1735,9 +1735,11 @@ export interface components {
          *     OUT_OF_SCOPE           no relevant law, or none for the date: escalation offered (E1.3)
          *     EVIDENCE_ONLY          the language model was unavailable: evidence, no explanation (E2.4)
          *     DEGRADED_RETRIEVAL     a verified answer found while a store was down (UC-12 E2.3, E3.4)
+         *     GENERAL_REPLY          not a tax-law question (a greeting, general knowledge): a short
+         *                            general reply, never shown as verified and carrying no tax figures
          * @enum {string}
          */
-        QueryOutcome: "ANSWERED" | "ESCALATED_UNSUPPORTED" | "OUT_OF_SCOPE" | "EVIDENCE_ONLY" | "DEGRADED_RETRIEVAL";
+        QueryOutcome: "ANSWERED" | "ESCALATED_UNSUPPORTED" | "OUT_OF_SCOPE" | "EVIDENCE_ONLY" | "DEGRADED_RETRIEVAL" | "GENERAL_REPLY";
         /**
          * QuestionRequest
          * @description UC-10 step 1: the question, the tax year it is about, and its conversation.
@@ -1760,7 +1762,7 @@ export interface components {
         QuestionResponse: {
             /**
              * Answer
-             * @description Present only when verification supported it
+             * @description Present when verification supported it, or as a general reply
              */
             answer: string | null;
             /**

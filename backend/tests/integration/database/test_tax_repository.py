@@ -375,3 +375,28 @@ async def test_a_renamed_conversation_keeps_its_title_and_deleting_it_takes_its_
     async with SqlAlchemyUnitOfWork(session_factory) as unit:
         assert await unit.tax.get_conversation(conversation_id) is None
         assert await unit.tax.list_queries(user_id) == []
+
+
+async def test_a_general_reply_is_stored_without_a_verdict_but_never_with_one(
+    session_factory: SessionFactory,
+) -> None:
+    user_id, _ = await _setup(session_factory)
+    general = QueryResult(
+        language=QueryLanguage.EN, outcome=QueryOutcome.GENERAL_REPLY, answer_text="Hello!"
+    )
+    stored = _query(user_id).completed(NOW, general)
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        await unit.tax.add_query(stored)
+        await unit.commit()
+    async with SqlAlchemyUnitOfWork(session_factory) as unit:
+        reread = await unit.tax.get_query(stored.query_id)
+    assert reread is not None
+    assert (reread.outcome, reread.answer_text) == (QueryOutcome.GENERAL_REPLY, "Hello!")
+
+    # A general reply claiming a verdict would pass as verified; the database refuses it.
+    claimed = replace(
+        _query(user_id).completed(NOW, general), support_status=SupportStatus.SUPPORTED
+    )
+    with pytest.raises(IntegrityError, match="only_verified_answers"):
+        async with SqlAlchemyUnitOfWork(session_factory) as unit:
+            await unit.tax.add_query(claimed)

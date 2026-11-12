@@ -9,8 +9,10 @@ drafting, verification, and therefore the citations and the verdict - is
 the same whichever language it was asked in; only the answer's prose comes
 back in the user's language. ``RetrieveForQuestion`` includes UC-12; nothing
 relevant found, or no knowledge base for the date, ends the question as out
-of scope with a case summary (E1.3). ``DraftAnswer`` asks the model for a
-cited answer, and an unreachable model ends it with the evidence alone
+of scope with a case summary (E1.3) - unless the message is not about tax law
+at all (a greeting, a general question), which gets a short general reply.
+``DraftAnswer`` asks the model for a cited answer, and an unreachable model
+ends it with the evidence alone
 (E2.4). ``VerifyAnswer`` runs Chain-of-Verification: only a SUPPORTED draft
 becomes an answer; anything else returns the evidence and a case summary
 (A2.6). ``RecordAnswer`` stores the outcome, the verdict and the audit
@@ -57,7 +59,12 @@ from finbot.services.reasoning.router import route
 # What an earlier question that got no answer contributes to the context (A3.8).
 UNANSWERED_TURN = "(FinBot could not answer this from the law it holds.)"
 ANSWERED_OUTCOMES = frozenset(
-    {QueryOutcome.ANSWERED, QueryOutcome.DEGRADED_RETRIEVAL, QueryOutcome.EVIDENCE_ONLY}
+    {
+        QueryOutcome.ANSWERED,
+        QueryOutcome.DEGRADED_RETRIEVAL,
+        QueryOutcome.EVIDENCE_ONLY,
+        QueryOutcome.GENERAL_REPLY,
+    }
 )
 
 _logger = structlog.get_logger(__name__)
@@ -186,6 +193,20 @@ class RetrieveForQuestion:
             }
         if retrieved.must_escalate:
             day = retrieved.effective_date
+            general = await self._general_reply(state)
+            if general is not None:
+                return {
+                    "result": QueryResult(
+                        language=routed.language,
+                        outcome=QueryOutcome.GENERAL_REPLY,
+                        tax_year=tax_year_of(day.value),
+                        answer_text=general,
+                        effective_date=day.value,
+                        effective_date_source=day.source,
+                        retrieval_mode=retrieved.mode,
+                        question_english=state["english"],
+                    )
+                }
             return {
                 "result": QueryResult(
                     language=routed.language,
@@ -206,6 +227,18 @@ class RetrieveForQuestion:
                 )
             }
         return {"retrieval": retrieved}
+
+    async def _general_reply(self, state: QuestionState) -> str | None:
+        """No law matched: a greeting or general question gets a reply; tax law escalates."""
+        try:
+            return await self._deps.general.reply(
+                _masked(state["query"]),
+                language=state["route"].language,
+                history=state.get("history", ()),
+            )
+        except LlmUnavailableError as error:
+            _logger.warning("tax_question_general_reply_unavailable", reason=str(error))
+            return None
 
 
 class DraftAnswer:

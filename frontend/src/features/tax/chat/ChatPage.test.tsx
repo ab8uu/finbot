@@ -105,6 +105,28 @@ describe('ChatPage', () => {
     );
   });
 
+  it('shows a general reply to a greeting, labelled as not checked against the law', async () => {
+    server.use(
+      http.get(CONVERSATION_URL, () =>
+        HttpResponse.json([
+          aQuestion({
+            question: 'hello',
+            outcome: 'GENERAL_REPLY',
+            support_status: null,
+            confidence: null,
+            answer: 'Hello! How can I help with your taxes?',
+            citations: [],
+          }),
+        ]),
+      ),
+    );
+    renderChat(`/c/${CONVERSATION_ID}`);
+
+    expect(await screen.findByText('Hello! How can I help with your taxes?')).toBeInTheDocument();
+    expect(screen.getByText(/not checked against the law/)).toBeInTheDocument();
+    expect(screen.queryByText('Verified answer')).not.toBeInTheDocument();
+  });
+
   it('never shows a generated answer that verification did not support', async () => {
     server.use(
       http.get(CONVERSATION_URL, () =>

@@ -114,7 +114,8 @@ function Thinking({ question }: { question: Question }) {
       </div>
     );
   }
-  if (question.status !== 'COMPLETED') {
+  // A general reply ("hello") was not checked against the law; there is nothing to show.
+  if (question.status !== 'COMPLETED' || question.outcome === 'GENERAL_REPLY') {
     return null;
   }
   return (
@@ -264,6 +265,24 @@ function Answer({ question }: { question: Question }) {
   );
 }
 
+/** A reply to a message that is not about tax law: plain conversation, labelled as such. */
+function GeneralReply({ question }: { question: Question }) {
+  const text = question.answer ?? '';
+  const urdu = isUrduScript(text);
+  return (
+    <div className="space-y-2">
+      <p
+        dir={urdu ? 'rtl' : 'auto'}
+        lang={urdu ? 'ur' : undefined}
+        className="text-[16px] leading-7 whitespace-pre-line"
+      >
+        {text}
+      </p>
+      <p className="text-faint text-xs">{OUTCOME_TEXT.GENERAL_REPLY}</p>
+    </div>
+  );
+}
+
 function NoAnswer({ question }: { question: Question }) {
   const outcome = question.outcome;
   const reason = question.case_summary?.reason;
@@ -290,6 +309,7 @@ function NoAnswer({ question }: { question: Question }) {
 export function AssistantMessage({ question }: { question: Question }) {
   const working = WORKING_STATUSES.includes(question.status);
   const supported = question.answer !== null && question.support_status === 'SUPPORTED';
+  const general = question.outcome === 'GENERAL_REPLY' && question.answer !== null;
   return (
     <article aria-label="FinBot's reply" className="animate-rise flex gap-3">
       <LogoMark size={30} thinking={working} />
@@ -302,7 +322,13 @@ export function AssistantMessage({ question }: { question: Question }) {
         )}
         {question.status === 'COMPLETED' && question.outcome !== null && (
           <>
-            {supported ? <Answer question={question} /> : <NoAnswer question={question} />}
+            {general ? (
+              <GeneralReply question={question} />
+            ) : supported ? (
+              <Answer question={question} />
+            ) : (
+              <NoAnswer question={question} />
+            )}
             {question.calculation_offer !== null && (
               <Link
                 to={
@@ -316,8 +342,8 @@ export function AssistantMessage({ question }: { question: Question }) {
                 Calculate the figure with FinBot’s tested rule
               </Link>
             )}
-            <p className="text-faint text-xs">{question.disclaimer}</p>
-            {supported && <Actions text={question.answer ?? ''} />}
+            {!general && <p className="text-faint text-xs">{question.disclaimer}</p>}
+            {(supported || general) && <Actions text={question.answer ?? ''} />}
           </>
         )}
       </div>

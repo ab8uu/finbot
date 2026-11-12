@@ -22,6 +22,7 @@ export const OUTCOME_TEXT: Record<QueryOutcome, string> = {
   EVIDENCE_ONLY: 'The law FinBot found, without an explanation',
   ESCALATED_UNSUPPORTED: 'FinBot could not verify an answer',
   OUT_OF_SCOPE: 'Outside what FinBot can answer',
+  GENERAL_REPLY: 'General reply - not tax advice, and not checked against the law',
 };
 
 /** UC-12 A1.1: why the law was read as at this date. */

@@ -167,8 +167,19 @@ class QueryResult:
     citations: tuple[UUID, ...] = ()
 
     def __post_init__(self) -> None:
-        """R3, enforced where results are made: generated text needs a SUPPORTED verdict."""
-        if self.answer_text is not None and self.support_status is not SupportStatus.SUPPORTED:
+        """R3, enforced where results are made: generated text needs a SUPPORTED verdict.
+
+        The one exception is a general reply to a message that is not about tax law,
+        which is labelled as such and never cites or claims any law.
+        """
+        general = self.outcome is QueryOutcome.GENERAL_REPLY
+        if general and (self.support_status is not None or self.citations):
+            raise ValueError("a general reply claims no verification and cites no law")
+        if (
+            self.answer_text is not None
+            and not general
+            and self.support_status is not SupportStatus.SUPPORTED
+        ):
             raise ValueError("an answer can only be stored once verification supports it")
 
 

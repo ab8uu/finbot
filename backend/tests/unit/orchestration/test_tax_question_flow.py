@@ -131,12 +131,14 @@ async def test_the_question_is_masked_before_anything_reads_it_and_the_sealed_co
     assert all("35202" not in json.dumps(e.details) for e in harness.store.state.audit)
 
 
-async def test_a_question_with_no_relevant_law_is_out_of_scope_and_is_never_drafted(
+async def test_a_tax_question_with_no_relevant_law_is_out_of_scope_and_is_never_drafted(
     harness: Harness, stores: Stores, user: User
 ) -> None:
     m5 = ReasoningHarness(harness, stores)
+    m5.llm.queue("kind", {"kind": "tax_law", "reply": ""})
+    question = "What is the capital of France?"
 
-    query = await m5.ask(user, "What is the capital of France?")
+    query = await m5.ask(user, question)
 
     assert (query.outcome, query.support_status, query.answer_text) == (
         QueryOutcome.OUT_OF_SCOPE,
@@ -145,9 +147,48 @@ async def test_a_question_with_no_relevant_law_is_out_of_scope_and_is_never_draf
     )
     assert query.escalation_payload is not None
     assert query.escalation_payload["reason"] == "no_relevant_evidence"
-    assert query.escalation_payload["question"] == "What is the capital of France?"
-    assert all("<question>" in p and "Rewrite" in p for p in m5.llm.prompts)
+    assert query.escalation_payload["question"] == question
+    assert not any("<claim" in p or "Answer the question" in p for p in m5.llm.prompts)
     assert _actions(harness)[-1] is AuditAction.TAX_QUESTION_ESCALATED
+
+
+async def test_a_greeting_gets_a_general_reply_that_claims_no_law(
+    harness: Harness, stores: Stores, user: User
+) -> None:
+    m5 = ReasoningHarness(harness, stores)
+    m5.llm.queue("kind", {"kind": "general", "reply": "Hello! Ask me anything about your tax."})
+
+    query = await m5.ask(user, "hello")
+
+    assert (query.outcome, query.support_status, query.answer_text, query.citations) == (
+        QueryOutcome.GENERAL_REPLY,
+        None,
+        "Hello! Ask me anything about your tax.",
+        (),
+    )
+    assert query.escalation_payload is None
+    assert _actions(harness)[-1] is AuditAction.TAX_QUESTION_ANSWERED
+
+
+async def test_a_general_reply_that_states_a_tax_figure_escalates_instead(
+    harness: Harness, stores: Stores, user: User
+) -> None:
+    m5 = ReasoningHarness(harness, stores)
+    m5.llm.queue("kind", {"kind": "general", "reply": "Salaries above 1.2M pay 11%."})
+
+    query = await m5.ask(user, "tell me something")
+
+    assert (query.outcome, query.answer_text) == (QueryOutcome.OUT_OF_SCOPE, None)
+
+
+async def test_without_a_model_a_message_with_no_law_is_still_out_of_scope(
+    harness: Harness, stores: Stores, user: User
+) -> None:
+    m5 = ReasoningHarness(harness, stores)
+
+    query = await m5.ask(user, "What is the capital of France?")
+
+    assert query.outcome is QueryOutcome.OUT_OF_SCOPE
 
 
 async def test_a_year_no_knowledge_base_covers_is_declined_with_the_reason(

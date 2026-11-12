@@ -15,6 +15,12 @@ the change.
   edition in force when that year began (the Finance Acts of 2022 to 2026),
   and every version is checked word for word against those editions.
 
+- Everyday messages get a reply: "hello", "what can you do?" or a general
+  question is answered briefly in the user's language, labelled as a general
+  reply. Questions about Pakistan's tax law are still answered only from
+  verified law, and a general reply that states a tax rate, amount, section or
+  tax year is withheld.
+
 ### Fixed
 - A calculation from the chat used the current tax year even when another
   year was chosen in the composer.

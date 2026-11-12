@@ -113,6 +113,24 @@ async def test_an_escalated_question_shows_the_evidence_and_case_summary_never_t
     assert body["case_summary"]["reason"] == "claims_not_supported"
 
 
+async def test_a_greeting_shows_its_general_reply_with_no_law_and_no_verdict(
+    client: TestClient, m5: ReasoningHarness
+) -> None:
+    headers = await _signed_in(client, m5)
+    m5.llm.queue("kind", {"kind": "general", "reply": "Hello! How can I help?"})
+
+    asked = client.post(QUESTIONS, json={"question": "hello"}, headers=headers).json()
+    await m5.run_question()
+    body = client.get(f"{QUESTIONS}/{asked['query_id']}", headers=headers).json()
+
+    assert (body["outcome"], body["support_status"], body["answer"]) == (
+        "GENERAL_REPLY",
+        None,
+        "Hello! How can I help?",
+    )
+    assert (body["citations"], body["evidence"], body["case_summary"]) == ([], [], None)
+
+
 async def test_a_question_asking_for_a_figure_offers_the_calculation(
     client: TestClient, m5: ReasoningHarness
 ) -> None:

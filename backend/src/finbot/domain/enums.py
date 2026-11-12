@@ -353,6 +353,8 @@ class QueryOutcome(StrEnum):
     OUT_OF_SCOPE           no relevant law, or none for the date: escalation offered (E1.3)
     EVIDENCE_ONLY          the language model was unavailable: evidence, no explanation (E2.4)
     DEGRADED_RETRIEVAL     a verified answer found while a store was down (UC-12 E2.3, E3.4)
+    GENERAL_REPLY          not a tax-law question (a greeting, general knowledge): a short
+                           general reply, never shown as verified and carrying no tax figures
     """
 
     ANSWERED = "ANSWERED"
@@ -360,6 +362,7 @@ class QueryOutcome(StrEnum):
     OUT_OF_SCOPE = "OUT_OF_SCOPE"
     EVIDENCE_ONLY = "EVIDENCE_ONLY"
     DEGRADED_RETRIEVAL = "DEGRADED_RETRIEVAL"
+    GENERAL_REPLY = "GENERAL_REPLY"
 
 
 class CalculationOutcome(StrEnum):
