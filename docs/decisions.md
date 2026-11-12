@@ -2,6 +2,29 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## M6 — Hardening and operations (2026-11-12)
+
+### Decisions
+- **The demo seed runs the real pipeline** (`scripts/seed_demo.py`). The seed does not write rows by hand:
+  - the demo documents go through upload, OCR, masking, extraction and review, with flagged values corrected from the fixture ground truth as a user would correct them;
+  - the bank export is imported, and one reconciliation runs over everything.
+  - It lives in `scripts/` because it needs both application services and worker runners, which the layer contract keeps apart. Only composition-root code may join them.
+- **Backups cover PostgreSQL and the blob store only.** Qdrant and Neo4j are republished from the versioned corpus with deterministic ids. A backup is useless without the master and identifier keys, so those are kept apart from it. A restore drill compares every table's row count after restoring into a scratch database.
+- **Metric labels can never carry personal data.** They are route templates (rebuilt from the static prefix, because FastAPI 0.143's included routers know only their own part of the path), methods, statuses, job names, outcomes and model ids. `/metrics` sits outside `/api`, so Caddy never exposes it.
+- **Base images take their OS security fixes at build time** (`apk upgrade`, `apt-get upgrade`). The pinned bases lagged: Trivy found 70 high or critical findings in nginx:1.27-alpine and 60 in python:3.12.13-slim. None were in our own dependencies. After the upgrades both images have 0, and the ML stack still imports. CI now fails on any high or critical finding with a fix available.
+- **A vulnerable transitive dependency is pinned at the workspace level.** `follow-redirects` (via axios, GHSA-mrwp-f3q8-3g9p) goes in `pnpm-workspace.yaml` `overrides`, which pnpm 12 reads instead of `package.json`.
+- **The secret scan allows two published test keys by exact value, not by file.** These are the CI and unit-test master keys, so a real key added to either file is still caught. A scan of all 154 commits found no real secret.
+
+### Defects found (and fixes)
+- **The upload quality gate rejected crisp, sparse scans as faint (UC-04 E2.2).** Contrast was the spread between the 5th and 95th brightness percentiles. On a page that is mostly paper both percentiles fall on the paper, so every synthetic withholding certificate and invoice was refused. The step C extractor tests had run on OCR output and never met the gate; the demo seed, running the real pipeline, found it. Contrast is now the median less the darkest 0.1%: real scans measure 171-181, washed-out pages 26-35, and a blank page with scanner noise 7.
+
+### Measured
+- **Accessibility:** axe-core, WCAG 2.1 A and AA, on 9 pages (3 signed out, 6 signed in): no violations.
+- **Load, one API process on a laptop:**
+  - 50 users: no failures, p95 20 ms;
+  - 200 users: 80 requests/s, no failures, p95 120 ms, p99 310 ms.
+- **Backups:** the restore drill passed, with 22 tables at identical counts.
+
 ## Speed and the native Claude API: NFR-03 (2026-11-12)
 
 ### Decisions

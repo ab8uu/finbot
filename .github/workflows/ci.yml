@@ -199,3 +199,8 @@ jobs:
         run: docker build -t finbot-backend:ci backend
       - name: 11b. frontend image
         run: docker build -t finbot-frontend:ci frontend
+      - name: 11c. Trivy image scan (high and critical with a fix available)
+        run: |
+          for image in finbot-backend:ci finbot-frontend:ci; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock               -v trivy-cache:/root/.cache aquasec/trivy:0.65.0 image --quiet               --timeout 30m --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed               --scanners vuln "$image"
+          done
