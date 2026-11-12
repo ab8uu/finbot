@@ -19,7 +19,7 @@ import {
   UserCheck,
   Wallet,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Aurora } from '../shared/components/Aurora';
@@ -141,6 +141,48 @@ const FAQ = [
   },
 ] as const;
 
+/** The section in view, so the header can mark it; and whether the page has scrolled. */
+function useScrollState(ids: readonly string[]): { active: string | null; scrolled: boolean } {
+  const [active, setActive] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (typeof IntersectionObserver === 'undefined') {
+      return () => {
+        window.removeEventListener('scroll', onScroll);
+      };
+    }
+    // A section counts as current while it crosses a band near the top of the window.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    const hero = document.getElementById('top');
+    if (hero !== null) observer.observe(hero);
+    for (const id of ids) {
+      const section = document.getElementById(id);
+      if (section !== null) observer.observe(section);
+    }
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+    };
+  }, [ids]);
+
+  return { active: active === 'top' ? null : active, scrolled };
+}
+
+const SECTION_IDS = NAV.map((item) => item.href.slice(1));
+
 function CtaLink({
   to,
   variant = 'solid',
@@ -233,25 +275,48 @@ function ProductPreview() {
 }
 
 export function LandingPage() {
+  const { active, scrolled } = useScrollState(SECTION_IDS);
+
   return (
-    <div className="relative min-h-dvh overflow-x-hidden">
+    <div className="relative min-h-dvh overflow-x-clip">
       <Aurora />
-      <header className="relative z-10">
-        <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center gap-8 px-6 py-5">
+      <header
+        className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
+          scrolled
+            ? 'border-line bg-solid/80 shadow-[0_4px_20px_-12px_rgb(0_0_0/0.25)] backdrop-blur-md'
+            : 'border-transparent'
+        }`}
+      >
+        <nav
+          aria-label="Main"
+          className={`mx-auto flex max-w-6xl items-center gap-8 px-6 transition-[padding] duration-300 ${scrolled ? 'py-3' : 'py-5'}`}
+        >
           <Link to="/" aria-label="FinBot home">
             <Logo size={30} className="text-xl" />
           </Link>
-          <ul className="hidden flex-1 items-center justify-center gap-7 md:flex">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="text-ink/70 hover:text-ink text-sm font-medium transition-colors"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+          <ul className="hidden flex-1 items-center justify-center gap-1 md:flex">
+            {NAV.map((item) => {
+              const current = active === item.href.slice(1);
+              return (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    aria-current={current ? 'location' : undefined}
+                    className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                      current ? 'bg-ink/[0.06] text-ink' : 'text-ink/65 hover:text-ink'
+                    }`}
+                  >
+                    {item.label}
+                    <span
+                      aria-hidden
+                      className={`absolute inset-x-3 -bottom-px h-0.5 origin-center rounded-full bg-[var(--color-link)] transition-transform duration-300 ${
+                        current ? 'scale-x-100' : 'scale-x-0'
+                      }`}
+                    />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
           <span className="flex-1 md:hidden" />
           <Link to="/login" className="text-ink/80 hover:text-ink text-sm font-medium">
@@ -267,7 +332,7 @@ export function LandingPage() {
       </header>
 
       <main className="relative z-10">
-        <section className="mx-auto max-w-6xl px-6 pt-14 pb-10 text-center sm:pt-20">
+        <section id="top" className="mx-auto max-w-6xl px-6 pt-14 pb-10 text-center sm:pt-20">
           <p className="animate-rise border-line bg-solid/70 text-muted mx-auto inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)]" /> Your AI tax assistant
             for Pakistan
@@ -310,7 +375,7 @@ export function LandingPage() {
           <ProductPreview />
         </section>
 
-        <section id="who" className="mx-auto max-w-6xl scroll-mt-10 px-6 py-20">
+        <section id="who" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
           <SectionHeading eyebrow="Who it’s for" title="Made for everyone" rest="who pays tax." />
           <ul className="mt-12 grid gap-4 md:grid-cols-3">
             {AUDIENCES.map(({ icon: Icon, title, body, example }) => (
@@ -329,7 +394,7 @@ export function LandingPage() {
           </ul>
         </section>
 
-        <section id="features" className="mx-auto max-w-6xl scroll-mt-10 px-6 py-20">
+        <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
           <SectionHeading
             eyebrow="Features"
             title="Everything in one conversation,"
@@ -354,7 +419,7 @@ export function LandingPage() {
           </ul>
         </section>
 
-        <section id="how" className="mx-auto max-w-6xl scroll-mt-10 px-6 py-20">
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
           <SectionHeading eyebrow="How it works" title="Three simple steps." rest="No guesswork." />
           <ol className="mt-12 grid gap-4 md:grid-cols-3">
             {STEPS.map((step, index) => (
@@ -371,7 +436,7 @@ export function LandingPage() {
           </ol>
         </section>
 
-        <section id="security" className="mx-auto max-w-6xl scroll-mt-10 px-6 py-20">
+        <section id="security" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
           <div className="relative overflow-hidden rounded-[1.75rem] bg-[#0a0a0a] p-8 text-white sm:p-12">
             <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#2f7de1]/35 blur-3xl" />
             <p className="ui-mono relative text-xs tracking-wider text-white/60 uppercase">
@@ -397,7 +462,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="faq" className="mx-auto max-w-3xl scroll-mt-10 px-6 py-20">
+        <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-6 py-20">
           <SectionHeading eyebrow="FAQ" title="Questions," rest="answered." />
           <div className="mt-10 space-y-3">
             {FAQ.map(({ q, a }) => (
