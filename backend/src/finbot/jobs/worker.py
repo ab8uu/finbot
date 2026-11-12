@@ -31,6 +31,7 @@ from arq import cron
 from arq.connections import RedisSettings
 from arq.cron import CronJob
 from arq.worker import Function, func, run_worker
+from prometheus_client import start_http_server
 
 from finbot.config import LlmProvider, Settings, load_settings
 from finbot.domain.models.job import MAX_INGESTION_ATTEMPTS, MAX_JOB_ATTEMPTS
@@ -404,6 +405,8 @@ def main() -> None:
     settings = load_settings()
     configure_logging(level=settings.log_level.value, renders_json=settings.renders_json_logs)
     _logger.info("worker_starting")
+    if settings.worker_metrics_port:
+        start_http_server(settings.worker_metrics_port)
     runners, closers, starters = build_runners(settings)
     run_worker(
         build_worker_settings(

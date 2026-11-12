@@ -22,6 +22,7 @@ from typing import Any
 
 import structlog
 
+from finbot.infrastructure.metrics import LLM_BUDGET_USD, LLM_CALLS, LLM_SPENT_USD
 from finbot.interfaces.llm_service import ILlmService, LlmResponse, LlmUnavailableError
 
 MILLION = Decimal(1_000_000)
@@ -100,6 +101,7 @@ class BudgetedLlmService:
             used_in, used_out = len(prompt) // 3 + 1, len(response.text) // 3 + 1
         cost = self._prices.cost(used_in, used_out)
         self._record(cost)
+        LLM_CALLS.labels(response.model).inc()
         self._log_call(response.model, used_in, used_out, cost)
         return response
 
@@ -126,6 +128,8 @@ class BudgetedLlmService:
                 json.dumps({"spent_usd": str(spent), "budget_usd": str(self._budget)}),
                 encoding="utf-8",
             )
+        LLM_SPENT_USD.set(float(spent))
+        LLM_BUDGET_USD.set(float(self._budget))
         _logger.info(
             "llm_spend", cost_usd=str(cost.quantize(Decimal("0.0001"))), spent_usd=str(spent)
         )

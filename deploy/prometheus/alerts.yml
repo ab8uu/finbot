@@ -1,0 +1,45 @@
+# What an operator must hear about. Thresholds follow the SRS targets.
+groups:
+  - name: finbot
+    rules:
+      - alert: FinBotApiDown
+        expr: up{job="finbot-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "The FinBot API has not answered a scrape for 2 minutes."
+
+      - alert: FinBotWorkerDown
+        expr: up{job="finbot-worker"} == 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "The worker is down: documents, imports, runs and questions are not processed."
+
+      - alert: FinBotServerErrors
+        expr: sum(rate(finbot_http_requests_total{status=~"5.."}[5m])) / sum(rate(finbot_http_requests_total[5m])) > 0.02
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 2% of API requests are failing with a server error."
+
+      - alert: FinBotJobsGivingUp
+        expr: sum(increase(finbot_jobs_total{outcome=~"gave_up|crashed"}[1h])) > 3
+        labels: {severity: warning}
+        annotations:
+          summary: "Background jobs are failing after all their retries."
+
+      # NFR-03: 90% of answers within 20 s. The team accepts a slower tail for quality
+      # (decisions log, 2026-11-12), so this warns only when the median slips past 20 s.
+      - alert: FinBotAnswersSlow
+        expr: histogram_quantile(0.5, sum by (le) (rate(finbot_job_seconds_bucket{job="tax_question_ran"}[30m]))) > 20
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "Half of all tax questions take longer than 20 seconds."
+
+      - alert: FinBotModelCreditLow
+        expr: finbot_llm_spent_usd / finbot_llm_budget_usd > 0.85
+        labels: {severity: warning}
+        annotations:
+          summary: "85% of the model credit budget is spent; FinBot stops calling the model at 100%."

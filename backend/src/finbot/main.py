@@ -14,7 +14,7 @@ from datetime import timedelta
 from typing import Any
 
 from arq.connections import RedisSettings
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 
@@ -84,6 +84,7 @@ from finbot.infrastructure.health.store_checks import (
 )
 from finbot.infrastructure.health.timed_probe import TimedProbe
 from finbot.infrastructure.logging import configure_logging
+from finbot.infrastructure.metrics import exposition
 from finbot.infrastructure.queue.arq_job_queue import ArqJobQueue
 from finbot.infrastructure.rate_limiting.redis_rate_limiter import RedisRateLimiter
 from finbot.infrastructure.storage.filesystem_blob_store import FilesystemBlobStore
@@ -339,6 +340,13 @@ def create_app(
     )
     for router in (module.router for module in routers):
         app.include_router(router, prefix=API_PREFIX)
+
+    @app.get("/metrics", include_in_schema=False)
+    async def metrics() -> Response:
+        # Outside /api: Caddy never routes it, so only the compose network reaches it.
+        body, content_type = exposition()
+        return Response(body, media_type=content_type)
+
     generate_openapi = app.openapi
     app.openapi = lambda: use_problem_media_type(generate_openapi())  # type: ignore[method-assign]
 
