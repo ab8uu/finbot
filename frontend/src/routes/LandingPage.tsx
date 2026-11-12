@@ -553,9 +553,17 @@ export function LandingPage() {
         </div>
         <div className="border-line text-faint mx-auto flex max-w-6xl flex-wrap justify-between gap-2 border-t px-6 py-5 text-xs">
           <p>© 2026 FinBot. All rights reserved.</p>
-          <Link to="/status" className="hover:text-ink">
-            System status
-          </Link>
+          <nav aria-label="Legal" className="flex gap-5">
+            <Link to="/privacy" className="hover:text-ink">
+              Privacy
+            </Link>
+            <Link to="/terms" className="hover:text-ink">
+              Terms
+            </Link>
+            <Link to="/status" className="hover:text-ink">
+              System status
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>

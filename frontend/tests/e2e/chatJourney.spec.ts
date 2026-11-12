@@ -13,10 +13,7 @@ const CERTIFICATE = path.resolve(
 );
 const WORK_TIMEOUT_MS = 240_000;
 
-test('calculate and upload from the chat, then rename and delete it', async ({
-  page,
-  request,
-}) => {
+test('calculate and upload from the chat, then rename and delete it', async ({ page, request }) => {
   test.setTimeout(WORK_TIMEOUT_MS + 90_000);
   await signedInWithConsent(page, request);
   await page.goto('/');
@@ -30,13 +27,18 @@ test('calculate and upload from the chat, then rename and delete it', async ({
   await page.getByLabel('Your question').press('Enter');
   await expect(page).toHaveURL(/\/c\//);
   const calculation = page.getByRole('article', { name: 'Tax calculation' });
-  await expect(calculation.getByText('Calculated', { exact: true })).toBeVisible({ timeout: WORK_TIMEOUT_MS });
+  await expect(calculation.getByText('Calculated', { exact: true })).toBeVisible({
+    timeout: WORK_TIMEOUT_MS,
+  });
   await expect(calculation.getByText('Income tax', { exact: true })).toBeVisible();
 
   // The + menu uploads a certificate into the same chat.
   await page.getByRole('button', { name: 'Add to the chat' }).click();
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('menuitemradio', { name: /Salary certificate/ }).first().click();
+  await page
+    .getByRole('menuitemradio', { name: /Salary certificate/ })
+    .first()
+    .click();
   await (await chooser).setFiles(CERTIFICATE);
   const document = page.getByRole('article', { name: 'Document' });
   await expect(document).toBeVisible();

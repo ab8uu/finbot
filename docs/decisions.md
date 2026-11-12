@@ -2,6 +2,21 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Chat-first interface and production deployment (2026-11-12)
+
+### Decisions
+- **One chat box does everything.** Questions, calculations (the income is read from the sentence, e.g. "36 lakh" or "1.5 lakh a month") and reconciliation (every confirmed certificate and invoice against every imported record set) start from the composer; uploads start from its + menu. Each piece of work is linked to the conversation (`conversation_items`), so a reopened chat shows it again in order with the questions.
+- **Cards for other features' work are drawn by `routes/`.** The chat belongs to the tax feature, and features may not import each other; the route that composes the chat renders document, import and run cards.
+- **Chats can be renamed and deleted.** A rename is stored as the chat's own title (migration 0010). Deleting a chat deletes its questions and links; the documents, imports and runs it showed stay in the user's library.
+- **Production mode refuses unsafe settings at startup** (`production_problems`): example secrets, plain HTTP, MailHog or localhost mail, the recorded model, or a provider without its key. Failing to start is better than serving users insecurely or silently sending no email.
+- **Releases are version tags.** A tag builds, scans and publishes both images to GHCR with the changelog as release notes; servers pull a version instead of building. `CHANGELOG.md` is updated in the same pull request as each change.
+- **The model spend ledger is on a volume.** Inside the container it would reset with every rebuild, and with it the budget stop.
+- **Pages behind sign-in are split into their own chunks**, so a visitor downloads the landing page alone.
+
+### Known limits
+- The privacy policy and terms are the project's own wording; a lawyer should review them before a public launch.
+- The landing page is rendered in the browser; search engines that do not run JavaScript see little of it. Pre-rendering it is the next step for SEO.
+
 ## M6 — Hardening and operations (2026-11-12)
 
 ### Decisions

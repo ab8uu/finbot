@@ -1,6 +1,6 @@
 [project]
 name = "finbot"
-version = "0.1.0"
+version = "0.4.0"
 description = "FinBot - neuro-symbolic tax compliance and financial discrepancy platform (P-26-S-01)"
 requires-python = ">=3.12,<3.13"
 # Minimums only. Exact versions are pinned in uv.lock, which is committed.

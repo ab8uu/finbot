@@ -11,6 +11,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import timedelta
+from importlib.metadata import version
 from typing import Any
 
 from arq.connections import RedisSettings
@@ -97,7 +98,8 @@ from finbot.services.reasoning.rule_registry import RuleRegistry
 
 API_PREFIX = "/api/v1"
 APP_TITLE = "FinBot API"
-APP_VERSION = "0.1.0"
+# The version in pyproject.toml, bumped with each release (CHANGELOG.md).
+APP_VERSION = version("finbot")
 
 Closer = Callable[[], Awaitable[Any]]
 

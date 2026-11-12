@@ -1,0 +1,40 @@
+# Changelog
+
+Every change users or operators would notice, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/). A version tag (`v0.4.0`) publishes
+the images and a GitHub release with that version's notes
+(`.github/workflows/release.yml`); update this file in the same pull request as
+the change.
+
+## [Unreleased]
+
+## [0.4.0] - 2026-11-12
+
+### Added
+- A chat-first interface: one chat box for questions, tax calculations and
+  reconciliation, with a mode picker and a tax-year picker.
+- Uploads from the chat's + menu (salary and withholding certificates, invoices,
+  bank statements, bank record files), shown in the conversation as cards that
+  follow their progress.
+- Conversations saved on the server, with renaming, deleting, pinning and search.
+- A landing page, privacy policy, terms of use, status page and a not-found page.
+- Redesigned sign-in, registration and profile pages; a new logo.
+- Production mode: the API and the worker refuse to start with development
+  settings left in place (`docker-compose.prod.yml`, `docs/deployment.md`).
+- A release pipeline publishing images to the GitHub Container Registry.
+- Monitoring (Prometheus), backups with a restore drill, and a load test.
+
+### Changed
+- Answers are drafted and verified by Claude Sonnet 5.5, with a spending budget.
+- Dark mode is switched off for now; its styles remain behind a flag.
+
+### Security
+- Production refuses example secrets, plain-HTTP addresses, a mail catcher and
+  a model provider without its key.
+- Image scanning, secret scanning and dependency audits run in CI.
+
+## Before 0.4.0
+
+Milestones M0 to M5 (accounts and documents, reconciliation, tax questions and
+calculations) are recorded milestone by milestone in `docs/decisions.md`.

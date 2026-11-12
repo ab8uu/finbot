@@ -1,0 +1,13 @@
+# The public pages may be indexed; a user's own pages may not.
+User-agent: *
+Allow: /$
+Allow: /privacy
+Allow: /terms
+Disallow: /c/
+Disallow: /profile
+Disallow: /documents
+Disallow: /transactions
+Disallow: /reconciliation
+Disallow: /findings
+Disallow: /calculations
+Disallow: /api/

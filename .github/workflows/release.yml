@@ -1,0 +1,53 @@
+# Release pipeline: a version tag (v1.2.3) builds the backend and frontend
+# images, scans them, and publishes them to the GitHub Container Registry,
+# where docker-compose.prod.yml pulls them from (docs/deployment.md).
+# The tag must point at a commit that passed ci on main.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  images:
+    name: build, scan and publish images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Image names
+        id: names
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "backend=ghcr.io/${owner}/finbot-backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=ghcr.io/${owner}/finbot-frontend" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: |
+          docker build -t "${{ steps.names.outputs.backend }}:${GITHUB_REF_NAME}" backend
+          docker build -t "${{ steps.names.outputs.frontend }}:${GITHUB_REF_NAME}" frontend
+      - name: Trivy image scan (high and critical with a fix available)
+        run: |
+          for image in "${{ steps.names.outputs.backend }}:${GITHUB_REF_NAME}" \
+                       "${{ steps.names.outputs.frontend }}:${GITHUB_REF_NAME}"; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              -v trivy-cache:/root/.cache aquasec/trivy:0.65.0 image --quiet \
+              --timeout 30m --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed \
+              --scanners vuln "$image"
+          done
+      - name: Publish
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for image in "${{ steps.names.outputs.backend }}" "${{ steps.names.outputs.frontend }}"; do
+            docker tag "${image}:${GITHUB_REF_NAME}" "${image}:latest"
+            docker push "${image}:${GITHUB_REF_NAME}"
+            docker push "${image}:latest"
+          done
+      - name: GitHub release with this version's changelog
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## \[" v "\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "FinBot $GITHUB_REF_NAME" --notes-file notes.md

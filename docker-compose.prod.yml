@@ -1,0 +1,59 @@
+# Production overlay for a public server. Use it with the base file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# It switches FinBot to production mode, where the API and the worker refuse to
+# start with development shortcuts left in place (finbot.config.production_problems):
+# example secrets, http:// addresses, MailHog, or a model provider without its key.
+# Every long-running service restarts on failure and keeps its logs bounded.
+# docs/deployment.md walks through a first deployment, upgrades and backups.
+
+x-production-env: &production-env
+  FINBOT_ENVIRONMENT: production
+  FINBOT_SMTP_HOST: ${FINBOT_MAIL_HOST:?set FINBOT_MAIL_HOST in .env}
+  FINBOT_SMTP_PORT: ${FINBOT_MAIL_PORT:-587}
+  FINBOT_SMTP_USERNAME: ${FINBOT_MAIL_USERNAME:-}
+  FINBOT_SMTP_PASSWORD: ${FINBOT_MAIL_PASSWORD:-}
+  FINBOT_SMTP_USE_STARTTLS: ${FINBOT_MAIL_STARTTLS:-true}
+  FINBOT_SMTP_FROM_ADDRESS: ${FINBOT_MAIL_FROM:?set FINBOT_MAIL_FROM in .env}
+
+x-production: &production
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres: *production
+  redis: *production
+  qdrant: *production
+  neo4j: *production
+  caddy: *production
+
+  # Released images (.github/workflows/release.yml): `docker compose pull` fetches
+  # FINBOT_VERSION, so a server needs no build tools. Without FINBOT_IMAGE_REPO set,
+  # compose builds locally as in development.
+  web:
+    <<: *production
+    image: ${FINBOT_IMAGE_REPO:-finbot}/finbot-frontend:${FINBOT_VERSION:-latest}
+
+  api:
+    <<: *production
+    image: &backend ${FINBOT_IMAGE_REPO:-finbot}/finbot-backend:${FINBOT_VERSION:-latest}
+    environment: *production-env
+
+  worker:
+    <<: *production
+    image: *backend
+    environment: *production-env
+
+  migrate:
+    image: *backend
+  prepare-models:
+    image: *backend
+  publish-knowledge-base:
+    image: *backend
+
+  # No mail catcher in production: email goes to the real server above.
+  mailhog:
+    profiles: ["never"]

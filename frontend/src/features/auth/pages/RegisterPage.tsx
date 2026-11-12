@@ -171,6 +171,17 @@ export function RegisterPage() {
           pendingLabel="Creating account…"
         />
       </form>
+      <p className="text-faint text-center text-xs">
+        By creating an account you agree to the{' '}
+        <Link to="/terms" className="underline underline-offset-2">
+          Terms of use
+        </Link>{' '}
+        and{' '}
+        <Link to="/privacy" className="underline underline-offset-2">
+          Privacy policy
+        </Link>
+        .
+      </p>
       <p className="text-muted text-center text-sm">
         Already have an account?{' '}
         <Link to="/login" className="text-ink font-medium underline-offset-4 hover:underline">

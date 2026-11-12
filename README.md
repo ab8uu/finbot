@@ -18,7 +18,8 @@ AI-based neuro-symbolic tax compliance and financial discrepancy intelligence pl
 | M3 | Transactions and reconciliation (UC-07 to UC-09): CSV/XLSX import with column mapping, exact, fuzzy and semantic matching, findings with explanations, resolve, accept and escalate | done |
 | M4 | Knowledge base and retrieval (UC-12): curated, verified Income Tax Ordinance corpus, Qdrant index and Neo4j provision graph with effective dates, version-correct two-level retrieval with degraded modes | done |
 | M5 | Reasoning and verification (UC-10, UC-11): tax questions in three languages answered only when every claim is verified against the law (Chain-of-Verification), versioned and self-checking salary tax rules for tax years 2026 and 2027, escalation with a case summary | done |
-| M6 | Hardening | next |
+| M6 | Hardening: monitoring, backups, security scans, accessibility, load test | done |
+| UI | Chat-first interface, landing and account pages, production deployment | done |
 
 ## Prerequisites
 
@@ -38,6 +39,7 @@ docker compose up --build       # stores, mailhog, migrate, prepare-models, publ
 ```
 
 - API: http://localhost:8000/api/v1/health/ready (OpenAPI docs at `/docs`)
+- The app: https://localhost (accept Caddy's local certificate once).
 - MailHog: http://localhost:8025. Every email FinBot sends (confirmations, resets, notices) lands here; nothing leaves the machine.
 - The first `up` downloads the OCR, PII and embedding model weights (about 3.8 GB) into a volume; later starts reuse them. The worker holds all three models, about 5 GB of RAM, so give Docker Desktop at least 8 GB.
 - First Platform Admin: set `FINBOT_ADMIN_EMAIL` and `FINBOT_ADMIN_PASSWORD` in `.env` before the first `up`. Registration (UC-01) cannot create admins, by design. The same address is emailed if a tax rule version ever fails its own worked cases (UC-11 E3.3).
@@ -101,7 +103,9 @@ Pre-commit runs everything above on each commit: `cd backend && uv run pre-commi
 
 ## Running it for real
 
-[docs/operations.md](docs/operations.md) covers secrets, backups and restore, monitoring and alerts, security checks, capacity and the demo account.
+- [docs/deployment.md](docs/deployment.md): a public HTTPS deployment with `docker-compose.prod.yml`, releases, upgrades and rollbacks.
+- [docs/operations.md](docs/operations.md): secrets, backups and restore, monitoring and alerts, security checks, capacity and the demo account.
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version.
 
 ## Architecture in one paragraph
 

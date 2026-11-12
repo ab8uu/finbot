@@ -1,16 +1,19 @@
-// "/": the chat for a signed-in user; for a visitor, the landing page.
+// "/": the chat for a signed-in user; for a visitor, the landing page. The chat
+// is loaded only for a signed-in user, so visitors download the landing page alone.
+import { lazy, Suspense } from 'react';
+
 import { useSession } from '../shared/session/useSession';
-import { ChatRoute } from './ChatRoute';
-import { ChatShell } from './ChatShell';
 import { LandingPage } from './LandingPage';
+
+const SignedInHome = lazy(() => import('./SignedInHome'));
 
 export function HomeRoute() {
   const { account } = useSession();
   if (account !== null) {
     return (
-      <ChatShell>
-        <ChatRoute />
-      </ChatShell>
+      <Suspense fallback={null}>
+        <SignedInHome />
+      </Suspense>
     );
   }
   return <LandingPage />;
