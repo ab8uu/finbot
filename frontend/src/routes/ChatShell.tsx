@@ -4,8 +4,8 @@
 // any feature can open beside it. Everything is done from the one chat box,
 // so there are no tabs per task.
 import { useMutation } from '@tanstack/react-query';
-import { LogOut, Menu, Moon, PanelLeftClose, Plus, Sun } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { BookCheck, LogOut, Menu, Moon, PanelLeftClose, Plus, Sun } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 
 import { ConversationList } from '../features/tax/chat/ConversationList';
@@ -43,6 +43,20 @@ export function ChatShell({ children }: { children?: ReactNode }) {
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
   const [expanded, setExpanded] = useState(true);
+
+  // Ctrl/Cmd+B collapses or expands the sidebar, as in many editors and chat apps.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+        event.preventDefault();
+        setExpanded((value) => !value);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
   const [drawer, setDrawer] = useState(false);
   const signOut = useMutation({
     mutationFn: logOut,
@@ -91,10 +105,26 @@ export function ChatShell({ children }: { children?: ReactNode }) {
           New chat
         </Link>
       </div>
+      <p className="ui-mono text-faint px-4 pb-1.5 text-[11px] tracking-wider uppercase">Chats</p>
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto pb-3">
         <ConversationList onNavigate={close} />
       </div>
-      <div className="border-line flex items-center gap-2 border-t px-3 py-3">
+      <div className="px-3 pb-3">
+        <div className="sidebar-card border-line rounded-xl border p-3">
+          <p className="flex items-center gap-2">
+            <span className="ui-tag">
+              <BookCheck size={12} aria-hidden />
+              Law up to date
+            </span>
+          </p>
+          <p className="ui-mono text-muted mt-2 text-[11px] leading-relaxed">
+            Income Tax Ordinance 2001
+            <br />
+            TY2026 · TY2027 · checked every answer
+          </p>
+        </div>
+      </div>
+      <div className="border-line relative flex items-center gap-2 border-t px-3 py-3">
         <Link
           to="/profile"
           onClick={close}
@@ -102,7 +132,7 @@ export function ChatShell({ children }: { children?: ReactNode }) {
         >
           <span
             aria-hidden
-            className="bg-accent-soft text-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+            className="brand-gradient avatar-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
           >
             {initials}
           </span>
@@ -133,32 +163,52 @@ export function ChatShell({ children }: { children?: ReactNode }) {
         <Aurora />
         {/* Desktop: the full sidebar, or a rail of icons when collapsed. */}
         <aside
-          className={`glass border-line relative z-10 hidden shrink-0 border-r [background:var(--color-sidebar)] transition-[width] duration-300 lg:block ${
+          className={`sidebar-panel border-line relative z-10 hidden shrink-0 overflow-hidden border-r transition-[width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:block ${
             expanded ? 'w-72' : 'w-14'
           }`}
         >
-          {expanded ? (
-            sidebar
-          ) : (
-            <div className="flex flex-col items-center gap-2 py-3">
-              <RailButton
-                label="Expand sidebar"
-                onClick={() => {
-                  setExpanded(true);
-                }}
-              >
-                <Menu size={18} aria-hidden />
-              </RailButton>
-              <RailButton
-                label="New chat"
-                onClick={() => {
-                  void navigate('/');
-                }}
-              >
-                <Plus size={18} aria-hidden />
-              </RailButton>
-            </div>
-          )}
+          {/* Both stay mounted and cross-fade while the width glides. */}
+          <div
+            ref={(element) => {
+              if (element !== null) {
+                element.inert = !expanded;
+              }
+            }}
+            className={`absolute inset-y-0 left-0 transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+              expanded
+                ? 'translate-x-0 opacity-100'
+                : 'pointer-events-none -translate-x-4 opacity-0'
+            }`}
+          >
+            {sidebar}
+          </div>
+          <div
+            ref={(element) => {
+              if (element !== null) {
+                element.inert = expanded;
+              }
+            }}
+            className={`absolute inset-y-0 left-0 flex w-14 flex-col items-center gap-2 py-3 transition-all duration-300 ${
+              expanded ? 'pointer-events-none opacity-0' : 'opacity-100 delay-100'
+            }`}
+          >
+            <RailButton
+              label="Expand sidebar"
+              onClick={() => {
+                setExpanded(true);
+              }}
+            >
+              <Menu size={18} aria-hidden />
+            </RailButton>
+            <RailButton
+              label="New chat"
+              onClick={() => {
+                void navigate('/');
+              }}
+            >
+              <Plus size={18} aria-hidden />
+            </RailButton>
+          </div>
         </aside>
         {/* Phone: a drawer over the page. */}
         {drawer && (

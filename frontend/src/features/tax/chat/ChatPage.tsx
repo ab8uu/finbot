@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { FormAlert } from '../../../shared/components/FormAlert';
 import { describeError } from '../../../shared/lib/problemMessages';
 import { useSession } from '../../../shared/session/useSession';
 import {
@@ -138,9 +139,7 @@ export function ChatPage({ plus }: { plus?: ReactNode }) {
                 </p>
               )}
               {conversation.isError && (
-                <p className="bg-danger-soft text-danger rounded-xl px-3 py-2 text-sm">
-                  {describeError(conversation.error)}
-                </p>
+                <FormAlert tone="error">{describeError(conversation.error)}</FormAlert>
               )}
               {messages.map((question) => (
                 <section key={question.query_id} aria-label="Question" className="space-y-6">
@@ -156,11 +155,7 @@ export function ChatPage({ plus }: { plus?: ReactNode }) {
       </div>
       <div className="px-4 pt-2 pb-4">
         <div className="mx-auto w-full max-w-3xl space-y-2">
-          {ask.isError && (
-            <p className="bg-danger-soft text-danger rounded-xl px-3 py-2 text-sm">
-              {describeError(ask.error)}
-            </p>
-          )}
+          {ask.isError && <FormAlert tone="error">{describeError(ask.error)}</FormAlert>}
           <Composer onSend={send} sending={ask.isPending} plus={plus} autoFocus followUp={!empty} />
           <p className="text-faint text-center text-xs">
             FinBot gives decision support, not legal or tax advice. Every answer is checked against
