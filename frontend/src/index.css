@@ -20,7 +20,7 @@
   --color-ink: #06201b;
   --color-muted: #2f4a45;
   --color-faint: #587470;
-  --color-composer: rgb(226 240 236 / 0.82);
+  --color-composer: var(--color-surface);
   --color-glow-4: #f59e0b;
   --color-glow-5: #ec4899;
   --color-accent: #0e9f7e;
@@ -114,7 +114,7 @@
 [data-theme='dark'] {
   --color-paper: #071214;
   --color-sidebar: rgb(10 26 28 / 0.6);
-  --color-composer: rgb(13 31 33 / 0.86);
+  --color-composer: var(--color-surface);
   --color-surface: rgb(17 38 40 / 0.72);
   --color-solid: #0f2224;
   --color-raised: rgb(160 230 215 / 0.07);
@@ -264,10 +264,11 @@
       opacity: 0;
     }
   }
+  /* The composer is the same glass as every card, so the page reads as one. */
   .composer {
     background: var(--color-composer);
-    backdrop-filter: blur(20px) saturate(1.5);
-    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
   }
   .aurora-field:nth-child(1) {
     background: radial-gradient(circle, var(--color-glow-1), transparent 65%);
@@ -362,7 +363,7 @@
     animation: ring-turn 4s linear infinite;
   }
   .glow-ring:focus-within::before {
-    opacity: 1;
+    opacity: 0.55;
   }
 
   /* Text that is "thinking": a soft light sweeping across it. */
