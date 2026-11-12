@@ -78,6 +78,7 @@ Backend (`cd backend`):
 | Model accuracy on the demo fixtures | `uv run python -m scripts.evaluate_models` |
 | Reconciliation accuracy and speed | `uv run python -m scripts.evaluate_reconciliation` |
 | Publish the knowledge base (UC-12; a no-op when unchanged) | `uv run python -m finbot.jobs.publish_knowledge_base` |
+| Seed the demo account (M6): three confirmed documents, the bank export and a reconciliation run, through the real pipeline; a no-op once seeded. Set `FINBOT_DEMO_PASSWORD` first | `uv run python -m scripts.seed_demo` |
 | Retrieval accuracy in three languages (Docker) | `uv run python -m scripts.evaluate_retrieval` |
 | Answer quality, agreement across languages and latency on the real model (compose stores, published knowledge base, `FINBOT_GEMINI_API_KEY`; about 240 calls of the daily quota) | `uv run python -m scripts.evaluate_reasoning` |
 | Answers to messy, real-user questions per category (typos, mixed languages, personal details, injection…); tune on `--split dev`, report `--split test` only | `uv run python -m scripts.evaluate_realistic --split test` |
