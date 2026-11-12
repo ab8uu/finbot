@@ -1,4 +1,4 @@
-// UC-09 steps 2-3 and E1.3: one finding with the certificate and the records
+// UC-09 steps 2-3 and E1.3: one finding with the document and the records
 // side by side, so the user can judge rather than trust. A finding without an
 // explanation still shows its raw comparison, labelled as unexplained.
 import { useQuery } from '@tanstack/react-query';
@@ -10,18 +10,24 @@ import { findingQueryKey, getFinding, type FindingDetail } from '../api/reconcil
 import { FindingDecision } from '../components/FindingDecision';
 import {
   COMPARISON_FIELD_TEXT,
+  DOCUMENT_KIND_TEXT,
   FINDING_TYPE_TEXT,
   formatDay,
   formatMoney,
   formatPeriod,
   formatScore,
   METHOD_TEXT,
+  PARTY_TEXT,
   RESOLUTION_TEXT,
   SEVERITY_TEXT,
 } from '../reconciliationWording';
 
 const MONEY_FIELDS = new Set([
   'amount',
+  'gross_amount',
+  'tax_deducted',
+  'total_excl_tax',
+  'total_amount',
   'total_gross_salary',
   'total_tax_deducted',
   'total_net_paid',
@@ -34,7 +40,7 @@ function shown(field: string, value: string | null): string {
   if (MONEY_FIELDS.has(field)) {
     return formatMoney(value);
   }
-  return field === 'period' && value.length === 7 ? formatPeriod(value) : value;
+  return field === 'period' ? formatPeriod(value) : value;
 }
 
 function SideBySide({ detail }: { detail: FindingDetail }) {
@@ -42,16 +48,16 @@ function SideBySide({ detail }: { detail: FindingDetail }) {
   return (
     <section aria-labelledby="evidence-heading" className="space-y-4">
       <h2 id="evidence-heading" className="text-xl font-semibold">
-        Certificate and records side by side
+        Document and records side by side
       </h2>
       {certificate !== null && (
-        <p>{`Certificate: ${certificate.employer ?? 'employer not read'}, tax year ${String(certificate.tax_year)}`}</p>
+        <p>{`${DOCUMENT_KIND_TEXT[certificate.document_type] ?? 'Document'}, tax year ${String(certificate.tax_year)}. ${PARTY_TEXT[certificate.document_type] ?? 'Party'}: ${certificate.party ?? 'not read'}`}</p>
       )}
       <table className="w-full text-left">
         <thead>
           <tr className="border-b">
             <th className="py-2">Field</th>
-            <th className="py-2">Certificate says</th>
+            <th className="py-2">Document says</th>
             <th className="py-2">Records say</th>
           </tr>
         </thead>

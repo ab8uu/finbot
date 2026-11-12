@@ -87,6 +87,8 @@ class ReconciliationRun:
     entry_count: int = 0
     matched_count: int = 0
     finding_count: int = 0
+    # Records set aside because another import holds the same transaction (FR-REC-01).
+    aligned_count: int = 0
     semantic_available: bool | None = None
     failure_reason: str | None = None
 
@@ -110,6 +112,7 @@ class ReconciliationRun:
         matched_count: int,
         finding_count: int,
         semantic_available: bool,
+        aligned_count: int = 0,
     ) -> ReconciliationRun:
         """Results are stored; ``semantic_available`` False labels the report (E2.6)."""
         return replace(
@@ -121,6 +124,7 @@ class ReconciliationRun:
             matched_count=matched_count,
             finding_count=finding_count,
             semantic_available=semantic_available,
+            aligned_count=aligned_count,
         )
 
     def failed(self, now: datetime, reason: str) -> ReconciliationRun:

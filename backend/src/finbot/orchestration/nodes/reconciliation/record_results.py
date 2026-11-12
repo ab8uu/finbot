@@ -29,7 +29,7 @@ class Reconcile:
         result = await asyncio.to_thread(
             lambda: reconcile(
                 state["run_id"],
-                certificates=state["certificates"],
+                documents=state["documents"],
                 records=state["records"],
                 pairs=state["pairs"],
                 matcher_outputs=(state["exact"], state["fuzzy"], state["semantic"]),
@@ -56,11 +56,12 @@ class RecordResults:
             await unit.reconciliation.replace_results(run.run_id, result.matches, result.findings)
             completed = run.completed(
                 now,
-                record_count=len(state["records"]),
+                record_count=len(state["records"]) + state.get("aligned_count", 0),
                 entry_count=result.entry_count,
                 matched_count=result.matched_count,
                 finding_count=len(result.findings),
                 semantic_available=state["semantic_available"],
+                aligned_count=state.get("aligned_count", 0),
             )
             await unit.reconciliation.save_run(completed)
             await unit.audit.record(

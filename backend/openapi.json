@@ -504,14 +504,17 @@
         "type": "object"
       },
       "CertificateResponse": {
-        "description": "The certificate's side of the comparison.",
+        "description": "The document's side of the comparison: who paid or was paid, and for which year.",
         "properties": {
           "document_id": {
             "format": "uuid",
             "title": "Document Id",
             "type": "string"
           },
-          "employer": {
+          "document_type": {
+            "$ref": "#/components/schemas/DocumentType"
+          },
+          "party": {
             "anyOf": [
               {
                 "type": "string"
@@ -520,7 +523,7 @@
                 "type": "null"
               }
             ],
-            "title": "Employer"
+            "title": "Party"
           },
           "tax_year": {
             "title": "Tax Year",
@@ -529,8 +532,9 @@
         },
         "required": [
           "document_id",
+          "document_type",
           "tax_year",
-          "employer"
+          "party"
         ],
         "title": "CertificateResponse",
         "type": "object"
@@ -2521,6 +2525,10 @@
       "RunResponse": {
         "description": "A run's state and counts; ``semantic_available`` False labels the report (E2.6).",
         "properties": {
+          "aligned_count": {
+            "title": "Aligned Count",
+            "type": "integer"
+          },
           "completed_at": {
             "anyOf": [
               {
@@ -2629,6 +2637,7 @@
           "entry_count",
           "matched_count",
           "finding_count",
+          "aligned_count",
           "semantic_available",
           "failure_reason"
         ],

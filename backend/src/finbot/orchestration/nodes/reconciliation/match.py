@@ -73,7 +73,7 @@ def masked_texts(masker: IPiiMasker, pairs: Iterable[CandidatePair]) -> dict[str
     """Each entry's and record's text, masked; each distinct text is masked once."""
     raw: dict[str, str] = {}
     for pair in pairs:
-        raw[pair.entry.ref] = entry_text(pair.entry.employer)
+        raw[pair.entry.ref] = entry_text(pair.entry)
         record = pair.record
         raw[str(record.record_id)] = record_text(record.description, record.counterparty)
     masked = {text: masker.mask(text).text for text in sorted(set(raw.values()))}

@@ -13,6 +13,7 @@ from uuid import UUID
 from finbot.domain.models.reconciliation import Thresholds
 from finbot.services.reconciliation.certificate_figures import CertificateFigures
 from finbot.services.reconciliation.discrepancy_classifier import ReconciliationResult
+from finbot.services.reconciliation.document_figures import DocumentFigures
 from finbot.services.reconciliation.matching import CandidatePair, CandidateRecord, MethodScore
 
 
@@ -22,8 +23,9 @@ class ReconciliationState(TypedDict, total=False):
     run_id: UUID
     user_id: UUID
     thresholds: Thresholds
-    certificates: tuple[CertificateFigures, ...]
+    documents: tuple[CertificateFigures | DocumentFigures, ...]
     records: tuple[CandidateRecord, ...]
+    aligned_count: int
     pairs: tuple[CandidatePair, ...]
     exact: tuple[MethodScore, ...]
     fuzzy: tuple[MethodScore, ...]

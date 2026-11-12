@@ -15,7 +15,7 @@ from finbot.services.reconciliation.column_mapper import suggest_mapping
 from finbot.services.reconciliation.matching import (
     CandidatePair,
     CandidateRecord,
-    ExpectedCredit,
+    ExpectedEntry,
     entry_ref,
 )
 from finbot.services.reconciliation.record_file import read_record_file
@@ -34,8 +34,8 @@ def entry(
     expected: Decimal | None = NET,
     employer: str = EMPLOYER,
     document_id: UUID = DOCUMENT_ID,
-) -> ExpectedCredit:
-    return ExpectedCredit(entry_ref(document_id, period), document_id, period, employer, expected)
+) -> ExpectedEntry:
+    return ExpectedEntry(entry_ref(document_id, period), document_id, period, employer, expected)
 
 
 def record(
@@ -52,7 +52,7 @@ def record(
     )
 
 
-def pair(left: ExpectedCredit | None = None, right: CandidateRecord | None = None) -> CandidatePair:
+def pair(left: ExpectedEntry | None = None, right: CandidateRecord | None = None) -> CandidatePair:
     return CandidatePair(left or entry(), right or record())
 
 

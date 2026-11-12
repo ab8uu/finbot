@@ -1,7 +1,9 @@
 """Findings about the records: missing, inconsistent, duplicate, unusual (FR-REC-03).
 
-* MISSING             a certified month that no record pays
+* MISSING             a certified month (or payment, or invoice) that no record pays
 * INCONSISTENT_AMOUNT a month paid, but not with the certified net pay
+* TAX_FIELD_MISMATCH  a record showing the document's amount before tax instead
+                      of the amount after it: tax stated but not taken
 * DUPLICATE           the same record (date, amount, narration, reference) twice
 * UNUSUAL_PATTERN     a credit from the employer that no month accounts for, or
                       a paired credit that is a robust outlier among the employer's
@@ -19,10 +21,10 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from finbot.domain.enums import FindingType, Severity
+from finbot.domain.enums import DocumentType, FindingType, Severity
 from finbot.domain.models.reconciliation import DiscrepancyFinding, FieldComparison, Thresholds
 from finbot.services.reconciliation import explanations
-from finbot.services.reconciliation.matching import CandidateRecord, ExpectedCredit, MethodScore
+from finbot.services.reconciliation.matching import CandidateRecord, ExpectedEntry, MethodScore
 from finbot.services.reconciliation.names import identity_key, name_similarity
 from finbot.services.reconciliation.scorer import Assignment, PairKey
 
@@ -43,7 +45,7 @@ class RecordEvidence:
     """Everything the record findings are decided from, for one run."""
 
     run_id: UUID
-    entries: Sequence[ExpectedCredit]
+    entries: Sequence[ExpectedEntry]
     records: Sequence[CandidateRecord]
     best: Mapping[PairKey, MethodScore]
     assignments: Sequence[Assignment]
@@ -119,13 +121,18 @@ def missing(evidence: RecordEvidence) -> list[DiscrepancyFinding]:
 
 
 def inconsistent_amounts(evidence: RecordEvidence) -> list[DiscrepancyFinding]:
-    """Paired months whose credit differs from the certified net pay."""
+    """Paired entries whose record differs from the certified amount."""
     found = []
     for assignment in evidence.assignments:
         expected, record = assignment.entry.expected_amount, assignment.record
-        if expected is None or record.amount == expected:
+        size = abs(record.amount)
+        if expected is None or size == expected:
             continue
-        relative = abs(record.amount - expected) / expected if expected else Decimal(1)
+        alternate = _alternate_shown(assignment)
+        if alternate is not None:
+            found.append(_alternate_finding(evidence, assignment, expected, alternate))
+            continue
+        relative = abs(size - expected) / expected if expected else Decimal(1)
         best = assignment.best
         found.append(
             evidence.finding(
@@ -141,7 +148,7 @@ def inconsistent_amounts(evidence: RecordEvidence) -> list[DiscrepancyFinding]:
                     score=best.score,
                 ),
                 (
-                    FieldComparison("amount", str(expected), str(record.amount), differs=True),
+                    FieldComparison("amount", str(expected), str(size), differs=True),
                     FieldComparison(
                         "period",
                         assignment.entry.period,
@@ -155,6 +162,41 @@ def inconsistent_amounts(evidence: RecordEvidence) -> list[DiscrepancyFinding]:
             )
         )
     return found
+
+
+def _alternate_shown(assignment: Assignment) -> tuple[str, Decimal] | None:
+    """The document's other amount that the record shows exactly, if any."""
+    size = abs(assignment.record.amount)
+    return next(
+        ((name, amount) for name, amount in assignment.entry.alternates.items() if amount == size),
+        None,
+    )
+
+
+def _alternate_finding(
+    evidence: RecordEvidence,
+    assignment: Assignment,
+    expected: Decimal,
+    alternate: tuple[str, Decimal],
+) -> DiscrepancyFinding:
+    entry, record, best = assignment.entry, assignment.record, assignment.best
+    name, amount = alternate
+    return evidence.finding(
+        FindingType.TAX_FIELD_MISMATCH,
+        Severity.HIGH,
+        best.score,
+        explanations.alternate_paid(
+            entry.period, name, amount, expected, paid=record.amount, paid_on=record.record_date
+        ),
+        (
+            FieldComparison("amount", str(expected), str(abs(record.amount)), differs=True),
+            FieldComparison(name, str(amount), str(abs(record.amount)), differs=False),
+            FieldComparison("period", entry.period, record.record_date.isoformat(), differs=False),
+        ),
+        left_ref=entry.ref,
+        record_ids=(record.record_id,),
+        method=best,
+    )
 
 
 def duplicates(evidence: RecordEvidence) -> tuple[list[DiscrepancyFinding], set[UUID]]:
@@ -195,7 +237,9 @@ def unusual_patterns(
 ) -> list[DiscrepancyFinding]:
     """Employer credits no month accounts for, and paired credits far from the usual."""
     accounted = {a.record.record_id for a in evidence.assignments} | explained_elsewhere
-    employers = sorted({e.employer for e in evidence.entries if e.employer})
+    employers = sorted(
+        {e.party for e in evidence.entries if e.party and e.kind is DocumentType.SALARY_CERTIFICATE}
+    )
     span = _tax_year_span(evidence.entries)
     found = []
     for record in sorted(evidence.records, key=lambda r: r.sort_key):
@@ -274,7 +318,7 @@ def _payer_similarity(employer: str, record: CandidateRecord) -> float:
     return similarity
 
 
-def _tax_year_span(entries: Sequence[ExpectedCredit]) -> tuple[date, date] | None:
+def _tax_year_span(entries: Sequence[ExpectedEntry]) -> tuple[date, date] | None:
     windows = [entry.window for entry in entries]
     if not windows:
         return None

@@ -71,6 +71,7 @@ class ReconciliationRun(TimestampsMixin, Base):
             "record_count >= 0 AND entry_count >= 0 AND matched_count >= 0 AND finding_count >= 0",
             name="counts_non_negative",
         ),
+        CheckConstraint("aligned_count >= 0", name="aligned_non_negative"),
         Index("ix_reconciliation_runs_user_id_requested_at", "user_id", "requested_at"),
     )
 
@@ -87,6 +88,7 @@ class ReconciliationRun(TimestampsMixin, Base):
     entry_count: Mapped[int] = mapped_column(Integer, nullable=False)
     matched_count: Mapped[int] = mapped_column(Integer, nullable=False)
     finding_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    aligned_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     semantic_available: Mapped[bool | None] = mapped_column(Boolean)
     failure_reason: Mapped[str | None] = mapped_column(String(FAILURE_REASON_MAX_LENGTH))
 
