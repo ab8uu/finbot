@@ -74,6 +74,9 @@ fixtures = [
     "playwright>=1.47",
     "pypdf>=6.20.0",
 ]
+load = [
+    "locust>=2.47.0",
+]
 training = [
     "accelerate>=1.1",
     # The sentence-transformers trainer reads its examples as a datasets.Dataset (BGE-M3).
