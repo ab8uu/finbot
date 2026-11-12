@@ -2,6 +2,13 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Password policy to NIST SP 800-63B and OWASP ASVS (2026-11-12)
+
+- **Length and screening, not composition rules.** Both standards advise against "one uppercase, one digit, one symbol" rules, which make passwords harder to remember and barely harder to guess. A password needs at least 12 characters (ASVS 2.1.1), any characters are allowed, and it is screened.
+- **Guessability with zxcvbn**, the estimator Dropbox published and many services use, on the server (`zxcvbn` 4.5) and in the browser (`@zxcvbn-ts` 3), so the meter and the decision agree. Score 3 ("safely unguessable") is required. The user's own name and email count as known words.
+- **Known breaches with Pwned Passwords** (NIST 800-63B 3.1.1.2: refuse "passwords obtained from previous breach corpuses"). Only the first five characters of the SHA-1 leave the server (k-anonymity), with response padding on. An outage skips the check rather than blocking sign-up, and is logged.
+- The screen is an interface (`IPasswordScreen`) injected into registration, reset and change, so tests run the real scoring without reaching the network.
+
 ## General replies to everyday messages (2026-11-12)
 
 - **A message that finds no law is classified before it escalates.** One model call decides whether it asks about Pakistan's tax law (it escalates, as before) or is anything else: a greeting, thanks, "what can you do?", or a general question such as what inflation is. Only messages that found no law pay for this call, so tax questions are as fast as before.

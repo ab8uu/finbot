@@ -34,6 +34,7 @@ from finbot.domain.models.user import LockoutPolicy, User
 from finbot.infrastructure.crypto.envelope_cipher import AesGcmEnvelopeCipher
 from finbot.infrastructure.crypto.identifier_digest import HmacIdentifierProtector
 from finbot.interfaces.email_outbox import EmailKind
+from finbot.security.password_screen import PasswordScreen
 from finbot.security.token_service import JwtTokenService
 from finbot.services.document_intelligence.field_protection import FieldProtector
 from finbot.services.reasoning.rule_registry import RuleRegistry
@@ -172,6 +173,8 @@ def build_harness() -> Harness:
     clock = FakeClock(START)
     outbox = RecordingOutbox()
     hasher = CountingHasher()
+    # Real guessability scoring; no breach lookups leave a test.
+    password_screen = PasswordScreen(check_breaches=False)
     tokens = JwtTokenService("t" * 32, timedelta(minutes=15))
 
     def unit_of_work() -> InMemoryUnitOfWork:
@@ -192,6 +195,7 @@ def build_harness() -> Harness:
             unit_of_work=unit_of_work,
             clock=clock,
             hasher=hasher,
+            password_screen=password_screen,
             tokens=tokens,
             outbox=outbox,
             link_issuer=issuer,
@@ -208,6 +212,7 @@ def build_harness() -> Harness:
             unit_of_work=unit_of_work,
             clock=clock,
             hasher=hasher,
+            password_screen=password_screen,
             tokens=tokens,
             outbox=outbox,
             link_issuer=issuer,
@@ -216,6 +221,7 @@ def build_harness() -> Harness:
             unit_of_work=unit_of_work,
             clock=clock,
             hasher=hasher,
+            password_screen=password_screen,
             tokens=tokens,
             outbox=outbox,
             link_issuer=issuer,

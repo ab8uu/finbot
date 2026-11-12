@@ -107,9 +107,11 @@ export function ProfilePage() {
   const profile = useQuery({ queryKey: PROFILE_QUERY_KEY, queryFn: fetchProfile });
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
-      <p className="ui-mono text-muted text-xs tracking-wider uppercase">Settings</p>
-      <h1 className="mt-2 text-4xl">
+    <main className="mx-auto w-full max-w-5xl px-4 pt-4 pb-12 sm:px-8">
+      <p className="ui-mono text-muted text-xs tracking-wider uppercase md:pl-[calc(13rem+1.5rem)]">
+        Settings
+      </p>
+      <h1 className="mt-2 text-4xl md:pl-[calc(13rem+1.5rem)]">
         <span className="font-display font-semibold tracking-[-0.04em]">Your profile</span>{' '}
         <span className="ui-serif text-muted">and privacy</span>
       </h1>
@@ -125,10 +127,9 @@ export function ProfilePage() {
         </div>
       )}
       {profile.isSuccess && (
-        <div className="mt-8 space-y-6">
-          <IdentityCard account={profile.data} />
-          <div className="grid gap-6 md:grid-cols-[13rem_1fr]">
-            <nav aria-label="Settings sections" className="hidden md:block">
+        <div className="mt-8">
+          <div className="grid items-start gap-6 md:grid-cols-[13rem_minmax(0,1fr)]">
+            <nav aria-label="Settings sections" className="hidden self-stretch md:block">
               <ul className="sticky top-6 space-y-1">
                 {SECTIONS.map(({ href, label, icon: Icon }) => (
                   <li key={href}>
@@ -143,6 +144,7 @@ export function ProfilePage() {
               </ul>
             </nav>
             <div className="min-w-0 space-y-6">
+              <IdentityCard account={profile.data} />
               {!profile.data.email_verified && <VerificationNotice email={profile.data.email} />}
               <AccountDetailsForm key={profile.data.email} account={profile.data} />
               <ConsentSection account={profile.data} />

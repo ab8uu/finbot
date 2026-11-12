@@ -12,13 +12,9 @@ import { TextField } from '../../../shared/components/TextField';
 import { applyFieldProblems, hasFieldErrors, onSubmitOf } from '../../../shared/lib/forms';
 import { describeError } from '../../../shared/lib/problemMessages';
 import { register } from '../api/authApi';
+import { PasswordStrength } from '../../../shared/password/PasswordStrength';
 import { AuthPage } from '../components/AuthPage';
-import {
-  MIN_PASSWORD_LENGTH,
-  registrationSchema,
-  toRegistrationRequest,
-  type RegistrationValues,
-} from '../formSchemas';
+import { registrationSchema, toRegistrationRequest, type RegistrationValues } from '../formSchemas';
 
 const ROLES = [
   { value: 'CITIZEN', icon: User, title: 'An individual taxpayer', body: 'I file my own taxes' },
@@ -29,34 +25,6 @@ const ROLES = [
     body: 'I advise clients',
   },
 ] as const;
-
-const STRENGTH = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'] as const;
-
-/** A rough guide only: length first, then variety. The server sets the rule. */
-function strengthOf(password: string): number {
-  if (password.length < MIN_PASSWORD_LENGTH) return 0;
-  const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(password)).length;
-  return Math.min(4, 1 + Math.floor(kinds / 2) + (password.length >= 16 ? 1 : 0));
-}
-
-function PasswordStrength({ password }: { password: string }) {
-  if (password === '') return null;
-  const score = strengthOf(password);
-  const colour = score >= 3 ? 'bg-ok' : score === 2 ? 'bg-warn' : 'bg-danger';
-  return (
-    <div className="flex items-center gap-3" aria-live="polite">
-      <div className="flex flex-1 gap-1">
-        {[1, 2, 3, 4].map((step) => (
-          <span
-            key={step}
-            className={`h-1 flex-1 rounded-full transition-colors ${step <= score ? colour : 'bg-line'}`}
-          />
-        ))}
-      </div>
-      <span className="ui-mono text-muted text-xs">{STRENGTH[score]}</span>
-    </div>
-  );
-}
 
 const SERVER_FIELDS = ['full_name', 'email', 'password', 'role'] as const;
 
@@ -72,7 +40,10 @@ export function RegisterPage() {
     },
   });
   const { errors } = form.formState;
-  const password = useWatch({ control: form.control, name: 'password' });
+  const [password, fullName, email] = useWatch({
+    control: form.control,
+    name: ['password', 'full_name', 'email'],
+  });
   const mutation = useMutation({
     mutationFn: (values: RegistrationValues) => register(toRegistrationRequest(values)),
     onError: (error) => {
@@ -127,11 +98,11 @@ export function RegisterPage() {
           label="Password"
           type="password"
           autoComplete="new-password"
-          hint={`At least ${String(MIN_PASSWORD_LENGTH)} characters. A memorable phrase works well.`}
+          hint="A phrase of three or four unrelated words is strong and easy to remember."
           error={errors.password?.message}
           {...form.register('password')}
         />
-        <PasswordStrength password={password} />
+        <PasswordStrength password={password} userInputs={[fullName, email]} />
         <TextField
           label="Confirm password"
           type="password"

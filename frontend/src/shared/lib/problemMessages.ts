@@ -33,6 +33,11 @@ const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
   too_common: 'This password is too common. Choose something less predictable.',
   contains_email: 'The password must not contain your email address.',
   single_repeated_character: 'The password must not repeat a single character.',
+  contains_name: 'The password must not contain your name.',
+  too_weak:
+    'This password would be easy to guess. Use a longer phrase of unrelated words, such as "river-lantern-copper-42".',
+  breached:
+    'This password has appeared in a known data breach, so attackers try it first. Choose a different one.',
   incorrect: 'The current password is incorrect.',
   required: 'This field is required.',
   unavailable: 'This email address cannot be used.',

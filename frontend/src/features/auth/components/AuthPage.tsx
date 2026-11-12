@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Aurora } from '../../../shared/components/Aurora';
+import { BackButton } from '../../../shared/components/BackButton';
 import { Logo, LogoMark } from '../../../shared/components/Logo';
 
 interface AuthPageProps {
@@ -25,10 +26,10 @@ function ShowcasePanel() {
   return (
     <aside
       aria-hidden
-      className="relative hidden overflow-hidden rounded-[1.75rem] bg-[#0a0a0a] p-10 text-white lg:flex lg:flex-col"
+      className="relative hidden overflow-hidden rounded-[1.75rem] bg-[linear-gradient(150deg,#2f5f9e_0%,#1d3f73_45%,#16263d_100%)] p-10 text-white lg:flex lg:flex-col"
     >
-      <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#2f7de1]/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-[#10b981]/25 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#7fb2ff]/35 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-[#a9d3fb]/25 blur-3xl" />
       <p className="ui-mono relative text-xs tracking-wider text-white/60 uppercase">
         Tax answers you can trust
       </p>
@@ -49,7 +50,7 @@ function ShowcasePanel() {
               average rate on your estimated annual salary for TY2026.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="ui-tag inline-flex items-center gap-1">
+              <span className="border-ok/25 bg-ok-soft text-ok inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold">
                 <BadgeCheck size={12} /> Verified answer
               </span>
               <span className="ui-mono text-xs text-[#1d3f73]">ITO 2001 · s.149</span>
@@ -77,9 +78,12 @@ export function AuthPage({ title, subtitle, children }: AuthPageProps) {
     <div className="relative grid min-h-dvh gap-6 p-4 lg:grid-cols-[1fr_1.05fr] lg:p-5">
       <Aurora />
       <main className="relative flex flex-col px-2 py-4 sm:px-8">
-        <Link to="/" aria-label="FinBot home" className="self-start">
-          <Logo size={28} className="text-lg" />
-        </Link>
+        <div className="flex items-center gap-3 self-start">
+          <BackButton />
+          <Link to="/" aria-label="FinBot home">
+            <Logo size={30} className="text-lg" />
+          </Link>
+        </div>
         <div className="animate-rise mx-auto my-auto w-full max-w-sm py-12">
           <h1 className="font-display text-3xl font-semibold tracking-[-0.03em]">{title}</h1>
           {subtitle !== undefined && <p className="ui-serif text-muted mt-1 text-lg">{subtitle}</p>}

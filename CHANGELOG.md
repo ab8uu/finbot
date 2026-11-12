@@ -21,6 +21,22 @@ the change.
   verified law, and a general reply that states a tax rate, amount, section or
   tax year is withheld.
 
+- Stronger passwords, to NIST SP 800-63B and OWASP ASVS: besides at least 12
+  characters, a password must be hard to guess (zxcvbn score 3 or more), must
+  not contain the user's name or email, and must not appear in a known data
+  breach (checked with Pwned Passwords; only a five-character hash prefix
+  leaves the server). Sign-up, reset and change show a live strength meter
+  and checklist.
+- A back arrow on every page other than the chat.
+
+### Changed
+- Landing page: a larger logo at the far left, and a transparent header.
+- Sign-in and sign-up: the showcase panel uses the brand's navy instead of black.
+- Profile: the summary card lines up with the cards below it.
+- "Verified answer" is a calm green instead of bright yellow; the law panel that
+  opens beside the chat matches the page's colours.
+- The "..." menu beside each chat is smaller and never covers its title.
+
 ### Fixed
 - A calculation from the chat used the current tax year even when another
   year was chosen in the composer.

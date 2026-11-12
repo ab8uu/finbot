@@ -3,18 +3,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { FormAlert } from '../../../shared/components/FormAlert';
 import { SubmitButton } from '../../../shared/components/SubmitButton';
 import { TextField } from '../../../shared/components/TextField';
+import { PasswordStrength } from '../../../shared/password/PasswordStrength';
 import { applyFieldProblems, hasFieldErrors, onSubmitOf } from '../../../shared/lib/forms';
 import { readLinkToken } from '../../../shared/lib/linkToken';
 import { describeError } from '../../../shared/lib/problemMessages';
 import { confirmPasswordReset } from '../api/authApi';
 import { AuthPage } from '../components/AuthPage';
-import { MIN_PASSWORD_LENGTH, newPasswordSchema, type NewPasswordValues } from '../formSchemas';
+import { newPasswordSchema, type NewPasswordValues } from '../formSchemas';
 
 const SERVER_FIELDS = ['new_password'] as const;
 
@@ -27,6 +28,7 @@ export function ResetPasswordPage() {
     defaultValues: { new_password: '', confirmPassword: '' },
   });
   const { errors } = form.formState;
+  const newPassword = useWatch({ control: form.control, name: 'new_password' });
   const mutation = useMutation({
     mutationFn: (values: NewPasswordValues) =>
       confirmPasswordReset({ token: token ?? '', new_password: values.new_password }),
@@ -85,10 +87,11 @@ export function ResetPasswordPage() {
           label="New password"
           type="password"
           autoComplete="new-password"
-          hint={`At least ${String(MIN_PASSWORD_LENGTH)} characters.`}
+          hint="A phrase of three or four unrelated words is strong and easy to remember."
           error={errors.new_password?.message}
           {...form.register('new_password')}
         />
+        <PasswordStrength password={newPassword} />
         <TextField
           label="Confirm new password"
           type="password"

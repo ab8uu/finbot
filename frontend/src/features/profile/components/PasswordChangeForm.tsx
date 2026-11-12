@@ -2,19 +2,16 @@
 // out; this one carries on with the fresh session the server returns.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { FormAlert } from '../../../shared/components/FormAlert';
 import { SubmitButton } from '../../../shared/components/SubmitButton';
 import { TextField } from '../../../shared/components/TextField';
+import { PasswordStrength } from '../../../shared/password/PasswordStrength';
 import { applyFieldProblems, hasFieldErrors, onSubmitOf } from '../../../shared/lib/forms';
 import { describeError } from '../../../shared/lib/problemMessages';
 import { changePassword } from '../api/profileApi';
-import {
-  MIN_PASSWORD_LENGTH,
-  passwordChangeSchema,
-  type PasswordChangeValues,
-} from '../formSchemas';
+import { passwordChangeSchema, type PasswordChangeValues } from '../formSchemas';
 
 const SERVER_FIELDS = ['current_password', 'new_password'] as const;
 const EMPTY: PasswordChangeValues = { current_password: '', new_password: '', confirmPassword: '' };
@@ -25,6 +22,7 @@ export function PasswordChangeForm() {
     defaultValues: EMPTY,
   });
   const { errors } = form.formState;
+  const newPassword = useWatch({ control: form.control, name: 'new_password' });
   const mutation = useMutation({
     mutationFn: ({ current_password, new_password }: PasswordChangeValues) =>
       changePassword({ current_password, new_password }),
@@ -68,10 +66,11 @@ export function PasswordChangeForm() {
           label="New password"
           type="password"
           autoComplete="new-password"
-          hint={`At least ${String(MIN_PASSWORD_LENGTH)} characters.`}
+          hint="A phrase of three or four unrelated words is strong and easy to remember."
           error={errors.new_password?.message}
           {...form.register('new_password')}
         />
+        <PasswordStrength password={newPassword} />
         <TextField
           label="Confirm new password"
           type="password"

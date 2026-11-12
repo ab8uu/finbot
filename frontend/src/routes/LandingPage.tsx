@@ -260,7 +260,7 @@ function ProductPreview() {
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="ui-tag inline-flex items-center gap-1">
+              <span className="border-ok/25 bg-ok-soft text-ok inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold">
                 <BadgeCheck size={12} aria-hidden /> Checked against the law
               </span>
               <span className="text-muted text-xs">
@@ -281,18 +281,17 @@ export function LandingPage() {
     <div className="relative min-h-dvh overflow-x-clip">
       <Aurora />
       <header
-        className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
-          scrolled
-            ? 'border-line bg-solid/80 shadow-[0_4px_20px_-12px_rgb(0_0_0/0.25)] backdrop-blur-md'
-            : 'border-transparent'
+        // Transparent over the page; once scrolled, a light blur keeps the links legible.
+        className={`sticky top-0 z-30 bg-transparent transition-[backdrop-filter] duration-300 ${
+          scrolled ? 'backdrop-blur-md' : ''
         }`}
       >
         <nav
           aria-label="Main"
-          className={`mx-auto flex max-w-6xl items-center gap-8 px-6 transition-[padding] duration-300 ${scrolled ? 'py-3' : 'py-5'}`}
+          className={`flex w-full items-center gap-8 px-6 transition-[padding] duration-300 lg:px-12 ${scrolled ? 'py-3' : 'py-5'}`}
         >
           <Link to="/" aria-label="FinBot home">
-            <Logo size={30} className="text-xl" />
+            <Logo size={42} className="text-[1.75rem]" />
           </Link>
           <ul className="hidden flex-1 items-center justify-center gap-1 md:flex">
             {NAV.map((item) => {
@@ -437,7 +436,7 @@ export function LandingPage() {
         </section>
 
         <section id="security" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-[#0a0a0a] p-8 text-white sm:p-12">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-[linear-gradient(150deg,#24497f_0%,#16263d_55%,#0f1d33_100%)] p-8 text-white sm:p-12">
             <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#2f7de1]/35 blur-3xl" />
             <p className="ui-mono relative text-xs tracking-wider text-white/60 uppercase">
               Privacy & security

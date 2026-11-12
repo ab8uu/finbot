@@ -169,7 +169,7 @@ function ChatLink({
         to={`/c/${id}`}
         onClick={onNavigate}
         className={({ isActive }) =>
-          `chat-link mx-2 flex items-center gap-2 rounded-lg py-1.5 pr-8 pl-3 text-sm transition-all duration-200 ${
+          `chat-link mx-2 flex items-center gap-2 rounded-lg py-1.5 pr-9 pl-3 text-sm transition-all duration-200 ${
             isActive
               ? 'chat-link-active bg-raised text-ink'
               : 'text-muted hover:bg-raised hover:text-ink hover:translate-x-0.5'
@@ -183,7 +183,7 @@ function ChatLink({
         )}
         <span className="truncate">{conversation.title}</span>
       </NavLink>
-      <div className="absolute top-1/2 right-3.5 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover/chat:opacity-100 focus-within:opacity-100">
+      <div className="absolute top-1/2 right-3 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover/chat:opacity-100 focus-within:opacity-100">
         <Dropdown
           label={`Options for ${conversation.title}`}
           options={options}
@@ -193,8 +193,8 @@ function ChatLink({
             if (action === 'pin') onPin();
             else setMode(action);
           }}
-          triggerClassName="text-faint hover:text-ink rounded-md p-1"
-          trigger={() => <MoreHorizontal size={14} aria-hidden />}
+          triggerClassName="text-faint hover:text-ink hover:bg-solid flex h-6 w-6 items-center justify-center rounded-md transition-colors"
+          trigger={() => <MoreHorizontal size={13} aria-hidden />}
         />
       </div>
     </li>

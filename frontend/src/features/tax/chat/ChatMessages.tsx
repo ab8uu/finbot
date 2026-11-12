@@ -163,14 +163,14 @@ function SourcePanel({ item }: { item: Evidence }) {
         <p className="font-display text-xl font-semibold">{item.section_ref}</p>
         <p className="text-faint mt-1 text-sm">{`In force from ${item.effective_date}`}</p>
       </div>
-      <blockquote className="border-accent bg-accent-soft rounded-r-xl border-l-4 px-4 py-3 leading-relaxed">
+      <blockquote className="bg-solid/85 rounded-r-xl border-l-4 border-[#2f7de1] px-4 py-3 leading-relaxed shadow-sm">
         {item.snippet}
       </blockquote>
       <a
         href={item.source_url}
         target="_blank"
         rel="noreferrer"
-        className="text-accent inline-flex items-center gap-1 text-sm font-medium hover:underline"
+        className="text-link inline-flex items-center gap-1 text-sm font-medium hover:underline"
       >
         Open the official text <ExternalLink size={14} aria-hidden />
       </a>
@@ -243,7 +243,7 @@ function Answer({ question }: { question: Question }) {
     question.retrieval_mode === null ? undefined : DEGRADED_TEXT[question.retrieval_mode];
   return (
     <div className="space-y-4">
-      <h2 className="ui-tag font-semibold">
+      <h2 className="border-ok/25 bg-ok-soft text-ok inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold">
         <ShieldCheck size={14} aria-hidden />
         {OUTCOME_TEXT[question.outcome ?? 'ANSWERED']}
       </h2>

@@ -113,6 +113,9 @@ class Settings(BaseSettings):
     lockout_minutes: PositiveInt = 15
     auth_rate_limit_attempts: PositiveInt = 20
     auth_rate_limit_window_seconds: PositiveInt = 600
+    # New passwords are checked against Pwned Passwords (k-anonymity: only a five-character
+    # hash prefix leaves the server). Off only for offline development and tests.
+    password_breach_check: bool = True
 
     # --- Email links and delivery (UC-01, UC-02 A1.2, UC-03) ----------------------------
     frontend_base_url: str = "http://localhost:5173"

@@ -6,10 +6,11 @@
 import { useMutation } from '@tanstack/react-query';
 import { BookCheck, LogOut, Menu, Moon, PanelLeftClose, Plus, Sun } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { ConversationList } from '../features/tax/chat/ConversationList';
 import { Aurora } from '../shared/components/Aurora';
+import { BackButton } from '../shared/components/BackButton';
 import { Logo } from '../shared/components/Logo';
 import { DARK_MODE_ENABLED, useTheme } from '../shared/hooks/useTheme';
 import { SidePanel, SidePanelProvider } from '../shared/panel/SidePanel';
@@ -39,6 +40,9 @@ function RailButton({
 }
 
 export function ChatShell({ children }: { children?: ReactNode }) {
+  // Pages other than a chat get a back arrow; the chat has its history in the sidebar.
+  const { pathname } = useLocation();
+  const inChat = children !== undefined || pathname.startsWith('/c/');
   const { account } = useSession();
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
@@ -239,6 +243,11 @@ export function ChatShell({ children }: { children?: ReactNode }) {
           </header>
           <div className="flex min-h-0 flex-1">
             <div className="scroll-thin min-w-0 flex-1 overflow-y-auto">
+              {!inChat && (
+                <div className="px-4 pt-4 sm:px-8">
+                  <BackButton />
+                </div>
+              )}
               {children ?? <Outlet />}
             </div>
             <SidePanel />

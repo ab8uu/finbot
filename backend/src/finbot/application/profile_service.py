@@ -15,16 +15,17 @@ from datetime import timedelta
 from uuid import UUID
 
 from finbot.application.email_link_issuer import EmailLinkIssuer
+from finbot.application.password_rules import password_problems
 from finbot.application.session_issuer import SessionTokens, issue_session
 from finbot.domain.email_address import normalize_email
 from finbot.domain.enums import AuditAction, EmailTokenPurpose
 from finbot.domain.exceptions import FieldValidationError, InvalidTokenError
 from finbot.domain.models.audit import AuditEntry
 from finbot.domain.models.user import User
-from finbot.domain.password_policy import find_password_violations
 from finbot.interfaces.clock import IClock
 from finbot.interfaces.email_outbox import EmailKind, IEmailOutbox, OutboundEmail
 from finbot.interfaces.password_hasher import IPasswordHasher
+from finbot.interfaces.password_screen import IPasswordScreen
 from finbot.interfaces.repositories.unit_of_work import IUnitOfWork, UnitOfWorkFactory
 from finbot.interfaces.token_service import ITokenService
 
@@ -50,6 +51,7 @@ class ProfileService:
         *,
         unit_of_work: UnitOfWorkFactory,
         hasher: IPasswordHasher,
+        password_screen: IPasswordScreen,
         tokens: ITokenService,
         outbox: IEmailOutbox,
         clock: IClock,
@@ -59,6 +61,7 @@ class ProfileService:
         """Everything is injected; this class reads no configuration."""
         self._unit_of_work = unit_of_work
         self._hasher = hasher
+        self._password_screen = password_screen
         self._tokens = tokens
         self._outbox = outbox
         self._clock = clock
@@ -115,9 +118,14 @@ class ProfileService:
         async with self._unit_of_work() as unit:
             user = await _require_user(unit, user_id, for_update=True)
             await self._check_current_password(user, current_password)
-            violations = find_password_violations(new_password, user.email)
-            if violations:
-                raise FieldValidationError("new_password", [v.value for v in violations])
+            problems = await password_problems(
+                self._password_screen,
+                new_password,
+                email=user.email,
+                full_name=user.full_name,
+            )
+            if problems:
+                raise FieldValidationError("new_password", problems)
             password_hash = await asyncio.to_thread(self._hasher.hash, new_password)
             updated = user.with_password(password_hash)
             await unit.users.save(updated)
