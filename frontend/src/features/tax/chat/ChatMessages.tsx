@@ -3,13 +3,13 @@
 // every claim is the last and longest). A generated answer is shown only when
 // the server marks it SUPPORTED; anything else shows the law found instead.
 import {
-  AlertTriangle,
   BookOpen,
   Calculator,
   Check,
   ChevronDown,
   Copy,
   ExternalLink,
+  Info,
   ShieldCheck,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -157,22 +157,37 @@ function Thinking({ question }: { question: Question }) {
 
 function SourcePanel({ item }: { item: Evidence }) {
   return (
-    <article className="space-y-4">
-      <div>
-        <p className="text-muted text-sm">{item.source_title}</p>
-        <p className="font-display text-xl font-semibold">{item.section_ref}</p>
-        <p className="text-faint mt-1 text-sm">{`In force from ${item.effective_date}`}</p>
+    <article className="space-y-5">
+      <div className="space-y-2">
+        <p className="text-muted flex items-center gap-2 text-sm">
+          <BookOpen size={15} aria-hidden /> {item.source_title}
+        </p>
+        <h3 className="font-display text-3xl font-semibold tracking-[-0.03em]">
+          {item.section_ref}
+        </h3>
+        <span className="ui-tag">{`In force from ${item.effective_date}`}</span>
       </div>
-      <blockquote className="bg-solid/85 rounded-r-xl border-l-4 border-[#2f7de1] px-4 py-3 leading-relaxed shadow-sm">
-        {item.snippet}
-      </blockquote>
+      <figure className="border-line rounded-2xl border bg-white/90 p-5 shadow-[0_10px_30px_-20px_rgb(22_38_61/0.35)]">
+        <blockquote className="ui-serif text-ink/90 text-[17px] leading-8">
+          {item.snippet}
+        </blockquote>
+        <figcaption className="text-faint border-line mt-4 flex items-center gap-1.5 border-t pt-3 text-xs">
+          <ShieldCheck size={13} aria-hidden className="text-ok" />
+          Copied word for word from the FBR edition, and checked against it.
+        </figcaption>
+      </figure>
       <a
         href={item.source_url}
         target="_blank"
         rel="noreferrer"
-        className="text-link inline-flex items-center gap-1 text-sm font-medium hover:underline"
+        className="group inline-flex items-center gap-2 rounded-xl bg-[#0a0a0a] px-4 py-2.5 text-sm font-medium text-white transition-transform hover:-translate-y-px"
       >
-        Open the official text <ExternalLink size={14} aria-hidden />
+        Open the official text
+        <ExternalLink
+          size={14}
+          aria-hidden
+          className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
       </a>
     </article>
   );
@@ -258,7 +273,9 @@ function Answer({ question }: { question: Question }) {
         <p className="sr-only">{`Confidence: ${percent(question.confidence)}`}</p>
       )}
       {degraded !== undefined && (
-        <p className="bg-warn-soft text-warn rounded-xl px-3 py-2 text-sm">{degraded}</p>
+        <p className="border-line bg-solid/80 text-muted rounded-xl border px-3 py-2 text-sm">
+          {degraded}
+        </p>
       )}
       <Sources items={question.citations} label="Sources" />
     </div>
@@ -288,9 +305,11 @@ function NoAnswer({ question }: { question: Question }) {
   const reason = question.case_summary?.reason;
   return (
     <div className="space-y-4">
-      <div className="border-warn/30 bg-warn-soft space-y-2 rounded-2xl border p-4 backdrop-blur">
-        <h2 className="text-warn flex items-center gap-2 font-semibold">
-          <AlertTriangle size={17} aria-hidden />
+      <div className="border-line bg-solid/80 space-y-2 rounded-2xl border p-4 shadow-[0_10px_30px_-22px_rgb(22_38_61/0.4)] backdrop-blur">
+        <h2 className="text-ink flex items-center gap-2 font-semibold">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#e6f0fc] text-[#1d3f73]">
+            <Info size={14} aria-hidden />
+          </span>
           {outcome !== null ? OUTCOME_TEXT[outcome] : 'No verified answer'}
         </h2>
         {outcome !== null && QUESTION_EXPLAINED[outcome] !== undefined && (

@@ -21,6 +21,8 @@ interface DropdownProps<T extends string> {
   align?: 'start' | 'end';
   heading?: string;
   triggerClassName?: string;
+  /** A small menu of short actions (a chat's Pin, Rename, Delete). */
+  compact?: boolean;
 }
 
 export function Dropdown<T extends string>({
@@ -33,6 +35,7 @@ export function Dropdown<T extends string>({
   align = 'start',
   heading,
   triggerClassName = '',
+  compact = false,
 }: DropdownProps<T>) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -90,7 +93,9 @@ export function Dropdown<T extends string>({
           id={menuId}
           role="menu"
           aria-label={label}
-          className={`animate-rise border-line bg-solid shadow-float absolute z-30 w-72 rounded-2xl border p-1.5 ${
+          className={`animate-rise border-line bg-solid shadow-float absolute z-50 border ${
+            compact ? 'w-40 rounded-xl p-1' : 'w-72 rounded-2xl p-1.5'
+          } ${
             placement === 'above' ? 'bottom-full mb-2' : 'top-full mt-2'
           } ${align === 'start' ? 'left-0' : 'right-0'}`}
         >
@@ -110,10 +115,16 @@ export function Dropdown<T extends string>({
                 onChoose(option.value);
                 setOpen(false);
               }}
-              className="hover:bg-raised focus:bg-raised flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left outline-none transition-colors"
+              className={`hover:bg-raised focus:bg-raised flex w-full text-left outline-none transition-colors ${
+                compact
+                  ? 'items-center gap-2 rounded-lg px-2.5 py-1.5'
+                  : 'items-start gap-3 rounded-xl px-3 py-2'
+              }`}
             >
               {option.icon !== undefined && (
-                <span className="text-accent mt-0.5 shrink-0">{option.icon}</span>
+                <span className={`text-muted shrink-0 ${compact ? '' : 'mt-0.5'}`}>
+                  {option.icon}
+                </span>
               )}
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium">{option.label}</span>

@@ -1,9 +1,10 @@
 // Frame for every page: restores the session once per load (from the httpOnly
-// refresh cookie) and names the browser tab after the page. Each page brings
+// refresh cookie), names the browser tab after the page and opens each new
+// page at its top. Each page brings
 // its own navigation: the chat shell's sidebar when signed in, and the landing,
 // sign-in and information pages their own header.
 import { useEffect } from 'react';
-import { Outlet, useMatches } from 'react-router-dom';
+import { Outlet, ScrollRestoration, useMatches } from 'react-router-dom';
 
 import { useRestoreSession } from '../shared/session/useSession';
 
@@ -32,5 +33,11 @@ export function AppLayout() {
       </p>
     );
   }
-  return <Outlet />;
+  // A new page opens at its top; Back returns to where the reader was.
+  return (
+    <>
+      <ScrollRestoration />
+      <Outlet />
+    </>
+  );
 }

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 
 export const MIN_PASSWORD_LENGTH = 12;
 const REQUIRED_SCORE = 3;
+const SCORE_DELAY_MS = 150;
 const LABELS = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'] as const;
 const COLOURS = ['bg-danger', 'bg-danger', 'bg-warn', 'bg-ok', 'bg-ok'] as const;
 
@@ -39,11 +40,15 @@ function useScore(password: string, userInputs: readonly string[]): number | nul
     if (password === '') {
       return undefined;
     }
-    void loadEstimator().then((estimate) => {
-      if (current) setScore(estimate(password, inputs.split('\u0000').filter(Boolean)));
-    });
+    // Score once typing pauses, not on every keystroke.
+    const timer = window.setTimeout(() => {
+      void loadEstimator().then((estimate) => {
+        if (current) setScore(estimate(password, inputs.split('\u0000').filter(Boolean)));
+      });
+    }, SCORE_DELAY_MS);
     return () => {
       current = false;
+      window.clearTimeout(timer);
     };
   }, [password, inputs]);
   return password === '' ? null : score;

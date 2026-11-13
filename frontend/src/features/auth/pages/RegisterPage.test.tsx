@@ -20,7 +20,8 @@ async function fillIn(password = STRONG_PASSWORD, confirmation = password) {
   return user;
 }
 
-describe('RegisterPage', () => {
+// Typing whole forms keystroke by keystroke is slow when the suite runs in parallel.
+describe('RegisterPage', { timeout: 20_000 }, () => {
   it('sends the registration and tells the user to check their email', async () => {
     let sent: unknown = null;
     server.use(

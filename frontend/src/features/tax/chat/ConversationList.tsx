@@ -91,10 +91,10 @@ function ChatLink({
     {
       value: 'pin',
       label: pinned ? 'Unpin' : 'Pin',
-      icon: pinned ? <PinOff size={15} aria-hidden /> : <Pin size={15} aria-hidden />,
+      icon: pinned ? <PinOff size={14} aria-hidden /> : <Pin size={14} aria-hidden />,
     },
-    { value: 'rename', label: 'Rename', icon: <Pencil size={15} aria-hidden /> },
-    { value: 'delete', label: 'Delete', icon: <Trash2 size={15} aria-hidden /> },
+    { value: 'rename', label: 'Rename', icon: <Pencil size={14} aria-hidden /> },
+    { value: 'delete', label: 'Delete', icon: <Trash2 size={14} aria-hidden /> },
   ];
 
   if (mode === 'rename') {
@@ -162,7 +162,7 @@ function ChatLink({
 
   return (
     <li
-      className="group/chat animate-rise relative"
+      className="group/chat animate-rise relative focus-within:z-30"
       style={{ animationDelay: `${String(Math.min(index, 12) * 35)}ms` }}
     >
       <NavLink
@@ -189,6 +189,7 @@ function ChatLink({
           options={options}
           placement="below"
           align="end"
+          compact
           onChoose={(action) => {
             if (action === 'pin') onPin();
             else setMode(action);

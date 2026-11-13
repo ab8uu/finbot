@@ -38,6 +38,13 @@ the change.
 - "Verified answer" is a calm green instead of bright yellow; the law panel that
   opens beside the chat matches the page's colours.
 - The "..." menu beside each chat is smaller and never covers its title.
+- Tags are a soft sky blue instead of bright yellow, and "Outside what FinBot
+  can answer" is a calm card instead of an amber warning.
+- The law panel beside the chat is a floating glass sheet with the law in a
+  readable serif page and a link to the official text.
+- New pages open at their top (the terms and privacy pages opened scrolled down).
+- "Reply in English", "say that more simply" and similar requests restate
+  FinBot's last reply; figures may be repeated only if that reply had them.
 
 ### Fixed
 - A calculation from the chat used the current tax year even when another

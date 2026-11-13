@@ -51,3 +51,29 @@ async def test_a_reply_off_the_schema_counts_as_no_model() -> None:
 
     with pytest.raises(LlmUnavailableError):
         await GeneralReplier(llm).reply("hello", language=QueryLanguage.EN)
+
+
+async def test_restating_an_earlier_answer_may_repeat_its_verified_figures() -> None:
+    earlier = [Exchange("تنخواہ پر ٹیکس کون کاٹتا ہے؟", "آجر سیکشن 149 کے تحت ٹیکس کاٹتا ہے")]
+    llm = ScriptedLlm(
+        {"kind": [{"kind": "general", "reply": "Your employer deducts it under section 149."}]}
+    )
+
+    reply = await GeneralReplier(llm).reply(
+        "reply in english", language=QueryLanguage.EN, history=earlier
+    )
+
+    assert reply == "Your employer deducts it under section 149."
+    assert "reply in English" in llm.prompts[0]
+
+
+async def test_a_restatement_that_adds_a_new_figure_is_withheld() -> None:
+    earlier = [Exchange("who deducts?", "Your employer, under section 149.")]
+    llm = ScriptedLlm({"kind": [{"kind": "general", "reply": "Section 149, at 11%."}]})
+
+    assert (
+        await GeneralReplier(llm).reply(
+            "say it simpler", language=QueryLanguage.EN, history=earlier
+        )
+        is None
+    )

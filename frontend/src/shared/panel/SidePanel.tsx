@@ -69,20 +69,25 @@ export function SidePanel() {
   return (
     <aside
       aria-label={content.title}
-      className="animate-slide-in border-line fixed inset-0 z-40 flex flex-col bg-[linear-gradient(180deg,#dcecfc_0%,#eef4f8_45%,#f6f0e2_100%)] shadow-[-12px_0_32px_-24px_rgb(22_38_61/0.35)] lg:static lg:z-auto lg:w-[min(46%,40rem)] lg:border-l"
+      className="animate-slide-in fixed inset-0 z-40 flex flex-col p-0 lg:static lg:z-auto lg:w-[min(46%,40rem)] lg:p-3 lg:pl-0"
     >
-      <header className="border-line flex items-center gap-3 border-b px-5 py-3">
-        <h2 className="flex-1 truncate font-semibold">{content.title}</h2>
-        <button
-          type="button"
-          onClick={close}
-          aria-label="Close panel"
-          className="text-muted hover:bg-raised hover:text-ink rounded-lg p-1.5 transition-colors"
-        >
-          <X size={18} aria-hidden />
-        </button>
-      </header>
-      <div className="scroll-thin flex-1 overflow-y-auto px-5 py-4">{content.body}</div>
+      {/* A floating sheet of glass over the page's own sky, like the cards. */}
+      <div className="border-line bg-solid/75 flex min-h-0 flex-1 flex-col overflow-hidden border shadow-[0_24px_60px_-30px_rgb(22_38_61/0.45)] backdrop-blur-xl lg:rounded-[1.5rem]">
+        <header className="flex items-center gap-3 px-5 pt-4 pb-2">
+          <p className="ui-mono text-muted flex-1 truncate text-xs tracking-wider uppercase">
+            {content.title}
+          </p>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close panel"
+            className="text-muted hover:bg-raised hover:text-ink flex h-8 w-8 items-center justify-center rounded-full transition-all hover:rotate-90"
+          >
+            <X size={17} aria-hidden />
+          </button>
+        </header>
+        <div className="scroll-thin flex-1 overflow-y-auto px-5 pb-6">{content.body}</div>
+      </div>
     </aside>
   );
 }
