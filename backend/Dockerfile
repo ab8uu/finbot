@@ -15,7 +15,9 @@ RUN uv sync --frozen --no-dev
 
 FROM python:3.12.13-slim AS runtime
 # PaddlePaddle needs OpenMP; OpenCV (pulled in by PaddleOCR) needs libGL and GLib.
+# The base image lags Debian's security fixes; they are taken at build time (M6 image scan).
 RUN apt-get update \
+    && apt-get upgrade --yes \
     && apt-get install --yes --no-install-recommends libgomp1 libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 finbot \

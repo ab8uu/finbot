@@ -191,7 +191,27 @@ services:
       - caddy-config:/config
     depends_on: [web, api]
 
+  # Monitoring (M6), opt-in: `docker compose --profile monitoring up -d`.
+  # Prometheus scrapes the api and the worker on the internal network; its own
+  # UI is published on 127.0.0.1 only.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["monitoring"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - api
+      - worker
+
 volumes:
+  prometheus-data:
   postgres-data:
   qdrant-data:
   neo4j-data:

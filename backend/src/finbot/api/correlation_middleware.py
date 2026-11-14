@@ -21,6 +21,7 @@ from finbot.infrastructure.logging import (
     clear_log_context,
     get_logger,
 )
+from finbot.infrastructure.metrics import HTTP_REQUESTS, HTTP_SECONDS, UNMATCHED_ROUTE
 
 CORRELATION_ID_HEADER = "X-Correlation-ID"
 # A client-supplied id is reused only if it is plainly an identifier; anything
@@ -68,15 +69,37 @@ class CorrelationIdMiddleware:
         try:
             await self._app(scope, receive, send_with_header)
         finally:
+            elapsed = time.perf_counter() - started
             # Method and path only: query strings may carry user data.
             _logger.info(
                 "request_completed",
                 method=scope.get("method"),
                 path=scope.get("path"),
                 status=status_code,
-                duration_ms=round((time.perf_counter() - started) * _MS_PER_SECOND, 2),
+                duration_ms=round(elapsed * _MS_PER_SECOND, 2),
             )
+            # The route's template ("/api/v1/documents/{document_id}"), never the
+            # path itself, so ids never become metric labels.
+            route = route_template(scope)
+            method = str(scope.get("method", ""))
+            HTTP_REQUESTS.labels(method, route, str(status_code)).inc()
+            HTTP_SECONDS.labels(method, route).observe(elapsed)
             clear_log_context()
+
+
+def route_template(scope: Scope) -> str:
+    """The matched route's full template, e.g. ``/api/v1/documents/{document_id}``.
+
+    An included router's route knows only its path below the include prefix;
+    the prefix is static text, so it is the real path's leading segments.
+    """
+    template = getattr(scope.get("route"), "path", None)
+    if not isinstance(template, str):
+        return UNMATCHED_ROUTE
+    path_segments = str(scope.get("path", "")).strip("/").split("/")
+    template_segments = template.strip("/").split("/")
+    prefix = path_segments[: max(0, len(path_segments) - len(template_segments))]
+    return "/" + "/".join([*prefix, *template_segments])
 
 
 def _header_value(scope: Scope, name: str) -> str | None:

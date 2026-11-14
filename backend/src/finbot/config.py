@@ -84,6 +84,8 @@ class Settings(BaseSettings):
     )
 
     environment: Environment = Environment.DEVELOPMENT
+    # The worker's Prometheus endpoint (M6); 0 switches it off.
+    worker_metrics_port: int = Field(default=9100, ge=0, le=65535)
     log_level: LogLevel = LogLevel.INFO
 
     database_url: SecretStr = Field(
