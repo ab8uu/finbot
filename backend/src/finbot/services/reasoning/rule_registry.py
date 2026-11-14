@@ -19,10 +19,22 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from finbot.services.reasoning.rules import salary_tax_ty2026_v1, salary_tax_ty2027_v1
+from finbot.services.reasoning.rules import (
+    salary_tax_ty2023_v1,
+    salary_tax_ty2024_v1,
+    salary_tax_ty2025_v1,
+    salary_tax_ty2026_v1,
+    salary_tax_ty2027_v1,
+)
 from finbot.services.reasoning.rules.base import SalaryTaxRule, WorkedCase
 
-RULES: tuple[SalaryTaxRule, ...] = (salary_tax_ty2026_v1.RULE, salary_tax_ty2027_v1.RULE)
+RULES: tuple[SalaryTaxRule, ...] = (
+    salary_tax_ty2023_v1.RULE,
+    salary_tax_ty2024_v1.RULE,
+    salary_tax_ty2025_v1.RULE,
+    salary_tax_ty2026_v1.RULE,
+    salary_tax_ty2027_v1.RULE,
+)
 
 
 class RuleUnavailableError(Exception):

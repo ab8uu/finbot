@@ -120,7 +120,9 @@ def test_a_stored_answer_is_shown_only_when_verified(
         QueryOutcome.ANSWERED,
         QueryOutcome.DEGRADED_RETRIEVAL,
     }
-    assert shown == (DRAFT if verified else None)
+    # A general reply ("hello") is the one unverified text shown, and only with no verdict.
+    general = outcome is QueryOutcome.GENERAL_REPLY and status is None
+    assert shown == (DRAFT if verified or general else None)
 
 
 @pytest.mark.parametrize("outcome", [*CalculationOutcome, None])

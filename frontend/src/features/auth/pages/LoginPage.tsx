@@ -14,7 +14,7 @@ import { logIn } from '../../../shared/session/sessionApi';
 import { AuthPage } from '../components/AuthPage';
 import { loginSchema, type LoginValues } from '../formSchemas';
 
-const DEFAULT_DESTINATION = '/profile';
+const DEFAULT_DESTINATION = '/';
 
 /** Where a guarded route sent the user from, so sign-in can return them there. */
 function destinationFrom(state: unknown): string {
@@ -43,7 +43,7 @@ export function LoginPage() {
   });
 
   return (
-    <AuthPage title="Sign in to FinBot">
+    <AuthPage title="Welcome back" subtitle="Sign in to continue to FinBot.">
       <form
         noValidate
         className="space-y-4"
@@ -57,6 +57,7 @@ export function LoginPage() {
           label="Email"
           type="email"
           autoComplete="email"
+          placeholder="you@example.com"
           error={errors.email?.message}
           {...form.register('email')}
         />
@@ -64,17 +65,25 @@ export function LoginPage() {
           label="Password"
           type="password"
           autoComplete="current-password"
+          aside={
+            <Link to="/forgot-password" className="text-link text-xs font-medium hover:underline">
+              Forgot password?
+            </Link>
+          }
           error={errors.password?.message}
           {...form.register('password')}
         />
         {mutation.isError && <FormAlert tone="error">{describeError(mutation.error)}</FormAlert>}
-        <SubmitButton isPending={mutation.isPending} label="Sign in" pendingLabel="Signing in…" />
+        <SubmitButton
+          block
+          isPending={mutation.isPending}
+          label="Sign in"
+          pendingLabel="Signing in…"
+        />
       </form>
-      <p className="space-x-4">
-        <Link to="/forgot-password" className="underline">
-          Forgot your password?
-        </Link>
-        <Link to="/register" className="underline">
+      <p className="text-muted text-center text-sm">
+        New to FinBot?{' '}
+        <Link to="/register" className="text-ink font-medium underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>

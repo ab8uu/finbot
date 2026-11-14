@@ -25,6 +25,7 @@ from uuid import UUID
 
 from finbot.domain.enums import (
     CalculationOutcome,
+    ConversationItemKind,
     EffectiveDateSource,
     QueryLanguage,
     QueryOutcome,
@@ -166,8 +167,19 @@ class QueryResult:
     citations: tuple[UUID, ...] = ()
 
     def __post_init__(self) -> None:
-        """R3, enforced where results are made: generated text needs a SUPPORTED verdict."""
-        if self.answer_text is not None and self.support_status is not SupportStatus.SUPPORTED:
+        """R3, enforced where results are made: generated text needs a SUPPORTED verdict.
+
+        The one exception is a general reply to a message that is not about tax law,
+        which is labelled as such and never cites or claims any law.
+        """
+        general = self.outcome is QueryOutcome.GENERAL_REPLY
+        if general and (self.support_status is not None or self.citations):
+            raise ValueError("a general reply claims no verification and cites no law")
+        if (
+            self.answer_text is not None
+            and not general
+            and self.support_status is not SupportStatus.SUPPORTED
+        ):
             raise ValueError("an answer can only be stored once verification supports it")
 
 
@@ -272,3 +284,39 @@ class VerificationResult:
         """The database enforces this too: a verdict is about one subject."""
         if (self.query_id is None) == (self.calculation_id is None):
             raise ValueError("a verification result belongs to exactly one subject")
+
+
+@dataclass(frozen=True, slots=True)
+class Conversation:
+    """One chat (UC-10 A3.8): its questions, plus the work its chat box started.
+
+    A conversation exists before its first question, so a chat can begin with
+    an uploaded document. ``last_activity_at`` orders the history: it moves
+    whenever a question is asked or an item is added.
+    """
+
+    conversation_id: UUID
+    user_id: UUID
+    created_at: datetime
+    last_activity_at: datetime
+    # Set when the user renames the chat; otherwise it is titled by its first question.
+    title: str | None = None
+
+    def touched(self, now: datetime) -> Conversation:
+        """The same conversation, active now."""
+        return replace(self, last_activity_at=max(now, self.last_activity_at))
+
+    def renamed(self, title: str) -> Conversation:
+        """The same conversation under the user's own title."""
+        return replace(self, title=title)
+
+
+@dataclass(frozen=True, slots=True)
+class ConversationItem:
+    """A document, import, reconciliation run or calculation shown in a chat."""
+
+    item_id: UUID
+    conversation_id: UUID
+    kind: ConversationItemKind
+    subject_id: UUID
+    created_at: datetime

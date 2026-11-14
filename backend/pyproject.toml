@@ -1,6 +1,6 @@
 [project]
 name = "finbot"
-version = "0.1.0"
+version = "0.4.0"
 description = "FinBot - neuro-symbolic tax compliance and financial discrepancy platform (P-26-S-01)"
 requires-python = ">=3.12,<3.13"
 # Minimums only. Exact versions are pinned in uv.lock, which is committed.
@@ -45,6 +45,7 @@ dependencies = [
     "google-genai>=2.28,<3",
     "anthropic>=2.8.0",
     "prometheus-client>=0.26.0",
+    "zxcvbn>=4.5",
 ]
 
 [dependency-groups]
@@ -151,7 +152,7 @@ warn_unreachable = true
 
 [[tool.mypy.overrides]]
 # Untyped third-party packages; each is wrapped by one adapter with typed edges.
-module = ["arq.*", "testcontainers.*", "docker.*", "gliner.*", "paddleocr.*", "pypdfium2.*", "datasets.*"]
+module = ["arq.*", "testcontainers.*", "docker.*", "gliner.*", "paddleocr.*", "pypdfium2.*", "datasets.*", "zxcvbn.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------- pytest

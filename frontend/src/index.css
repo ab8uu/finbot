@@ -1,1 +1,605 @@
 @import 'tailwindcss';
+
+/*
+ * FinBot's design tokens. Its own identity: deep emerald and teal (finance,
+ * and Pakistan's green) with a cyan-to-violet gradient for what is alive -
+ * the greeting, FinBot's mark, the composer's glow. Surfaces are frosted glass
+ * over a soft aurora. Fonts are the system's own: the
+ * Content-Security-Policy allows fonts from this origin only. Dark mode
+ * follows the system, or the user's choice stored as data-theme.
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --color-paper: #eaf2f9;
+  --color-sidebar: rgb(255 255 255 / 0.62);
+  --color-surface: rgb(255 255 255 / 0.92);
+  --color-solid: #ffffff;
+  --color-raised: rgb(10 10 10 / 0.05);
+  --color-line: rgb(10 10 10 / 0.12);
+  --color-ink: #0a0a0a;
+  --color-muted: #3d3f44;
+  --color-faint: #6b6f76;
+  --color-highlight: #dbeafe;
+  --color-link: #1f66c4;
+  --color-composer: var(--color-surface);
+  --color-glow-4: #f59e0b;
+  --color-glow-5: #ec4899;
+  --color-accent: #2f7de1;
+  --color-accent-strong: #1d63c2;
+  --color-accent-soft: rgb(47 125 225 / 0.1);
+  --color-glow-1: #10b981;
+  --color-glow-2: #06b6d4;
+  --color-glow-3: #8b5cf6;
+  --color-ok: #0a6e4f;
+  --color-ok-soft: rgb(14 138 99 / 0.12);
+  --color-warn: #a96a07;
+  --color-warn-soft: rgb(234 167 41 / 0.15);
+  --color-danger: #c2412d;
+  --color-danger-soft: rgb(220 80 60 / 0.12);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI Variable', 'Segoe UI', Roboto, 'Noto Sans',
+    sans-serif;
+  --font-display: 'Segoe UI Variable Display', ui-sans-serif, 'Segoe UI', system-ui, sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Segoe UI', sans-serif;
+  --font-brand: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+  --radius-bubble: 1.25rem;
+  --shadow-float: 0 1px 2px rgb(13 31 29 / 0.05), 0 12px 32px -12px rgb(13 31 29 / 0.18);
+  --shadow-glow: 0 0 0 4px rgb(14 159 126 / 0.14);
+
+  --animate-rise: rise 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.24s ease-out both;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+  --animate-slide-in: slide-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-gradient: gradient-pan 8s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(1);
+      filter: saturate(1);
+    }
+    50% {
+      transform: scale(1.12);
+      filter: saturate(1.35);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes gradient-pan {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+}
+
+[data-theme='dark'] {
+  --color-paper: #071214;
+  --color-sidebar: rgb(10 26 28 / 0.6);
+  --color-composer: var(--color-surface);
+  --color-surface: rgb(17 38 40 / 0.72);
+  --color-solid: #0f2224;
+  --color-raised: rgb(160 230 215 / 0.07);
+  --color-line: rgb(160 230 215 / 0.12);
+  --color-ink: #e6f4f1;
+  --color-muted: #9db8b2;
+  --color-faint: #6f8b86;
+  --color-accent: #2dd4a7;
+  --color-highlight: #2dd4a7;
+  --color-link: #5ee6c0;
+  --color-accent-strong: #5ee6c0;
+  --color-accent-soft: rgb(45 212 167 / 0.14);
+  --color-ok: #4ade9f;
+  --color-ok-soft: rgb(74 222 159 / 0.12);
+  --color-warn: #f2c25b;
+  --color-warn-soft: rgb(242 194 91 / 0.13);
+  --color-danger: #ff8a73;
+  --color-danger-soft: rgb(255 138 115 / 0.12);
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 0 0 4px rgb(45 212 167 / 0.16);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+  }
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /* Urdu script reads best in Nastaliq and a little larger. */
+  :lang(ur) {
+    font-family: var(--font-urdu);
+    line-height: 2;
+  }
+}
+
+@layer components {
+  /* The background: three still colour fields behind a dot grid, with particles rising. */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .aurora::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--color-line) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at 50% 35%, black 20%, transparent 80%);
+  }
+  .aurora-field {
+    position: absolute;
+    width: 58vmax;
+    height: 58vmax;
+    border-radius: 50%;
+    /* Still, and unblurred: the radial gradient already fades to nothing.
+       Blurring and moving page-sized layers every frame made the site lag. */
+    opacity: 0.55;
+  }
+  [data-theme='dark'] .aurora-field {
+    opacity: 0.3;
+  }
+  .aurora-field:nth-child(4) {
+    background: radial-gradient(circle, var(--color-glow-4), transparent 65%);
+    width: 34vmax;
+    height: 34vmax;
+    top: 40%;
+    right: 8%;
+    opacity: 0.3;
+  }
+  .aurora-field:nth-child(5) {
+    background: radial-gradient(circle, var(--color-glow-5), transparent 65%);
+    width: 30vmax;
+    height: 30vmax;
+    top: 55%;
+    left: -8%;
+    opacity: 0.22;
+  }
+  /* A slow sheen that sweeps the whole page. */
+  .aurora-sheen {
+    position: absolute;
+    inset: -50%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgb(255 255 255 / 0.18) 40deg,
+      transparent 90deg,
+      transparent 360deg
+    );
+    /* Blending a page-sized layer every frame is costly; the sheen stays still. */
+    mix-blend-mode: soft-light;
+  }
+  @keyframes sheen-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* Small lights rising slowly, like bubbles in a glass. */
+  .aurora-particle {
+    position: absolute;
+    bottom: -12px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-glow-2);
+    box-shadow: 0 0 12px 2px var(--color-glow-2);
+    opacity: 0;
+    animation: rise-particle linear infinite;
+  }
+  @keyframes rise-particle {
+    0% {
+      transform: translateY(0) translateX(0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.7;
+    }
+    90% {
+      opacity: 0.5;
+    }
+    100% {
+      transform: translateY(-105vh) translateX(40px);
+      opacity: 0;
+    }
+  }
+  /* The composer is the same glass as every card, so the page reads as one. */
+  .composer {
+    background: var(--color-composer);
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  }
+  .aurora-field:nth-child(1) {
+    background: radial-gradient(circle, var(--color-glow-1), transparent 65%);
+    top: -22vmax;
+    left: -12vmax;
+  }
+  .aurora-field:nth-child(2) {
+    background: radial-gradient(circle, var(--color-glow-2), transparent 65%);
+    top: -10vmax;
+    right: -20vmax;
+  }
+  .aurora-field:nth-child(3) {
+    background: radial-gradient(circle, var(--color-glow-3), transparent 65%);
+    bottom: -30vmax;
+    left: 20vmax;
+    opacity: 0.18;
+  }
+
+  /* Frosted glass over the aurora. */
+  .glass {
+    background: var(--color-surface);
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  }
+
+  /* The brand gradient, for text, FinBot's mark and borders that glow. */
+  .brand-gradient {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-glow-1),
+      var(--color-glow-2),
+      var(--color-glow-3),
+      var(--color-glow-1)
+    );
+    background-size: 300% 100%;
+  }
+  .brand-text {
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-gradient);
+  }
+
+  /* A border that glows with the brand gradient, turning, while the box has focus. */
+  .glow-ring {
+    position: relative;
+    isolation: isolate;
+  }
+  .glow-ring::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    z-index: 1;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    /* Only the 1.5px rim shows: the middle is masked out, over any background. */
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    background: conic-gradient(
+      from var(--angle),
+      var(--color-glow-1),
+      var(--color-glow-2),
+      var(--color-glow-3),
+      var(--color-glow-1)
+    );
+    opacity: 0;
+    transition: opacity 0.3s;
+    animation: ring-turn 4s linear infinite;
+  }
+  .glow-ring:focus-within::before {
+    opacity: 0.55;
+  }
+
+  /* Text that is "thinking": a soft light sweeping across it. */
+  .shimmer-text {
+    background: linear-gradient(
+        90deg,
+        var(--color-muted) 0%,
+        var(--color-muted) 40%,
+        var(--color-accent) 50%,
+        var(--color-muted) 60%,
+        var(--color-muted) 100%
+      )
+      0 0 / 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer);
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+}
+
+/*
+ * Light mode, after the "Modern clean SaaS" reference: a sky that warms to
+ * cream, clouds of light drifting across it, crisp white cards with hairline
+ * borders, a serif beside a tight grotesk, monospaced labels, black
+ * rectangular buttons, soft sky-blue tags and blue links. Dark mode keeps the
+ * emerald aurora.
+ */
+:root:not([data-theme='dark']) {
+  background: linear-gradient(180deg, #a9d3fb 0%, #cfe6fb 38%, #eef0ec 70%, #f6eedd 100%) fixed;
+}
+:root:not([data-theme='dark']) .aurora::after {
+  background-image: radial-gradient(rgb(10 10 10 / 0.07) 1px, transparent 1px);
+}
+:root:not([data-theme='dark']) .aurora-field {
+  mix-blend-mode: normal;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(1) {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95), transparent 62%);
+  opacity: 0.85;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(2) {
+  background: radial-gradient(circle, rgb(120 182 245 / 0.9), transparent 62%);
+  opacity: 0.5;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(3) {
+  background: radial-gradient(circle, rgb(255 236 190 / 0.95), transparent 62%);
+  opacity: 0.75;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(4) {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.9), transparent 62%);
+  opacity: 0.7;
+}
+:root:not([data-theme='dark']) .aurora-field:nth-child(5) {
+  background: radial-gradient(circle, rgb(255 240 74 / 0.7), transparent 62%);
+  opacity: 0.25;
+}
+:root:not([data-theme='dark']) .aurora-sheen {
+  mix-blend-mode: overlay;
+}
+:root:not([data-theme='dark']) .aurora-particle {
+  background: #ffffff !important;
+  box-shadow: 0 0 10px 3px rgb(255 255 255 / 0.9) !important;
+}
+:root:not([data-theme='dark']) body,
+:root:not([data-theme='dark']) .bg-paper {
+  background: transparent;
+}
+
+/* Black, near-square buttons and FinBot's mark, as in the reference. */
+:root:not([data-theme='dark']) .brand-gradient {
+  background-image: none;
+  background-color: #0a0a0a;
+  box-shadow: none;
+}
+:root:not([data-theme='dark']) .brand-text {
+  color: var(--color-ink);
+  animation: none;
+}
+
+/* The composer: a white card with a firm outline. */
+:root:not([data-theme='dark']) .composer {
+  background: #ffffff;
+  border-color: rgb(10 10 10 / 0.85);
+  border-width: 1.5px;
+  border-radius: 1.25rem;
+  backdrop-filter: none;
+}
+:root:not([data-theme='dark']) .composer button[type='submit'] {
+  border-radius: 0.5rem;
+}
+
+/* Cards: white, hairline, small radius. */
+:root:not([data-theme='dark']) .glass {
+  background: rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(12px);
+}
+:root:not([data-theme='dark']) .card-light {
+  border-radius: 0.6rem;
+}
+
+@layer components {
+  /* A label set in monospace in light mode (sans in dark). */
+  .ui-mono {
+    font-family: var(--font-sans);
+  }
+  :root:not([data-theme='dark']) .ui-mono {
+    font-family: var(--font-mono);
+    letter-spacing: -0.01em;
+  }
+  /* The greeting's second line: serif in light mode, as in the reference. */
+  :root:not([data-theme='dark']) .ui-serif {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  /* A small tag ("Urdu too", "Law up to date"): soft sky blue, in the page's own palette. */
+  .ui-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    background: var(--color-ok-soft);
+    color: var(--color-ok);
+  }
+  :root:not([data-theme='dark']) .ui-tag {
+    background: #e6f0fc;
+    color: #1d3f73;
+    box-shadow: inset 0 0 0 1px #c9dcf5;
+    font-family: var(--font-mono);
+  }
+}
+
+/* The sidebar: frosted glass the sky shows through, with a glow drifting inside. */
+.sidebar-panel {
+  background: var(--color-sidebar);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  isolation: isolate;
+}
+.sidebar-panel::before,
+.sidebar-panel::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 22rem;
+  height: 22rem;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sidebar-panel::before {
+  top: -8rem;
+  left: -8rem;
+  background: radial-gradient(circle, var(--color-glow-1), transparent 65%);
+  opacity: 0.35;
+  animation: sidebar-drift 18s ease-in-out infinite alternate;
+}
+.sidebar-panel::after {
+  bottom: -9rem;
+  right: -10rem;
+  background: radial-gradient(circle, var(--color-glow-3), transparent 65%);
+  opacity: 0.25;
+  animation: sidebar-drift 24s ease-in-out infinite alternate-reverse;
+}
+@keyframes sidebar-drift {
+  to {
+    transform: translate(4rem, 6rem) scale(1.2);
+  }
+}
+.sidebar-card {
+  background: var(--color-surface);
+}
+.avatar-ring {
+  box-shadow:
+    0 0 0 2px var(--color-paper),
+    0 0 0 3.5px var(--color-accent);
+}
+:root:not([data-theme='dark']) .sidebar-panel {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.5) 0%,
+    rgb(255 255 255 / 0.32) 55%,
+    rgb(255 248 228 / 0.45) 100%
+  );
+}
+:root:not([data-theme='dark']) .sidebar-panel::before {
+  background: radial-gradient(circle, rgb(120 182 245 / 0.9), transparent 65%);
+  opacity: 0.55;
+}
+:root:not([data-theme='dark']) .sidebar-panel::after {
+  background: radial-gradient(circle, rgb(255 240 74 / 0.9), transparent 65%);
+  opacity: 0.35;
+}
+:root:not([data-theme='dark']) .sidebar-card {
+  background: rgb(255 255 255 / 0.75);
+}
+:root:not([data-theme='dark']) .avatar-ring {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 3.5px #2f7de1;
+}
+
+/* The open chat: an accent bar grows in at its left edge. */
+.chat-link {
+  position: relative;
+}
+.chat-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.chat-link-active::before {
+  transform: scaleY(1);
+}
+
+/* The left panel in Geist, a crisp modern face shipped with the site. */
+.sidebar-panel,
+.sidebar-panel input,
+.sidebar-panel button {
+  font-family: var(--font-brand);
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ring-turn {
+  to {
+    --angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* In-page links (the landing page's sections) glide rather than jump. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

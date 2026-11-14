@@ -32,12 +32,14 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from finbot.domain.enums import (
     CalculationOutcome,
+    ConversationItemKind,
     EffectiveDateSource,
     QueryLanguage,
     QueryOutcome,
@@ -50,6 +52,7 @@ from finbot.infrastructure.database.tables.reconciliation import run_status_enum
 
 RULE_ID_MAX_LENGTH = 64
 FAILURE_REASON_MAX_LENGTH = 64
+CONVERSATION_TITLE_LENGTH = 80
 
 
 def _values_enum(enum_class: type[Any], name: str) -> Enum:
@@ -76,7 +79,9 @@ class TaxQuery(TimestampsMixin, Base):
             "(status = 'FAILED') = (failure_reason IS NOT NULL)", name="failed_has_reason"
         ),
         CheckConstraint(
-            "answer_text IS NULL OR support_status = 'SUPPORTED'", name="only_verified_answers"
+            "CASE WHEN outcome = 'GENERAL_REPLY' THEN support_status IS NULL"
+            " ELSE answer_text IS NULL OR support_status = 'SUPPORTED' END",
+            name="only_verified_answers",
         ),
         CheckConstraint(
             "confidence IS NULL OR (confidence >= 0 AND confidence <= 1)",
@@ -103,7 +108,9 @@ class TaxQuery(TimestampsMixin, Base):
     user_id: Mapped[UUID] = mapped_column(
         ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
     )
-    conversation_id: Mapped[UUID] = mapped_column(nullable=False)
+    conversation_id: Mapped[UUID] = mapped_column(
+        ForeignKey("conversations.conversation_id", ondelete="CASCADE"), nullable=False
+    )
     question_text: Mapped[str | None] = mapped_column(Text)
     sealed_question: Mapped[bytes | None] = mapped_column(LargeBinary)
     wrapped_question_key: Mapped[bytes | None] = mapped_column(LargeBinary)
@@ -216,3 +223,45 @@ class VerificationResult(CreatedAtMixin, Base):
     support_status: Mapped[SupportStatus] = mapped_column(support_status_enum, nullable=False)
     verification_notes: Mapped[str] = mapped_column(Text, nullable=False)
     verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+conversation_item_kind_enum = _values_enum(ConversationItemKind, "conversation_item_kind")
+
+
+class Conversation(Base):
+    """A chat: its questions point here, and so do the items its chat box started."""
+
+    __tablename__ = "conversations"
+    __table_args__ = (
+        Index("ix_conversations_user_id_last_activity_at", "user_id", "last_activity_at"),
+    )
+
+    conversation_id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_activity_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    title: Mapped[str | None] = mapped_column(String(CONVERSATION_TITLE_LENGTH), nullable=True)
+
+
+class ConversationItem(Base):
+    """A document, import, run or calculation shown in a chat.
+
+    The subject is referenced by id only: it lives in its own table, and once
+    it is discarded or withdrawn the chat shows it as gone.
+    """
+
+    __tablename__ = "conversation_items"
+    __table_args__ = (
+        UniqueConstraint("conversation_id", "kind", "subject_id", name="one_link_per_subject"),
+        Index("ix_conversation_items_conversation_id", "conversation_id"),
+    )
+
+    item_id: Mapped[UUID] = mapped_column(primary_key=True)
+    conversation_id: Mapped[UUID] = mapped_column(
+        ForeignKey("conversations.conversation_id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[ConversationItemKind] = mapped_column(conversation_item_kind_enum, nullable=False)
+    subject_id: Mapped[UUID] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

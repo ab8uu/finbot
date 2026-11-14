@@ -24,7 +24,7 @@ test('register, confirm the email, sign in and give consent', async ({ page, req
   await expect(page.getByText(/You gave consent on/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in to FinBot' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 });
 
 test('reset a forgotten password and sign in with the new one', async ({ page, request }) => {

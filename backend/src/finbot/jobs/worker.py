@@ -102,6 +102,7 @@ from finbot.services.document_intelligence.field_protection import FieldProtecto
 from finbot.services.document_intelligence.ocr_engine import PaddleOcrEngine
 from finbot.services.document_intelligence.pii_masker import GlinerPiiMasker
 from finbot.services.reasoning.explanation_drafter import ExplanationDrafter
+from finbot.services.reasoning.general_replier import GeneralReplier
 from finbot.services.reasoning.question_translator import QuestionTranslator
 from finbot.services.reasoning.rule_registry import RuleRegistry
 from finbot.services.retrieval.retriever import EvidenceRetriever
@@ -365,6 +366,7 @@ def build_runners(
         ),
         translator=QuestionTranslator(llm),
         drafter=ExplanationDrafter(llm),
+        general=GeneralReplier(llm),
         verifier=VerificationService(llm),
         rules=rules,
         clock=clock,

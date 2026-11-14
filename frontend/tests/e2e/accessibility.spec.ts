@@ -9,6 +9,8 @@ import { signedInWithConsent } from './support/accounts';
 const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 async function violations(page: Page, path: string): Promise<string[]> {
+  // Entrance animations fade content in; measure contrast as it settles, not mid-fade.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(path);
   await page.getByRole('main').waitFor();
   const results = await new AxeBuilder({ page }).withTags(WCAG_AA).analyze();
@@ -19,7 +21,16 @@ async function violations(page: Page, path: string): Promise<string[]> {
 
 test('the signed-out pages have no detectable WCAG 2.1 AA violations', async ({ page }) => {
   const found: string[] = [];
-  for (const path of ['/login', '/register', '/forgot-password']) {
+  for (const path of [
+    '/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/privacy',
+    '/terms',
+    '/status',
+    '/no-such-page',
+  ]) {
     found.push(...(await violations(page, path)));
   }
 

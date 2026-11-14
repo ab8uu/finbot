@@ -21,7 +21,7 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends libgomp1 libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 finbot \
-    && mkdir -p /data/blobs /home/finbot/.cache /home/finbot/.paddlex \
+    && mkdir -p /data/blobs /data/llm /home/finbot/.cache /home/finbot/.paddlex \
     && chown -R finbot:finbot /data /home/finbot
 WORKDIR /app
 COPY --from=build --chown=finbot:finbot /app /app

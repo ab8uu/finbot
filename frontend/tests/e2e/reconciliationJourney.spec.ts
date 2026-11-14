@@ -18,7 +18,7 @@ test('import the statement, reconcile it and decide two findings', async ({ page
   await signedInWithConsent(page, request);
   await confirmDemoCertificate(page);
 
-  await page.getByRole('link', { name: 'Transactions' }).click();
+  await page.goto('/transactions');
   await page.getByLabel('Record file').setInputFiles(STATEMENT);
   await page.getByRole('button', { name: 'Upload' }).click();
   await expect(page.getByLabel('Amount (required)')).toHaveValue('Amount (PKR)');
@@ -28,7 +28,7 @@ test('import the statement, reconcile it and decide two findings', async ({ page
     timeout: RUN_TIMEOUT_MS,
   });
 
-  await page.getByRole('link', { name: 'Reconciliation', exact: true }).click();
+  await page.goto('/reconciliation');
   await page.getByLabel('Salary certificate, tax year 2026').check();
   await page.getByLabel('bank_statement_ty2026.csv (36 records)').check();
   await page.getByRole('button', { name: 'Run reconciliation' }).click();

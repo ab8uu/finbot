@@ -9,6 +9,7 @@ import { sessionStore } from '../shared/session/sessionStore';
 import { aSession } from '../test/sessionFixtures';
 import { server } from '../test/setup';
 import { AppLayout } from './AppLayout';
+import { ChatShell } from './ChatShell';
 import { RequireSession } from './RequireSession';
 
 const TOKENS_URL = '/api/v1/auth/tokens';
@@ -18,16 +19,22 @@ function noSession() {
 }
 
 function renderApp(at: string) {
+  server.use(http.get('/api/v1/conversations', () => HttpResponse.json([])));
   const router = createMemoryRouter(
     [
       {
         element: <AppLayout />,
         children: [
           { path: '/', element: <p>home page</p> },
-          { path: '/login', element: <p>login page</p> },
+          { path: '/login', element: <p>login page</p>, handle: { title: 'Sign in' } },
           {
             element: <RequireSession />,
-            children: [{ path: '/profile', element: <p>profile page</p> }],
+            children: [
+              {
+                element: <ChatShell />,
+                children: [{ path: '/profile', element: <p>profile page</p> }],
+              },
+            ],
           },
         ],
       },
@@ -44,6 +51,15 @@ function renderApp(at: string) {
 }
 
 describe('AppLayout and RequireSession', () => {
+  it('names the browser tab after the page', async () => {
+    server.use(http.post(TOKENS_URL, noSession));
+
+    renderApp('/login');
+
+    await screen.findByText('login page');
+    expect(document.title).toBe('Sign in · FinBot');
+  });
+
   it('restores the session from the refresh cookie on load', async () => {
     server.use(http.post(TOKENS_URL, () => HttpResponse.json(aSession())));
 
@@ -60,15 +76,6 @@ describe('AppLayout and RequireSession', () => {
 
     expect(await screen.findByText('login page')).toBeInTheDocument();
     expect(router.state.location.state).toEqual({ from: '/profile' });
-  });
-
-  it('offers sign-in and registration to visitors', async () => {
-    server.use(http.post(TOKENS_URL, noSession));
-
-    renderApp('/');
-
-    expect(await screen.findByRole('link', { name: 'Create account' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
   });
 
   it('signs out and returns to the sign-in page', async () => {

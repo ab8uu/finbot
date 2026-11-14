@@ -1,0 +1,81 @@
+# Changelog
+
+Every change users or operators would notice, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/). A version tag (`v0.4.0`) publishes
+the images and a GitHub release with that version's notes
+(`.github/workflows/release.yml`); update this file in the same pull request as
+the change.
+
+## [Unreleased]
+
+### Added
+- Five tax years instead of two: questions and salary tax calculations now
+  cover tax years 2023 to 2027. The law for each year comes from the FBR
+  edition in force when that year began (the Finance Acts of 2022 to 2026),
+  and every version is checked word for word against those editions.
+
+- Everyday messages get a reply: "hello", "what can you do?" or a general
+  question is answered briefly in the user's language, labelled as a general
+  reply. Questions about Pakistan's tax law are still answered only from
+  verified law, and a general reply that states a tax rate, amount, section or
+  tax year is withheld.
+
+- Stronger passwords, to NIST SP 800-63B and OWASP ASVS: besides at least 12
+  characters, a password must be hard to guess (zxcvbn score 3 or more), must
+  not contain the user's name or email, and must not appear in a known data
+  breach (checked with Pwned Passwords; only a five-character hash prefix
+  leaves the server). Sign-up, reset and change show a live strength meter
+  and checklist.
+- A back arrow on every page other than the chat: a bare arrow whose shaft
+  stretches as it leads left on hover.
+
+### Changed
+- Landing page: a larger logo at the far left, and a transparent header.
+- Sign-in and sign-up: the showcase panel is frosted glass over the same sky as
+  the rest of the site, with the site's black, white and blue accents.
+- Profile: the summary card lines up with the cards below it.
+- "Verified answer" is a calm green instead of bright yellow; the law panel that
+  opens beside the chat matches the page's colours.
+- The "..." menu beside each chat is smaller and never covers its title.
+- Tags are a soft sky blue instead of bright yellow, and "Outside what FinBot
+  can answer" is a calm card instead of an amber warning.
+- The law panel beside the chat is a floating glass sheet with the law in a
+  readable serif page and a link to the official text.
+- New pages open at their top (the terms and privacy pages opened scrolled down).
+- "Reply in English", "say that more simply" and similar requests restate
+  FinBot's last reply; figures may be repeated only if that reply had them.
+
+### Fixed
+- A calculation from the chat used the current tax year even when another
+  year was chosen in the composer.
+
+## [0.4.0] - 2026-11-12
+
+### Added
+- A chat-first interface: one chat box for questions, tax calculations and
+  reconciliation, with a mode picker and a tax-year picker.
+- Uploads from the chat's + menu (salary and withholding certificates, invoices,
+  bank statements, bank record files), shown in the conversation as cards that
+  follow their progress.
+- Conversations saved on the server, with renaming, deleting, pinning and search.
+- A landing page, privacy policy, terms of use, status page and a not-found page.
+- Redesigned sign-in, registration and profile pages; a new logo.
+- Production mode: the API and the worker refuse to start with development
+  settings left in place (`docker-compose.prod.yml`, `docs/deployment.md`).
+- A release pipeline publishing images to the GitHub Container Registry.
+- Monitoring (Prometheus), backups with a restore drill, and a load test.
+
+### Changed
+- Answers are drafted and verified by Claude Sonnet 5.5, with a spending budget.
+- Dark mode is switched off for now; its styles remain behind a flag.
+
+### Security
+- Production refuses example secrets, plain-HTTP addresses, a mail catcher and
+  a model provider without its key.
+- Image scanning, secret scanning and dependency audits run in CI.
+
+## Before 0.4.0
+
+Milestones M0 to M5 (accounts and documents, reconciliation, tax questions and
+calculations) are recorded milestone by milestone in `docs/decisions.md`.

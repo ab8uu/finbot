@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, PositiveFloat, PositiveInt, SecretStr, field_validator
+from pydantic import Field, PositiveFloat, PositiveInt, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_PREFIX = "FINBOT_"
@@ -52,7 +52,7 @@ class LlmProvider(StrEnum):
 
 
 class Environment(StrEnum):
-    """Deployment environment; changes log rendering, never behaviour."""
+    """Deployment environment: changes log rendering, and production refuses unsafe settings."""
 
     DEVELOPMENT = "development"
     TEST = "test"
@@ -113,6 +113,9 @@ class Settings(BaseSettings):
     lockout_minutes: PositiveInt = 15
     auth_rate_limit_attempts: PositiveInt = 20
     auth_rate_limit_window_seconds: PositiveInt = 600
+    # New passwords are checked against Pwned Passwords (k-anonymity: only a five-character
+    # hash prefix leaves the server). Off only for offline development and tests.
+    password_breach_check: bool = True
 
     # --- Email links and delivery (UC-01, UC-02 A1.2, UC-03) ----------------------------
     frontend_base_url: str = "http://localhost:5173"
@@ -194,10 +197,59 @@ class Settings(BaseSettings):
             raise ValueError(f"must be at least {MIN_JWT_SECRET_BYTES} bytes")
         return value
 
+    @model_validator(mode="after")
+    def _production_is_safe(self) -> Settings:
+        """A public deployment must not start with development shortcuts left in place."""
+        if self.environment is Environment.PRODUCTION:
+            problems = production_problems(self)
+            if problems:
+                raise ValueError("unsafe for production: " + "; ".join(problems))
+        return self
+
     @property
     def renders_json_logs(self) -> bool:
         """Human-readable logs locally, JSON everywhere a machine reads them."""
         return self.environment is not Environment.DEVELOPMENT
+
+
+_PLACEHOLDER = "change-me"
+_LOCAL_HOSTS = ("localhost", "127.0.0.1", "mailhog")
+
+
+def production_problems(settings: Settings) -> list[str]:
+    """What would make a public deployment unsafe or broken; empty when it is ready."""
+    problems: list[str] = []
+    secrets = {
+        "jwt_secret": settings.jwt_secret,
+        "document_master_key": settings.document_master_key,
+        "identifier_hmac_key": settings.identifier_hmac_key,
+        "neo4j_password": settings.neo4j_password,
+        "database_url": settings.database_url,
+    }
+    problems += [
+        f"{name} is still the example value"
+        for name, value in secrets.items()
+        if _PLACEHOLDER in value.get_secret_value()
+    ]
+    if not settings.refresh_cookie_secure:
+        problems.append("refresh_cookie_secure must be true (cookies only over HTTPS)")
+    if not settings.frontend_base_url.startswith("https://") or any(
+        host in settings.frontend_base_url for host in _LOCAL_HOSTS
+    ):
+        problems.append("frontend_base_url must be the public https:// address")
+    if any(not origin.startswith("https://") for origin in settings.cors_allowed_origins):
+        problems.append("cors_allowed_origins must all be https://")
+    if settings.smtp_host in _LOCAL_HOSTS:
+        problems.append("smtp_host must be a real mail server, or no email reaches users")
+    if settings.llm_provider is LlmProvider.RECORDED:
+        problems.append("llm_provider 'recorded' only replays test replies")
+    keys = {
+        LlmProvider.ANTHROPIC: settings.anthropic_api_key,
+        LlmProvider.GEMINI: settings.gemini_api_key,
+    }
+    if settings.llm_provider in keys and keys[settings.llm_provider] is None:
+        problems.append(f"llm_provider '{settings.llm_provider}' needs its API key")
+    return problems
 
 
 def _decode_master_key(value: SecretStr) -> bytes:

@@ -25,7 +25,10 @@ export async function signIn(page: Page, email: string, password: string): Promi
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Your profile' })).toBeVisible();
+  // Signing in opens the chat; these journeys continue from the profile.
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/profile');
+  await expect(page.getByRole('heading', { name: /Your profile/ })).toBeVisible();
 }
 
 /** A confirmed, signed-in account that has consented to document processing. */

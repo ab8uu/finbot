@@ -29,9 +29,9 @@ def _provision(data: dict[str, Any], provision_id: str) -> dict[str, Any]:
 def test_the_committed_corpus_loads() -> None:
     corpus = load_corpus(RAW)
 
-    assert (corpus.coverage_start, corpus.coverage_end) == (date(2025, 7, 1), date(2027, 6, 30))
+    assert (corpus.coverage_start, corpus.coverage_end) == (date(2022, 7, 1), date(2027, 6, 30))
     assert len(corpus.provisions) == 19
-    assert len(corpus.versions) == 21
+    assert len(corpus.versions) == 28
     assert len(corpus.digest) == 64
 
 
@@ -39,21 +39,31 @@ def test_exactly_one_version_of_each_provision_is_in_force_on_every_covered_date
     corpus = load_corpus(RAW)
 
     for provision in corpus.provisions:
-        for day in (date(2025, 7, 1), date(2026, 6, 30), date(2026, 7, 1), date(2027, 6, 30)):
+        for day in (
+            date(2022, 7, 1),
+            date(2023, 7, 1),
+            date(2024, 7, 1),
+            date(2025, 7, 1),
+            date(2026, 6, 30),
+            date(2026, 7, 1),
+            date(2027, 6, 30),
+        ):
             in_force = [v.version_id for v in provision.versions if v.in_force_on(day)]
-            assert len(in_force) == 1, (provision.provision_id, day, in_force)
+            # Section 4(4AB), the surcharge, was enacted by the Finance Act, 2024.
+            enacted = provision.provision_id != "ITO2001-S4AB" or day >= date(2024, 7, 1)
+            assert len(in_force) == (1 if enacted else 0), (provision.provision_id, day, in_force)
 
 
-def test_the_salary_table_changes_between_tax_years_2026_and_2027() -> None:
+def test_the_salary_table_changes_with_each_years_finance_act() -> None:
     corpus = load_corpus(RAW)
     table = next(p for p in corpus.provisions if p.provision_id == "ITO2001-SCH1-P1-DIV1-CL2")
 
-    old, new = table.versions
-
-    assert old.text != new.text
-    assert new.supersedes == old.version_id
-    assert new.amended_by is not None
-    assert new.amended_by.title == "Finance Act, 2026"
+    assert [v.amended_by.title for v in table.versions if v.amended_by is not None] == [
+        f"Finance Act, {year}" for year in range(2022, 2027)
+    ]
+    for old, new in zip(table.versions, table.versions[1:], strict=False):
+        assert old.text != new.text
+        assert new.supersedes == old.version_id
 
 
 def test_versions_carry_their_source_url() -> None:
@@ -98,7 +108,7 @@ def _duplicate_version(data: dict[str, Any]) -> None:
 
 
 def _outside_coverage(data: dict[str, Any]) -> None:
-    _provision(data, "ITO2001-S9")["versions"][0]["effective_from"] = "2024-07-01"
+    _provision(data, "ITO2001-S9")["versions"][0]["effective_from"] = "2021-07-01"
 
 
 def _unverified(data: dict[str, Any]) -> None:

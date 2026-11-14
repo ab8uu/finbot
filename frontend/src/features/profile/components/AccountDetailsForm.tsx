@@ -49,10 +49,19 @@ export function AccountDetailsForm({ account }: { account: Account }) {
   });
 
   return (
-    <section aria-labelledby="details-heading" className="space-y-4">
-      <h2 id="details-heading" className="text-xl font-semibold">
-        Your details
-      </h2>
+    <section
+      aria-labelledby="details-heading"
+      id="account"
+      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6 backdrop-blur"
+    >
+      <header>
+        <h2 id="details-heading" className="font-display text-lg font-semibold tracking-tight">
+          Your details
+        </h2>
+        <p className="text-muted mt-0.5 text-sm">
+          How you appear in FinBot, and where we email you.
+        </p>
+      </header>
       <form
         noValidate
         className="space-y-4"

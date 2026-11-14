@@ -11,6 +11,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import timedelta
+from importlib.metadata import version
 from typing import Any
 
 from arq.connections import RedisSettings
@@ -46,6 +47,7 @@ from finbot.api.routers import (
 from finbot.api.tax_services import TaxServices
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
+from finbot.application.conversation_service import ConversationService
 from finbot.application.document_consent_participant import DocumentConsentParticipant
 from finbot.application.document_query_service import DocumentQueryService
 from finbot.application.document_review_service import DocumentReviewService
@@ -90,13 +92,15 @@ from finbot.infrastructure.rate_limiting.redis_rate_limiter import RedisRateLimi
 from finbot.infrastructure.storage.filesystem_blob_store import FilesystemBlobStore
 from finbot.interfaces.health_probe import IHealthProbe
 from finbot.security.password_hasher import BcryptPasswordHasher
+from finbot.security.password_screen import PasswordScreen
 from finbot.security.token_service import JwtTokenService
 from finbot.services.document_intelligence.field_protection import FieldProtector
 from finbot.services.reasoning.rule_registry import RuleRegistry
 
 API_PREFIX = "/api/v1"
 APP_TITLE = "FinBot API"
-APP_VERSION = "0.1.0"
+# The version in pyproject.toml, bumped with each release (CHANGELOG.md).
+APP_VERSION = version("finbot")
 
 Closer = Callable[[], Awaitable[Any]]
 
@@ -155,6 +159,7 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         identifiers=HmacIdentifierProtector(identifier_key), cipher=cipher
     )
     hasher = BcryptPasswordHasher(rounds=settings.password_hash_rounds)
+    password_screen = PasswordScreen(check_breaches=settings.password_breach_check)
     tokens = JwtTokenService(
         settings.jwt_secret.get_secret_value(),
         timedelta(minutes=settings.access_token_ttl_minutes),
@@ -177,6 +182,7 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
             unit_of_work=unit_of_work,
             clock=clock,
             hasher=hasher,
+            password_screen=password_screen,
             tokens=tokens,
             outbox=outbox,
             link_issuer=link_issuer,
@@ -196,6 +202,7 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
             unit_of_work=unit_of_work,
             clock=clock,
             hasher=hasher,
+            password_screen=password_screen,
             tokens=tokens,
             outbox=outbox,
             link_issuer=link_issuer,
@@ -204,6 +211,7 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
             unit_of_work=unit_of_work,
             clock=clock,
             hasher=hasher,
+            password_screen=password_screen,
             tokens=tokens,
             outbox=outbox,
             link_issuer=link_issuer,
@@ -270,6 +278,7 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         questions=TaxQuestionService(
             unit_of_work=unit_of_work, cipher=cipher, job_queue=job_queue, clock=clock
         ),
+        conversations=ConversationService(unit_of_work=unit_of_work, clock=clock),
         calculations=TaxCalculationService(
             unit_of_work=unit_of_work, job_queue=job_queue, clock=clock, rules=RuleRegistry()
         ),

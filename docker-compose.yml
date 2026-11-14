@@ -22,14 +22,21 @@ x-finbot-env: &finbot-env
   FINBOT_FRONTEND_BASE_URL: https://${FINBOT_SITE_ADDRESS:-localhost}
   FINBOT_CORS_ALLOWED_ORIGINS: '["https://${FINBOT_SITE_ADDRESS:-localhost}"]'
 
+  # MailHog catches all email locally; production sends through a real server
+  # (FINBOT_MAIL_* in .env, docker-compose.prod.yml).
   FINBOT_SMTP_HOST: mailhog
   FINBOT_SMTP_PORT: "1025"
   # Optional first Platform Admin, created by the seed migration when set.
   FINBOT_ADMIN_EMAIL: ${FINBOT_ADMIN_EMAIL:-}
   FINBOT_ADMIN_PASSWORD: ${FINBOT_ADMIN_PASSWORD:-}
-  # The language model for UC-10/UC-11 (gemini | vllm | recorded). Gemini needs a free
-  # Google AI Studio key; "recorded" replays the replies the end-to-end tests use.
-  FINBOT_LLM_PROVIDER: ${FINBOT_LLM_PROVIDER:-gemini}
+  # The language model for UC-10/UC-11 (anthropic | gemini | vllm | recorded).
+  # "recorded" replays the replies the end-to-end tests use.
+  FINBOT_LLM_PROVIDER: ${FINBOT_LLM_PROVIDER:-anthropic}
+  FINBOT_ANTHROPIC_API_KEY: ${FINBOT_ANTHROPIC_API_KEY:-}
+  FINBOT_ANTHROPIC_EFFORT: ${FINBOT_ANTHROPIC_EFFORT:-high}
+  FINBOT_LLM_BUDGET_USD: ${FINBOT_LLM_BUDGET_USD:-18}
+  # The spend ledger must outlive the container, or a rebuild would reset the budget.
+  FINBOT_LLM_SPEND_LEDGER: /data/llm/llm-spend.json
   FINBOT_GEMINI_API_KEY: ${FINBOT_GEMINI_API_KEY:-}
 
 x-model-volumes: &model-volumes
@@ -163,11 +170,13 @@ services:
       HF_HUB_OFFLINE: "1"
     volumes:
       - blob-data:/data/blobs
+      - llm-data:/data/llm
       - hf-cache:/home/finbot/.cache
       - paddle-cache:/home/finbot/.paddlex
     depends_on:
       <<: *depends-on-stores
-      mailhog: { condition: service_started }
+      # Optional: production runs no MailHog (docker-compose.prod.yml).
+      mailhog: { condition: service_started, required: false }
       migrate: { condition: service_completed_successfully }
       prepare-models: { condition: service_completed_successfully }
       publish-knowledge-base: { condition: service_completed_successfully }
@@ -216,6 +225,7 @@ volumes:
   qdrant-data:
   neo4j-data:
   blob-data:
+  llm-data:
   hf-cache:
   paddle-cache:
   caddy-data:

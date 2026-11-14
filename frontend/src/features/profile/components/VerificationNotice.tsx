@@ -10,7 +10,10 @@ export function VerificationNotice({ email }: { email: string }) {
   const mutation = useMutation({ mutationFn: resendVerificationEmail });
 
   return (
-    <section aria-label="Email confirmation" className="space-y-3 rounded bg-amber-50 p-4">
+    <section
+      aria-label="Email confirmation"
+      className="border-warn/30 bg-warn-soft space-y-3 rounded-2xl border p-5 text-sm"
+    >
       <p>
         Your email address <strong>{email}</strong> is not confirmed yet. Until it is, you cannot
         give consent to process your financial documents.
@@ -24,7 +27,7 @@ export function VerificationNotice({ email }: { email: string }) {
           onClick={() => {
             mutation.mutate();
           }}
-          className="rounded border border-amber-700 px-3 py-1 disabled:opacity-60"
+          className="rounded-lg bg-[#0a0a0a] px-3.5 py-1.5 font-medium text-white disabled:opacity-60"
         >
           {mutation.isPending ? 'Sending…' : 'Send a new confirmation link'}
         </button>

@@ -53,7 +53,7 @@ export function VerifyEmailPage() {
     return (
       <AuthPage title="Email confirmed">
         <FormAlert tone="success">Your email address is confirmed.</FormAlert>
-        <Link to={next.to} className="underline">
+        <Link to={next.to} className="text-ink text-sm font-medium underline underline-offset-4">
           {next.label}
         </Link>
       </AuthPage>
@@ -68,7 +68,7 @@ export function VerifyEmailPage() {
             ? 'Sign in to send yourself a new confirmation link.'
             : 'You can send yourself a new confirmation link from your profile.'}
         </p>
-        <Link to={next.to} className="underline">
+        <Link to={next.to} className="text-ink text-sm font-medium underline underline-offset-4">
           {next.label}
         </Link>
       </AuthPage>

@@ -157,7 +157,7 @@ async def test_without_an_active_knowledge_base_retrieval_is_declined(stores: St
     assert entry.details["knowledge_base_version"] is None
 
 
-@pytest.mark.parametrize("tax_year", [2025, 2028])
+@pytest.mark.parametrize("tax_year", [2022, 2028])
 async def test_a_tax_year_the_corpus_does_not_cover_is_declined(
     stores: Stores, tax_year: int
 ) -> None:

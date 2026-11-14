@@ -1,15 +1,20 @@
-// Landing page: proves the frontend, the API and the stores are wired
-// together. Feature pages hang off the layout in router.tsx.
-import { SystemStatus } from '../shared/components/SystemStatus';
+// "/": the chat for a signed-in user; for a visitor, the landing page. The chat
+// is loaded only for a signed-in user, so visitors download the landing page alone.
+import { lazy, Suspense } from 'react';
+
+import { useSession } from '../shared/session/useSession';
+import { LandingPage } from './LandingPage';
+
+const SignedInHome = lazy(() => import('./SignedInHome'));
 
 export function HomeRoute() {
-  return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="mb-2 text-3xl font-bold">FinBot</h1>
-      <p className="mb-6 text-gray-600">
-        Tax compliance and financial discrepancy intelligence for Pakistan.
-      </p>
-      <SystemStatus />
-    </main>
-  );
+  const { account } = useSession();
+  if (account !== null) {
+    return (
+      <Suspense fallback={null}>
+        <SignedInHome />
+      </Suspense>
+    );
+  }
+  return <LandingPage />;
 }

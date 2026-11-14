@@ -35,7 +35,7 @@ const DISCLAIMER = /decision support, not legal or tax advice/;
 async function ask(page: Page, question: string, taxYear: number): Promise<void> {
   await page.goto('/ask');
   await page.getByLabel('Your question').fill(question);
-  await page.getByLabel('Tax year').selectOption(String(taxYear));
+  await page.getByLabel('Tax year', { exact: true }).selectOption(String(taxYear));
   await page.getByRole('button', { name: 'Ask' }).click();
   // The outcome heading appears once the worker has finished with the question.
   await expect(
@@ -72,12 +72,19 @@ test('the demo question cites the same core law in three languages; the unsuppor
     }
   }
 
+  // An employment-law question the tax law cannot answer. FinBot must never answer it
+  // as if the law covered it: it either escalates with a case summary, or gives a
+  // verified answer that says plainly what the evidence does not cover (drafter rule 3
+  // allows answering the tax part of a question). The model chooses between the two.
   await ask(page, unsupported.variants.EN ?? '', unsupported.tax_year);
-  await expect(
-    page.getByRole('heading', { name: 'FinBot could not verify an answer' }),
-  ).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Law FinBot found' })).toBeVisible();
-  await expect(page.getByText(/A case summary has been saved/)).toBeVisible();
+  const question = page.getByRole('article', { name: 'Question' });
+  const escalated = question.getByRole('heading', { name: 'FinBot could not verify an answer' });
+  if (await escalated.isVisible()) {
+    await expect(page.getByRole('list', { name: 'Law FinBot found' })).toBeVisible();
+    await expect(page.getByText(/A case summary has been saved/)).toBeVisible();
+  } else {
+    await expect(question.getByText(/does not (cover|say|address)/i).first()).toBeVisible();
+  }
 });
 
 test('the same salary is taxed by each tax year’s own law', async ({ page, request }) => {

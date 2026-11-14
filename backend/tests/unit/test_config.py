@@ -93,7 +93,12 @@ def test_settings_repr_does_not_reveal_secrets() -> None:
     ],
 )
 def test_renders_json_logs_depends_on_environment(environment: Environment, expected: bool) -> None:
-    assert make_test_settings(environment=environment).renders_json_logs is expected
+    settings = (
+        _production()
+        if environment is Environment.PRODUCTION
+        else make_test_settings(environment=environment)
+    )
+    assert settings.renders_json_logs is expected
 
 
 @pytest.mark.parametrize(
@@ -118,3 +123,48 @@ def test_settings_short_identifier_key_is_refused() -> None:
 def test_settings_confidence_threshold_is_a_fraction() -> None:
     with pytest.raises(ValidationError, match="extraction_confidence_threshold"):
         make_test_settings(extraction_confidence_threshold=1.5)
+
+
+def _production(**overrides: object) -> Settings:
+    values: dict[str, object] = {
+        "environment": Environment.PRODUCTION,
+        "frontend_base_url": "https://finbot.example.pk",
+        "cors_allowed_origins": ["https://finbot.example.pk"],
+        "smtp_host": "smtp.example.pk",
+        "llm_provider": "anthropic",
+        "anthropic_api_key": SecretStr("sk-test"),
+        "refresh_cookie_secure": True,
+    }
+    values.update(overrides)
+    return make_test_settings(**values)
+
+
+def test_a_ready_production_configuration_starts() -> None:
+    assert _production().environment is Environment.PRODUCTION
+
+
+@pytest.mark.parametrize(
+    ("override", "complaint"),
+    [
+        ({"refresh_cookie_secure": False}, "refresh_cookie_secure"),
+        ({"frontend_base_url": "http://localhost:5173"}, "frontend_base_url"),
+        ({"cors_allowed_origins": ["http://localhost:5173"]}, "cors_allowed_origins"),
+        ({"smtp_host": "mailhog"}, "smtp_host"),
+        ({"llm_provider": "recorded"}, "recorded"),
+        ({"anthropic_api_key": None}, "needs its API key"),
+        (
+            {"jwt_secret": SecretStr("change-me-to-a-random-value-of-at-least-32-bytes")},
+            "jwt_secret",
+        ),
+    ],
+)
+def test_production_refuses_development_shortcuts(
+    override: dict[str, object], complaint: str
+) -> None:
+    with pytest.raises(ValidationError, match=complaint):
+        _production(**override)
+
+
+def test_development_keeps_its_shortcuts() -> None:
+    settings = make_test_settings(refresh_cookie_secure=False, smtp_host="localhost")
+    assert settings.environment is not Environment.PRODUCTION

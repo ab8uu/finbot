@@ -33,7 +33,7 @@ LAST_DAY_TY2026 = date(2026, 6, 30)
 LAST_DAY_TY2027 = date(2027, 6, 30)
 TABLE_TY2026 = "ITO2001-SCH1-P1-DIV1-CL2-TY2026"
 TABLE_TY2027 = "ITO2001-SCH1-P1-DIV1-CL2-TY2027"
-DIMENSION = 32
+DIMENSION = 64
 
 
 def _axis(index: int, weight: float = 1.0) -> Vector:
@@ -247,7 +247,7 @@ async def test_a_date_outside_every_version_finds_nothing(
     store, knowledge_base = graph
 
     found = await store.provisions_in_force(
-        "salary_income", date(2024, 6, 30), knowledge_base=knowledge_base
+        "salary_income", date(2022, 6, 30), knowledge_base=knowledge_base
     )
 
     assert found == []

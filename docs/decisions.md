@@ -2,6 +2,50 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Password policy to NIST SP 800-63B and OWASP ASVS (2026-11-12)
+
+- **Length and screening, not composition rules.** Both standards advise against "one uppercase, one digit, one symbol" rules, which make passwords harder to remember and barely harder to guess. A password needs at least 12 characters (ASVS 2.1.1), any characters are allowed, and it is screened.
+- **Guessability with zxcvbn**, the estimator Dropbox published and many services use, on the server (`zxcvbn` 4.5) and in the browser (`@zxcvbn-ts` 3), so the meter and the decision agree. Score 3 ("safely unguessable") is required. The user's own name and email count as known words.
+- **Known breaches with Pwned Passwords** (NIST 800-63B 3.1.1.2: refuse "passwords obtained from previous breach corpuses"). Only the first five characters of the SHA-1 leave the server (k-anonymity), with response padding on. An outage skips the check rather than blocking sign-up, and is logged.
+- The screen is an interface (`IPasswordScreen`) injected into registration, reset and change, so tests run the real scoring without reaching the network.
+
+## General replies to everyday messages (2026-11-12)
+
+- **A message that finds no law is classified before it escalates.** One model call decides whether it asks about Pakistan's tax law (it escalates, as before) or is anything else: a greeting, thanks, "what can you do?", or a general question such as what inflation is. Only messages that found no law pay for this call, so tax questions are as fast as before.
+- **A general reply is the one unverified text a user sees, and it is labelled.** Outcome `GENERAL_REPLY` carries no citations and no verdict; the domain, the API and a database constraint (migration 0011) all refuse a general reply that claims verification. R3 still holds for everything about tax law.
+- **A general reply must not state tax specifics.** The prompt forbids rates, amounts, sections, tax years and deadlines; a reply that contains one anyway (a percentage, "Rs" with a figure, "section" with a number, "tax year" with a year) is withheld and the message escalates instead.
+- Checked live: "hello", "what can you do?", "what is inflation?" and "assalam o alaikum, kaise ho?" were answered as general replies; "What is the sales tax rate on new cars?" was still treated as tax law.
+
+## Five tax years: 2023 to 2027 (2026-11-12)
+
+### Decisions
+- **Each tax year's law comes from the FBR edition amended up to the 30 June on which that year began**: 30.06.2022 for TY2023 (Finance Act, 2022), 30.06.2023 for TY2024, 30.06.2024 for TY2025. A version is also checked against the next edition wherever its text did not change. `scripts/verify_corpus.py` passes all 96 checks over 28 versions and five editions.
+- **Unchanged provisions keep one version**, now running from 1 July 2022. Only what changed got new versions: the salaried table (each year), the non-salaried table (TY2023, TY2024), section 149(1) (before the Finance Act, 2024) and the surcharge.
+- **The surcharge did not exist before tax year 2025.** Section 4(4AB) was added by the Finance Act, 2024 at ten percent for every individual; the lower nine percent for salaried individuals came in 2025, and none in 2026. The corpus has no surcharge version before 1 July 2024, and the TY2023 and TY2024 rules have none.
+- **Three new rule versions** (`salary_tax_ty2023_v1` to `ty2025_v1`) each carry worked cases at every slab boundary; the worker refuses a rule that fails its own cases.
+
+### Checked live
+- 36 lakh salary: Rs 405,000 (TY2023), Rs 435,000 (TY2024), Rs 550,000 (TY2025), Rs 466,000 (TY2026), calculated from the chat with the year chosen in the composer.
+- A TY2024 question was answered from the Finance Act, 2023 table, every claim verified.
+
+### Known limits
+- Super tax on high earners (section 4C) is not in the corpus for any year; the rules decline nothing for it, as before.
+
+## Chat-first interface and production deployment (2026-11-12)
+
+### Decisions
+- **One chat box does everything.** Questions, calculations (the income is read from the sentence, e.g. "36 lakh" or "1.5 lakh a month") and reconciliation (every confirmed certificate and invoice against every imported record set) start from the composer; uploads start from its + menu. Each piece of work is linked to the conversation (`conversation_items`), so a reopened chat shows it again in order with the questions.
+- **Cards for other features' work are drawn by `routes/`.** The chat belongs to the tax feature, and features may not import each other; the route that composes the chat renders document, import and run cards.
+- **Chats can be renamed and deleted.** A rename is stored as the chat's own title (migration 0010). Deleting a chat deletes its questions and links; the documents, imports and runs it showed stay in the user's library.
+- **Production mode refuses unsafe settings at startup** (`production_problems`): example secrets, plain HTTP, MailHog or localhost mail, the recorded model, or a provider without its key. Failing to start is better than serving users insecurely or silently sending no email.
+- **Releases are version tags.** A tag builds, scans and publishes both images to GHCR with the changelog as release notes; servers pull a version instead of building. `CHANGELOG.md` is updated in the same pull request as each change.
+- **The model spend ledger is on a volume.** Inside the container it would reset with every rebuild, and with it the budget stop.
+- **Pages behind sign-in are split into their own chunks**, so a visitor downloads the landing page alone.
+
+### Known limits
+- The privacy policy and terms are the project's own wording; a lawyer should review them before a public launch.
+- The landing page is rendered in the browser; search engines that do not run JavaScript see little of it. Pre-rendering it is the next step for SEO.
+
 ## M6 — Hardening and operations (2026-11-12)
 
 ### Decisions

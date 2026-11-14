@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from uuid import UUID, uuid4
 
 from finbot.application.email_link_issuer import EmailLinkIssuer
+from finbot.application.password_rules import password_problems
 from finbot.domain.email_address import normalize_email
 from finbot.domain.enums import SELF_REGISTRABLE_ROLES, AuditAction, EmailTokenPurpose, UserRole
 from finbot.domain.exceptions import (
@@ -22,10 +23,10 @@ from finbot.domain.exceptions import (
 )
 from finbot.domain.models.audit import AuditEntry
 from finbot.domain.models.user import User
-from finbot.domain.password_policy import find_password_violations
 from finbot.interfaces.clock import IClock
 from finbot.interfaces.email_outbox import EmailKind, IEmailOutbox, OutboundEmail
 from finbot.interfaces.password_hasher import IPasswordHasher
+from finbot.interfaces.password_screen import IPasswordScreen
 from finbot.interfaces.repositories.unit_of_work import UnitOfWorkFactory
 from finbot.interfaces.token_service import ITokenService
 
@@ -50,6 +51,7 @@ class RegistrationService:
         *,
         unit_of_work: UnitOfWorkFactory,
         hasher: IPasswordHasher,
+        password_screen: IPasswordScreen,
         tokens: ITokenService,
         outbox: IEmailOutbox,
         clock: IClock,
@@ -58,6 +60,7 @@ class RegistrationService:
         """Everything is injected; this class reads no configuration."""
         self._unit_of_work = unit_of_work
         self._hasher = hasher
+        self._password_screen = password_screen
         self._tokens = tokens
         self._outbox = outbox
         self._clock = clock
@@ -68,9 +71,14 @@ class RegistrationService:
         email = normalize_email(command.email)
         if command.role not in SELF_REGISTRABLE_ROLES:
             raise FieldValidationError("role", [NOT_SELF_REGISTRABLE])
-        violations = find_password_violations(command.password, email)
-        if violations:
-            raise FieldValidationError("password", [violation.value for violation in violations])
+        problems = await password_problems(
+            self._password_screen,
+            command.password,
+            email=email,
+            full_name=command.full_name,
+        )
+        if problems:
+            raise FieldValidationError("password", problems)
         # Hash on both paths: skipping it for a known address would make that path faster.
         password_hash = await asyncio.to_thread(self._hasher.hash, command.password)
         try:
