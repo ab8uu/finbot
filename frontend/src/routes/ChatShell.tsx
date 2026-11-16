@@ -4,16 +4,7 @@
 // any feature can open beside it. Everything is done from the one chat box,
 // so there are no tabs per task.
 import { useMutation } from '@tanstack/react-query';
-import {
-  BookCheck,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Moon,
-  PanelLeftClose,
-  Plus,
-  Sun,
-} from 'lucide-react';
+import { BookCheck, LogOut, Menu, Moon, PanelLeftClose, Plus, Sun } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
@@ -121,19 +112,7 @@ export function ChatShell({ children }: { children?: ReactNode }) {
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto pb-3">
         <ConversationList onNavigate={close} />
       </div>
-      <div className="space-y-2 px-3 pb-3">
-        {account?.role === 'PLATFORM_ADMIN' && (
-          <Link
-            to="/admin"
-            onClick={close}
-            className="group bg-solid/80 border-line hover:shadow-float flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-all hover:-translate-y-px"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#16263d] text-white">
-              <LayoutDashboard size={13} aria-hidden />
-            </span>
-            Admin dashboard
-          </Link>
-        )}
+      <div className="px-3 pb-3">
         <div className="sidebar-card border-line rounded-xl border p-3">
           <p className="flex items-center gap-2">
             <span className="ui-tag">

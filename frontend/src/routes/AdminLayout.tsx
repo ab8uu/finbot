@@ -1,7 +1,7 @@
 // The admin dashboard's own frame, apart from the chat: a dark navigation rail
 // with the dashboard's sections, a plain light work area built for reading
-// numbers and tables, and a header with the section's name, the admin, and a
-// way back to FinBot. Only Platform Admins reach it (RequireAdmin).
+// numbers and tables, and a header with the section's name and the admin. It has
+// no chat: administrators sign in straight to it. Only Platform Admins reach it (RequireAdmin).
 import {
   Activity,
   BookOpen,
@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageSquare,
   ShieldAlert,
   Users,
   X,
@@ -33,7 +32,7 @@ const SECTIONS: readonly { to: string; label: string; icon: ReactNode }[] = [
 function Rail({ onNavigate }: { onNavigate: () => void }) {
   const navigate = useNavigate();
   return (
-    <div className="flex h-full flex-col bg-[#101b2d] text-white">
+    <div className="flex h-full flex-col bg-[#0a111d] text-white">
       <div className="flex items-center gap-2.5 px-5 py-5">
         <LogoMark size={30} />
         <div className="leading-tight">
@@ -51,7 +50,7 @@ function Rail({ onNavigate }: { onNavigate: () => void }) {
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-white text-[#101b2d]'
+                  ? 'bg-[#1d2a40] text-white shadow-[inset_3px_0_0_#5b9cf5]'
                   : 'text-white/75 hover:bg-white/10 hover:text-white'
               }`
             }
@@ -62,12 +61,6 @@ function Rail({ onNavigate }: { onNavigate: () => void }) {
         ))}
       </nav>
       <div className="space-y-1 border-t border-white/10 px-3 py-4">
-        <NavLink
-          to="/"
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <MessageSquare size={18} aria-hidden /> Back to FinBot
-        </NavLink>
         <button
           type="button"
           onClick={() => {
@@ -95,7 +88,7 @@ export function AdminLayout() {
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
   return (
-    <div className="flex min-h-dvh bg-[#f4f6f9] text-[#101828]">
+    <div className="flex min-h-dvh admin-theme text-[var(--color-ink)]">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 lg:block">
         <Rail onNavigate={() => undefined} />
       </aside>
@@ -119,19 +112,19 @@ export function AdminLayout() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-[#e3e8ef] bg-white/95 px-4 py-3 backdrop-blur sm:px-8">
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-[var(--admin-line)] bg-[var(--admin-header)] px-4 py-3 backdrop-blur sm:px-8">
           <button
             type="button"
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => {
               setOpen((value) => !value);
             }}
-            className="rounded-lg p-1.5 text-[#475467] hover:bg-[#f2f4f7] lg:hidden"
+            className="rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-[var(--color-raised)] lg:hidden"
           >
             {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-[#667085] uppercase">
+            <p className="text-xs font-medium tracking-wider text-[var(--color-muted)] uppercase">
               Admin dashboard
             </p>
             <h1 className="font-display truncate text-xl font-semibold tracking-tight">
@@ -141,9 +134,9 @@ export function AdminLayout() {
           <div className="flex items-center gap-2.5">
             <span className="hidden text-right text-sm sm:block">
               <span className="block font-medium">{account?.full_name}</span>
-              <span className="block text-xs text-[#667085]">{account?.email}</span>
+              <span className="block text-xs text-[var(--color-muted)]">{account?.email}</span>
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#101b2d] text-sm font-semibold text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#5b9cf5] text-sm font-semibold text-[#0e1626]">
               {initials}
             </span>
           </div>

@@ -12,6 +12,7 @@ import { PrivacyPage, TermsPage } from './LegalPage';
 import { StatusPage } from './StatusPage';
 import { HomeRoute } from './HomeRoute';
 import { RequireAdmin } from './RequireAdmin';
+import { RequireMember } from './RequireMember';
 import { RequireSession } from './RequireSession';
 
 /**
@@ -96,91 +97,103 @@ export const routes: RouteObject[] = [
             ],
           },
           {
-            lazy: page(() => import('./ChatShell'), 'ChatShell'),
+            // Members only: an administrator is sent to the admin dashboard.
+            element: <RequireMember />,
             children: [
               {
-                path: '/c/:conversationId',
-                lazy: page(() => import('./ChatRoute'), 'ChatRoute'),
-                handle: { title: 'Chat' },
-              },
-              {
-                path: '/profile',
-                lazy: page(() => import('../features/profile/pages/ProfilePage'), 'ProfilePage'),
-                handle: { title: 'Your profile' },
-              },
-              {
-                path: '/documents',
-                lazy: page(
-                  () => import('../features/documents/pages/DocumentsPage'),
-                  'DocumentsPage',
-                ),
-                handle: { title: 'Documents' },
-              },
-              {
-                path: '/documents/:documentId',
-                lazy: page(
-                  () => import('../features/documents/pages/DocumentReviewPage'),
-                  'DocumentReviewPage',
-                ),
-                handle: { title: 'Document review' },
-              },
-              {
-                path: '/transactions',
-                lazy: page(
-                  () => import('../features/reconciliation/pages/ImportsPage'),
-                  'ImportsPage',
-                ),
-                handle: { title: 'Bank records' },
-              },
-              {
-                path: '/transactions/:importId',
-                lazy: page(
-                  () => import('../features/reconciliation/pages/ImportPage'),
-                  'ImportPage',
-                ),
-                handle: { title: 'Bank records import' },
-              },
-              {
-                path: '/reconciliation',
-                lazy: page(
-                  () => import('../features/reconciliation/pages/ReconciliationPage'),
-                  'ReconciliationPage',
-                ),
-                handle: { title: 'Reconciliation' },
-              },
-              {
-                path: '/reconciliation/:runId',
-                lazy: page(
-                  () => import('../features/reconciliation/pages/RunReportPage'),
-                  'RunReportPage',
-                ),
-                handle: { title: 'Reconciliation report' },
-              },
-              {
-                path: '/findings/:findingId',
-                lazy: page(
-                  () => import('../features/reconciliation/pages/FindingPage'),
-                  'FindingPage',
-                ),
-                handle: { title: 'Finding' },
-              },
-              {
-                path: '/ask',
-                lazy: page(() => import('../features/tax/pages/AskPage'), 'AskPage'),
-                handle: { title: 'Ask' },
-              },
-              {
-                path: '/calculate',
-                lazy: page(() => import('../features/tax/pages/CalculatePage'), 'CalculatePage'),
-                handle: { title: 'Calculate tax' },
-              },
-              {
-                path: '/calculations/:calculationId',
-                lazy: page(
-                  () => import('../features/tax/pages/CalculationPage'),
-                  'CalculationPage',
-                ),
-                handle: { title: 'Tax calculation' },
+                lazy: page(() => import('./ChatShell'), 'ChatShell'),
+                children: [
+                  {
+                    path: '/c/:conversationId',
+                    lazy: page(() => import('./ChatRoute'), 'ChatRoute'),
+                    handle: { title: 'Chat' },
+                  },
+                  {
+                    path: '/profile',
+                    lazy: page(
+                      () => import('../features/profile/pages/ProfilePage'),
+                      'ProfilePage',
+                    ),
+                    handle: { title: 'Your profile' },
+                  },
+                  {
+                    path: '/documents',
+                    lazy: page(
+                      () => import('../features/documents/pages/DocumentsPage'),
+                      'DocumentsPage',
+                    ),
+                    handle: { title: 'Documents' },
+                  },
+                  {
+                    path: '/documents/:documentId',
+                    lazy: page(
+                      () => import('../features/documents/pages/DocumentReviewPage'),
+                      'DocumentReviewPage',
+                    ),
+                    handle: { title: 'Document review' },
+                  },
+                  {
+                    path: '/transactions',
+                    lazy: page(
+                      () => import('../features/reconciliation/pages/ImportsPage'),
+                      'ImportsPage',
+                    ),
+                    handle: { title: 'Bank records' },
+                  },
+                  {
+                    path: '/transactions/:importId',
+                    lazy: page(
+                      () => import('../features/reconciliation/pages/ImportPage'),
+                      'ImportPage',
+                    ),
+                    handle: { title: 'Bank records import' },
+                  },
+                  {
+                    path: '/reconciliation',
+                    lazy: page(
+                      () => import('../features/reconciliation/pages/ReconciliationPage'),
+                      'ReconciliationPage',
+                    ),
+                    handle: { title: 'Reconciliation' },
+                  },
+                  {
+                    path: '/reconciliation/:runId',
+                    lazy: page(
+                      () => import('../features/reconciliation/pages/RunReportPage'),
+                      'RunReportPage',
+                    ),
+                    handle: { title: 'Reconciliation report' },
+                  },
+                  {
+                    path: '/findings/:findingId',
+                    lazy: page(
+                      () => import('../features/reconciliation/pages/FindingPage'),
+                      'FindingPage',
+                    ),
+                    handle: { title: 'Finding' },
+                  },
+                  {
+                    path: '/ask',
+                    lazy: page(() => import('../features/tax/pages/AskPage'), 'AskPage'),
+                    handle: { title: 'Ask' },
+                  },
+                  {
+                    path: '/calculate',
+                    lazy: page(
+                      () => import('../features/tax/pages/CalculatePage'),
+                      'CalculatePage',
+                    ),
+                    handle: { title: 'Calculate tax' },
+                  },
+                  {
+                    path: '/calculations/:calculationId',
+                    lazy: page(
+                      () => import('../features/tax/pages/CalculationPage'),
+                      'CalculationPage',
+                    ),
+                    handle: { title: 'Tax calculation' },
+                  },
+                ],
               },
             ],
           },

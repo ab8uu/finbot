@@ -12,7 +12,8 @@ the change.
 ### Added
 - An admin dashboard for Platform Admins (`/admin`), in its own frame apart from
   the chat, with pages for Overview, Users, Escalations, Activity log, Law &
-  rules and Model spend, on solid cards with readable charts: platform counts, 30 days
+  rules and Model spend, in a calm dark theme with readable charts. Administrators
+  sign in straight to it and have no chat; the chat has no admin link: platform counts, 30 days
   of activity, the law library, the tax rules' self-checks and the language
   model's spend; a searchable user list with controls to suspend or reinstate
   an account, lift a lockout, sign it out everywhere and change its role;

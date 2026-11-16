@@ -15,6 +15,8 @@ import { AuthPage } from '../components/AuthPage';
 import { loginSchema, type LoginValues } from '../formSchemas';
 
 const DEFAULT_DESTINATION = '/';
+// Administrators use the admin dashboard only; it has no chat.
+const ADMIN_HOME = '/admin';
 
 /** Where a guarded route sent the user from, so sign-in can return them there. */
 function destinationFrom(state: unknown): string {
@@ -37,8 +39,15 @@ export function LoginPage() {
   const { errors } = form.formState;
   const mutation = useMutation({
     mutationFn: logIn,
-    onSuccess: () => {
-      void navigate(destinationFrom(location.state), { replace: true });
+    onSuccess: (account) => {
+      const destination = destinationFrom(location.state);
+      const home =
+        account.role === 'PLATFORM_ADMIN'
+          ? destination.startsWith(ADMIN_HOME)
+            ? destination
+            : ADMIN_HOME
+          : destination;
+      void navigate(home, { replace: true });
     },
   });
 
