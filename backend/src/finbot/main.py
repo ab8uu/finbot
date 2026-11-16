@@ -20,9 +20,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 
 from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
+from finbot.api.admin_services import AdminServices
 from finbot.api.correlation_middleware import CORRELATION_ID_HEADER, CorrelationIdMiddleware
 from finbot.api.dependencies import (
     ACCOUNT_SERVICES_STATE_KEY,
+    ADMIN_SERVICES_STATE_KEY,
     DOCUMENT_SERVICES_STATE_KEY,
     HEALTH_PROBES_STATE_KEY,
     RECONCILIATION_SERVICES_STATE_KEY,
@@ -36,6 +38,7 @@ from finbot.api.errors import (
 )
 from finbot.api.reconciliation_services import ReconciliationServices
 from finbot.api.routers import (
+    admin_router,
     auth_router,
     document_router,
     health_router,
@@ -45,6 +48,7 @@ from finbot.api.routers import (
     transaction_router,
 )
 from finbot.api.tax_services import TaxServices
+from finbot.application.admin_service import AdminService
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.conversation_service import ConversationService
@@ -75,6 +79,7 @@ from finbot.domain.models.user import LockoutPolicy
 from finbot.infrastructure.clock import SystemClock
 from finbot.infrastructure.crypto.envelope_cipher import AesGcmEnvelopeCipher
 from finbot.infrastructure.crypto.identifier_digest import HmacIdentifierProtector
+from finbot.infrastructure.database.admin_queries import SqlAdminQueries
 from finbot.infrastructure.database.session import build_engine, build_session_factory
 from finbot.infrastructure.database.unit_of_work import SqlAlchemyUnitOfWork
 from finbot.infrastructure.email.arq_outbox import ArqEmailOutbox
@@ -85,6 +90,7 @@ from finbot.infrastructure.health.store_checks import (
     build_redis_check,
 )
 from finbot.infrastructure.health.timed_probe import TimedProbe
+from finbot.infrastructure.llm.spend_ledger import FileSpendLedger
 from finbot.infrastructure.logging import configure_logging
 from finbot.infrastructure.metrics import exposition
 from finbot.infrastructure.queue.arq_job_queue import ArqJobQueue
@@ -132,6 +138,7 @@ class Services:
     documents: DocumentServices
     reconciliation: ReconciliationServices
     tax: TaxServices
+    admin: AdminServices
 
 
 def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
@@ -288,9 +295,22 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
             window_seconds=settings.tax_question_rate_limit_window_seconds,
         ),
     )
+    admin = AdminServices(
+        admin=AdminService(
+            unit_of_work=unit_of_work,
+            queries=SqlAdminQueries(session_factory),
+            spend=FileSpendLedger(settings.llm_spend_ledger, settings.llm_budget_usd),
+            rules=RuleRegistry(),
+            clock=clock,
+        )
+    )
     closers: list[Closer] = [outbox.close, job_queue.close, redis.aclose, engine.dispose]
     services = Services(
-        accounts=accounts, documents=documents, reconciliation=reconciliation, tax=tax
+        accounts=accounts,
+        documents=documents,
+        reconciliation=reconciliation,
+        tax=tax,
+        admin=admin,
     )
     return services, closers
 
@@ -303,18 +323,26 @@ def create_app(
     document_services: DocumentServices | None = None,
     reconciliation_services: ReconciliationServices | None = None,
     tax_services: TaxServices | None = None,
+    admin_services: AdminServices | None = None,
 ) -> FastAPI:
     """Build the API. Arguments exist so tests can inject settings and fakes."""
     resolved = settings if settings is not None else load_settings()
     configure_logging(level=resolved.log_level.value, renders_json=resolved.renders_json_logs)
     closers: list[Closer] = []
-    given = (account_services, document_services, reconciliation_services, tax_services)
+    given = (
+        account_services,
+        document_services,
+        reconciliation_services,
+        tax_services,
+        admin_services,
+    )
     if any(services is None for services in given):
         built, closers = build_services(resolved)
         account_services = account_services or built.accounts
         document_services = document_services or built.documents
         reconciliation_services = reconciliation_services or built.reconciliation
         tax_services = tax_services or built.tax
+        admin_services = admin_services or built.admin
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -337,6 +365,7 @@ def create_app(
     setattr(app.state, DOCUMENT_SERVICES_STATE_KEY, document_services)
     setattr(app.state, RECONCILIATION_SERVICES_STATE_KEY, reconciliation_services)
     setattr(app.state, TAX_SERVICES_STATE_KEY, tax_services)
+    setattr(app.state, ADMIN_SERVICES_STATE_KEY, admin_services)
     register_exception_handlers(app)
     routers = (
         health_router,
@@ -346,6 +375,7 @@ def create_app(
         transaction_router,
         reconciliation_router,
         tax_router,
+        admin_router,
     )
     for router in (module.router for module in routers):
         app.include_router(router, prefix=API_PREFIX)

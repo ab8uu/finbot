@@ -10,9 +10,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from finbot.api.account_services import AccountServices, RateLimit, RefreshCookiePolicy
+from finbot.api.admin_services import AdminServices
 from finbot.api.document_services import DocumentServices
 from finbot.api.reconciliation_services import ReconciliationServices
 from finbot.api.tax_services import TaxServices
+from finbot.application.admin_service import AdminService
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.conversation_service import ConversationService
@@ -38,6 +40,7 @@ from finbot.security.password_screen import PasswordScreen
 from finbot.security.token_service import JwtTokenService
 from finbot.services.document_intelligence.field_protection import FieldProtector
 from finbot.services.reasoning.rule_registry import RuleRegistry
+from tests.fakes.admin_fakes import FakeSpendLedger, InMemoryAdminQueries
 from tests.fakes.collaborators import (
     CountingHasher,
     FakeClock,
@@ -141,6 +144,18 @@ class Harness:
             ),
             rate_limiter=self.rate_limiter,
             question_limit=question_limit,
+        )
+
+    def admin_services(self) -> AdminServices:
+        """The admin dashboard over this harness's store, packaged for ``create_app``."""
+        return AdminServices(
+            admin=AdminService(
+                unit_of_work=self.unit_of_work,
+                queries=InMemoryAdminQueries(self.store),
+                spend=FakeSpendLedger(),
+                rules=RuleRegistry(),
+                clock=self.clock,
+            )
         )
 
     def unit_of_work(self) -> InMemoryUnitOfWork:

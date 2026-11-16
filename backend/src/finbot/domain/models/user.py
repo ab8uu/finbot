@@ -38,6 +38,8 @@ class User:
     consent_granted_at: datetime | None = None
     failed_login_count: int = 0
     locked_until: datetime | None = None
+    # Set by a Platform Admin; a suspended account cannot sign in or use a session.
+    suspended_at: datetime | None = None
 
     @property
     def is_email_verified(self) -> bool:
@@ -48,6 +50,27 @@ class User:
     def has_consent(self) -> bool:
         """UC-04 precondition 2: processing requires recorded consent."""
         return self.consent_granted_at is not None
+
+    @property
+    def is_suspended(self) -> bool:
+        """An administrator has suspended the account."""
+        return self.suspended_at is not None
+
+    def suspended(self, now: datetime) -> User:
+        """Suspend the account; its sessions are ended by the caller."""
+        return replace(self, suspended_at=now)
+
+    def reinstated(self) -> User:
+        """Lift a suspension."""
+        return replace(self, suspended_at=None)
+
+    def unlocked(self) -> User:
+        """Lift a lockout from failed sign-ins early (an administrator's decision)."""
+        return replace(self, failed_login_count=0, locked_until=None)
+
+    def with_role(self, role: UserRole) -> User:
+        """Change what the account may do."""
+        return replace(self, role=role)
 
     def is_locked(self, now: datetime) -> bool:
         """True while a lockout from repeated failures is still running."""

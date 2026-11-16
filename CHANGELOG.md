@@ -10,6 +10,17 @@ the change.
 ## [Unreleased]
 
 ### Added
+- An admin dashboard for Platform Admins (`/admin`): platform counts, 30 days
+  of activity, the law library, the tax rules' self-checks and the language
+  model's spend; a searchable user list with controls to suspend or reinstate
+  an account, lift a lockout, sign it out everywhere and change its role;
+  escalated questions and findings; and the audit log with filters. Every
+  control is audited with the admin as the actor, and an admin cannot suspend,
+  sign out or change the role of their own account.
+- A suspended account cannot sign in, refresh a session or use an access token
+  it already holds (migration 0012).
+- `python -m scripts.create_admin` creates or promotes the Platform Admin from
+  `FINBOT_ADMIN_EMAIL` and `FINBOT_ADMIN_PASSWORD` at any time.
 - Five tax years instead of two: questions and salary tax calculations now
   cover tax years 2023 to 2027. The law for each year comes from the FBR
   edition in force when that year began (the Finance Acts of 2022 to 2026),

@@ -126,6 +126,8 @@ services:
     expose: ["8000"]
     volumes:
       - blob-data:/data/blobs
+      # Read-only: the admin dashboard shows the model spend the worker records.
+      - llm-data:/data/llm:ro
     depends_on:
       <<: *depends-on-stores
       migrate: { condition: service_completed_successfully }

@@ -181,6 +181,7 @@ async def test_questions_are_throttled_per_user(harness: Harness, m5: ReasoningH
         document_services=harness.document_services(),
         reconciliation_services=harness.reconciliation_services(),
         tax_services=harness.tax_services(RateLimit(attempts=1, window_seconds=60)),
+        admin_services=harness.admin_services(),
     )
     with TestClient(app, raise_server_exceptions=False) as client:
         headers = await _signed_in(client, m5)

@@ -244,3 +244,10 @@ class TaxCalculationNotFoundError(FinBotError):
 
     code = "tax_calculation.not_found"
     http_status = _NOT_FOUND
+
+
+class UserNotFoundError(FinBotError):
+    """No such account (admin dashboard)."""
+
+    code = "user.not_found"
+    http_status = _NOT_FOUND

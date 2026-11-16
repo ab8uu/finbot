@@ -1,0 +1,139 @@
+"""In-memory IAdminQueries and ISpendLedger for the admin router's tests.
+
+They read the harness's committed state, so a test that registers users and
+asks questions sees them on the dashboard, as the SQL implementation would.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from datetime import date, timedelta
+from uuid import UUID
+
+from finbot.domain.enums import QueryOutcome
+from finbot.interfaces.admin_queries import (
+    AuditRow,
+    DailyActivity,
+    EscalationRow,
+    PlatformCounts,
+    UserPage,
+    UserRow,
+)
+from tests.fakes.in_memory_unit_of_work import InMemoryStore
+
+
+def _counted(values: Sequence[object]) -> dict[str, int]:
+    return {str(getattr(v, "value", v) or "PENDING"): n for v, n in Counter(values).items()}
+
+
+class InMemoryAdminQueries:
+    def __init__(self, store: InMemoryStore) -> None:
+        self._store = store
+
+    async def counts(self) -> PlatformCounts:
+        state = self._store.state
+        users = list(state.users.values())
+        return PlatformCounts(
+            users_by_role=_counted([u.role for u in users]),
+            users_verified=sum(u.is_email_verified for u in users),
+            users_consented=sum(u.has_consent for u in users),
+            users_locked=sum(u.locked_until is not None for u in users),
+            users_suspended=sum(u.is_suspended for u in users),
+            documents_by_status=_counted([d.status for d in state.documents.values()]),
+            imports_by_status=_counted([i.status for i in state.reconciliation.imports.values()]),
+            runs_by_status=_counted([r.status for r in state.reconciliation.runs.values()]),
+            findings_by_status=_counted(
+                [f.resolution_status for f in state.reconciliation.findings.values()]
+            ),
+            questions_by_outcome=_counted([q.outcome for q in state.tax.queries.values()]),
+            calculations_by_outcome=_counted([c.outcome for c in state.tax.calculations.values()]),
+            conversations=len(state.tax.conversations),
+            jobs_by_status=_counted([j.status for j in state.jobs.values()]),
+        )
+
+    async def daily_activity(self, since: date) -> Sequence[DailyActivity]:
+        return [DailyActivity(since + timedelta(days=i), 0, 0, 0, 0) for i in range(3)]
+
+    async def users(self, *, search: str, limit: int, offset: int) -> UserPage:
+        state = self._store.state
+        needle = search.strip().lower()
+        matching = sorted(
+            (
+                u
+                for u in state.users.values()
+                if not needle or needle in u.email.lower() or needle in u.full_name.lower()
+            ),
+            key=lambda u: u.created_at,
+            reverse=True,
+        )
+        rows = [
+            UserRow(
+                user_id=u.user_id,
+                full_name=u.full_name,
+                email=u.email,
+                role=u.role,
+                created_at=u.created_at,
+                email_verified=u.is_email_verified,
+                consent_granted_at=u.consent_granted_at,
+                locked_until=u.locked_until,
+                suspended_at=u.suspended_at,
+                documents=sum(d.user_id == u.user_id for d in state.documents.values()),
+                questions=sum(q.user_id == u.user_id for q in state.tax.queries.values()),
+                last_seen_at=None,
+            )
+            for u in matching[offset : offset + limit]
+        ]
+        return UserPage(rows, len(matching))
+
+    async def audit(
+        self, *, action_prefix: str, actor_id: UUID | None, limit: int
+    ) -> Sequence[AuditRow]:
+        state = self._store.state
+        emails = {u.user_id: u.email for u in state.users.values()}
+        entries = [
+            e
+            for e in reversed(state.audit)
+            if e.action.value.startswith(action_prefix)
+            and (actor_id is None or e.actor_id == actor_id)
+        ]
+        return [
+            AuditRow(
+                entry_id=UUID(int=index),
+                occurred_at=e.occurred_at,
+                action=e.action.value,
+                actor_id=e.actor_id,
+                actor_email=emails.get(e.actor_id) if e.actor_id else None,
+                details=dict(e.details),
+            )
+            for index, e in enumerate(entries[:limit])
+        ]
+
+    async def escalations(self, *, limit: int) -> Sequence[EscalationRow]:
+        state = self._store.state
+        emails = {u.user_id: u.email for u in state.users.values()}
+        unanswered = (QueryOutcome.OUT_OF_SCOPE, QueryOutcome.ESCALATED_UNSUPPORTED)
+        return [
+            EscalationRow(
+                kind="question",
+                subject_id=q.query_id,
+                user_id=q.user_id,
+                user_email=emails.get(q.user_id, ""),
+                occurred_at=q.asked_at,
+                reason=str((q.escalation_payload or {}).get("reason", "")),
+                summary=q.question_text or "",
+            )
+            for q in state.tax.queries.values()
+            if q.outcome in unanswered
+        ][:limit]
+
+
+class FakeSpendLedger:
+    def spent_and_budget(self) -> tuple[float, float]:
+        return 1.25, 18.0
+
+    def by_purpose(self) -> Mapping[str, float]:
+        return {"app": 1.0, "evaluation": 0.25}
+
+    def by_day(self, since: date) -> Mapping[date, float]:
+        return {since: 0.5}

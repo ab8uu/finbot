@@ -11,6 +11,7 @@ import { ErrorPage, NotFoundPage } from './ErrorPage';
 import { PrivacyPage, TermsPage } from './LegalPage';
 import { StatusPage } from './StatusPage';
 import { HomeRoute } from './HomeRoute';
+import { RequireAdmin } from './RequireAdmin';
 import { RequireSession } from './RequireSession';
 
 /**
@@ -58,6 +59,16 @@ export const routes: RouteObject[] = [
                 path: '/c/:conversationId',
                 lazy: page(() => import('./ChatRoute'), 'ChatRoute'),
                 handle: { title: 'Chat' },
+              },
+              {
+                element: <RequireAdmin />,
+                children: [
+                  {
+                    path: '/admin',
+                    lazy: page(() => import('../features/admin/pages/AdminPage'), 'AdminPage'),
+                    handle: { title: 'Admin dashboard' },
+                  },
+                ],
               },
               {
                 path: '/profile',

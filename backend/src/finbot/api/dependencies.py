@@ -13,6 +13,7 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from finbot.api.account_services import AccountServices, RateLimit
+from finbot.api.admin_services import AdminServices
 from finbot.api.document_services import DocumentServices
 from finbot.api.reconciliation_services import ReconciliationServices
 from finbot.api.tax_services import TaxServices
@@ -30,6 +31,7 @@ ACCOUNT_SERVICES_STATE_KEY = "account_services"
 DOCUMENT_SERVICES_STATE_KEY = "document_services"
 RECONCILIATION_SERVICES_STATE_KEY = "reconciliation_services"
 TAX_SERVICES_STATE_KEY = "tax_services"
+ADMIN_SERVICES_STATE_KEY = "admin_services"
 UNKNOWN_CLIENT = "unknown"
 
 # auto_error=False: a missing header must produce FinBot's own 401 problem body.
@@ -78,6 +80,15 @@ def get_tax_services(request: Request) -> TaxServices:
 Tax = Annotated[TaxServices, Depends(get_tax_services)]
 
 
+def get_admin_services(request: Request) -> AdminServices:
+    """Return the admin dashboard's services wired by ``create_app``."""
+    services: AdminServices = getattr(request.app.state, ADMIN_SERVICES_STATE_KEY)
+    return services
+
+
+Admin = Annotated[AdminServices, Depends(get_admin_services)]
+
+
 async def get_current_user(
     services: Services,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
@@ -90,7 +101,11 @@ async def get_current_user(
     if credentials is None:
         raise InvalidTokenError("missing access token")
     claims = services.authentication.authenticate(credentials.credentials)
-    return await services.profile.get_profile(claims.user_id)
+    user = await services.profile.get_profile(claims.user_id)
+    if user.is_suspended:
+        # A suspension applies at once, not when the access token expires.
+        raise InvalidTokenError("account suspended")
+    return user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]

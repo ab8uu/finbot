@@ -36,6 +36,7 @@ class SqlUserRepository:
                 consent_granted_at=user.consent_granted_at,
                 failed_login_count=user.failed_login_count,
                 locked_until=user.locked_until,
+                suspended_at=user.suspended_at,
             )
         )
         try:
@@ -67,6 +68,8 @@ class SqlUserRepository:
         row.consent_granted_at = user.consent_granted_at
         row.failed_login_count = user.failed_login_count
         row.locked_until = user.locked_until
+        row.suspended_at = user.suspended_at
+        row.role = user.role
         await self._session.flush()
 
     async def _first(self, statement: Select[user_table.User], *, for_update: bool) -> User | None:
@@ -87,4 +90,5 @@ def _to_domain(row: user_table.User) -> User:
         consent_granted_at=row.consent_granted_at,
         failed_login_count=row.failed_login_count,
         locked_until=row.locked_until,
+        suspended_at=row.suspended_at,
     )

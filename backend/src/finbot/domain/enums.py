@@ -77,6 +77,11 @@ class AuditAction(StrEnum):
     FINDING_ACCEPTED = "finding.accepted"
     FINDING_ESCALATED = "finding.escalated"
     KNOWLEDGE_BASE_PUBLISHED = "knowledge_base.published"
+    ADMIN_USER_SUSPENDED = "admin.user_suspended"
+    ADMIN_USER_REINSTATED = "admin.user_reinstated"
+    ADMIN_USER_UNLOCKED = "admin.user_unlocked"
+    ADMIN_USER_SIGNED_OUT = "admin.user_signed_out"
+    ADMIN_ROLE_CHANGED = "admin.role_changed"
     EVIDENCE_RETRIEVED = "evidence.retrieved"
     EVIDENCE_RETRIEVAL_DECLINED = "evidence.retrieval_declined"
     TAX_QUESTION_ASKED = "tax_question.asked"
@@ -97,6 +102,7 @@ class LoginFailureReason(StrEnum):
     UNKNOWN_ACCOUNT = "unknown_account"
     WRONG_PASSWORD = "wrong_password"
     ACCOUNT_LOCKED = "account_locked"
+    ACCOUNT_SUSPENDED = "account_suspended"
 
 
 class DocumentType(StrEnum):

@@ -2,6 +2,16 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Admin dashboard (2026-11-16)
+
+- **Built ahead of the wider system's admin use cases** (UC-29, UC-30 and others beyond the 40%), at the team's request: an admin view of the platform is part of any deployable product.
+- **Reads go through their own port** (`IAdminQueries`, implemented in SQL), because they read across users while every other repository reads one user's own records. Counts are grouped in the database.
+- **Few, reversible controls.** Suspend and reinstate, unlock, sign out everywhere, change role. None reads or changes a user's documents, records or questions; the dashboard shows counts and the escalation summaries FinBot already keeps. Each control is audited with the admin as actor.
+- **An admin cannot act on their own account**, so a mistake can never leave the platform without an administrator.
+- **A suspension applies at once**: sign-in, token refresh and every request with an existing access token are refused. Sign-in still answers with the one generic failure, so suspension is not revealed to someone guessing passwords.
+- **The model spend shown is the worker's own ledger**, mounted read-only into the API container.
+- **The dashboard is hidden from other users** (they see the not-found page), and the server refuses every admin call with 403 whatever the browser shows.
+
 ## Password policy to NIST SP 800-63B and OWASP ASVS (2026-11-12)
 
 - **Length and screening, not composition rules.** Both standards advise against "one uppercase, one digit, one symbol" rules, which make passwords harder to remember and barely harder to guess. A password needs at least 12 characters (ASVS 2.1.1), any characters are allowed, and it is screened.

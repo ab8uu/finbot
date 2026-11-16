@@ -28,6 +28,7 @@ _app = create_app(
     document_services=_HARNESS.document_services(RateLimit(10_000, 600)),
     reconciliation_services=_HARNESS.reconciliation_services(RateLimit(10_000, 600)),
     tax_services=_HARNESS.tax_services(RateLimit(10_000, 600)),
+    admin_services=_HARNESS.admin_services(),
 )
 
 pytestmark = pytest.mark.contract

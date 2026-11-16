@@ -27,7 +27,7 @@ Fill in `.env`:
 2. **Address.** `FINBOT_SITE_ADDRESS=finbot.example.pk`.
 3. **Mail.** `FINBOT_MAIL_HOST`, `FINBOT_MAIL_PORT`, `FINBOT_MAIL_USERNAME`, `FINBOT_MAIL_PASSWORD` and `FINBOT_MAIL_FROM` (an address on your domain, with SPF and DKIM set up at the mail service).
 4. **Model.** `FINBOT_ANTHROPIC_API_KEY`, and `FINBOT_LLM_BUDGET_USD` below your credit.
-5. **First admin.** `FINBOT_ADMIN_EMAIL` and `FINBOT_ADMIN_PASSWORD`.
+5. **First admin.** `FINBOT_ADMIN_EMAIL` and `FINBOT_ADMIN_PASSWORD`. If the database was first migrated without them, run `docker compose run --rm api python -m scripts.create_admin` afterwards. The admin signs in as usual and finds the Admin dashboard in the sidebar.
 
 Then start it. To build on the server:
 

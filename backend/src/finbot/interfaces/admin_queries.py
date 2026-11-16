@@ -1,0 +1,140 @@
+"""Read models for the admin dashboard: platform-wide counts and lists.
+
+Everything else in FinBot reads one user's own records. The dashboard reads
+across users, so its queries live behind their own port: aggregates and lists
+built for display, never handed to a service that acts on a user's data.
+Audit details carry identifiers and reason codes only, never personal data.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from typing import Any, Protocol
+from uuid import UUID
+
+from finbot.domain.enums import UserRole
+
+
+@dataclass(frozen=True, slots=True)
+class PlatformCounts:
+    """How much of everything there is, by state."""
+
+    users_by_role: Mapping[str, int]
+    users_verified: int
+    users_consented: int
+    users_locked: int
+    users_suspended: int
+    documents_by_status: Mapping[str, int]
+    imports_by_status: Mapping[str, int]
+    runs_by_status: Mapping[str, int]
+    findings_by_status: Mapping[str, int]
+    questions_by_outcome: Mapping[str, int]
+    calculations_by_outcome: Mapping[str, int]
+    conversations: int
+    jobs_by_status: Mapping[str, int]
+
+
+@dataclass(frozen=True, slots=True)
+class DailyActivity:
+    """New accounts, documents, questions and calculations on one day."""
+
+    day: date
+    registrations: int
+    documents: int
+    questions: int
+    calculations: int
+
+
+@dataclass(frozen=True, slots=True)
+class UserRow:
+    """One account as the admin's user list shows it."""
+
+    user_id: UUID
+    full_name: str
+    email: str
+    role: UserRole
+    created_at: datetime
+    email_verified: bool
+    consent_granted_at: datetime | None
+    locked_until: datetime | None
+    suspended_at: datetime | None
+    documents: int
+    questions: int
+    last_seen_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class UserPage:
+    """A page of the user list and how many accounts match in all."""
+
+    rows: Sequence[UserRow]
+    total: int
+
+
+@dataclass(frozen=True, slots=True)
+class AuditRow:
+    """One audit entry, with the actor's email for display."""
+
+    entry_id: UUID
+    occurred_at: datetime
+    action: str
+    actor_id: UUID | None
+    actor_email: str | None
+    details: Mapping[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class EscalationRow:
+    """Work FinBot handed to a human: an unanswered question or an escalated finding."""
+
+    kind: str
+    subject_id: UUID
+    user_id: UUID
+    user_email: str
+    occurred_at: datetime
+    reason: str
+    summary: str
+
+
+class IAdminQueries(Protocol):
+    """Platform-wide reads for Platform Admins only."""
+
+    async def counts(self) -> PlatformCounts:
+        """Every count the overview shows."""
+        ...
+
+    async def daily_activity(self, since: date) -> Sequence[DailyActivity]:
+        """One row per day from ``since`` to today, zero-filled."""
+        ...
+
+    async def users(self, *, search: str, limit: int, offset: int) -> UserPage:
+        """Accounts, newest first, matching ``search`` in the name or email."""
+        ...
+
+    async def audit(
+        self, *, action_prefix: str, actor_id: UUID | None, limit: int
+    ) -> Sequence[AuditRow]:
+        """The newest audit entries, optionally of one kind or by one actor."""
+        ...
+
+    async def escalations(self, *, limit: int) -> Sequence[EscalationRow]:
+        """Questions FinBot could not answer and findings users escalated, newest first."""
+        ...
+
+
+class ISpendLedger(Protocol):
+    """What the language model has cost, from the ledger the worker keeps."""
+
+    def spent_and_budget(self) -> tuple[float, float]:
+        """Dollars spent so far and the budget FinBot stops at."""
+        ...
+
+    def by_purpose(self) -> Mapping[str, float]:
+        """Dollars per purpose (app, evaluation, recording, demo)."""
+        ...
+
+    def by_day(self, since: date) -> Mapping[date, float]:
+        """Dollars per day from ``since``."""
+        ...

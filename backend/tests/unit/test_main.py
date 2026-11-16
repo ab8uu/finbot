@@ -64,6 +64,7 @@ def test_shutdown_releases_the_resources_the_app_built(
         documents=harness.document_services(),
         reconciliation=harness.reconciliation_services(),
         tax=harness.tax_services(),
+        admin=harness.admin_services(),
     )
     monkeypatch.setattr(main, "build_services", lambda _: (built, [close]))
 
@@ -89,6 +90,7 @@ def test_injected_services_are_not_closed_by_the_app(
             document_services=harness.document_services(),
             reconciliation_services=harness.reconciliation_services(),
             tax_services=harness.tax_services(),
+            admin_services=harness.admin_services(),
         )
     ) as client:
         assert client.get("/api/v1/health/live").status_code == 200

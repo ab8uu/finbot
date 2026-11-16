@@ -89,6 +89,8 @@ class AuthenticationService:
             user = await unit.users.get(session.user_id)
             if user is None or not session.is_active(now):
                 raise InvalidTokenError("refresh token expired")
+            if user.is_suspended:
+                raise InvalidTokenError("account suspended")
             await unit.sessions.revoke(session.token_id, now)
             renewed = await issue_session(
                 unit, self._tokens, user, now=now, refresh_ttl=self._refresh_ttl
@@ -126,6 +128,9 @@ class AuthenticationService:
         if user is None:
             await self._verify(password, self._equaliser_hash)
             return LoginFailureReason.UNKNOWN_ACCOUNT
+        if user.is_suspended:
+            await self._verify(password, user.password_hash)
+            return LoginFailureReason.ACCOUNT_SUSPENDED
         if user.is_locked(now):
             await self._verify(password, user.password_hash)
             return LoginFailureReason.ACCOUNT_LOCKED
