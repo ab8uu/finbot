@@ -22,6 +22,19 @@ function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: k
   return async () => ({ Component: (await load())[name] as ComponentType });
 }
 
+/** One section of the admin dashboard, all loaded together on first visit. */
+function section(
+  name:
+    | 'OverviewSection'
+    | 'UsersSection'
+    | 'EscalationsSection'
+    | 'ActivitySection'
+    | 'LawSection'
+    | 'SpendSection',
+) {
+  return page(() => import('../features/admin/pages/AdminSections'), name);
+}
+
 // Paths of the emailed links must match backend application/email_links.py.
 export const routes: RouteObject[] = [
   {
@@ -53,22 +66,42 @@ export const routes: RouteObject[] = [
         element: <RequireSession />,
         children: [
           {
+            // The admin dashboard has its own frame, apart from the chat.
+            element: <RequireAdmin />,
+            children: [
+              {
+                path: '/admin',
+                lazy: page(() => import('./AdminLayout'), 'AdminLayout'),
+                children: [
+                  { index: true, lazy: section('OverviewSection'), handle: { title: 'Overview' } },
+                  { path: 'users', lazy: section('UsersSection'), handle: { title: 'Users' } },
+                  {
+                    path: 'escalations',
+                    lazy: section('EscalationsSection'),
+                    handle: { title: 'Escalations' },
+                  },
+                  {
+                    path: 'activity',
+                    lazy: section('ActivitySection'),
+                    handle: { title: 'Activity log' },
+                  },
+                  { path: 'law', lazy: section('LawSection'), handle: { title: 'Law & rules' } },
+                  {
+                    path: 'spend',
+                    lazy: section('SpendSection'),
+                    handle: { title: 'Model spend' },
+                  },
+                ],
+              },
+            ],
+          },
+          {
             lazy: page(() => import('./ChatShell'), 'ChatShell'),
             children: [
               {
                 path: '/c/:conversationId',
                 lazy: page(() => import('./ChatRoute'), 'ChatRoute'),
                 handle: { title: 'Chat' },
-              },
-              {
-                element: <RequireAdmin />,
-                children: [
-                  {
-                    path: '/admin',
-                    lazy: page(() => import('../features/admin/pages/AdminPage'), 'AdminPage'),
-                    handle: { title: 'Admin dashboard' },
-                  },
-                ],
               },
               {
                 path: '/profile',

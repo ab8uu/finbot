@@ -1,22 +1,18 @@
-// The admin dashboard: what is happening on FinBot and the controls a Platform
-// Admin holds. Overview (counts, 30 days of activity, the law library, the tax
-// rules, model spend), Users (search, suspend, unlock, sign out, change role),
-// Escalations (work FinBot handed to a person) and the Activity log (audit).
-// The server enforces the role on every call; this page only arranges it.
+// The admin dashboard's sections: what is happening on FinBot and the controls a
+// Platform Admin holds. Each section is its own page inside the admin layout
+// (routes/AdminLayout): Overview, Users, Escalations, Activity log, Law & rules
+// and Model spend. The server enforces the role on every call; these pages only
+// arrange what it returns.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Activity,
-  BadgeCheck,
   BookOpen,
   CircleDollarSign,
   FileText,
   GitCompareArrows,
   KeyRound,
-  LayoutDashboard,
   LogOut,
   MessageCircleQuestion,
   Search,
-  ShieldAlert,
   ShieldCheck,
   UserRound,
   Users,
@@ -40,22 +36,15 @@ import {
   type Role,
 } from '../api/adminApi';
 
-type Tab = 'overview' | 'users' | 'escalations' | 'activity';
-
-const TABS: readonly { id: Tab; label: string; icon: ReactNode }[] = [
-  { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={16} aria-hidden /> },
-  { id: 'users', label: 'Users', icon: <Users size={16} aria-hidden /> },
-  { id: 'escalations', label: 'Escalations', icon: <ShieldAlert size={16} aria-hidden /> },
-  { id: 'activity', label: 'Activity log', icon: <Activity size={16} aria-hidden /> },
-];
-
 const ROLE_LABEL: Record<Role, string> = {
   CITIZEN: 'Individual',
   TAX_PROFESSIONAL: 'Tax professional',
   PLATFORM_ADMIN: 'Administrator',
 };
 
-const CARD = 'card-light bg-solid/85 border-line rounded-2xl border p-5 backdrop-blur';
+const CARD =
+  'rounded-2xl border border-[#e3e8ef] bg-white p-5 shadow-[0_1px_2px_rgb(16_24_40/0.05)]';
+const TABLE = 'overflow-x-auto rounded-2xl border border-[#e3e8ef] bg-white';
 
 function total(counts: Record<string, number>): number {
   return Object.values(counts).reduce((sum, value) => sum + value, 0);
@@ -132,67 +121,130 @@ function Breakdown({ title, counts }: { title: string; counts: Record<string, nu
   );
 }
 
-function ActivityChart({ overview }: { overview: Overview }) {
-  const days = overview.activity;
-  const peak = Math.max(1, ...days.map((d) => d.questions + d.documents + d.registrations));
+const SERIES = [
+  { key: 'questions', label: 'Questions', colour: '#1f66c4' },
+  { key: 'documents', label: 'Documents', colour: '#5fb3a1' },
+  { key: 'registrations', label: 'Sign-ups', colour: '#16263d' },
+] as const;
+
+type SeriesKey = (typeof SERIES)[number]['key'];
+
+/** A round number at or above ``value`` for the top of a chart's scale. */
+function niceMax(value: number): number {
+  if (value <= 5) return 5;
+  const step = 10 ** Math.floor(Math.log10(value));
+  return Math.ceil(value / step) * step;
+}
+
+function shortDate(iso: string): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+function BarChart({
+  title,
+  days,
+  series,
+  format = (n) => String(n),
+}: {
+  title: string;
+  days: readonly ({ day: string } & Partial<Record<SeriesKey | 'value', number>>)[];
+  series: readonly { key: SeriesKey | 'value'; label: string; colour: string }[];
+  format?: (n: number) => string;
+}) {
+  const totals = series.map((item) => days.reduce((sum, d) => sum + (d[item.key] ?? 0), 0));
+  const top = niceMax(
+    Math.max(0, ...days.map((d) => series.reduce((sum, item) => sum + (d[item.key] ?? 0), 0))),
+  );
+  const ticks = [top, top / 2, 0];
   return (
     <div className={CARD}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-display font-semibold">Last 30 days</h3>
-        <ul className="text-muted flex gap-4 text-xs">
-          <li className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#1f66c4]" /> Questions
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#7fb2ff]" /> Documents
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#16263d]" /> Sign-ups
-          </li>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <h3 className="font-display text-lg font-semibold">{title}</h3>
+        <ul className="flex flex-wrap gap-5">
+          {series.map((item, index) => (
+            <li key={item.key} className="text-sm">
+              <span className="text-muted flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm" style={{ background: item.colour }} />
+                {item.label}
+              </span>
+              <span className="font-display text-xl font-semibold tabular-nums">
+                {format(totals[index] ?? 0)}
+              </span>
+            </li>
+          ))}
         </ul>
       </div>
-      <div className="mt-4 flex h-40 items-end gap-1" role="img" aria-label="Daily activity">
-        {days.map((day) => (
-          <div
-            key={day.day}
-            className="group relative flex h-full flex-1 flex-col-reverse"
-            title={`${day.day}: ${String(day.questions)} questions, ${String(day.documents)} documents, ${String(day.registrations)} sign-ups`}
-          >
+      <div className="mt-5 flex gap-3">
+        <div className="text-faint flex h-52 flex-col justify-between text-right text-xs tabular-nums">
+          {ticks.map((tick) => (
+            <span key={tick}>{format(tick)}</span>
+          ))}
+        </div>
+        <div className="relative h-52 flex-1">
+          {ticks.map((tick, index) => (
             <div
-              className="bg-[#1f66c4]"
-              style={{ height: `${String((day.questions / peak) * 100)}%` }}
+              key={tick}
+              className="absolute inset-x-0 border-t border-dashed border-[#e3e8ef]"
+              style={{ top: `${String((index / (ticks.length - 1)) * 100)}%` }}
             />
-            <div
-              className="bg-[#7fb2ff]"
-              style={{ height: `${String((day.documents / peak) * 100)}%` }}
-            />
-            <div
-              className="rounded-t-sm bg-[#16263d]"
-              style={{ height: `${String((day.registrations / peak) * 100)}%` }}
-            />
+          ))}
+          <div className="relative flex h-full items-end gap-[3px]" role="img" aria-label={title}>
+            {days.map((day) => (
+              <div
+                key={day.day}
+                className="group relative flex h-full flex-1 flex-col-reverse"
+                tabIndex={0}
+              >
+                {series.map((item) => (
+                  <div
+                    key={item.key}
+                    className="first:rounded-b-[2px] last:rounded-t-[3px]"
+                    style={{
+                      height: `${String(((day[item.key] ?? 0) / top) * 100)}%`,
+                      background: item.colour,
+                    }}
+                  />
+                ))}
+                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-lg bg-[#16263d] px-3 py-2 text-xs whitespace-nowrap text-white shadow-lg group-hover:block group-focus:block">
+                  <p className="font-semibold">{shortDate(day.day)}</p>
+                  {series.map((item) => (
+                    <p key={item.key}>{`${item.label}: ${format(day[item.key] ?? 0)}`}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
-      <div className="text-faint mt-2 flex justify-between text-xs">
-        <span>{days[0]?.day}</span>
-        <span>{days[days.length - 1]?.day}</span>
+      <div className="text-faint mt-2 ml-10 flex justify-between text-xs">
+        {days
+          .filter((_, index) => index % 5 === 0 || index === days.length - 1)
+          .map((day) => (
+            <span key={day.day}>{shortDate(day.day)}</span>
+          ))}
       </div>
     </div>
   );
+}
+
+function ActivityChart({ overview }: { overview: Overview }) {
+  return <BarChart title="Activity, last 30 days" days={overview.activity} series={SERIES} />;
 }
 
 function OverviewTab() {
   const overview = useQuery({ queryKey: [...ADMIN_QUERY_KEY, 'overview'], queryFn: fetchOverview });
   if (overview.isPending) return <p role="status">Loading the overview…</p>;
   if (overview.isError) return <FormAlert tone="error">{describeError(overview.error)}</FormAlert>;
-  const { counts, knowledge_base: kb, rules, spend } = overview.data;
+  const { counts } = overview.data;
   const users = total(counts.users_by_role);
   const questions = total(counts.questions_by_outcome);
   const answered =
     (counts.questions_by_outcome.ANSWERED ?? 0) +
     (counts.questions_by_outcome.DEGRADED_RETRIEVAL ?? 0);
   const openFindings = counts.findings_by_status.OPEN ?? 0;
-  const spentShare = spend.budget_usd === 0 ? 0 : spend.spent_usd / spend.budget_usd;
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -229,89 +281,6 @@ function OverviewTab() {
         <Breakdown title="Calculations" counts={counts.calculations_by_outcome} />
         <Breakdown title="Bank record imports" counts={counts.imports_by_status} />
         <Breakdown title="Background jobs" counts={counts.jobs_by_status} />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className={CARD}>
-          <h3 className="font-display flex items-center gap-2 font-semibold">
-            <BookOpen size={16} aria-hidden /> Law library
-          </h3>
-          {kb === null ? (
-            <p className="text-warn mt-3 text-sm">
-              No law library is published. Questions cannot be answered.
-            </p>
-          ) : (
-            <dl className="mt-3 space-y-1.5 text-sm">
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Covers</dt>
-                <dd>{`${kb.coverage_start} to ${kb.coverage_end}`}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Law versions</dt>
-                <dd>{kb.provision_count}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Published</dt>
-                <dd>{when(kb.published_at)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Search model</dt>
-                <dd className="truncate">{kb.embedding_model.split('@')[0]}</dd>
-              </div>
-            </dl>
-          )}
-        </div>
-        <div className={CARD}>
-          <h3 className="font-display flex items-center gap-2 font-semibold">
-            <ShieldCheck size={16} aria-hidden /> Tax rules
-          </h3>
-          <ul className="mt-3 space-y-1.5 text-sm">
-            {rules.map((rule) => (
-              <li
-                key={`${rule.rule_id}-${rule.version}`}
-                className="flex items-center justify-between gap-3"
-              >
-                <span>{`Salary tax, ${String(rule.tax_year)}`}</span>
-                {rule.active ? (
-                  <span className="bg-ok-soft text-ok rounded-full px-2 py-0.5 text-xs font-medium">
-                    Passing its checks
-                  </span>
-                ) : (
-                  <span
-                    className="bg-danger-soft text-danger rounded-full px-2 py-0.5 text-xs font-medium"
-                    title={rule.failing_case ?? ''}
-                  >
-                    Blocked
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className={CARD}>
-          <h3 className="font-display flex items-center gap-2 font-semibold">
-            <CircleDollarSign size={16} aria-hidden /> Language model spend
-          </h3>
-          <p className="font-display mt-3 text-2xl font-semibold tabular-nums">
-            {`$${spend.spent_usd.toFixed(2)}`}
-            <span className="text-muted text-sm font-normal">{` of $${spend.budget_usd.toFixed(2)}`}</span>
-          </p>
-          <div className="bg-raised mt-2 h-2 overflow-hidden rounded-full">
-            <div
-              className={`h-full rounded-full ${spentShare > 0.85 ? 'bg-danger' : 'bg-[#1f66c4]'}`}
-              style={{ width: `${String(Math.min(100, spentShare * 100))}%` }}
-            />
-          </div>
-          <ul className="mt-3 space-y-1 text-sm">
-            {Object.entries(spend.by_purpose)
-              .slice(0, 5)
-              .map(([purpose, dollars]) => (
-                <li key={purpose} className="flex justify-between gap-3">
-                  <span className="text-muted truncate">{purpose}</span>
-                  <span className="tabular-nums">{`$${dollars.toFixed(2)}`}</span>
-                </li>
-              ))}
-          </ul>
-        </div>
       </div>
     </div>
   );
@@ -459,7 +428,7 @@ function UsersTab() {
         />
       </div>
       {users.isError && <FormAlert tone="error">{describeError(users.error)}</FormAlert>}
-      <div className="border-line bg-solid/85 overflow-x-auto rounded-2xl border">
+      <div className={TABLE}>
         <table className="w-full min-w-[56rem] text-left text-sm">
           <thead className="text-muted border-line border-b text-xs">
             <tr>
@@ -612,7 +581,7 @@ function ActivityTab() {
         ))}
       </div>
       {audit.isError && <FormAlert tone="error">{describeError(audit.error)}</FormAlert>}
-      <div className="border-line bg-solid/85 overflow-x-auto rounded-2xl border">
+      <div className={TABLE}>
         <table className="w-full min-w-[44rem] text-left text-sm">
           <thead className="text-muted border-line border-b text-xs">
             <tr>
@@ -649,43 +618,147 @@ function ActivityTab() {
   );
 }
 
-export function AdminPage() {
-  const [tab, setTab] = useState<Tab>('overview');
+function LawSection() {
+  const overview = useQuery({ queryKey: [...ADMIN_QUERY_KEY, 'overview'], queryFn: fetchOverview });
+  if (overview.isPending) return <p role="status">Loading…</p>;
+  if (overview.isError) return <FormAlert tone="error">{describeError(overview.error)}</FormAlert>;
+  const { knowledge_base: kb, rules } = overview.data;
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 pt-4 pb-12 sm:px-8">
-      <p className="ui-mono text-muted text-xs tracking-wider uppercase">Platform administration</p>
-      <h1 className="mt-2 flex items-center gap-3 text-4xl">
-        <span className="font-display font-semibold tracking-[-0.04em]">Admin dashboard</span>
-        <BadgeCheck size={22} aria-hidden className="text-[#1f66c4]" />
-      </h1>
-      <p className="ui-serif text-muted mt-1 text-lg">
-        Everything happening on FinBot, and the controls you hold.
-      </p>
-      <nav
-        aria-label="Dashboard sections"
-        className="border-line mt-6 flex gap-1 overflow-x-auto border-b"
-      >
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-current={tab === item.id ? 'page' : undefined}
-            onClick={() => {
-              setTab(item.id);
-            }}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${tab === item.id ? 'border-[#1f66c4] text-ink' : 'text-muted hover:text-ink border-transparent'}`}
-          >
-            {item.icon}
-            {item.label}
-          </button>
-        ))}
-      </nav>
-      <div className="mt-6">
-        {tab === 'overview' && <OverviewTab />}
-        {tab === 'users' && <UsersTab />}
-        {tab === 'escalations' && <EscalationsTab />}
-        {tab === 'activity' && <ActivityTab />}
+    <div className="grid gap-5 lg:grid-cols-2">
+      <div className={CARD}>
+        <h3 className="font-display flex items-center gap-2 text-lg font-semibold">
+          <BookOpen size={18} aria-hidden /> Law library
+        </h3>
+        {kb === null ? (
+          <p className="text-danger mt-3">
+            No law library is published. Questions cannot be answered.
+          </p>
+        ) : (
+          <dl className="mt-4 divide-y divide-[#eef1f5]">
+            {[
+              ['Name', kb.label],
+              ['Covers', `${kb.coverage_start} to ${kb.coverage_end}`],
+              ['Law versions', String(kb.provision_count)],
+              ['Published', when(kb.published_at)],
+              ['Search model', kb.embedding_model],
+            ].map(([term, value]) => (
+              <div key={term} className="flex justify-between gap-6 py-2.5 text-sm">
+                <dt className="text-muted">{term}</dt>
+                <dd className="text-right break-all">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
-    </main>
+      <div className={CARD}>
+        <h3 className="font-display flex items-center gap-2 text-lg font-semibold">
+          <ShieldCheck size={18} aria-hidden /> Tax calculation rules
+        </h3>
+        <p className="text-muted mt-1 text-sm">
+          Each rule checks itself against worked examples when the worker starts; a failing rule is
+          blocked and never used.
+        </p>
+        <table className="mt-4 w-full text-left text-sm">
+          <thead className="text-muted text-xs">
+            <tr>
+              <th className="py-2 font-medium">Tax year</th>
+              <th className="py-2 font-medium">Version</th>
+              <th className="py-2 font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rules.map((rule) => (
+              <tr key={`${rule.rule_id}-${rule.version}`} className="border-t border-[#eef1f5]">
+                <td className="py-2.5">{rule.tax_year}</td>
+                <td className="text-muted py-2.5 font-mono text-xs">{rule.version}</td>
+                <td className="py-2.5">
+                  {rule.active ? (
+                    <span className="bg-ok-soft text-ok rounded-full px-2.5 py-0.5 text-xs font-medium">
+                      Passing its checks
+                    </span>
+                  ) : (
+                    <span
+                      className="bg-danger-soft text-danger rounded-full px-2.5 py-0.5 text-xs font-medium"
+                      title={rule.failing_case ?? ''}
+                    >
+                      Blocked
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
+
+function SpendSection() {
+  const overview = useQuery({ queryKey: [...ADMIN_QUERY_KEY, 'overview'], queryFn: fetchOverview });
+  if (overview.isPending) return <p role="status">Loading…</p>;
+  if (overview.isError) return <FormAlert tone="error">{describeError(overview.error)}</FormAlert>;
+  const { spend, activity } = overview.data;
+  const share = spend.budget_usd === 0 ? 0 : spend.spent_usd / spend.budget_usd;
+  const dollars = (n: number) => `$${n.toFixed(2)}`;
+  const days = activity.map((day) => ({ day: day.day, value: spend.by_day[day.day] ?? 0 }));
+  const purposes = Object.entries(spend.by_purpose);
+  const largest = Math.max(1e-9, ...purposes.map(([, value]) => value));
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-5 lg:grid-cols-3">
+        <div className={CARD}>
+          <p className="text-muted flex items-center gap-2 text-sm">
+            <CircleDollarSign size={16} aria-hidden /> Spent of the budget
+          </p>
+          <p className="font-display mt-3 text-4xl font-semibold tabular-nums">
+            {dollars(spend.spent_usd)}
+          </p>
+          <p className="text-muted text-sm">{`of ${dollars(spend.budget_usd)} · FinBot stops calling the model at the budget`}</p>
+          <div className="mt-4 h-3 overflow-hidden rounded-full bg-[#eef1f5]">
+            <div
+              className={`h-full rounded-full ${share > 0.85 ? 'bg-danger' : 'bg-[#1f66c4]'}`}
+              style={{ width: `${String(Math.min(100, share * 100))}%` }}
+            />
+          </div>
+          <p className="text-muted mt-2 text-sm tabular-nums">{`${(share * 100).toFixed(1)}% used · ${dollars(Math.max(0, spend.budget_usd - spend.spent_usd))} left`}</p>
+        </div>
+        <div className={`${CARD} lg:col-span-2`}>
+          <h3 className="font-display text-lg font-semibold">Spend by purpose</h3>
+          <ul className="mt-4 space-y-3">
+            {purposes.map(([purpose, value]) => (
+              <li key={purpose}>
+                <div className="flex justify-between gap-4 text-sm">
+                  <span className="truncate">{purpose}</span>
+                  <span className="tabular-nums">{dollars(value)}</span>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#eef1f5]">
+                  <div
+                    className="h-full rounded-full bg-[#1f66c4]"
+                    style={{ width: `${String((value / largest) * 100)}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+            {purposes.length === 0 && <li className="text-muted text-sm">Nothing spent yet.</li>}
+          </ul>
+        </div>
+      </div>
+      <BarChart
+        title="Spend per day, last 30 days"
+        days={days}
+        series={[{ key: 'value', label: 'Spend', colour: '#1f66c4' }]}
+        format={dollars}
+      />
+    </div>
+  );
+}
+
+export {
+  ActivityTab as ActivitySection,
+  EscalationsTab as EscalationsSection,
+  LawSection,
+  OverviewTab as OverviewSection,
+  SpendSection,
+  UsersTab as UsersSection,
+};

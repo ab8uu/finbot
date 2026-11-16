@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { renderAtRoute } from '../../../test/renderWithProviders';
 import { server } from '../../../test/setup';
-import { AdminPage } from './AdminPage';
+import { OverviewSection, UsersSection } from './AdminSections';
 
 const overview = {
   counts: {
@@ -73,13 +73,13 @@ describe('AdminPage', () => {
         });
       }),
     );
-    renderAtRoute('/admin', <AdminPage />);
+    const overviewPage = renderAtRoute('/admin', <OverviewSection />);
 
     expect(await screen.findByText('6')).toBeInTheDocument();
     expect(screen.getByText('5 answered with verified law')).toBeInTheDocument();
-    expect(screen.getByText(/No law library is published/)).toBeInTheDocument();
+    overviewPage.unmount();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Users' }));
+    renderAtRoute('/admin/users', <UsersSection />);
     await userEvent.click(await screen.findByRole('button', { name: 'Suspend' }));
 
     expect(suspended).toBe('u1');
