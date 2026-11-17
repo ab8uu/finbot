@@ -123,6 +123,23 @@ async def link_conversation_item(
     return ConversationItemResponse.of(item)
 
 
+@router.delete(
+    "/conversations/{conversation_id}/items/{item_id}",
+    status_code=HTTPStatus.NO_CONTENT,
+    response_class=Response,
+    responses=problem_responses(_UNAUTHORIZED, _NOT_FOUND, _UNAVAILABLE),
+)
+async def unlink_conversation_item(
+    conversation_id: ConversationId,
+    item_id: Annotated[UUID, Path(description="The item's id")],
+    user: CurrentUser,
+    services: Tax,
+) -> Response:
+    """Remove a document, import, run or calculation from a chat; the work itself stays."""
+    await services.conversations.unlink(user.user_id, conversation_id, item_id)
+    return Response(status_code=HTTPStatus.NO_CONTENT)
+
+
 @router.post(
     "/tax-questions",
     status_code=HTTPStatus.ACCEPTED,

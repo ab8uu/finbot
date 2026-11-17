@@ -7,6 +7,7 @@ import { FileText, FileUp, ReceiptText } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import {
+  discardDocument,
   DOCUMENTS_QUERY_KEY,
   listDocuments,
   uploadDocument,
@@ -180,10 +181,15 @@ async function reconcile(actions: ChatActions): Promise<void> {
 }
 
 export function ChatRoute() {
+  const queryClient = useQueryClient();
   return (
     <ChatPage
       plus={(actions) => <PlusMenu actions={actions} />}
       renderItem={(item) => <ItemCard item={item} />}
+      deleteItem={async (item) => {
+        await discardDocument(item.subject_id);
+        await queryClient.invalidateQueries({ queryKey: DOCUMENTS_QUERY_KEY });
+      }}
       reconcile={reconcile}
     />
   );

@@ -10,6 +10,11 @@ the change.
 ## [Unreleased]
 
 ### Added
+- A "…" menu on each document, import, run or calculation in a chat: "Remove
+  from chat" takes the card out of the conversation and keeps the work in the
+  account; "Delete permanently…" (documents) asks first, then erases the file
+  and its values. New endpoint
+  `DELETE /api/v1/conversations/{id}/items/{item_id}`.
 - Files added with + wait in the composer as attachment cards (a page preview
   or image thumbnail, the file type and name, and an x to remove), as in Claude.
   Nothing is uploaded until Send, so a question can go with the files; each

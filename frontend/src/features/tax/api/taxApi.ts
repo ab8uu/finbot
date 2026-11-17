@@ -142,6 +142,14 @@ export function listConversationItems(conversationId: string): Promise<Conversat
   return call(() => apiClient.get<ConversationItem[]>(`/conversations/${conversationId}/items`));
 }
 
+/** Take an item out of a chat; the document or other work stays in the account. */
+export async function unlinkConversationItem(
+  conversationId: string,
+  itemId: string,
+): Promise<void> {
+  await call(() => apiClient.delete(`/conversations/${conversationId}/items/${itemId}`));
+}
+
 export function linkConversationItem(
   conversationId: string,
   kind: ConversationItemKind,

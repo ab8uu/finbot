@@ -88,6 +88,15 @@ class InMemoryTaxRepository:
         ):
             self._state.items.append(item)
 
+    async def remove_item(self, conversation_id: UUID, item_id: UUID) -> bool:
+        before = len(self._state.items)
+        self._state.items[:] = [
+            i
+            for i in self._state.items
+            if (i.conversation_id, i.item_id) != (conversation_id, item_id)
+        ]
+        return len(self._state.items) < before
+
     async def list_items(self, conversation_id: UUID) -> Sequence[ConversationItem]:
         found = [i for i in self._state.items if i.conversation_id == conversation_id]
         return sorted(found, key=lambda i: i.created_at)

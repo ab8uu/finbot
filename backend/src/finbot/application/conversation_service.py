@@ -128,6 +128,14 @@ class ConversationService:
             await unit.commit()
         return item
 
+    async def unlink(self, user_id: UUID, conversation_id: UUID, item_id: UUID) -> None:
+        """Take an item out of a chat; the document or other work stays in the account."""
+        async with self._unit_of_work() as unit:
+            await _owned(unit, user_id, conversation_id, for_update=True)
+            if not await unit.tax.remove_item(conversation_id, item_id):
+                raise TaxQueryNotFoundError("no such item in this conversation")
+            await unit.commit()
+
 
 async def _owned(
     unit: IUnitOfWork, user_id: UUID, conversation_id: UUID, *, for_update: bool = False

@@ -22,6 +22,7 @@ import {
   CONVERSATIONS_QUERY_KEY,
   getConversation,
   linkConversationItem,
+  unlinkConversationItem,
   listConversationItems,
   QUESTIONS_QUERY_KEY,
   requestCalculation,
@@ -35,6 +36,7 @@ import { CalculationCard } from './CalculationCard';
 import { AssistantMessage, UserMessage } from './ChatMessages';
 import type { Attachment } from './Attachments';
 import { Composer, type ChatMode } from './Composer';
+import { ItemActions } from './ItemActions';
 import { currentTaxYear, readIncome } from './income';
 import { POLL_INTERVAL_MS } from './polling';
 
@@ -57,6 +59,8 @@ export interface ChatPageProps {
   plus?: (actions: ChatActions) => ReactNode;
   /** Work other features own: documents, imports, reconciliation runs. */
   renderItem?: (item: ConversationItem) => ReactNode;
+  /** Erase an item's work from the account (documents); absent means it can only be removed. */
+  deleteItem?: (item: ConversationItem) => Promise<void>;
   /** Reconcile mode: start a run from the user's records and attach it. */
   reconcile?: (actions: ChatActions) => Promise<void>;
 }
@@ -114,7 +118,7 @@ function Greeting({ onPick }: { onPick: (text: string) => void }) {
   );
 }
 
-export function ChatPage({ plus, renderItem, reconcile }: ChatPageProps) {
+export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPageProps) {
   const { conversationId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -296,13 +300,38 @@ export function ChatPage({ plus, renderItem, reconcile }: ChatPageProps) {
                     <AssistantMessage question={entry.question} />
                   </section>
                 ) : (
-                  <div key={entry.key}>
+                  <ItemActions
+                    key={entry.key}
+                    item={entry.item}
+                    busy={busy}
+                    onRemove={() => {
+                      const { item } = entry;
+                      const chat = conversationId ?? '';
+                      work.mutate(async () => {
+                        await unlinkConversationItem(chat, item.item_id);
+                        await refreshHistory(chat);
+                      });
+                    }}
+                    onDelete={
+                      deleteItem === undefined || entry.item.kind !== 'DOCUMENT'
+                        ? undefined
+                        : () => {
+                            const { item } = entry;
+                            const chat = conversationId ?? '';
+                            work.mutate(async () => {
+                              await unlinkConversationItem(chat, item.item_id);
+                              await deleteItem(item);
+                              await refreshHistory(chat);
+                            });
+                          }
+                    }
+                  >
                     {entry.item.kind === 'TAX_CALCULATION' ? (
                       <CalculationCard calculationId={entry.item.subject_id} />
                     ) : (
                       renderItem?.(entry.item)
                     )}
-                  </div>
+                  </ItemActions>
                 ),
               )}
               {pending !== null && <UserMessage text={pending} />}

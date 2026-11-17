@@ -86,6 +86,10 @@ class ITaxRepository(Protocol):
         """Link work to a conversation; linking the same subject twice changes nothing."""
         ...
 
+    async def remove_item(self, conversation_id: UUID, item_id: UUID) -> bool:
+        """Unlink one item from a conversation; the work itself stays. False if absent."""
+        ...
+
     async def list_items(self, conversation_id: UUID) -> Sequence[ConversationItem]:
         """A conversation's items, oldest first."""
         ...

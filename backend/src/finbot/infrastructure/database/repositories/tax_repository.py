@@ -212,6 +212,16 @@ class SqlTaxRepository:
             .on_conflict_do_nothing(constraint="one_link_per_subject")
         )
 
+    async def remove_item(self, conversation_id: UUID, item_id: UUID) -> bool:
+        """Unlink one item from a conversation; the work itself stays. False if absent."""
+        result = await self._session.execute(
+            delete(tables.ConversationItem).where(
+                tables.ConversationItem.conversation_id == conversation_id,
+                tables.ConversationItem.item_id == item_id,
+            )
+        )
+        return bool(getattr(result, "rowcount", 0))
+
     async def list_items(self, conversation_id: UUID) -> Sequence[ConversationItem]:
         """A conversation's items, oldest first."""
         statement = (
