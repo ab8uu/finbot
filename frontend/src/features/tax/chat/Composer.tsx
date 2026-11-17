@@ -14,6 +14,7 @@ import {
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import { Dropdown, type DropdownOption } from '../../../shared/components/Dropdown';
+import { AttachmentTray, type Attachment } from './Attachments';
 import { isUrduScript } from './language';
 
 const MAX_LENGTH = 1000;
@@ -70,6 +71,9 @@ interface ComposerProps {
   onSend: (text: string, taxYear: number | null, mode: ChatMode) => void;
   sending: boolean;
   plus?: ReactNode;
+  /** Files waiting to go with the next message. */
+  attachments?: readonly Attachment[];
+  onRemoveAttachment?: (id: string) => void;
   autoFocus?: boolean;
   followUp?: boolean;
 }
@@ -77,7 +81,15 @@ interface ComposerProps {
 const CHIP =
   'ui-mono text-muted hover:bg-raised hover:text-ink flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors';
 
-export function Composer({ onSend, sending, plus, autoFocus, followUp = false }: ComposerProps) {
+export function Composer({
+  onSend,
+  sending,
+  plus,
+  autoFocus,
+  followUp = false,
+  attachments = [],
+  onRemoveAttachment,
+}: ComposerProps) {
   const [text, setText] = useState('');
   const [taxYear, setTaxYear] = useState<TaxYearChoice>('current');
   const [mode, setMode] = useState<ChatMode>('ask');
@@ -97,7 +109,7 @@ export function Composer({ onSend, sending, plus, autoFocus, followUp = false }:
   }, [text]);
 
   const send = () => {
-    if (trimmed === '' || sending || tooLong) {
+    if ((trimmed === '' && attachments.length === 0) || sending || tooLong) {
       return;
     }
     onSend(trimmed, taxYear === 'current' ? null : Number(taxYear), mode);
@@ -119,6 +131,13 @@ export function Composer({ onSend, sending, plus, autoFocus, followUp = false }:
       }}
       className="composer border-line focus-within:border-accent/35 rounded-[1.75rem] border p-2 shadow-sm transition-colors"
     >
+      <AttachmentTray
+        attachments={attachments}
+        disabled={sending}
+        onRemove={(id) => {
+          onRemoveAttachment?.(id);
+        }}
+      />
       <label htmlFor="composer" className="sr-only">
         Your question
       </label>
@@ -130,7 +149,13 @@ export function Composer({ onSend, sending, plus, autoFocus, followUp = false }:
         autoFocus={autoFocus}
         dir={urdu ? 'rtl' : 'auto'}
         lang={urdu ? 'ur' : undefined}
-        placeholder={followUp && mode === 'ask' ? 'Ask a follow-up…' : PLACEHOLDERS[mode]}
+        placeholder={
+          attachments.length > 0 && mode === 'ask'
+            ? 'Add a question about your file, or just send it…'
+            : followUp && mode === 'ask'
+              ? 'Ask a follow-up…'
+              : PLACEHOLDERS[mode]
+        }
         onChange={(event) => {
           setText(event.target.value);
         }}

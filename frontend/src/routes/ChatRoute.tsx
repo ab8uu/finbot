@@ -1,5 +1,5 @@
 // The chat, composed with the work other features own. The composer's + menu
-// uploads a document or bank records straight from the chat, or adds one
+// adds a document or bank records to the message (uploaded when it is sent), or adds one
 // already uploaded; reconcile mode starts a run over the user's records. Each
 // is linked to the conversation and shown in the thread as a card.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +19,7 @@ import {
   listReconcilableDocuments,
   requestRun,
 } from '../features/reconciliation/api/reconciliationApi';
+import { badgeOf } from '../features/tax/chat/Attachments';
 import { ChatPage, type ChatActions } from '../features/tax/chat/ChatPage';
 import { PlusTrigger } from '../features/tax/chat/Composer';
 import { Dropdown, type DropdownOption } from '../shared/components/Dropdown';
@@ -74,18 +75,29 @@ function PlusMenu({ actions }: { actions: ChatActions }) {
   const documents = useQuery({ queryKey: DOCUMENTS_QUERY_KEY, queryFn: listDocuments });
   const imports = useQuery({ queryKey: IMPORTS_QUERY_KEY, queryFn: listImports });
 
-  const upload = (file: File, chosen: UploadChoice) => {
-    actions.run(async () => {
-      if (chosen === 'records') {
-        const preview = await uploadRecords(file);
-        await actions.attach('TRANSACTION_IMPORT', preview.transaction_import.import_id);
-      } else {
-        const documentType = chosen.slice('upload:'.length) as DocumentType;
-        const document = await uploadDocument({ file, documentType, taxYear: actions.taxYear });
-        await actions.attach('DOCUMENT', document.document_id);
-      }
-      await queryClient.invalidateQueries({ queryKey: DOCUMENTS_QUERY_KEY });
-      await queryClient.invalidateQueries({ queryKey: IMPORTS_QUERY_KEY });
+  // A chosen file waits in the composer; it is uploaded when the message is sent.
+  const stage = (file: File, chosen: UploadChoice) => {
+    const isImage = file.type.startsWith('image/');
+    actions.stage({
+      id: `${file.name}-${String(Date.now())}`,
+      name: file.name,
+      label: UPLOADS.find((option) => option.value === chosen)?.label ?? 'File',
+      badge: badgeOf(file.name),
+      previewUrl: isImage ? URL.createObjectURL(file) : undefined,
+      upload: async (taxYear) => {
+        let linked: { kind: 'DOCUMENT' | 'TRANSACTION_IMPORT'; subjectId: string };
+        if (chosen === 'records') {
+          const preview = await uploadRecords(file);
+          linked = { kind: 'TRANSACTION_IMPORT', subjectId: preview.transaction_import.import_id };
+        } else {
+          const documentType = chosen.slice('upload:'.length) as DocumentType;
+          const document = await uploadDocument({ file, documentType, taxYear });
+          linked = { kind: 'DOCUMENT', subjectId: document.document_id };
+        }
+        await queryClient.invalidateQueries({ queryKey: DOCUMENTS_QUERY_KEY });
+        await queryClient.invalidateQueries({ queryKey: IMPORTS_QUERY_KEY });
+        return linked;
+      },
     });
   };
   const add = (picked: string) => {
@@ -126,7 +138,7 @@ function PlusMenu({ actions }: { actions: ChatActions }) {
           const file = event.target.files?.[0];
           event.target.value = '';
           if (file !== undefined && choice !== null) {
-            upload(file, choice);
+            stage(file, choice);
           }
         }}
       />

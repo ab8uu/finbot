@@ -34,7 +34,7 @@ test('calculate and upload from the chat, then rename and delete it', async ({ p
   // The year chosen in the composer is the year calculated: Rs 466,000 for TY2026.
   await expect(calculation.getByText('Rs 466,000.00').first()).toBeVisible();
 
-  // The + menu uploads a certificate into the same chat.
+  // The + menu adds a certificate; Send uploads it into the same chat.
   await page.getByRole('button', { name: 'Add to the chat' }).click();
   const chooser = page.waitForEvent('filechooser');
   await page
@@ -42,6 +42,12 @@ test('calculate and upload from the chat, then rename and delete it', async ({ p
     .first()
     .click();
   await (await chooser).setFiles(CERTIFICATE);
+  // It waits in the composer until the message is sent.
+  const tray = page.getByRole('list', { name: 'Files to send' });
+  await expect(tray.getByText('salary_certificate_en.pdf')).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Document' })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Send/ }).click();
+  await expect(tray).toHaveCount(0);
   const document = page.getByRole('article', { name: 'Document' });
   await expect(document).toBeVisible();
   await expect(document.getByText('Review the values')).toBeVisible({ timeout: WORK_TIMEOUT_MS });

@@ -4,7 +4,8 @@
 //
 // Everything is done from the one chat box: the mode picker turns a message into
 // a calculation (UC-11) or a reconciliation (UC-08), and the + menu adds a
-// document or bank records (UC-04, UC-07). Each is linked to the conversation and
+// document or bank records (UC-04, UC-07); they wait in the composer until
+// the message is sent, so a question can go with them. Each is linked to the conversation and
 // shown in the thread, in order with the questions, when the chat is reopened.
 // Work from other features is drawn by the route that composes this page.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -32,6 +33,7 @@ import {
 } from '../api/taxApi';
 import { CalculationCard } from './CalculationCard';
 import { AssistantMessage, UserMessage } from './ChatMessages';
+import type { Attachment } from './Attachments';
 import { Composer, type ChatMode } from './Composer';
 import { currentTaxYear, readIncome } from './income';
 import { POLL_INTERVAL_MS } from './polling';
@@ -42,6 +44,8 @@ export { POLL_INTERVAL_MS };
 export interface ChatActions {
   /** Link the user's own work to this chat, starting the chat first if it is new. */
   attach: (kind: ConversationItemKind, subjectId: string) => Promise<void>;
+  /** Add a file to the composer; it is uploaded when the message is sent. */
+  stage: (attachment: Attachment) => void;
   /** Do some work for the chat: the composer waits, and a failure is shown above it. */
   run: (task: () => Promise<void>) => void;
   /** The tax year chosen in the composer, or the current one. */
@@ -117,6 +121,7 @@ export function ChatPage({ plus, renderItem, reconcile }: ChatPageProps) {
   const [pending, setPending] = useState<string | null>(null);
   const [taxYear, setTaxYear] = useState<number | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const [staged, setStaged] = useState<Attachment[]>([]);
 
   const conversation = useQuery({
     queryKey: conversationQueryKey(conversationId ?? ''),
@@ -159,6 +164,9 @@ export function ChatPage({ plus, renderItem, reconcile }: ChatPageProps) {
   const work = useMutation({ mutationFn: (task: () => Promise<void>) => task() });
   const actions: ChatActions = {
     attach,
+    stage: (attachment) => {
+      setStaged((files) => [...files, attachment]);
+    },
     run: (task) => {
       work.mutate(task);
     },
@@ -194,6 +202,43 @@ export function ChatPage({ plus, renderItem, reconcile }: ChatPageProps) {
   const send = (text: string, year: number | null, mode: ChatMode = 'ask') => {
     setTaxYear(year);
     work.reset();
+    const files = staged;
+    if (files.length > 0) {
+      // The files go first, so a question about them is asked in the same chat.
+      setStaged([]);
+      if (text !== '' && mode === 'ask') setPending(text);
+      work.mutate(async () => {
+        let chat: string;
+        try {
+          // One chat for every file and the question sent with them.
+          chat = conversationId ?? (await startConversation()).conversation_id;
+          for (const file of files) {
+            const linked = await file.upload(year ?? currentTaxYear());
+            await linkConversationItem(chat, linked.kind, linked.subjectId);
+          }
+          await refreshHistory(chat);
+        } finally {
+          files.forEach((file) => {
+            if (file.previewUrl !== undefined) URL.revokeObjectURL(file.previewUrl);
+          });
+        }
+        if (text === '') return;
+        if (mode === 'ask') {
+          const asked = await askQuestion({
+            question: text,
+            taxYear: year,
+            conversationId: chat,
+          });
+          await refreshHistory(asked.conversation_id);
+          setPending(null);
+        } else if (mode === 'calculate') {
+          await calculate(text, year ?? currentTaxYear());
+        } else if (reconcile !== undefined) {
+          await reconcile({ ...actions, taxYear: year ?? currentTaxYear() });
+        }
+      });
+      return;
+    }
     if (mode === 'ask') {
       setPending(text);
       ask.mutate({ question: text, taxYear: year, conversationId: conversationId ?? null });
@@ -278,6 +323,10 @@ export function ChatPage({ plus, renderItem, reconcile }: ChatPageProps) {
             onSend={send}
             sending={busy}
             plus={plus?.(actions)}
+            attachments={staged}
+            onRemoveAttachment={(id) => {
+              setStaged((files) => files.filter((file) => file.id !== id));
+            }}
             autoFocus
             followUp={!empty}
           />

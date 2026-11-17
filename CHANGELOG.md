@@ -10,6 +10,10 @@ the change.
 ## [Unreleased]
 
 ### Added
+- Files added with + wait in the composer as attachment cards (a page preview
+  or image thumbnail, the file type and name, and an x to remove), as in Claude.
+  Nothing is uploaded until Send, so a question can go with the files; each
+  document type keeps its own option in the + menu.
 - An admin dashboard for Platform Admins (`/admin`), in its own frame apart from
   the chat, with pages for Overview, Users, Escalations, Activity log, Law &
   rules and Model spend, in the members' own sky-and-cream look with frosted
