@@ -7,8 +7,9 @@
   guesses), as widely used sign-up forms require: "Password1234!" and
   "qwerty12345" fail, while an ordinary memorable password passes. Together
   with the breach check and sign-in lockout this stops the guessable
-  passwords attackers try first, without frustrating ordinary users. This replaces composition rules (an uppercase, a digit, a
-  symbol), which NIST SP 800-63B advises against.
+  passwords attackers try first, without frustrating ordinary users. This
+  replaces composition rules (an uppercase, a digit, a symbol), which NIST
+  SP 800-63B advises against.
 * **Breaches.** Pwned Passwords is queried with k-anonymity: only the first
   five characters of the password's SHA-1 leave the server, never the
   password or its full hash. If the service cannot be reached the check is
