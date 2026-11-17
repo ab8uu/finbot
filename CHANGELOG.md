@@ -35,12 +35,14 @@ the change.
   verified law, and a general reply that states a tax rate, amount, section or
   tax year is withheld.
 
-- Safer passwords, following Google's account rules and NIST SP 800-63B: at
-  least 8 characters, not too easy to guess (zxcvbn score 2 or more, as common
-  sign-up forms use), not the user's name or email, and not leaked in a known
-  data breach (checked with Pwned Passwords; only a five-character hash prefix
-  leaves the server). Sign-up, reset and change show a simple strength meter
-  and three plain checks.
+- Passwords that are easy to make and hard to crack (NIST SP 800-63B): at least
+  8 characters of any kind, and strong enough that an attacker would need at
+  least a hundred million guesses (estimated by zxcvbn) - a random 8-character
+  mix, a longer memorable password or a phrase all pass, while
+  "Password1234!" or "Islamabad1947" do not. Not the user's name or email, and
+  not leaked in a known data breach (Pwned Passwords; only a five-character
+  hash prefix leaves the server). The form shows a strength meter, three plain
+  checks and, until the password is strong enough, what to do next.
 - A back arrow on every page other than the chat: a bare arrow whose shaft
   stretches as it leads left on hover.
 

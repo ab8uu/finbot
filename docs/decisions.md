@@ -15,8 +15,9 @@ Each entry records a choice the brief or the SRS did not fix, or a place where t
 ## Passwords made simpler, after Google's account rules (2026-11-17)
 
 - **Users found the first policy too strict and its wording too technical.** It is now what most people already know from Google accounts: **at least 8 characters**, with no rules about capitals, digits or symbols (NIST SP 800-63B's minimum, and Google's).
-- **Guessability is still checked, at a lower bar:** zxcvbn score 2 of 4 rejects "password123"-style choices without refusing ordinary memorable passwords. The breach check and the name or email check stay; sign-in lockout and rate limits still stop guessing.
-- **Plain wording:** the form shows three checks ("At least 8 characters", "Not too easy to guess", "Doesn't include your name or email") and a tip; errors say what to do in everyday words.
+- **One strength bar, met any way the user likes:** the password must need at least 10^8 guesses by zxcvbn's estimate (its "safely unguessable" level). A score threshold was tried first, but zxcvbn scores a random 8-character mix ("Kp7#vQ2m") only 2, so a score of 3 refused strong random passwords while a score of 2 let "Sunflower#22"-style passwords through; the guess count treats both correctly. With bcrypt, lockout and the breach check this keeps both online guessing and offline cracking impractical.
+- **No suggested style:** the earlier tip suggested a few words, which read as a rule. The hint now says any characters work and longer is stronger; until the password is strong enough, the form says why (zxcvbn's own warning) and what to do next.
+- **Plain wording:** three checks ("At least 8 characters", "Strong enough", "Doesn't include your name or email"); errors say what to do in everyday words.
 - Claude, Gemini and ChatGPT mostly sign people in with an email link or a Google account; their password rules were not used as a reference.
 
 ## Password policy to NIST SP 800-63B and OWASP ASVS (2026-11-12)

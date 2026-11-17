@@ -34,7 +34,7 @@ const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
   contains_email: 'Please don\u2019t use your email in your password.',
   single_repeated_character: 'The password must not repeat a single character.',
   contains_name: 'Please don\u2019t use your name in your password.',
-  too_weak: 'This password is too easy to guess. Try adding another word or a few numbers.',
+  too_weak: 'This password is too easy to guess. Make it longer, or mix in numbers and symbols.',
   breached: 'This password has leaked online before, so it is not safe. Please choose another.',
   incorrect: 'The current password is incorrect.',
   required: 'This field is required.',

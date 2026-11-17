@@ -3,13 +3,14 @@
 * **Guessability.** zxcvbn estimates how many guesses an attacker needs,
   recognising dictionary words, names, keyboard runs, dates, repeats and
   l33t substitutions - and the user's own email and name. A password must
-  reach score 2 of 4 ("somewhat guessable" or better, beyond about a million
-  guesses), as widely used sign-up forms require: "Password1234!" and
-  "qwerty12345" fail, while an ordinary memorable password passes. Together
-  with the breach check and sign-in lockout this stops the guessable
-  passwords attackers try first, without frustrating ordinary users. This
-  replaces composition rules (an uppercase, a digit, a symbol), which NIST
-  SP 800-63B advises against.
+  need at least 10^8 guesses (zxcvbn's "safely unguessable" level). Any route
+  gets there: a random 8-character mix ("Kp7#vQ2m"), a longer memorable
+  password ("Lahore@2024!"), or a phrase ("my sunflower garden"). Guessable
+  choices fail however they are dressed up: "Password1234!", "qwerty12345",
+  "Islamabad1947". With bcrypt hashing, sign-in lockout and the breach check,
+  an attacker can neither guess such a password online nor crack a stored
+  one offline in useful time. No composition rules (an uppercase, a digit, a
+  symbol): NIST SP 800-63B advises against them.
 * **Breaches.** Pwned Passwords is queried with k-anonymity: only the first
   five characters of the password's SHA-1 leave the server, never the
   password or its full hash. If the service cannot be reached the check is
@@ -27,7 +28,8 @@ from zxcvbn import zxcvbn
 
 from finbot.domain.password_policy import MAX_PASSWORD_BYTES, PasswordViolation
 
-MIN_SCORE = 2
+# At least a hundred million guesses (log10), whatever the password looks like.
+MIN_GUESSES_LOG10 = 8.0
 PWNED_RANGE_URL = "https://api.pwnedpasswords.com/range/"
 PWNED_TIMEOUT_SECONDS = 3.0
 # zxcvbn's cost grows with length; nothing past bcrypt's limit is stored anyway.
@@ -50,8 +52,9 @@ class PasswordScreen:
         """Too guessable and/or seen in a breach; empty when it passes both."""
         problems: list[str] = []
         inputs = [part for value in user_inputs for part in _parts(value)]
-        score: int = zxcvbn(password[:_SCORED_CHARACTERS], user_inputs=inputs)["score"]
-        if score < MIN_SCORE:
+        result = zxcvbn(password[:_SCORED_CHARACTERS], user_inputs=inputs)
+        guesses_log10: float = result["guesses_log10"]
+        if guesses_log10 < MIN_GUESSES_LOG10:
             problems.append(PasswordViolation.TOO_WEAK.value)
         if self._check_breaches and await self._breached(password):
             problems.append(PasswordViolation.BREACHED.value)

@@ -87,7 +87,7 @@ export function ResetPasswordPage() {
           label="New password"
           type="password"
           autoComplete="new-password"
-          hint="Tip: a few words you will remember, like blue-mango-rickshaw-7."
+          hint="Use 8 or more characters. Any letters, numbers, symbols or spaces work; longer is stronger."
           error={errors.new_password?.message}
           {...form.register('new_password')}
         />

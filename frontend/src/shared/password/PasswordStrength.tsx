@@ -1,5 +1,6 @@
 // A live strength meter and checklist for a new password, using zxcvbn - the
-// same estimator the server applies (score 2 or more is required). It loads
+// same estimator and the same bar as the server: a password must need at least
+// a hundred million guesses, however it is made. It loads
 // its dictionaries only when someone starts typing a password, so no other
 // page pays for them. The server has the last word, and also checks known
 // data breaches, which a browser cannot.
@@ -8,16 +9,24 @@ import { useEffect, useState } from 'react';
 
 import { MIN_PASSWORD_LENGTH } from '../lib/fieldSchemas';
 
-const REQUIRED_SCORE = 2;
+// The server's bar: at least a hundred million guesses (log10).
+const MIN_GUESSES_LOG10 = 8;
+// Where each meter label starts, in log10 guesses.
+const LEVELS = [0, 6, 7, 8, 10] as const;
 const SCORE_DELAY_MS = 150;
-const LABELS = ['Too weak', 'Weak', 'Good', 'Strong', 'Very strong'] as const;
-const COLOURS = ['bg-danger', 'bg-warn', 'bg-ok', 'bg-ok', 'bg-ok'] as const;
+const LABELS = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'] as const;
+const COLOURS = ['bg-danger', 'bg-danger', 'bg-warn', 'bg-ok', 'bg-ok'] as const;
 
-type Estimate = (password: string, userInputs: string[]) => number;
+interface Estimate {
+  guessesLog10: number;
+  warning: string;
+}
 
-let loading: Promise<Estimate> | null = null;
+type Estimator = (password: string, userInputs: string[]) => Estimate;
 
-function loadEstimator(): Promise<Estimate> {
+let loading: Promise<Estimator> | null = null;
+
+function loadEstimator(): Promise<Estimator> {
   loading ??= Promise.all([
     import('@zxcvbn-ts/core'),
     import('@zxcvbn-ts/language-common'),
@@ -28,13 +37,16 @@ function loadEstimator(): Promise<Estimate> {
       graphs: common.adjacencyGraphs,
       translations: en.translations,
     });
-    return (password, userInputs) => core.zxcvbn(password, userInputs).score;
+    return (password, userInputs) => {
+      const result = core.zxcvbn(password, userInputs);
+      return { guessesLog10: result.guessesLog10, warning: result.feedback.warning ?? '' };
+    };
   });
   return loading;
 }
 
-function useScore(password: string, userInputs: readonly string[]): number | null {
-  const [score, setScore] = useState<number | null>(null);
+function useScore(password: string, userInputs: readonly string[]): Estimate | null {
+  const [score, setScore] = useState<Estimate | null>(null);
   const inputs = userInputs.join('\u0000');
   useEffect(() => {
     let current = true;
@@ -72,6 +84,15 @@ function personalWords(userInputs: readonly string[]): string[] {
     .filter((word) => word.length >= 4);
 }
 
+/** A plain-language next step for a password that is not strong enough yet. */
+function advice(password: string, warning: string): string {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return `Keep going: at least ${String(MIN_PASSWORD_LENGTH)} characters.`;
+  }
+  const lead = warning === '' ? 'Not strong enough yet.' : warning;
+  return `${lead} Make it longer, or mix in numbers and symbols.`;
+}
+
 export function PasswordStrength({
   password,
   userInputs = [],
@@ -79,13 +100,16 @@ export function PasswordStrength({
   password: string;
   userInputs?: readonly string[];
 }) {
-  const score = useScore(password, userInputs);
+  const estimate = useScore(password, userInputs);
   if (password === '') {
     return null;
   }
   const lowered = password.toLowerCase();
   const personal = personalWords(userInputs).some((word) => lowered.includes(word));
   const long = password.length >= MIN_PASSWORD_LENGTH;
+  const guesses = estimate?.guessesLog10 ?? null;
+  const strong = guesses !== null && guesses >= MIN_GUESSES_LOG10;
+  const score = guesses === null ? null : LEVELS.filter((start) => guesses >= start).length - 1;
   const shown = score ?? 0;
   return (
     <div className="space-y-2" aria-live="polite">
@@ -108,9 +132,12 @@ export function PasswordStrength({
       </div>
       <ul className="space-y-1 text-xs">
         <Rule met={long}>{`At least ${String(MIN_PASSWORD_LENGTH)} characters`}</Rule>
-        <Rule met={score !== null && score >= REQUIRED_SCORE}>Not too easy to guess</Rule>
+        <Rule met={long && strong}>Strong enough</Rule>
         <Rule met={!personal}>Doesn&rsquo;t include your name or email</Rule>
       </ul>
+      {estimate !== null && !(long && strong) && (
+        <p className="text-muted text-xs">{advice(password, estimate.warning)}</p>
+      )}
     </div>
   );
 }
