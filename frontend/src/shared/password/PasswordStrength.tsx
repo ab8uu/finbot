@@ -1,6 +1,6 @@
 // A live strength meter and checklist for a new password, using zxcvbn - the
 // same estimator and the same bar as the server: a password must need at least
-// a hundred million guesses, however it is made. It loads
+// ten billion guesses, however it is made. It loads
 // its dictionaries only when someone starts typing a password, so no other
 // page pays for them. The server has the last word, and also checks known
 // data breaches, which a browser cannot.
@@ -9,10 +9,10 @@ import { useEffect, useState } from 'react';
 
 import { MIN_PASSWORD_LENGTH } from '../lib/fieldSchemas';
 
-// The server's bar: at least a hundred million guesses (log10).
-const MIN_GUESSES_LOG10 = 8;
-// Where each meter label starts, in log10 guesses.
-const LEVELS = [0, 6, 7, 8, 10] as const;
+// The server's bar: at least ten billion guesses (log10).
+const MIN_GUESSES_LOG10 = 10;
+// Where each meter label starts, in log10 guesses: Strong is the bar.
+const LEVELS = [0, 7, 8, 10, 12] as const;
 const SCORE_DELAY_MS = 150;
 const LABELS = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'] as const;
 const COLOURS = ['bg-danger', 'bg-danger', 'bg-warn', 'bg-ok', 'bg-ok'] as const;
@@ -90,7 +90,7 @@ function advice(password: string, warning: string): string {
     return `Keep going: at least ${String(MIN_PASSWORD_LENGTH)} characters.`;
   }
   const lead = warning === '' ? 'Not strong enough yet.' : warning;
-  return `${lead} Make it longer, or mix in numbers and symbols.`;
+  return `${lead} Add another word, or a few more characters.`;
 }
 
 export function PasswordStrength({

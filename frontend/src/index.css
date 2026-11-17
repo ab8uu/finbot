@@ -604,35 +604,17 @@
   }
 }
 
-/* The admin dashboard: a calm, dark workspace for reading numbers for long
-   stretches. It redefines the page's colour tokens inside the admin frame only. */
+/* The admin dashboard, in the members' own look: the same sky-to-cream page,
+   frosted panels and navy and blue accents. Cards are slightly frosted rather
+   than bright white, so long sessions of numbers stay easy on the eyes. */
 .admin-theme {
-  --color-ink: #e6ebf3;
-  --color-muted: #9aa7ba;
-  --color-faint: #6f7d92;
-  --color-line: #263349;
-  --color-raised: #1d2a40;
-  --color-solid: #172235;
-  --color-surface: #172235;
-  --color-ok: #5fd4a3;
-  --color-ok-soft: rgb(95 212 163 / 0.14);
-  --color-warn: #f2c25b;
-  --color-warn-soft: rgb(242 194 91 / 0.14);
-  --color-danger: #ff8f7a;
-  --color-danger-soft: rgb(255 143 122 / 0.14);
-  --color-link: #7fb2ff;
-  --admin-page: #0e1626;
-  --admin-card: #152033;
-  --admin-line: #243149;
-  --admin-track: #22304a;
-  --admin-header: rgb(14 22 38 / 0.92);
-  --admin-accent: #5b9cf5;
+  --admin-page: linear-gradient(180deg, #cfe6fb 0%, #e3eff9 35%, #eef0ec 70%, #f6eedd 100%);
+  --admin-card: rgb(255 255 255 / 0.78);
+  --admin-line: #dbe4ef;
+  --admin-track: #e4ecf5;
+  --admin-header: rgb(246 249 252 / 0.78);
+  --admin-accent: #1f66c4;
   background: var(--admin-page);
+  background-attachment: fixed;
   color: var(--color-ink);
-  color-scheme: dark;
-}
-.admin-theme .ui-tag {
-  background: rgb(91 156 245 / 0.14);
-  color: #a9cbff;
-  box-shadow: inset 0 0 0 1px rgb(91 156 245 / 0.3);
 }

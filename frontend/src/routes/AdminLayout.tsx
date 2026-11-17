@@ -32,12 +32,14 @@ const SECTIONS: readonly { to: string; label: string; icon: ReactNode }[] = [
 function Rail({ onNavigate }: { onNavigate: () => void }) {
   const navigate = useNavigate();
   return (
-    <div className="flex h-full flex-col bg-[#0a111d] text-white">
+    <div className="sidebar-panel relative flex h-full flex-col border-r border-[var(--admin-line)] text-[var(--color-ink)]">
       <div className="flex items-center gap-2.5 px-5 py-5">
         <LogoMark size={30} />
         <div className="leading-tight">
           <p className="font-brand text-lg font-bold tracking-[-0.03em]">finbot</p>
-          <p className="text-[11px] tracking-wider text-white/55 uppercase">Admin</p>
+          <p className="ui-mono text-[11px] tracking-wider text-[var(--color-muted)] uppercase">
+            Admin
+          </p>
         </div>
       </div>
       <nav aria-label="Admin sections" className="flex-1 space-y-1 px-3">
@@ -50,8 +52,8 @@ function Rail({ onNavigate }: { onNavigate: () => void }) {
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-[#1d2a40] text-white shadow-[inset_3px_0_0_#5b9cf5]'
-                  : 'text-white/75 hover:bg-white/10 hover:text-white'
+                  ? 'bg-white/80 text-[var(--color-ink)] shadow-[inset_3px_0_0_#1f66c4,0_1px_2px_rgb(16_24_40/0.06)]'
+                  : 'text-[var(--color-muted)] hover:bg-white/60 hover:text-[var(--color-ink)]'
               }`
             }
           >
@@ -60,13 +62,13 @@ function Rail({ onNavigate }: { onNavigate: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <div className="space-y-1 border-t border-white/10 px-3 py-4">
+      <div className="space-y-1 border-t border-[var(--admin-line)] px-3 py-4">
         <button
           type="button"
           onClick={() => {
             void logOut().then(() => navigate('/login'));
           }}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-muted)] transition-colors hover:bg-white/60 hover:text-[var(--color-ink)]"
         >
           <LogOut size={18} aria-hidden /> Sign out
         </button>
@@ -136,7 +138,7 @@ export function AdminLayout() {
               <span className="block font-medium">{account?.full_name}</span>
               <span className="block text-xs text-[var(--color-muted)]">{account?.email}</span>
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#5b9cf5] text-sm font-semibold text-[#0e1626]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full brand-gradient avatar-ring text-sm font-semibold text-white">
               {initials}
             </span>
           </div>

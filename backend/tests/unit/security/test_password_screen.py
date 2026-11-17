@@ -28,10 +28,10 @@ def _pwned(password: str, count: int) -> httpx.MockTransport:
 async def test_any_hard_to_guess_password_passes_and_dressed_up_guesses_fail() -> None:
     screen = PasswordScreen(check_breaches=False)
 
-    assert await screen.screen("Kp7#vQ2m", user_inputs=[]) == []
+    assert await screen.screen("Kp7#vQ2mX9", user_inputs=[]) == []
     assert await screen.screen("my sunflower garden", user_inputs=[]) == []
     assert await screen.screen("Lahore@2024!", user_inputs=[]) == []
-    for guessable in ("sunflower22", "Islamabad1947", "Ali12345678"):
+    for guessable in ("sunflower22", "Islamabad1947", "Ali12345678", "hello@world", "Kp7#vQ2m"):
         assert await screen.screen(guessable, user_inputs=[]) == ["too_weak"]
 
 

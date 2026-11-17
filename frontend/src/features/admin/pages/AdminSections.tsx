@@ -43,7 +43,7 @@ const ROLE_LABEL: Record<Role, string> = {
 };
 
 const CARD =
-  'rounded-2xl border border-[var(--admin-line)] bg-[var(--admin-card)] p-5 shadow-[0_1px_2px_rgb(0_0_0/0.25)]';
+  'rounded-2xl border border-[var(--admin-line)] bg-[var(--admin-card)] p-5 shadow-[0_1px_2px_rgb(16_24_40/0.06)]';
 const TABLE =
   'overflow-x-auto rounded-2xl border border-[var(--admin-line)] bg-[var(--admin-card)]';
 
@@ -123,9 +123,9 @@ function Breakdown({ title, counts }: { title: string; counts: Record<string, nu
 }
 
 const SERIES = [
-  { key: 'questions', label: 'Questions', colour: '#5b9cf5' },
-  { key: 'documents', label: 'Documents', colour: '#4fd1b0' },
-  { key: 'registrations', label: 'Sign-ups', colour: '#b4c2ff' },
+  { key: 'questions', label: 'Questions', colour: '#1f66c4' },
+  { key: 'documents', label: 'Documents', colour: '#5fb3a1' },
+  { key: 'registrations', label: 'Sign-ups', colour: '#16263d' },
 ] as const;
 
 type SeriesKey = (typeof SERIES)[number]['key'];
@@ -209,7 +209,7 @@ function BarChart({
                     }}
                   />
                 ))}
-                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-lg border border-[var(--admin-line)] bg-[#0a111d] px-3 py-2 text-xs whitespace-nowrap text-white shadow-lg group-hover:block group-focus:block">
+                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-lg border border-[var(--admin-line)] bg-[#16263d] px-3 py-2 text-xs whitespace-nowrap text-white shadow-lg group-hover:block group-focus:block">
                   <p className="font-semibold">{shortDate(day.day)}</p>
                   {series.map((item) => (
                     <p key={item.key}>{`${item.label}: ${format(day[item.key] ?? 0)}`}</p>
@@ -425,7 +425,7 @@ function UsersTab() {
             setSearch(event.target.value);
             setPage(0);
           }}
-          className="border-line bg-solid w-full rounded-xl border py-2 pr-3 pl-9 text-sm outline-none focus:ring-4 focus:ring-[#5b9cf5]/25"
+          className="border-line bg-solid w-full rounded-xl border py-2 pr-3 pl-9 text-sm outline-none focus:ring-4 focus:ring-[#1f66c4]/15"
         />
       </div>
       {users.isError && <FormAlert tone="error">{describeError(users.error)}</FormAlert>}
@@ -575,7 +575,7 @@ function ActivityTab() {
             onClick={() => {
               setFilter(item.value);
             }}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${filter === item.value ? 'border-[var(--admin-accent)] bg-[var(--admin-accent)] text-[#0e1626]' : 'border-line bg-solid text-muted hover:text-ink'}`}
+            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${filter === item.value ? 'border-[#0a0a0a] bg-[#0a0a0a] text-white' : 'border-line bg-solid text-muted hover:text-ink'}`}
           >
             {item.label}
           </button>
@@ -751,7 +751,7 @@ function SpendSection() {
       <BarChart
         title="Spend per day, last 30 days"
         days={days}
-        series={[{ key: 'value', label: 'Spend', colour: '#5b9cf5' }]}
+        series={[{ key: 'value', label: 'Spend', colour: '#1f66c4' }]}
         format={dollars}
       />
     </div>

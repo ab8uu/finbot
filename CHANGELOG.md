@@ -12,7 +12,8 @@ the change.
 ### Added
 - An admin dashboard for Platform Admins (`/admin`), in its own frame apart from
   the chat, with pages for Overview, Users, Escalations, Activity log, Law &
-  rules and Model spend, in a calm dark theme with readable charts. Administrators
+  rules and Model spend, in the members' own sky-and-cream look with frosted
+  panels and readable charts. Administrators
   sign in straight to it and have no chat; the chat has no admin link: platform counts, 30 days
   of activity, the law library, the tax rules' self-checks and the language
   model's spend; a searchable user list with controls to suspend or reinstate
@@ -37,9 +38,10 @@ the change.
 
 - Passwords that are easy to make and hard to crack (NIST SP 800-63B): at least
   8 characters of any kind, and strong enough that an attacker would need at
-  least a hundred million guesses (estimated by zxcvbn) - a random 8-character
-  mix, a longer memorable password or a phrase all pass, while
-  "Password1234!" or "Islamabad1947" do not. Not the user's name or email, and
+  least ten billion guesses (estimated by zxcvbn) - a random 10-character mix,
+  a memorable password with more to it or three words all pass, while two
+  words joined by a symbol ("hello@world"), "Password1234!" or
+  "Islamabad1947" do not. Not the user's name or email, and
   not leaked in a known data breach (Pwned Passwords; only a five-character
   hash prefix leaves the server). The form shows a strength meter, three plain
   checks and, until the password is strong enough, what to do next.

@@ -3,14 +3,15 @@
 * **Guessability.** zxcvbn estimates how many guesses an attacker needs,
   recognising dictionary words, names, keyboard runs, dates, repeats and
   l33t substitutions - and the user's own email and name. A password must
-  need at least 10^8 guesses (zxcvbn's "safely unguessable" level). Any route
-  gets there: a random 8-character mix ("Kp7#vQ2m"), a longer memorable
-  password ("Lahore@2024!"), or a phrase ("my sunflower garden"). Guessable
-  choices fail however they are dressed up: "Password1234!", "qwerty12345",
-  "Islamabad1947". With bcrypt hashing, sign-in lockout and the breach check,
-  an attacker can neither guess such a password online nor crack a stored
-  one offline in useful time. No composition rules (an uppercase, a digit, a
-  symbol): NIST SP 800-63B advises against them.
+  need at least 10^10 guesses (zxcvbn's "very unguessable" level, chosen for
+  financial data). Two common words joined by one symbol ("hello@world",
+  about 10^8) do not reach it: cracking tools combine dictionary words and
+  separators, and at 10^8 a stolen bcrypt hash could fall in hours on a GPU.
+  At 10^10 it would take months. Any route gets there: a random 10-character
+  mix, a memorable password with more to it ("Lahore@2024!"), or three or
+  more words ("my sunflower garden"). Guessable choices fail however they are
+  dressed up: "Password1234!", "qwerty12345", "Islamabad1947". No composition
+  rules (an uppercase, a digit, a symbol): NIST SP 800-63B advises against them.
 * **Breaches.** Pwned Passwords is queried with k-anonymity: only the first
   five characters of the password's SHA-1 leave the server, never the
   password or its full hash. If the service cannot be reached the check is
@@ -28,8 +29,8 @@ from zxcvbn import zxcvbn
 
 from finbot.domain.password_policy import MAX_PASSWORD_BYTES, PasswordViolation
 
-# At least a hundred million guesses (log10), whatever the password looks like.
-MIN_GUESSES_LOG10 = 8.0
+# At least ten billion guesses (log10), whatever the password looks like.
+MIN_GUESSES_LOG10 = 10.0
 PWNED_RANGE_URL = "https://api.pwnedpasswords.com/range/"
 PWNED_TIMEOUT_SECONDS = 3.0
 # zxcvbn's cost grows with length; nothing past bcrypt's limit is stored anyway.
