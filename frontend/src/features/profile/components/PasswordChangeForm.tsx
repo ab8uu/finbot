@@ -66,7 +66,7 @@ export function PasswordChangeForm() {
           label="New password"
           type="password"
           autoComplete="new-password"
-          hint="A phrase of three or four unrelated words is strong and easy to remember."
+          hint="Tip: a few words you will remember, like blue-mango-rickshaw-7."
           error={errors.new_password?.message}
           {...form.register('new_password')}
         />

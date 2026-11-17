@@ -2,7 +2,7 @@
 // mirror the backend's policy for instant feedback; the server's verdict is final.
 import { z } from 'zod';
 
-export const MIN_PASSWORD_LENGTH = 12;
+export const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_BYTES = 72; // bcrypt reads no further
 const utf8 = new TextEncoder();
 

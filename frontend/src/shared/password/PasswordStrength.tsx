@@ -1,16 +1,17 @@
 // A live strength meter and checklist for a new password, using zxcvbn - the
-// same estimator the server applies (score 3 or more is required). It loads
+// same estimator the server applies (score 2 or more is required). It loads
 // its dictionaries only when someone starts typing a password, so no other
 // page pays for them. The server has the last word, and also checks known
 // data breaches, which a browser cannot.
 import { Check, Circle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-export const MIN_PASSWORD_LENGTH = 12;
-const REQUIRED_SCORE = 3;
+import { MIN_PASSWORD_LENGTH } from '../lib/fieldSchemas';
+
+const REQUIRED_SCORE = 2;
 const SCORE_DELAY_MS = 150;
-const LABELS = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'] as const;
-const COLOURS = ['bg-danger', 'bg-danger', 'bg-warn', 'bg-ok', 'bg-ok'] as const;
+const LABELS = ['Too weak', 'Weak', 'Good', 'Strong', 'Very strong'] as const;
+const COLOURS = ['bg-danger', 'bg-warn', 'bg-ok', 'bg-ok', 'bg-ok'] as const;
 
 type Estimate = (password: string, userInputs: string[]) => number;
 
@@ -105,13 +106,10 @@ export function PasswordStrength({
           {score === null ? '…' : LABELS[shown]}
         </span>
       </div>
-      <ul className="grid gap-1 text-xs sm:grid-cols-2">
+      <ul className="space-y-1 text-xs">
         <Rule met={long}>{`At least ${String(MIN_PASSWORD_LENGTH)} characters`}</Rule>
-        <Rule met={score !== null && score >= REQUIRED_SCORE}>Hard to guess</Rule>
-        <Rule met={!personal}>Not your name or email</Rule>
-        <Rule met={long && score !== null && score >= REQUIRED_SCORE && !personal}>
-          Ready to use
-        </Rule>
+        <Rule met={score !== null && score >= REQUIRED_SCORE}>Not too easy to guess</Rule>
+        <Rule met={!personal}>Doesn&rsquo;t include your name or email</Rule>
       </ul>
     </div>
   );

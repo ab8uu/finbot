@@ -1,7 +1,8 @@
 """Password strength policy (UC-01 E1.3).
 
 Follows NIST SP 800-63B and OWASP ASVS 2.1 rather than composition rules:
-at least 12 characters, any characters allowed (spaces and Unicode included),
+at least 8 characters (as Google accounts require), any characters allowed
+(spaces and Unicode included),
 a blocklist of common passwords, and no reuse of the account's own email or
 name. What needs outside knowledge - how guessable the password is, and
 whether it appeared in a data breach - is screened by ``IPasswordScreen``.
@@ -13,7 +14,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-MIN_PASSWORD_CHARACTERS = 12
+MIN_PASSWORD_CHARACTERS = 8
 MAX_PASSWORD_BYTES = 72
 # Shorter parts of a name ("Ali" is common inside words) are not refused.
 MIN_NAME_PART = 4
@@ -22,6 +23,14 @@ MIN_NAME_PART = 4
 _COMMON_PASSWORDS = frozenset(
     {
         "password1234",
+        "password12",
+        "password123",
+        "1234567890",
+        "qwerty1234",
+        "qwertyuiop",
+        "pakistan12",
+        "pakistan123",
+        "iloveyou12",
         "passwordpassword",
         "123456789012",
         "qwertyuiopas",

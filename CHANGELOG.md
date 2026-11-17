@@ -35,12 +35,12 @@ the change.
   verified law, and a general reply that states a tax rate, amount, section or
   tax year is withheld.
 
-- Stronger passwords, to NIST SP 800-63B and OWASP ASVS: besides at least 12
-  characters, a password must be hard to guess (zxcvbn score 3 or more), must
-  not contain the user's name or email, and must not appear in a known data
-  breach (checked with Pwned Passwords; only a five-character hash prefix
-  leaves the server). Sign-up, reset and change show a live strength meter
-  and checklist.
+- Safer passwords, following Google's account rules and NIST SP 800-63B: at
+  least 8 characters, not too easy to guess (zxcvbn score 2 or more, as common
+  sign-up forms use), not the user's name or email, and not leaked in a known
+  data breach (checked with Pwned Passwords; only a five-character hash prefix
+  leaves the server). Sign-up, reset and change show a simple strength meter
+  and three plain checks.
 - A back arrow on every page other than the chat: a bare arrow whose shaft
   stretches as it leads left on hover.
 

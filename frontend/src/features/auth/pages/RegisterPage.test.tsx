@@ -57,7 +57,7 @@ describe('RegisterPage', { timeout: 20_000 }, () => {
 
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
-    expect(await screen.findByText('Use at least 12 characters.')).toBeInTheDocument();
+    expect(await screen.findByText('Use at least 8 characters.')).toBeInTheDocument();
   });
 
   it('shows the server password policy reasons on the password field', async () => {

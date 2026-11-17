@@ -12,6 +12,13 @@ Each entry records a choice the brief or the SRS did not fix, or a place where t
 - **The model spend shown is the worker's own ledger**, mounted read-only into the API container.
 - **The dashboard is hidden from other users** (they see the not-found page), and the server refuses every admin call with 403 whatever the browser shows.
 
+## Passwords made simpler, after Google's account rules (2026-11-17)
+
+- **Users found the first policy too strict and its wording too technical.** It is now what most people already know from Google accounts: **at least 8 characters**, with no rules about capitals, digits or symbols (NIST SP 800-63B's minimum, and Google's).
+- **Guessability is still checked, at a lower bar:** zxcvbn score 2 of 4 rejects "password123"-style choices without refusing ordinary memorable passwords. The breach check and the name or email check stay; sign-in lockout and rate limits still stop guessing.
+- **Plain wording:** the form shows three checks ("At least 8 characters", "Not too easy to guess", "Doesn't include your name or email") and a tip; errors say what to do in everyday words.
+- Claude, Gemini and ChatGPT mostly sign people in with an email link or a Google account; their password rules were not used as a reference.
+
 ## Password policy to NIST SP 800-63B and OWASP ASVS (2026-11-12)
 
 - **Length and screening, not composition rules.** Both standards advise against "one uppercase, one digit, one symbol" rules, which make passwords harder to remember and barely harder to guess. A password needs at least 12 characters (ASVS 2.1.1), any characters are allowed, and it is screened.

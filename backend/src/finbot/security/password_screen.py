@@ -3,9 +3,11 @@
 * **Guessability.** zxcvbn estimates how many guesses an attacker needs,
   recognising dictionary words, names, keyboard runs, dates, repeats and
   l33t substitutions - and the user's own email and name. A password must
-  reach score 3 ("safely unguessable", about 10^8 guesses or more) - the
-  level most services require - so "Password1234!" fails while a four-word
-  phrase passes. This replaces composition rules (an uppercase, a digit, a
+  reach score 2 of 4 ("somewhat guessable" or better, beyond about a million
+  guesses), as widely used sign-up forms require: "Password1234!" and
+  "qwerty12345" fail, while an ordinary memorable password passes. Together
+  with the breach check and sign-in lockout this stops the guessable
+  passwords attackers try first, without frustrating ordinary users. This replaces composition rules (an uppercase, a digit, a
   symbol), which NIST SP 800-63B advises against.
 * **Breaches.** Pwned Passwords is queried with k-anonymity: only the first
   five characters of the password's SHA-1 leave the server, never the
@@ -24,7 +26,7 @@ from zxcvbn import zxcvbn
 
 from finbot.domain.password_policy import MAX_PASSWORD_BYTES, PasswordViolation
 
-MIN_SCORE = 3
+MIN_SCORE = 2
 PWNED_RANGE_URL = "https://api.pwnedpasswords.com/range/"
 PWNED_TIMEOUT_SECONDS = 3.0
 # zxcvbn's cost grows with length; nothing past bcrypt's limit is stored anyway.

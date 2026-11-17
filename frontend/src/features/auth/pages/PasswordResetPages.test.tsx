@@ -106,7 +106,7 @@ describe('ResetPasswordPage', () => {
 
     await submitNewPassword();
 
-    expect(await screen.findByText(/must not contain your email/)).toBeInTheDocument();
+    expect(await screen.findByText(/use your email in your password/)).toBeInTheDocument();
   });
 
   it('says so when the link has no token', () => {
