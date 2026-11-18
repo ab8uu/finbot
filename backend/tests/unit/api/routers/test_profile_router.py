@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from finbot.api.session_cookie import REFRESH_COOKIE_NAME, REFRESH_COOKIE_PATH
@@ -55,6 +56,19 @@ async def test_name_can_be_changed(client: TestClient, harness: Harness) -> None
     response = client.patch(PROFILE, headers=bearer(token), json={"full_name": "  Areeb K.  "})
 
     assert (response.status_code, response.json()["full_name"]) == (200, "Areeb K.")
+
+
+@pytest.mark.parametrize("full_name", ["Areeb 2", "Areeb#K", "😀😀", "-"])
+async def test_a_name_with_digits_or_symbols_cannot_replace_the_old_one(
+    client: TestClient, harness: Harness, full_name: str
+) -> None:
+    token = await _signed_in(client, harness)
+    before = client.get(PROFILE, headers=bearer(token)).json()["full_name"]
+
+    response = client.patch(PROFILE, headers=bearer(token), json={"full_name": full_name})
+
+    assert response.status_code == 422
+    assert client.get(PROFILE, headers=bearer(token)).json()["full_name"] == before
 
 
 async def test_email_change_needs_the_current_password(

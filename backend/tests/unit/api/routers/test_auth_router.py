@@ -77,6 +77,50 @@ def test_malformed_registrations_are_refused(client: TestClient, change: dict[st
     assert response.json()["code"] == "request.validation_failed"
 
 
+@pytest.mark.parametrize(
+    ("full_name", "reason"),
+    [
+        ("Sana123", "name_has_digits"),
+        ("12345", "name_has_digits"),
+        ("Sana@Mirza", "name_has_symbols"),
+        ("Sana 😀", "name_has_symbols"),
+        ("<b>Sana</b>", "name_has_symbols"),
+        ("Robert'); DROP TABLE users;--", "name_has_symbols"),
+        ("Sana" + chr(0x202E) + "azriM", "name_has_symbols"),
+        ("Sana\0Mirza", "name_has_symbols"),
+        ("!!!", "name_has_symbols"),
+        ("S", "name_too_few_letters"),
+    ],
+)
+def test_a_name_with_digits_or_symbols_is_refused(
+    client: TestClient, harness: Harness, full_name: str, reason: str
+) -> None:
+    sent = len(harness.outbox.messages)
+    response = client.post(REGISTRATIONS, json={**NEW_ACCOUNT, "full_name": full_name})
+
+    assert response.status_code == 422
+    reasons = {
+        e["type"] for e in response.json()["errors"] if e["location"] == ["body", "full_name"]
+    }
+    assert reason in reasons
+    assert len(harness.outbox.messages) == sent
+
+
+@pytest.mark.parametrize("full_name", ["عریب نواز کھوکھر", "Zoë O'Brien-Smith", "Dr. Sana Mirza"])
+def test_names_in_any_script_with_real_punctuation_are_accepted(
+    client: TestClient, full_name: str
+) -> None:
+    response = client.post(REGISTRATIONS, json={**NEW_ACCOUNT, "full_name": full_name})
+
+    assert response.status_code == 202
+
+
+async def test_a_registered_name_is_stored_tidied(client: TestClient, harness: Harness) -> None:
+    client.post(REGISTRATIONS, json={**NEW_ACCOUNT, "full_name": "  Sana 	  Mirza "})
+
+    assert harness.user_by_email("sana@example.com").full_name == "Sana Mirza"
+
+
 def test_refused_password_is_never_echoed(client: TestClient) -> None:
     response = client.post(REGISTRATIONS, json={**NEW_ACCOUNT, "password": "hunter2-secret"})
 

@@ -9,7 +9,7 @@ transaction and queue one email; only the content of that email differs.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from uuid import UUID, uuid4
 
 from finbot.application.email_link_issuer import EmailLinkIssuer
@@ -23,6 +23,7 @@ from finbot.domain.exceptions import (
 )
 from finbot.domain.models.audit import AuditEntry
 from finbot.domain.models.user import User
+from finbot.domain.name_policy import find_name_violations, normalize_full_name
 from finbot.interfaces.clock import IClock
 from finbot.interfaces.email_outbox import EmailKind, IEmailOutbox, OutboundEmail
 from finbot.interfaces.password_hasher import IPasswordHasher
@@ -69,6 +70,9 @@ class RegistrationService:
     async def register(self, command: RegisterCommand) -> None:
         """UC-01 main scenario and A1.3. Returns nothing either way, by design."""
         email = normalize_email(command.email)
+        command = replace(command, full_name=normalize_full_name(command.full_name))
+        if name_problems := find_name_violations(command.full_name):
+            raise FieldValidationError("full_name", [v.value for v in name_problems])
         if command.role not in SELF_REGISTRABLE_ROLES:
             raise FieldValidationError("role", [NOT_SELF_REGISTRABLE])
         problems = await password_problems(

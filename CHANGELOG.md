@@ -10,6 +10,10 @@ the change.
 ## [Unreleased]
 
 ### Added
+- Full names must be a real name: letters in any script (Urdu, English,
+  accented), with spaces, hyphens, apostrophes and full stops between them.
+  Digits, symbols, emoji and invisible characters are refused, at sign-up and
+  on the profile page, with a plain message; spacing is tidied before saving.
 - A "…" menu on each document, import, run or calculation in a chat: "Remove
   from chat" takes the card out of the conversation and keeps the work in the
   account; "Delete permanently…" (documents) asks first, then erases the file

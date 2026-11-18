@@ -1,6 +1,7 @@
 // User-facing wording for the backend's stable error and reason codes. The
 // server never sends prose to display, so every message lives here, once.
 import { ApiError, type FieldProblem } from './http';
+import { NAME_DIGITS, NAME_SYMBOLS, NAME_TOO_SHORT } from './fieldSchemas';
 
 const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
   // UC-02 E1.3: a wrong password, an unknown email and a locked account read the same.
@@ -28,6 +29,9 @@ const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
 };
 
 const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
+  name_has_digits: NAME_DIGITS,
+  name_has_symbols: NAME_SYMBOLS,
+  name_too_few_letters: NAME_TOO_SHORT,
   too_short: 'Use at least 8 characters.',
   too_long: 'Use at most 72 bytes; shorten the password.',
   too_common: 'This password is too common. Please choose another.',

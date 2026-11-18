@@ -22,6 +22,7 @@ from finbot.domain.enums import AuditAction, EmailTokenPurpose
 from finbot.domain.exceptions import FieldValidationError, InvalidTokenError
 from finbot.domain.models.audit import AuditEntry
 from finbot.domain.models.user import User
+from finbot.domain.name_policy import find_name_violations, normalize_full_name
 from finbot.interfaces.clock import IClock
 from finbot.interfaces.email_outbox import EmailKind, IEmailOutbox, OutboundEmail
 from finbot.interfaces.password_hasher import IPasswordHasher
@@ -81,8 +82,13 @@ class ProfileService:
             user = await _require_user(unit, user_id, for_update=True)
             updated = user
             changed: list[str] = []
-            if update.full_name is not None and update.full_name.strip() != user.full_name:
-                updated = updated.with_full_name(update.full_name.strip())
+            new_name = (
+                normalize_full_name(update.full_name) if update.full_name is not None else None
+            )
+            if new_name is not None and (name_problems := find_name_violations(new_name)):
+                raise FieldValidationError("full_name", [v.value for v in name_problems])
+            if new_name is not None and new_name != user.full_name:
+                updated = updated.with_full_name(new_name)
                 changed.append("full_name")
             new_email = normalize_email(update.email) if update.email is not None else None
             if new_email is not None and new_email != user.email:
