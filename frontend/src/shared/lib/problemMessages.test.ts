@@ -41,3 +41,22 @@ describe('readLinkToken', () => {
     expect(readLinkToken(hash)).toBeNull();
   });
 });
+
+describe('field messages in the chat', () => {
+  it('names what was wrong where no form shows the field', () => {
+    const refused = new ApiError(422, 'request.validation_failed', undefined, [
+      { field: 'question', reason: 'too_long' },
+    ]);
+    expect(describeError(refused, { inline: true })).toBe(
+      'This question is too long. Ask it in under 1,000 characters.',
+    );
+    expect(describeError(refused)).toBe('Please correct the highlighted fields.');
+  });
+
+  it('keeps a password message on the password field only', () => {
+    expect(describeFieldProblem({ field: 'password', reason: 'too_long' })).toMatch(/72 bytes/);
+    expect(describeFieldProblem({ field: 'title', reason: 'too_long' })).toBe(
+      'Use a shorter name for the chat.',
+    );
+  });
+});

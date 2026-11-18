@@ -347,7 +347,9 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
       </div>
       <div className="px-4 pt-2 pb-4">
         <div className="mx-auto w-full max-w-3xl space-y-2">
-          {failure !== null && <FormAlert tone="error">{describeError(failure)}</FormAlert>}
+          {failure !== null && (
+            <FormAlert tone="error">{describeError(failure, { inline: true })}</FormAlert>
+          )}
           <Composer
             onSend={send}
             sending={busy}

@@ -10,6 +10,22 @@ the change.
 ## [Unreleased]
 
 ### Added
+- QA sweeps that run in CI: every API endpoint is sent hostile input (wrong
+  types, huge and empty values, emoji, null bytes, markup, SQL, path traversal,
+  ids that are not ids) and must never answer 5xx, and every private endpoint
+  must refuse a request without a valid session (`tests/unit/api/test_qa_sweep.py`);
+  every page, on a phone and a desktop, signed out and in, must load without a
+  console error, fit without sideways scrolling, have a heading and name every
+  control (`frontend/tests/e2e/qaSweep.spec.ts`).
+
+### Fixed
+- A question of only invisible characters (zero-width spaces) was accepted as a
+  real question; it is now refused as blank.
+- Errors in the chat said "Please correct the highlighted fields" with nothing
+  highlighted; they now say what was wrong ("This question is too long…").
+- A too-long chat name or question showed the password message ("Use at most
+  72 bytes"); messages now depend on the field.
+- Renaming or deleting a chat failed silently; the reason is now shown.
 - Full names must be a real name: letters in any script (Urdu, English,
   accented), with spaces, hyphens, apostrophes and full stops between them.
   Digits, symbols, emoji and invisible characters are refused, at sign-up and

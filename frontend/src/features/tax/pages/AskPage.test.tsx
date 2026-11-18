@@ -196,6 +196,6 @@ describe('AskPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('This field is required.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Type a question first.');
   });
 });

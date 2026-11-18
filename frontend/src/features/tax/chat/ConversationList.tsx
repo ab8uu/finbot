@@ -16,6 +16,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router-dom';
 
+import { describeError } from '../../../shared/lib/problemMessages';
 import { Dropdown, type DropdownOption } from '../../../shared/components/Dropdown';
 import { CONVERSATIONS_QUERY_KEY, deleteConversation, renameConversation } from '../api/taxApi';
 
@@ -121,10 +122,15 @@ function ChatLink({
               }
             }}
             onBlur={() => {
-              if (!rename.isPending) setMode('view');
+              if (!rename.isPending && !rename.isError) setMode('view');
             }}
             className="border-accent/50 bg-surface w-full rounded-lg border px-3 py-1.5 text-sm outline-none"
           />
+          {rename.isError && (
+            <p role="alert" className="text-danger mt-1 px-1 text-xs">
+              {describeError(rename.error, { inline: true })}
+            </p>
+          )}
         </form>
       </li>
     );
@@ -135,6 +141,11 @@ function ChatLink({
       <li className="bg-danger-soft mx-2 rounded-lg px-3 py-2 text-sm">
         <p className="truncate">{`Delete “${conversation.title}”?`}</p>
         <p className="text-muted text-xs">Its questions go too; documents you added stay.</p>
+        {remove.isError && (
+          <p role="alert" className="text-danger mt-1 text-xs">
+            {describeError(remove.error)}
+          </p>
+        )}
         <div className="mt-2 flex gap-2">
           <button
             type="button"

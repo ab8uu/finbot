@@ -16,6 +16,7 @@ only when verification supports it (R2, R3).
 
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import date, datetime
@@ -48,7 +49,8 @@ def question_context(query_id: UUID) -> bytes:
 def checked_question(text: str) -> str:
     """A question worth asking: not blank, not a pasted document."""
     stripped = text.strip()
-    if not stripped:
+    # Invisible characters alone (zero-width spaces, direction marks) are blank too.
+    if not "".join(c for c in stripped if unicodedata.category(c) != "Cf").strip():
         raise FieldValidationError("question", ["required"])
     if len(stripped) > MAX_QUESTION_LENGTH:
         raise FieldValidationError("question", ["too_long"])

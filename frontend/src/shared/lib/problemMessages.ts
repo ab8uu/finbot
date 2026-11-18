@@ -65,17 +65,31 @@ const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
 
 const FALLBACK_REASON = 'This value was not accepted.';
 
+// The same reason code means different things on different fields.
+const MESSAGES_BY_FIELD_REASON: Readonly<Record<string, string>> = {
+  'question.too_long': 'This question is too long. Ask it in under 1,000 characters.',
+  'question.required': 'Type a question first.',
+  'title.too_long': 'Use a shorter name for the chat.',
+  'title.blank': 'Give the chat a name.',
+  'tax_year.unsupported_tax_year': 'FinBot covers tax years 2023 to 2027. Choose one of those.',
+  'taxable_income.too_long': 'That amount is too large.',
+};
+
 /** One sentence describing why a request failed, with a support reference when unexpected. */
 /** A refusal the browser itself explains, before anything reaches the server. */
 export class UserFacingError extends Error {
   override name = 'UserFacingError';
 }
 
-export function describeError(error: unknown): string {
+export function describeError(error: unknown, { inline = false } = {}): string {
   if (error instanceof UserFacingError) {
     return error.message;
   }
   const apiError = error instanceof ApiError ? error : null;
+  // Where no form shows the field (the chat), say what was wrong with it.
+  if (inline && apiError !== null && apiError.fieldProblems.length > 0) {
+    return [...new Set(apiError.fieldProblems.map(describeFieldProblem))].join(' ');
+  }
   const known = apiError !== null ? MESSAGES_BY_CODE[apiError.code] : undefined;
   if (known !== undefined) {
     return known;
@@ -88,5 +102,9 @@ export function describeError(error: unknown): string {
 
 /** The message for one refused field. */
 export function describeFieldProblem(problem: FieldProblem): string {
-  return MESSAGES_BY_REASON[problem.reason] ?? FALLBACK_REASON;
+  return (
+    MESSAGES_BY_FIELD_REASON[`${problem.field}.${problem.reason}`] ??
+    MESSAGES_BY_REASON[problem.reason] ??
+    FALLBACK_REASON
+  );
 }

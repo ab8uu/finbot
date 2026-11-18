@@ -152,6 +152,9 @@ async def test_a_question_asking_for_a_figure_offers_the_calculation(
     [
         ({"question": "  "}, "question"),
         ({"question": "x" * 1001}, "question"),
+        ({"question": ""}, "question"),
+        ({"question": "\u200b\u200b"}, "question"),
+        ({"question": None}, "question"),
         ({"question": WHO, "tax_year": 1999}, "tax_year"),
         ({"question": WHO, "conversation_id": "00000000-0000-4000-8000-000000000001"}, None),
     ],
@@ -261,6 +264,13 @@ async def test_a_calculation_returns_the_rules_figure_steps_and_citations(
         ({"taxable_income": "abc"}, "taxable_income"),
         ({"tax_already_deducted": "-3"}, "tax_already_deducted"),
         ({"tax_year": 1990}, "tax_year"),
+        ({"taxable_income": "NaN"}, "taxable_income"),
+        ({"taxable_income": "Infinity"}, "taxable_income"),
+        ({"taxable_income": "1" + "0" * 40}, "taxable_income"),
+        ({"taxable_income": ""}, "taxable_income"),
+        ({"taxable_income": None}, "taxable_income"),
+        ({"salary_exceeds_75_percent": "maybe"}, "salary_exceeds_75_percent"),
+        ({"rule_id": "../../etc"}, "rule_id"),
     ],
 )
 async def test_an_invalid_input_is_refused_next_to_its_field(
