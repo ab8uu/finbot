@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import io
 import shutil
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -49,6 +50,7 @@ FOOTER = '<div class="foot">Synthetic test document for the FinBot demo. Not a r
 
 
 def withholding_html() -> str:
+    """A dividend withholding certificate (section 150)."""
     rows = [
         ("Name of withholding agent", "Indus Valley Cement Limited"),
         ("Withholding agent NTN", "0845521-3"),
@@ -74,6 +76,7 @@ def withholding_html() -> str:
 
 
 def invoice_html() -> str:
+    """A supplier's sales tax invoice with three items."""
     items = [
         ("Laptop, 14-inch business model", 1, 185_000),
         ("Wireless mouse", 2, 3_500),
@@ -82,7 +85,8 @@ def invoice_html() -> str:
     subtotal = sum(q * p for _, q, p in items)
     tax = subtotal * 18 // 100
     lines = "".join(
-        f"<tr><td>{d}</td><td class='n'>{q}</td><td class='n'>{p:,}</td><td class='n'>{q * p:,}</td></tr>"
+        f"<tr><td>{d}</td><td class='n'>{q}</td>"
+        f"<td class='n'>{p:,}</td><td class='n'>{q * p:,}</td></tr>"
         for d, q, p in items
     )
     return f"""<html><head>{STYLE}</head><body>
@@ -91,11 +95,13 @@ def invoice_html() -> str:
 <h2>SALES TAX INVOICE</h2>
 <table>
 <tr><th>Invoice No</th><td>MCF-2026-0418</td><th>Invoice Date</th><td>18/02/2026</td></tr>
-<tr><th>Seller NTN</th><td>0633107-4</td><th>STRN</th><td>0300-6331-0745</td></tr>
+<tr><th>Seller NTN</th><td>0633107-4</td>
+<th>STRN</th><td>0300-6331-0745</td></tr>
 <tr><th>Buyer</th><td>{data.EMPLOYEE_NAME}</td><th>Buyer NTN</th><td>{data.EMPLOYEE_NTN}</td></tr>
 </table>
 <table>
-<tr><th>Description</th><th class='n'>Qty</th><th class='n'>Unit Price</th><th class='n'>Amount</th></tr>
+<tr><th>Description</th><th class='n'>Qty</th>
+<th class='n'>Unit Price</th><th class='n'>Amount</th></tr>
 {lines}
 <tr><th colspan=3>Subtotal</th><td class='n'>{subtotal:,}</td></tr>
 <tr><th colspan=3>Sales Tax (18%)</th><td class='n'>{tax:,}</td></tr>
@@ -119,7 +125,8 @@ def clean_statement(path: Path) -> None:
     """Twelve months, July 2025 to June 2026, every certified salary credited once."""
     book = Workbook()
     sheet = book.active
-    assert sheet is not None
+    if sheet is None:
+        raise RuntimeError("openpyxl made a workbook with no sheet")
     sheet.title = "Statement"
     sheet.append(["Transaction Date", "Narration", "Reference", "Amount (PKR)"])
     for cell in sheet[1]:
@@ -147,6 +154,7 @@ def clean_statement(path: Path) -> None:
 
 
 def main() -> None:
+    """Write every file into demo/."""
     OUT.mkdir(exist_ok=True)
     for source, name in [
         ("documents/salary_certificate_en.pdf", "1_salary_certificate_english.pdf"),
@@ -158,7 +166,7 @@ def main() -> None:
     clean_statement(OUT / "5_bank_statement_all_matching.xlsx")
     asyncio.run(render_pdf(withholding_html(), OUT / "6_dividend_withholding_certificate.pdf"))
     asyncio.run(render_pdf(invoice_html(), OUT / "7_supplier_invoice.pdf"))
-    print(f"wrote {OUT}")
+    sys.stdout.write(f"wrote {OUT}\n")
 
 
 if __name__ == "__main__":
