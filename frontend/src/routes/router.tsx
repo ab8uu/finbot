@@ -6,6 +6,7 @@ import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
+import { PageLoader } from '../shared/components/Loading';
 import { AppLayout } from './AppLayout';
 import { ErrorPage, NotFoundPage } from './ErrorPage';
 import { PrivacyPage, TermsPage } from './LegalPage';
@@ -41,6 +42,8 @@ export const routes: RouteObject[] = [
   {
     element: <AppLayout />,
     errorElement: <ErrorPage />,
+    // While the first page's code loads, before anything else can show.
+    hydrateFallbackElement: <PageLoader />,
     children: [
       { path: '/', element: <HomeRoute /> },
       { path: '/register', element: <RegisterPage />, handle: { title: 'Create your account' } },

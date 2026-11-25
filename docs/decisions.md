@@ -2,6 +2,15 @@
 
 Each entry records a choice the brief or the SRS did not fix, or a place where the two were reconciled, with its reason. Newest first within each milestone.
 
+## Bot protection, user filters, loading states (2026-11-25)
+
+- **Google reCAPTCHA v2 (the "I'm not a robot" box) on sign-up and sign-in**, at the team's request. v2 rather than the invisible v3, so a person can see why a form is refused and an examiner can see the check. The secret key stays on the server, which verifies every token with Google; the site key is public and built into the page.
+- **Off unless keys are configured.** Development, tests and CI run without it; local manual testing uses Google's published always-pass test keys (they show a red "testing only" notice). Production needs real keys from the reCAPTCHA admin console.
+- **If Google cannot be reached the form is let through** and the outage logged, as with the breach check: an outage must not lock everyone out, and sign-in still has rate limits and lockout behind it.
+- **Disclosed in the privacy policy**: Google receives the visitor's IP address and browser details when the box loads. The production Content-Security-Policy allows Google's reCAPTCHA script and frame only.
+- **User list filters** (role, account state, sort) are applied in the database. A search for `%` or `_` now finds those characters instead of matching every account.
+- **One loading look everywhere**: a branded splash while the app's code loads (in `index.html`, so it shows before any JavaScript runs), a thin progress bar while a page's code is fetched, and a spinner with a sentence inside pages while their data arrives.
+
 ## Admin dashboard (2026-11-16)
 
 - **Built ahead of the wider system's admin use cases** (UC-29, UC-30 and others beyond the 40%), at the team's request: an admin view of the platform is part of any deployable product.

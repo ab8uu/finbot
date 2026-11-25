@@ -6,13 +6,14 @@ services themselves, so tests run the real routers over in-memory fakes.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.password_reset_service import PasswordResetService
 from finbot.application.profile_service import ProfileService
 from finbot.application.registration_service import RegistrationService
+from finbot.interfaces.human_check import IHumanCheck, NoHumanCheck
 from finbot.interfaces.rate_limiter import IRateLimiter
 
 
@@ -44,3 +45,5 @@ class AccountServices:
     rate_limiter: IRateLimiter
     rate_limit: RateLimit
     refresh_cookie: RefreshCookiePolicy
+    # reCAPTCHA at sign-up and sign-in; off unless a secret key is configured.
+    human_check: IHumanCheck = field(default_factory=NoHumanCheck)

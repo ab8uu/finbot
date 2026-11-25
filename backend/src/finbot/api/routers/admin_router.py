@@ -25,6 +25,8 @@ from finbot.api.schemas.admin import (
     UserPageResponse,
     UserStateResponse,
 )
+from finbot.domain.enums import UserRole
+from finbot.interfaces.admin_queries import AccountState, UserFilter, UserSort
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -51,14 +53,19 @@ async def overview(user: CurrentUser, services: Admin) -> OverviewResponse:
 
 @router.get("/users", responses=_READ)
 async def users(
+    *,
     user: CurrentUser,
     services: Admin,
     search: Annotated[str, Query(max_length=200)] = "",
+    role: Annotated[UserRole | None, Query(description="Only accounts with this role")] = None,
+    state: Annotated[AccountState | None, Query(description="Only accounts in this state")] = None,
+    sort: Annotated[UserSort, Query(description="How the list is ordered")] = UserSort.NEWEST,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> UserPageResponse:
-    """Accounts, newest first, matching ``search`` in the name or email."""
-    page = await services.admin.users(user, search=search, limit=limit, offset=offset)
+    """Accounts matching ``search`` in the name or email, a role and a state."""
+    query = UserFilter(search=search, role=role, state=state, sort=sort)
+    page = await services.admin.users(user, query, limit=limit, offset=offset)
     return UserPageResponse(
         users=[AdminUserResponse.of(row) for row in page.rows], total=page.total
     )

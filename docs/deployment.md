@@ -99,4 +99,5 @@ To go back to the previous version, set `FINBOT_VERSION` to it and `up -d` again
 - Schedule `deploy/backup.sh` daily with an off-site copy, and the restore drill weekly (operations.md).
 - Turn on monitoring (`--profile monitoring`) and an uptime check against `/api/v1/health/ready`.
 - Load-test at the expected traffic (`scripts/load_test.py`, operations.md "Capacity").
+- Create reCAPTCHA v2 ("I'm not a robot" checkbox) keys for your domain at https://www.google.com/recaptcha/admin; set `FINBOT_RECAPTCHA_SECRET_KEY` on the server and build the frontend image with `--build-arg VITE_RECAPTCHA_SITE_KEY=...`. Never deploy Google's test keys.
 - Confirm the Anthropic spend limit and `FINBOT_LLM_BUDGET_USD` match what you are prepared to pay.

@@ -37,6 +37,7 @@ from finbot.interfaces.admin_queries import (
     IAdminQueries,
     ISpendLedger,
     PlatformCounts,
+    UserFilter,
     UserPage,
 )
 from finbot.interfaces.clock import IClock
@@ -114,11 +115,14 @@ class AdminService:
             spend=Spend(spent, budget, self._spend.by_purpose(), self._spend.by_day(since)),
         )
 
-    async def users(self, admin: User, *, search: str, limit: int, offset: int) -> UserPage:
-        """A page of accounts, newest first."""
+    async def users(self, admin: User, query: UserFilter, *, limit: int, offset: int) -> UserPage:
+        """A page of accounts matching the admin's search and filters."""
         _require_admin(admin)
         return await self._queries.users(
-            search=search, limit=min(max(limit, 1), MAX_PAGE), offset=max(offset, 0)
+            query,
+            now=self._clock.now(),
+            limit=min(max(limit, 1), MAX_PAGE),
+            offset=max(offset, 0),
         )
 
     async def audit(

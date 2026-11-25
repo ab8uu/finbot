@@ -217,7 +217,7 @@ function SectionHeading({
 }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <p className="ui-mono text-xs tracking-wider text-[var(--color-link)] uppercase">{eyebrow}</p>
+      <p className="ui-mono text-sm tracking-wider text-[var(--color-link)] uppercase">{eyebrow}</p>
       <h2 className="mt-3 text-3xl sm:text-4xl">
         <span className="font-display font-semibold tracking-[-0.04em]">{title}</span>{' '}
         <span className="ui-serif text-muted">{rest}</span>
@@ -233,7 +233,7 @@ function ProductPreview() {
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="ui-mono text-faint ml-3 text-xs">finbot · chat</span>
+        <span className="ui-mono text-faint ml-3 text-sm">finbot · chat</span>
       </div>
       <div className="space-y-4 p-4 sm:p-6">
         <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-[var(--color-raised)] px-4 py-3">
@@ -254,16 +254,16 @@ function ProductPreview() {
                 ['Possible refund', 'Rs 6,000'],
               ].map(([label, value]) => (
                 <div key={label} className="border-line bg-solid rounded-xl border px-3 py-2.5">
-                  <p className="text-muted text-xs">{label}</p>
-                  <p className="font-display text-lg font-semibold">{value}</p>
+                  <p className="text-muted text-sm">{label}</p>
+                  <p className="font-display text-xl font-semibold">{value}</p>
                 </div>
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="border-ok/25 bg-ok-soft text-ok inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold">
+              <span className="border-ok/25 bg-ok-soft text-ok inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold">
                 <BadgeCheck size={12} aria-hidden /> Checked against the law
               </span>
-              <span className="text-muted text-xs">
+              <span className="text-muted text-sm">
                 Source: Income Tax Ordinance 2001, First Schedule
               </span>
             </div>
@@ -301,7 +301,7 @@ export function LandingPage() {
                   <a
                     href={item.href}
                     aria-current={current ? 'location' : undefined}
-                    className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    className={`relative rounded-lg px-3 py-1.5 text-base font-medium transition-colors ${
                       current ? 'bg-ink/[0.06] text-ink' : 'text-ink/65 hover:text-ink'
                     }`}
                   >
@@ -318,12 +318,12 @@ export function LandingPage() {
             })}
           </ul>
           <span className="flex-1 md:hidden" />
-          <Link to="/login" className="text-ink/80 hover:text-ink text-sm font-medium">
+          <Link to="/login" className="text-ink/80 hover:text-ink text-base font-medium">
             Sign in
           </Link>
           <Link
             to="/register"
-            className="rounded-xl bg-[#0a0a0a] px-4 py-2 text-sm font-medium text-white transition-transform hover:-translate-y-px"
+            className="rounded-xl bg-[#0a0a0a] px-4 py-2 text-base font-medium text-white transition-transform hover:-translate-y-px"
           >
             Get started
           </Link>
@@ -332,7 +332,7 @@ export function LandingPage() {
 
       <main className="relative z-10">
         <section id="top" className="mx-auto max-w-6xl px-6 pt-14 pb-10 text-center sm:pt-20">
-          <p className="animate-rise border-line bg-solid/70 text-muted mx-auto inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs backdrop-blur">
+          <p className="animate-rise border-line bg-solid/70 text-muted mx-auto inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)]" /> Your AI tax assistant
             for Pakistan
           </p>
@@ -344,7 +344,7 @@ export function LandingPage() {
               in plain language.
             </span>
           </h1>
-          <p className="animate-rise text-ink/75 mx-auto mt-6 max-w-2xl text-lg [animation-delay:160ms] sm:text-xl">
+          <p className="animate-rise text-ink/75 mx-auto mt-6 max-w-2xl text-xl [animation-delay:160ms] sm:text-2xl">
             Ask any income tax question in English or Urdu, upload your salary certificate or bank
             statement, and FinBot explains what it means - checked against the official law.
           </p>
@@ -364,7 +364,7 @@ export function LandingPage() {
               See how it works
             </a>
           </div>
-          <ul className="animate-rise text-muted mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm [animation-delay:220ms]">
+          <ul className="animate-rise text-muted mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-base [animation-delay:220ms]">
             {['Free to use', 'English, اردو & Roman Urdu', 'Private and encrypted'].map((item) => (
               <li key={item} className="flex items-center gap-1.5">
                 <Check size={15} aria-hidden className="text-[var(--color-ok)]" /> {item}
@@ -385,9 +385,9 @@ export function LandingPage() {
                 <span className="bg-accent-soft text-ink flex h-11 w-11 items-center justify-center rounded-xl">
                   <Icon size={20} aria-hidden />
                 </span>
-                <h3 className="font-display mt-5 text-xl font-semibold tracking-tight">{title}</h3>
+                <h3 className="font-display mt-5 text-2xl font-semibold tracking-tight">{title}</h3>
                 <p className="text-muted mt-2 flex-1 leading-relaxed">{body}</p>
-                <p className="ui-serif border-line mt-5 border-t pt-4 text-lg">{example}</p>
+                <p className="ui-serif border-line mt-5 border-t pt-4 text-xl">{example}</p>
               </li>
             ))}
           </ul>
@@ -411,7 +411,7 @@ export function LandingPage() {
                   </span>
                   <span className="ui-tag">{tag}</span>
                 </div>
-                <h3 className="font-display mt-6 text-xl font-semibold tracking-tight">{title}</h3>
+                <h3 className="font-display mt-6 text-2xl font-semibold tracking-tight">{title}</h3>
                 <p className="text-muted mt-2 leading-relaxed">{body}</p>
               </li>
             ))}
@@ -426,7 +426,7 @@ export function LandingPage() {
                 <span className="font-display flex h-9 w-9 items-center justify-center rounded-full bg-[#0a0a0a] font-semibold text-white">
                   {index + 1}
                 </span>
-                <h3 className="font-display mt-5 text-xl font-semibold tracking-tight">
+                <h3 className="font-display mt-5 text-2xl font-semibold tracking-tight">
                   {step.title}
                 </h3>
                 <p className="text-muted mt-2 leading-relaxed">{step.body}</p>
@@ -438,7 +438,7 @@ export function LandingPage() {
         <section id="security" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
           <div className="relative overflow-hidden rounded-[1.75rem] bg-[linear-gradient(150deg,#24497f_0%,#16263d_55%,#0f1d33_100%)] p-8 text-white sm:p-12">
             <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#2f7de1]/35 blur-3xl" />
-            <p className="ui-mono relative text-xs tracking-wider text-white/60 uppercase">
+            <p className="ui-mono relative text-sm tracking-wider text-white/60 uppercase">
               Privacy & security
             </p>
             <h2 className="relative mt-3 text-3xl sm:text-4xl">
@@ -454,7 +454,7 @@ export function LandingPage() {
                     <Icon size={19} aria-hidden />
                   </span>
                   <h3 className="font-display mt-4 font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-white/70">{body}</p>
+                  <p className="mt-1 text-base leading-relaxed text-white/70">{body}</p>
                 </li>
               ))}
             </ul>
@@ -512,14 +512,14 @@ export function LandingPage() {
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-[2fr_1fr_1fr]">
           <div className="space-y-3">
             <Logo size={26} />
-            <p className="text-muted max-w-sm text-sm leading-relaxed">
+            <p className="text-muted max-w-sm text-base leading-relaxed">
               Clear, law-checked answers to your income tax questions. FinBot gives guidance, not
               legal or tax advice.
             </p>
           </div>
           <div>
-            <p className="text-sm font-semibold">Product</p>
-            <ul className="text-muted mt-3 space-y-2 text-sm">
+            <p className="text-base font-semibold">Product</p>
+            <ul className="text-muted mt-3 space-y-2 text-base">
               {NAV.map((item) => (
                 <li key={item.href}>
                   <a href={item.href} className="hover:text-ink">
@@ -530,8 +530,8 @@ export function LandingPage() {
             </ul>
           </div>
           <div>
-            <p className="text-sm font-semibold">Account</p>
-            <ul className="text-muted mt-3 space-y-2 text-sm">
+            <p className="text-base font-semibold">Account</p>
+            <ul className="text-muted mt-3 space-y-2 text-base">
               <li>
                 <Link to="/register" className="hover:text-ink">
                   Create account
@@ -550,7 +550,7 @@ export function LandingPage() {
             </ul>
           </div>
         </div>
-        <div className="border-line text-faint mx-auto flex max-w-6xl flex-wrap justify-between gap-2 border-t px-6 py-5 text-xs">
+        <div className="border-line text-faint mx-auto flex max-w-6xl flex-wrap justify-between gap-2 border-t px-6 py-5 text-sm">
           <p>© 2026 FinBot. All rights reserved.</p>
           <nav aria-label="Legal" className="flex gap-5">
             <Link to="/privacy" className="hover:text-ink">

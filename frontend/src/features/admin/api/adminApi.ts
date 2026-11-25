@@ -26,8 +26,26 @@ export function fetchOverview(): Promise<Overview> {
   return call(() => apiClient.get<Overview>('/admin/overview'));
 }
 
-export function fetchUsers(search: string, offset: number, limit = 25): Promise<UserPage> {
-  return call(() => apiClient.get<UserPage>('/admin/users', { params: { search, offset, limit } }));
+/** The user list's search, filters and order; empty values mean "any". */
+export interface UserFilters {
+  search: string;
+  role: '' | 'CITIZEN' | 'TAX_PROFESSIONAL' | 'PLATFORM_ADMIN';
+  state: '' | 'active' | 'suspended' | 'locked' | 'unverified' | 'no_consent';
+  sort: 'newest' | 'oldest' | 'name' | 'last_seen';
+}
+
+export const NO_FILTERS: UserFilters = { search: '', role: '', state: '', sort: 'newest' };
+
+export function fetchUsers(filters: UserFilters, offset: number, limit = 25): Promise<UserPage> {
+  const params = {
+    search: filters.search,
+    sort: filters.sort,
+    offset,
+    limit,
+    ...(filters.role === '' ? {} : { role: filters.role }),
+    ...(filters.state === '' ? {} : { state: filters.state }),
+  };
+  return call(() => apiClient.get<UserPage>('/admin/users', { params }));
 }
 
 export function fetchAudit(action: string, limit = 100): Promise<AuditEntry[]> {

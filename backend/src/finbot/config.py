@@ -116,6 +116,9 @@ class Settings(BaseSettings):
     # New passwords are checked against Pwned Passwords (k-anonymity: only a five-character
     # hash prefix leaves the server). Off only for offline development and tests.
     password_breach_check: bool = True
+    # Google reCAPTCHA v2 secret key; empty turns the "I'm not a robot" check off.
+    # The browser's site key is VITE_RECAPTCHA_SITE_KEY (frontend/.env).
+    recaptcha_secret_key: SecretStr | None = None
 
     # --- Email links and delivery (UC-01, UC-02 A1.2, UC-03) ----------------------------
     frontend_base_url: str = "http://localhost:5173"

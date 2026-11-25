@@ -6,6 +6,7 @@ import { describeError } from '../../../shared/lib/problemMessages';
 import { DOCUMENTS_QUERY_KEY, listDocuments, PROCESSING_STATUSES } from '../api/documentsApi';
 import { DocumentList } from '../components/DocumentList';
 import { UploadForm } from '../components/UploadForm';
+import { Loading } from '../../../shared/components/Loading';
 
 export const POLL_INTERVAL_MS = 2000;
 
@@ -28,7 +29,7 @@ export function DocumentsPage() {
         <h2 id="list-heading" className="text-xl font-semibold">
           Uploaded documents
         </h2>
-        {documents.isPending && <p role="status">Loading your documents…</p>}
+        {documents.isPending && <Loading>Loading your documents…</Loading>}
         {documents.isError && <FormAlert tone="error">{describeError(documents.error)}</FormAlert>}
         {documents.isSuccess && <DocumentList documents={documents.data} />}
       </section>

@@ -6,6 +6,19 @@ import { waitForEmailLink } from './mailhog';
 
 export const PASSWORD = 'Tangerine-Falcon-42';
 
+/**
+ * Tick reCAPTCHA's "I'm not a robot" box when the page shows one (local runs with
+ * Google's always-pass test keys); CI builds without a site key show none.
+ */
+export async function tickRobotCheck(page: Page): Promise<void> {
+  await page.waitForLoadState('networkidle');
+  const frame = page.locator('iframe[title="reCAPTCHA"]');
+  if ((await frame.count()) === 0) return;
+  const box = page.frameLocator('iframe[title="reCAPTCHA"]').locator('#recaptcha-anchor');
+  await box.click();
+  await expect(box).toHaveAttribute('aria-checked', 'true');
+}
+
 export function uniqueEmail(): string {
   return `e2e-${String(Date.now())}-${String(Math.floor(Math.random() * 1e6))}@example.com`;
 }
@@ -16,6 +29,7 @@ export async function register(page: Page, email: string): Promise<void> {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Confirm password').fill(PASSWORD);
+  await tickRobotCheck(page);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
 }
@@ -24,6 +38,7 @@ export async function signIn(page: Page, email: string, password: string): Promi
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
+  await tickRobotCheck(page);
   await page.getByRole('button', { name: 'Sign in' }).click();
   // Signing in opens the chat; these journeys continue from the profile.
   await expect(page).toHaveURL(/\/$/);

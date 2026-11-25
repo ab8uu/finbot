@@ -29,12 +29,15 @@ import {
   fetchEscalations,
   fetchOverview,
   fetchUsers,
+  NO_FILTERS,
+  type UserFilters,
   setRole,
   type AccountAction,
   type AdminUser,
   type Overview,
   type Role,
 } from '../api/adminApi';
+import { Loading } from '../../../shared/components/Loading';
 
 const ROLE_LABEL: Record<Role, string> = {
   CITIZEN: 'Individual',
@@ -237,7 +240,7 @@ function ActivityChart({ overview }: { overview: Overview }) {
 
 function OverviewTab() {
   const overview = useQuery({ queryKey: [...ADMIN_QUERY_KEY, 'overview'], queryFn: fetchOverview });
-  if (overview.isPending) return <p role="status">Loading the overview…</p>;
+  if (overview.isPending) return <Loading>Loading the overview…</Loading>;
   if (overview.isError) return <FormAlert tone="error">{describeError(overview.error)}</FormAlert>;
   const { counts } = overview.data;
   const users = total(counts.users_by_role);
@@ -399,35 +402,135 @@ function UserActions({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
   );
 }
 
+const ROLE_FILTERS: readonly { value: UserFilters['role']; label: string }[] = [
+  { value: '', label: 'All roles' },
+  { value: 'CITIZEN', label: 'Citizens' },
+  { value: 'TAX_PROFESSIONAL', label: 'Tax professionals' },
+  { value: 'PLATFORM_ADMIN', label: 'Admins' },
+];
+const STATE_FILTERS: readonly { value: UserFilters['state']; label: string }[] = [
+  { value: '', label: 'Any status' },
+  { value: 'active', label: 'Active' },
+  { value: 'suspended', label: 'Suspended' },
+  { value: 'locked', label: 'Locked out' },
+  { value: 'unverified', label: 'Email not confirmed' },
+  { value: 'no_consent', label: 'No consent given' },
+];
+const SORTS: readonly { value: UserFilters['sort']; label: string }[] = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'name', label: 'Name (A–Z)' },
+  { value: 'last_seen', label: 'Recently active' },
+];
+
+function FilterSelect<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <label className="text-muted flex flex-col gap-1 text-xs font-medium">
+      {label}
+      <select
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value as T);
+        }}
+        className="border-line bg-solid text-ink rounded-xl border px-3 py-2 text-sm outline-none focus:ring-4 focus:ring-[#1f66c4]/15"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function UsersTab() {
   const { account } = useSession();
-  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState<UserFilters>(NO_FILTERS);
   const [page, setPage] = useState(0);
   const size = 25;
   const users = useQuery({
-    queryKey: [...ADMIN_QUERY_KEY, 'users', search, page],
-    queryFn: () => fetchUsers(search, page * size, size),
+    queryKey: [...ADMIN_QUERY_KEY, 'users', filters, page],
+    queryFn: () => fetchUsers(filters, page * size, size),
+    placeholderData: (previous) => previous,
   });
+  const change = (next: Partial<UserFilters>) => {
+    setFilters((current) => ({ ...current, ...next }));
+    setPage(0);
+  };
+  const filtered = filters.role !== '' || filters.state !== '' || filters.search !== '';
   return (
     <div className="space-y-4">
-      <div className="relative max-w-md">
-        <Search
-          size={15}
-          aria-hidden
-          className="text-faint pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
-        />
-        <input
-          type="search"
-          aria-label="Search accounts"
-          placeholder="Search by name or email"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setPage(0);
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="relative min-w-[16rem] flex-1 sm:max-w-md">
+          <Search
+            size={15}
+            aria-hidden
+            className="text-faint pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+          />
+          <input
+            type="search"
+            aria-label="Search accounts"
+            placeholder="Search by name or email"
+            value={filters.search}
+            onChange={(event) => {
+              change({ search: event.target.value });
+            }}
+            className="border-line bg-solid w-full rounded-xl border py-2 pr-3 pl-9 text-sm outline-none focus:ring-4 focus:ring-[#1f66c4]/15"
+          />
+        </div>
+        <FilterSelect
+          label="Role"
+          value={filters.role}
+          options={ROLE_FILTERS}
+          onChange={(role) => {
+            change({ role });
           }}
-          className="border-line bg-solid w-full rounded-xl border py-2 pr-3 pl-9 text-sm outline-none focus:ring-4 focus:ring-[#1f66c4]/15"
         />
+        <FilterSelect
+          label="Status"
+          value={filters.state}
+          options={STATE_FILTERS}
+          onChange={(state) => {
+            change({ state });
+          }}
+        />
+        <FilterSelect
+          label="Sort by"
+          value={filters.sort}
+          options={SORTS}
+          onChange={(sort) => {
+            change({ sort });
+          }}
+        />
+        {(filtered || filters.sort !== 'newest') && (
+          <button
+            type="button"
+            onClick={() => {
+              setFilters(NO_FILTERS);
+              setPage(0);
+            }}
+            className="text-link py-2 text-sm hover:underline"
+          >
+            Clear filters
+          </button>
+        )}
       </div>
+      {users.data !== undefined && (
+        <p className="text-muted text-sm" aria-live="polite">
+          {`${String(users.data.total)} ${users.data.total === 1 ? 'account' : 'accounts'}${filtered ? ' match' : ''}`}
+        </p>
+      )}
       {users.isError && <FormAlert tone="error">{describeError(users.error)}</FormAlert>}
       <div className={TABLE}>
         <table className="w-full min-w-[56rem] text-left text-sm">
@@ -512,7 +615,7 @@ function EscalationsTab() {
     queryKey: [...ADMIN_QUERY_KEY, 'escalations'],
     queryFn: fetchEscalations,
   });
-  if (escalations.isPending) return <p role="status">Loading escalations…</p>;
+  if (escalations.isPending) return <Loading>Loading escalations…</Loading>;
   if (escalations.isError)
     return <FormAlert tone="error">{describeError(escalations.error)}</FormAlert>;
   if (escalations.data.length === 0) {
@@ -621,7 +724,7 @@ function ActivityTab() {
 
 function LawSection() {
   const overview = useQuery({ queryKey: [...ADMIN_QUERY_KEY, 'overview'], queryFn: fetchOverview });
-  if (overview.isPending) return <p role="status">Loading…</p>;
+  if (overview.isPending) return <Loading>Loading…</Loading>;
   if (overview.isError) return <FormAlert tone="error">{describeError(overview.error)}</FormAlert>;
   const { knowledge_base: kb, rules } = overview.data;
   return (
@@ -700,7 +803,7 @@ function LawSection() {
 
 function SpendSection() {
   const overview = useQuery({ queryKey: [...ADMIN_QUERY_KEY, 'overview'], queryFn: fetchOverview });
-  if (overview.isPending) return <p role="status">Loading…</p>;
+  if (overview.isPending) return <Loading>Loading…</Loading>;
   if (overview.isError) return <FormAlert tone="error">{describeError(overview.error)}</FormAlert>;
   const { spend, activity } = overview.data;
   const share = spend.budget_usd === 0 ? 0 : spend.spent_usd / spend.budget_usd;

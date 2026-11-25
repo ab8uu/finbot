@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { PASSWORD, register, signIn, uniqueEmail } from './support/accounts';
+import { PASSWORD, register, signIn, tickRobotCheck, uniqueEmail } from './support/accounts';
 import { waitForEmailLink } from './support/mailhog';
 
 // UC-01 to UC-03 end to end: the real API, the real worker and real email (in
@@ -49,6 +49,7 @@ test('a wrong password is refused without saying why', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('Email').fill(uniqueEmail());
   await page.getByLabel('Password', { exact: true }).fill('Wrong-Password-123');
+  await tickRobotCheck(page);
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page.getByRole('alert')).toHaveText('The email or password is incorrect.');

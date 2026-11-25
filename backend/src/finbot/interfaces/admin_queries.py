@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from enum import StrEnum
 from typing import Any, Protocol
 from uuid import UUID
 
@@ -65,6 +66,35 @@ class UserRow:
     last_seen_at: datetime | None
 
 
+class AccountState(StrEnum):
+    """What the user list can be narrowed to."""
+
+    ACTIVE = "active"  # can sign in: not suspended, not locked
+    SUSPENDED = "suspended"
+    LOCKED = "locked"  # locked out after failed sign-ins, for now
+    UNVERIFIED = "unverified"  # email not yet confirmed
+    NO_CONSENT = "no_consent"  # has not consented to document processing
+
+
+class UserSort(StrEnum):
+    """How the user list is ordered."""
+
+    NEWEST = "newest"
+    OLDEST = "oldest"
+    NAME = "name"
+    LAST_SEEN = "last_seen"
+
+
+@dataclass(frozen=True, slots=True)
+class UserFilter:
+    """Narrowing and ordering for the user list; the defaults show everyone, newest first."""
+
+    search: str = ""
+    role: UserRole | None = None
+    state: AccountState | None = None
+    sort: UserSort = UserSort.NEWEST
+
+
 @dataclass(frozen=True, slots=True)
 class UserPage:
     """A page of the user list and how many accounts match in all."""
@@ -109,8 +139,8 @@ class IAdminQueries(Protocol):
         """One row per day from ``since`` to today, zero-filled."""
         ...
 
-    async def users(self, *, search: str, limit: int, offset: int) -> UserPage:
-        """Accounts, newest first, matching ``search`` in the name or email."""
+    async def users(self, query: UserFilter, *, now: datetime, limit: int, offset: int) -> UserPage:
+        """Accounts matching ``query``; ``now`` decides who is locked out."""
         ...
 
     async def audit(

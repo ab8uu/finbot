@@ -618,3 +618,75 @@
   background-attachment: fixed;
   color: var(--color-ink);
 }
+
+/* Loading states (shared/components/Loading.tsx). */
+@layer components {
+  .loader-spinner {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    border: 2px solid var(--color-line);
+    border-top-color: var(--color-accent);
+    animation: loader-spin 0.8s linear infinite;
+  }
+  .loader-halo {
+    background: radial-gradient(circle, rgb(47 125 225 / 0.28), transparent 70%);
+    animation: loader-pulse 1.8s ease-in-out infinite;
+  }
+  .loader-track {
+    position: relative;
+    display: block;
+    width: 9rem;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: var(--color-line);
+  }
+  .loader-track-fill {
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    animation: loader-slide 1.2s ease-in-out infinite;
+  }
+  .route-progress-bar {
+    width: 35%;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    animation: loader-slide 1s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loader-spinner,
+    .loader-halo,
+    .loader-track-fill,
+    .route-progress-bar {
+      animation-duration: 3s;
+    }
+  }
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loader-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+@keyframes loader-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(290%);
+  }
+}

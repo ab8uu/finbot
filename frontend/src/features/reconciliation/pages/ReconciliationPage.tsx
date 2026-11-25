@@ -7,6 +7,7 @@ import { describeError } from '../../../shared/lib/problemMessages';
 import { listRuns, RUNS_QUERY_KEY, type Run } from '../api/reconciliationApi';
 import { RunRequestForm } from '../components/RunRequestForm';
 import { RUN_STATUS_TEXT } from '../reconciliationWording';
+import { Loading } from '../../../shared/components/Loading';
 
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -56,7 +57,7 @@ export function ReconciliationPage() {
         <h2 id="runs-heading" className="text-xl font-semibold">
           Past runs
         </h2>
-        {runs.isPending && <p role="status">Loading your runs…</p>}
+        {runs.isPending && <Loading>Loading your runs…</Loading>}
         {runs.isError && <FormAlert tone="error">{describeError(runs.error)}</FormAlert>}
         {runs.isSuccess && <RunList runs={runs.data} />}
       </section>

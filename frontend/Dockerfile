@@ -5,6 +5,9 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
+# reCAPTCHA's public site key is built into the page; empty leaves the check off.
+ARG VITE_RECAPTCHA_SITE_KEY=""
+ENV VITE_RECAPTCHA_SITE_KEY=$VITE_RECAPTCHA_SITE_KEY
 RUN pnpm build
 
 FROM nginx:1.27-alpine AS runtime

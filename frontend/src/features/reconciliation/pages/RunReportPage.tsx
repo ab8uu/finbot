@@ -20,6 +20,7 @@ import { FindingList, PairedMonths } from '../components/ReportSections';
 import { ThresholdsFields } from '../components/ThresholdsFields';
 import { RUN_FAILURE_TEXT, RUN_STATUS_TEXT } from '../reconciliationWording';
 import { POLL_INTERVAL_MS } from './ImportsPage';
+import { Loading } from '../../../shared/components/Loading';
 
 function Rerun({ report }: { report: RunReport }) {
   const navigate = useNavigate();
@@ -125,7 +126,7 @@ export function RunReportPage() {
         Back to reconciliation
       </Link>
       <h1 className="text-2xl font-bold">Reconciliation report</h1>
-      {report.isPending && <p role="status">Loading the report…</p>}
+      {report.isPending && <Loading>Loading the report…</Loading>}
       {report.isError && <FormAlert tone="error">{describeError(report.error)}</FormAlert>}
       {report.isSuccess && <Report report={report.data} />}
     </main>

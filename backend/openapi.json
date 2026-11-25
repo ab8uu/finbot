@@ -71,6 +71,18 @@
         "title": "AccountResponse",
         "type": "object"
       },
+      "AccountState": {
+        "description": "What the user list can be narrowed to.",
+        "enum": [
+          "active",
+          "suspended",
+          "locked",
+          "unverified",
+          "no_consent"
+        ],
+        "title": "AccountState",
+        "type": "string"
+      },
       "ActivityResponse": {
         "description": "One day of activity.",
         "properties": {
@@ -2072,6 +2084,18 @@
         "additionalProperties": false,
         "description": "UC-02 step 2. The email is not format-checked here: a malformed one simply fails.",
         "properties": {
+          "captcha_token": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captcha Token"
+          },
           "email": {
             "maxLength": 320,
             "minLength": 1,
@@ -2864,6 +2888,18 @@
         "additionalProperties": false,
         "description": "UC-01 steps 2-3: the registration form.",
         "properties": {
+          "captcha_token": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captcha Token"
+          },
           "email": {
             "format": "email",
             "title": "Email",
@@ -3498,6 +3534,17 @@
         "title": "UserRole",
         "type": "string"
       },
+      "UserSort": {
+        "description": "How the user list is ordered.",
+        "enum": [
+          "newest",
+          "oldest",
+          "name",
+          "last_seen"
+        ],
+        "title": "UserSort",
+        "type": "string"
+      },
       "UserStateResponse": {
         "description": "An account after an admin action.",
         "properties": {
@@ -3898,7 +3945,7 @@
     },
     "/api/v1/admin/users": {
       "get": {
-        "description": "Accounts, newest first, matching ``search`` in the name or email.",
+        "description": "Accounts matching ``search`` in the name or email, a role and a state.",
         "operationId": "users_api_v1_admin_users_get",
         "parameters": [
           {
@@ -3910,6 +3957,53 @@
               "maxLength": 200,
               "title": "Search",
               "type": "string"
+            }
+          },
+          {
+            "description": "Only accounts with this role",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UserRole"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only accounts with this role",
+              "title": "Role"
+            }
+          },
+          {
+            "description": "Only accounts in this state",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AccountState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only accounts in this state",
+              "title": "State"
+            }
+          },
+          {
+            "description": "How the list is ordered",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserSort",
+              "default": "newest",
+              "description": "How the list is ordered"
             }
           },
           {

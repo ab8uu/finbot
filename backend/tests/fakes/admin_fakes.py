@@ -7,18 +7,22 @@ asks questions sees them on the dashboard, as the SQL implementation would.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Mapping, Sequence
-from datetime import date, timedelta
+from collections.abc import Callable, Mapping, Sequence
+from datetime import date, datetime, timedelta
 from uuid import UUID
 
 from finbot.domain.enums import QueryOutcome
+from finbot.domain.models.user import User
 from finbot.interfaces.admin_queries import (
+    AccountState,
     AuditRow,
     DailyActivity,
     EscalationRow,
     PlatformCounts,
+    UserFilter,
     UserPage,
     UserRow,
+    UserSort,
 )
 from tests.fakes.in_memory_unit_of_work import InMemoryStore
 
@@ -55,18 +59,33 @@ class InMemoryAdminQueries:
     async def daily_activity(self, since: date) -> Sequence[DailyActivity]:
         return [DailyActivity(since + timedelta(days=i), 0, 0, 0, 0) for i in range(3)]
 
-    async def users(self, *, search: str, limit: int, offset: int) -> UserPage:
+    async def users(self, query: UserFilter, *, now: datetime, limit: int, offset: int) -> UserPage:
         state = self._store.state
-        needle = search.strip().lower()
-        matching = sorted(
-            (
-                u
-                for u in state.users.values()
-                if not needle or needle in u.email.lower() or needle in u.full_name.lower()
-            ),
-            key=lambda u: u.created_at,
-            reverse=True,
-        )
+        needle = query.search.strip().lower()
+
+        def locked(u: User) -> bool:
+            return u.locked_until is not None and u.locked_until > now
+
+        states: dict[AccountState | None, Callable[[User], bool]] = {
+            None: lambda _u: True,
+            AccountState.ACTIVE: lambda u: u.suspended_at is None and not locked(u),
+            AccountState.SUSPENDED: lambda u: u.suspended_at is not None,
+            AccountState.LOCKED: locked,
+            AccountState.UNVERIFIED: lambda u: not u.is_email_verified,
+            AccountState.NO_CONSENT: lambda u: u.consent_granted_at is None,
+        }
+        in_state = states[query.state]
+        matching = [
+            u
+            for u in state.users.values()
+            if (not needle or needle in u.email.lower() or needle in u.full_name.lower())
+            and (query.role is None or u.role is query.role)
+            and in_state(u)
+        ]
+        if query.sort is UserSort.NAME:
+            matching.sort(key=lambda u: u.full_name.lower())
+        else:
+            matching.sort(key=lambda u: u.created_at, reverse=query.sort is not UserSort.OLDEST)
         rows = [
             UserRow(
                 user_id=u.user_id,

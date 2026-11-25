@@ -24,6 +24,7 @@ import { SourcePreview } from '../components/SourcePreview';
 import { StatusBadge } from '../components/StatusBadge';
 import { describeIssue, documentTitle, fieldLabel, REJECTION_MESSAGES } from '../documentWording';
 import { POLL_INTERVAL_MS } from './DocumentsPage';
+import { Loading } from '../../../shared/components/Loading';
 
 export function DocumentReviewPage() {
   const { documentId = '' } = useParams();
@@ -41,7 +42,7 @@ export function DocumentReviewPage() {
       <Link to="/documents" className="underline">
         ← All documents
       </Link>
-      {detail.isPending && <p role="status">Loading the document…</p>}
+      {detail.isPending && <Loading>Loading the document…</Loading>}
       {detail.isError && <FormAlert tone="error">{describeError(detail.error)}</FormAlert>}
       {detail.isSuccess && <DocumentBody document={detail.data} />}
     </main>

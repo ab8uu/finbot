@@ -1,6 +1,8 @@
 // "/": the chat for a signed-in user; for a visitor, the landing page. The chat
 // is loaded only for a signed-in user, so visitors download the landing page alone.
 import { lazy, Suspense } from 'react';
+
+import { PageLoader } from '../shared/components/Loading';
 import { Navigate } from 'react-router-dom';
 
 import { useSession } from '../shared/session/useSession';
@@ -15,7 +17,7 @@ export function HomeRoute() {
   }
   if (account !== null) {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageLoader />}>
         <SignedInHome />
       </Suspense>
     );

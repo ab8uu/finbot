@@ -76,12 +76,30 @@ const PRIVACY: readonly Section[] = [
     ),
   },
   {
+    heading: 'Bot protection',
+    body: (
+      <p>
+        The sign-up and sign-in pages use Google reCAPTCHA (the “I’m not a robot” box) to keep
+        automated attacks out. When the box loads, Google receives your IP address and details of
+        your browser, under Google’s{' '}
+        <a href="https://policies.google.com/privacy" className="text-link underline">
+          Privacy Policy
+        </a>{' '}
+        and{' '}
+        <a href="https://policies.google.com/terms" className="text-link underline">
+          Terms of Service
+        </a>
+        . FinBot itself only receives a yes-or-no answer.
+      </p>
+    ),
+  },
+  {
     heading: 'Sharing',
     body: (
       <p>
         FinBot does not sell your information or share it for advertising. It is shared only with
-        the services needed to run FinBot (hosting, email delivery and the AI model above), or when
-        the law requires it.
+        the services needed to run FinBot (hosting, email delivery, bot protection and the AI model
+        above), or when the law requires it.
       </p>
     ),
   },

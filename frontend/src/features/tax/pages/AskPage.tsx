@@ -18,6 +18,7 @@ import {
 } from '../api/taxApi';
 import { QuestionCard } from '../components/QuestionCard';
 import { FIELD_REASON_TEXT } from '../taxWording';
+import { Loading } from '../../../shared/components/Loading';
 
 export const POLL_INTERVAL_MS = 2000;
 export const TAX_YEARS = [2027, 2026] as const;
@@ -44,7 +45,7 @@ function Conversation({ conversationId }: { conversationId: string }) {
         : false,
   });
   if (conversation.isPending) {
-    return <p role="status">Loading the conversation…</p>;
+    return <Loading>Loading the conversation…</Loading>;
   }
   if (conversation.isError) {
     return <FormAlert tone="error">{describeError(conversation.error)}</FormAlert>;

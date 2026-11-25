@@ -55,6 +55,26 @@ async def test_users_can_be_searched(client: TestClient, harness: Harness) -> No
     assert [row["email"] for row in found["users"]] == [USER_EMAIL]
 
 
+async def test_users_can_be_filtered_by_role_and_state_and_sorted(
+    client: TestClient, harness: Harness
+) -> None:
+    await harness.register_with_consent(USER_EMAIL)
+    await harness.register("new@example.test")
+    headers, _ = await _admin(client, harness)
+
+    def emails(**params: str) -> list[str]:
+        found = client.get(f"{ADMIN}/users", params=params, headers=headers).json()
+        return sorted(row["email"] for row in found["users"])
+
+    assert emails(role="PLATFORM_ADMIN") == [ADMIN_EMAIL]
+    assert emails(state="unverified") == ["new@example.test"]
+    assert emails(state="no_consent") == sorted([ADMIN_EMAIL, "new@example.test"])
+    assert emails(state="suspended") == []
+    assert len(emails(sort="name")) == 3
+    refused = client.get(f"{ADMIN}/users", params={"state": "deleted"}, headers=headers)
+    assert refused.status_code == 422
+
+
 async def test_a_suspended_account_is_signed_out_and_cannot_sign_in_again(
     client: TestClient, harness: Harness
 ) -> None:

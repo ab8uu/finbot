@@ -12,7 +12,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Select, cast, func, or_, select
+from sqlalchemy import Select, and_, cast, func, not_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy.sql.sqltypes import Date
@@ -28,12 +28,15 @@ from finbot.infrastructure.database.tables import (
     user,
 )
 from finbot.interfaces.admin_queries import (
+    AccountState,
     AuditRow,
     DailyActivity,
     EscalationRow,
     PlatformCounts,
+    UserFilter,
     UserPage,
     UserRow,
+    UserSort,
 )
 
 # Questions FinBot did not answer, so a person may need to look at them.
@@ -113,8 +116,8 @@ class SqlAdminQueries:
             for day in (since + timedelta(days=offset) for offset in range(max(days, 0)))
         ]
 
-    async def users(self, *, search: str, limit: int, offset: int) -> UserPage:
-        """Accounts, newest first, matching ``search`` in the name or email."""
+    async def users(self, query: UserFilter, *, now: datetime, limit: int, offset: int) -> UserPage:
+        """Accounts matching ``query``; ``now`` decides who is locked out."""
         users = user.User
         documents = (
             select(func.count())
@@ -129,11 +132,41 @@ class SqlAdminQueries:
             .where(audit_log_entry.AuditLogEntry.actor_id == users.user_id)
             .scalar_subquery()
         )
-        condition: Any = True
-        needle = search.strip()
+        conditions: list[Any] = []
+        needle = query.search.strip()
         if needle:
-            pattern = f"%{needle}%"
-            condition = or_(users.email.ilike(pattern), users.full_name.ilike(pattern))
+            # % and _ typed by the admin are searched for, not treated as wildcards.
+            escaped = needle.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
+            pattern = f"%{escaped}%"
+            conditions.append(
+                or_(
+                    users.email.ilike(pattern, escape="\\"),
+                    users.full_name.ilike(pattern, escape="\\"),
+                )
+            )
+        if query.role is not None:
+            conditions.append(users.role == query.role)
+        locked = and_(users.locked_until.is_not(None), users.locked_until > now)
+        match query.state:
+            case AccountState.ACTIVE:
+                conditions += [users.suspended_at.is_(None), not_(locked)]
+            case AccountState.SUSPENDED:
+                conditions.append(users.suspended_at.is_not(None))
+            case AccountState.LOCKED:
+                conditions.append(locked)
+            case AccountState.UNVERIFIED:
+                conditions.append(users.email_verified_at.is_(None))
+            case AccountState.NO_CONSENT:
+                conditions.append(users.consent_granted_at.is_(None))
+            case None:
+                pass
+        condition = and_(true(), *conditions)
+        order = {
+            UserSort.NEWEST: [users.created_at.desc()],
+            UserSort.OLDEST: [users.created_at.asc()],
+            UserSort.NAME: [func.lower(users.full_name).asc(), users.created_at.desc()],
+            UserSort.LAST_SEEN: [last_seen.desc().nulls_last(), users.created_at.desc()],
+        }[query.sort]
         async with self._sessions() as session:
             total = int(
                 (
@@ -143,7 +176,7 @@ class SqlAdminQueries:
             rows = await session.execute(
                 select(users, documents, questions, last_seen)
                 .where(condition)
-                .order_by(users.created_at.desc())
+                .order_by(*order)
                 .limit(limit)
                 .offset(offset)
             )

@@ -10,8 +10,9 @@ from __future__ import annotations
 from http import HTTPStatus
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, Response
+from fastapi import APIRouter, Cookie, Depends, Request, Response
 
+from finbot.api.account_services import AccountServices
 from finbot.api.dependencies import CurrentUser, Services, rate_limited
 from finbot.api.errors import problem_responses
 from finbot.api.schemas.accounts import (
@@ -28,7 +29,7 @@ from finbot.api.session_cookie import (
     set_refresh_cookie,
 )
 from finbot.application.registration_service import RegisterCommand
-from finbot.domain.exceptions import InvalidTokenError
+from finbot.domain.exceptions import FieldValidationError, InvalidTokenError
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -48,12 +49,13 @@ _UNAUTHORIZED = HTTPStatus.UNAUTHORIZED
     dependencies=[Depends(rate_limited("registration"))],
     responses=problem_responses(_MALFORMED, _INVALID, _THROTTLED, _UNAVAILABLE),
 )
-async def register(body: RegistrationRequest, services: Services) -> Response:
+async def register(body: RegistrationRequest, services: Services, request: Request) -> Response:
     """UC-01: create an account and email a confirmation link.
 
     Answers 202 whether or not the email already has an account (A1.3); the
     owner of an existing account is emailed instead.
     """
+    await _human(services, body.captcha_token, request)
     await services.registration.register(
         RegisterCommand(
             full_name=body.full_name, email=body.email, password=body.password, role=body.role
@@ -94,8 +96,11 @@ async def resend_verification_email(user: CurrentUser, services: Services) -> Re
     dependencies=[Depends(rate_limited("login"))],
     responses=problem_responses(_MALFORMED, _UNAUTHORIZED, _INVALID, _THROTTLED, _UNAVAILABLE),
 )
-async def log_in(body: LoginRequest, services: Services, response: Response) -> SessionResponse:
+async def log_in(
+    body: LoginRequest, services: Services, request: Request, response: Response
+) -> SessionResponse:
     """UC-02: sign in. The refresh token is set as an httpOnly cookie, never returned."""
+    await _human(services, body.captcha_token, request)
     session = await services.authentication.login(body.email, body.password)
     set_refresh_cookie(response, session.refresh_token, services.refresh_cookie)
     return SessionResponse.of(session)
@@ -151,3 +156,10 @@ async def confirm_password_reset(body: PasswordResetConfirmation, services: Serv
     """UC-02 A1.2: set a new password with the emailed token. Every session ends."""
     await services.password_reset.reset_password(body.token, body.new_password)
     return Response(status_code=HTTPStatus.NO_CONTENT)
+
+
+async def _human(services: AccountServices, token: str | None, request: Request) -> None:
+    """Refuse a sign-up or sign-in whose "I'm not a robot" box was not ticked."""
+    client_ip = request.client.host if request.client is not None else None
+    if not await services.human_check.passed(token, client_ip):
+        raise FieldValidationError("captcha_token", ["captcha_failed"])

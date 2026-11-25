@@ -2,10 +2,17 @@
 // whether the email exists or the account is locked.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { FormAlert } from '../../../shared/components/FormAlert';
+import {
+  HUMAN_CHECK_ON,
+  HumanCheck,
+  NEED_HUMAN,
+  type HumanCheckHandle,
+} from '../../../shared/components/HumanCheck';
 import { SubmitButton } from '../../../shared/components/SubmitButton';
 import { TextField } from '../../../shared/components/TextField';
 import { onSubmitOf } from '../../../shared/lib/forms';
@@ -37,8 +44,16 @@ export function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
   const { errors } = form.formState;
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaError, setCaptchaError] = useState<string | undefined>(undefined);
+  const robot = useRef<HumanCheckHandle>(null);
   const mutation = useMutation({
-    mutationFn: logIn,
+    mutationFn: (values: LoginValues) =>
+      logIn({ ...values, ...(captcha === null ? {} : { captcha_token: captcha }) }),
+    onError: () => {
+      // A token works once: tick again before the next try.
+      robot.current?.reset();
+    },
     onSuccess: (account) => {
       const destination = destinationFrom(location.state);
       const home =
@@ -58,6 +73,10 @@ export function LoginPage() {
         className="space-y-4"
         onSubmit={onSubmitOf(
           form.handleSubmit((values) => {
+            if (HUMAN_CHECK_ON && captcha === null) {
+              setCaptchaError(NEED_HUMAN);
+              return;
+            }
             mutation.mutate(values);
           }),
         )}
@@ -82,7 +101,17 @@ export function LoginPage() {
           error={errors.password?.message}
           {...form.register('password')}
         />
-        {mutation.isError && <FormAlert tone="error">{describeError(mutation.error)}</FormAlert>}
+        <HumanCheck
+          ref={robot}
+          error={captchaError}
+          onToken={(token) => {
+            setCaptcha(token);
+            if (token !== null) setCaptchaError(undefined);
+          }}
+        />
+        {mutation.isError && (
+          <FormAlert tone="error">{describeError(mutation.error, { inline: true })}</FormAlert>
+        )}
         <SubmitButton
           block
           isPending={mutation.isPending}

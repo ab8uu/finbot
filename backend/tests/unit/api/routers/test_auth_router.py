@@ -121,6 +121,47 @@ async def test_a_registered_name_is_stored_tidied(client: TestClient, harness: H
     assert harness.user_by_email("sana@example.com").full_name == "Sana Mirza"
 
 
+class _Robot:
+    """A reCAPTCHA check that only passes the token "human"."""
+
+    enabled = True
+
+    async def passed(self, token: str | None, client_ip: str | None) -> bool:
+        del client_ip
+        return token == "human"
+
+
+async def test_sign_up_and_sign_in_need_the_robot_check_when_it_is_on(harness: Harness) -> None:
+    from dataclasses import replace  # noqa: PLC0415
+
+    from finbot.main import create_app  # noqa: PLC0415
+    from tests.conftest import make_test_settings  # noqa: PLC0415
+
+    services = replace(harness.account_services(), human_check=_Robot())
+    app = create_app(
+        make_test_settings(),
+        health_probes=[],
+        account_services=services,
+        document_services=harness.document_services(),
+        reconciliation_services=harness.reconciliation_services(),
+        tax_services=harness.tax_services(),
+        admin_services=harness.admin_services(),
+    )
+    with TestClient(app, raise_server_exceptions=False) as guarded:
+        unticked = guarded.post(REGISTRATIONS, json=NEW_ACCOUNT)
+        ticked = guarded.post(REGISTRATIONS, json={**NEW_ACCOUNT, "captcha_token": "human"})
+        await harness.register_verified()
+        bot_login = guarded.post(SESSIONS, json={"email": EMAIL, "password": PASSWORD})
+        login = guarded.post(
+            SESSIONS, json={"email": EMAIL, "password": PASSWORD, "captcha_token": "human"}
+        )
+
+    assert unticked.status_code == 422
+    assert unticked.json()["errors"][0]["type"] == "captcha_failed"
+    assert ticked.status_code == 202
+    assert (bot_login.status_code, login.status_code) == (422, 201)
+
+
 def test_refused_password_is_never_echoed(client: TestClient) -> None:
     response = client.post(REGISTRATIONS, json={**NEW_ACCOUNT, "password": "hunter2-secret"})
 

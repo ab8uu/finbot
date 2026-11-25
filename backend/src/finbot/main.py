@@ -97,8 +97,10 @@ from finbot.infrastructure.queue.arq_job_queue import ArqJobQueue
 from finbot.infrastructure.rate_limiting.redis_rate_limiter import RedisRateLimiter
 from finbot.infrastructure.storage.filesystem_blob_store import FilesystemBlobStore
 from finbot.interfaces.health_probe import IHealthProbe
+from finbot.interfaces.human_check import IHumanCheck, NoHumanCheck
 from finbot.security.password_hasher import BcryptPasswordHasher
 from finbot.security.password_screen import PasswordScreen
+from finbot.security.recaptcha import RecaptchaHumanCheck
 from finbot.security.token_service import JwtTokenService
 from finbot.services.document_intelligence.field_protection import FieldProtector
 from finbot.services.reasoning.rule_registry import RuleRegistry
@@ -184,7 +186,13 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         attempts=settings.auth_rate_limit_attempts,
         window_seconds=settings.auth_rate_limit_window_seconds,
     )
+    human_check: IHumanCheck = (
+        NoHumanCheck()
+        if settings.recaptcha_secret_key is None
+        else RecaptchaHumanCheck(settings.recaptcha_secret_key.get_secret_value())
+    )
     accounts = AccountServices(
+        human_check=human_check,
         registration=RegistrationService(
             unit_of_work=unit_of_work,
             clock=clock,

@@ -6,6 +6,7 @@ import { describeError } from '../../../shared/lib/problemMessages';
 import { IMPORTS_QUERY_KEY, listImports, WORKING_STATUSES } from '../api/importsApi';
 import { ImportList } from '../components/ImportList';
 import { ImportUploadForm } from '../components/ImportUploadForm';
+import { Loading } from '../../../shared/components/Loading';
 
 export const POLL_INTERVAL_MS = 2000;
 
@@ -27,7 +28,7 @@ export function ImportsPage() {
         <h2 id="imports-heading" className="text-xl font-semibold">
           Imported files
         </h2>
-        {imports.isPending && <p role="status">Loading your imports…</p>}
+        {imports.isPending && <Loading>Loading your imports…</Loading>}
         {imports.isError && <FormAlert tone="error">{describeError(imports.error)}</FormAlert>}
         {imports.isSuccess && <ImportList imports={imports.data} />}
       </section>

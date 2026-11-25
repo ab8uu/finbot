@@ -21,7 +21,57 @@
     <title>FinBot - tax answers you can trust</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the app's code has loaded; React replaces it. -->
+    <div id="root">
+      <div class="boot" role="status" aria-label="Loading FinBot">
+        <img src="/favicon.svg" width="56" height="56" alt="" />
+        <span class="boot-track"><span></span></span>
+      </div>
+    </div>
+    <style>
+      .boot {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: #eaf2f9;
+      }
+      .boot img {
+        animation: boot-breathe 1.8s ease-in-out infinite;
+      }
+      .boot-track {
+        position: relative;
+        width: 144px;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 9999px;
+        background: rgb(10 10 10 / 0.12);
+      }
+      .boot-track span {
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: 9999px;
+        background: #2f7de1;
+        animation: boot-slide 1.2s ease-in-out infinite;
+      }
+      @keyframes boot-breathe {
+        50% {
+          transform: scale(1.06);
+          opacity: 0.85;
+        }
+      }
+      @keyframes boot-slide {
+        from {
+          transform: translateX(-110%);
+        }
+        to {
+          transform: translateX(290%);
+        }
+      }
+    </style>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

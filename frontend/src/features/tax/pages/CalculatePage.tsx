@@ -19,6 +19,7 @@ import {
   type CalculationType,
 } from '../api/taxApi';
 import { FIELD_REASON_TEXT } from '../taxWording';
+import { Loading } from '../../../shared/components/Loading';
 
 interface Initial {
   taxableIncome: string;
@@ -133,7 +134,7 @@ function ForYear({ taxYear, search }: { taxYear: number; search: URLSearchParams
     queryFn: () => listCalculationTypes(taxYear),
   });
   if (types.isPending) {
-    return <p role="status">Loading the inputs…</p>;
+    return <Loading>Loading the inputs…</Loading>;
   }
   if (types.isError) {
     return <FormAlert tone="error">{describeError(types.error)}</FormAlert>;
@@ -176,7 +177,7 @@ export function CalculatePage() {
         model - and shows every step. It covers salaried individuals only: those whose salary is
         more than 75% of their taxable income.
       </p>
-      {offered.isPending && <p role="status">Loading…</p>}
+      {offered.isPending && <Loading>Loading…</Loading>}
       {offered.isError && <FormAlert tone="error">{describeError(offered.error)}</FormAlert>}
       {taxYear !== undefined && (
         <>

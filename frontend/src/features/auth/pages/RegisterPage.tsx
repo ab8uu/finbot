@@ -4,9 +4,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { Briefcase, MailCheck, User } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { FormAlert } from '../../../shared/components/FormAlert';
+import {
+  HUMAN_CHECK_ON,
+  HumanCheck,
+  NEED_HUMAN,
+  type HumanCheckHandle,
+} from '../../../shared/components/HumanCheck';
 import { SubmitButton } from '../../../shared/components/SubmitButton';
 import { TextField } from '../../../shared/components/TextField';
 import { applyFieldProblems, hasFieldErrors, onSubmitOf } from '../../../shared/lib/forms';
@@ -44,9 +51,17 @@ export function RegisterPage() {
     control: form.control,
     name: ['password', 'full_name', 'email'],
   });
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaError, setCaptchaError] = useState<string | undefined>(undefined);
+  const robot = useRef<HumanCheckHandle>(null);
   const mutation = useMutation({
-    mutationFn: (values: RegistrationValues) => register(toRegistrationRequest(values)),
+    mutationFn: (values: RegistrationValues) =>
+      register({
+        ...toRegistrationRequest(values),
+        ...(captcha === null ? {} : { captcha_token: captcha }),
+      }),
     onError: (error) => {
+      robot.current?.reset();
       applyFieldProblems(error, SERVER_FIELDS, form.setError);
     },
   });
@@ -75,6 +90,10 @@ export function RegisterPage() {
         className="space-y-4"
         onSubmit={onSubmitOf(
           form.handleSubmit((values) => {
+            if (HUMAN_CHECK_ON && captcha === null) {
+              setCaptchaError(NEED_HUMAN);
+              return;
+            }
             mutation.mutate(values);
           }),
         )}
@@ -132,8 +151,16 @@ export function RegisterPage() {
             ))}
           </div>
         </fieldset>
+        <HumanCheck
+          ref={robot}
+          error={captchaError}
+          onToken={(token) => {
+            setCaptcha(token);
+            if (token !== null) setCaptchaError(undefined);
+          }}
+        />
         {mutation.isError && !hasFieldErrors(errors) && (
-          <FormAlert tone="error">{describeError(mutation.error)}</FormAlert>
+          <FormAlert tone="error">{describeError(mutation.error, { inline: true })}</FormAlert>
         )}
         <SubmitButton
           block

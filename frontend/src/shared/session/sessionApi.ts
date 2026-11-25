@@ -12,6 +12,8 @@ let refreshInFlight: Promise<boolean> | null = null;
 export interface Credentials {
   email: string;
   password: string;
+  /** From the "I'm not a robot" box, when reCAPTCHA is on. */
+  captcha_token?: string | null;
 }
 
 /** UC-02: sign in. The refresh token arrives as an httpOnly cookie the page never sees. */

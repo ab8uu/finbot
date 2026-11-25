@@ -45,7 +45,9 @@ function watch(page: Page): string[] {
   const problems: string[] = [];
   page.on('console', (message) => {
     // A refused request (401/404) is logged by the browser; that is not a page error.
-    if (message.type() === 'error' && !/Failed to load resource/.test(message.text())) {
+    // Only FinBot's own errors count, not those of Google's reCAPTCHA frame.
+    const ours = message.location().url.startsWith(new URL(page.url()).origin);
+    if (message.type() === 'error' && ours && !/Failed to load resource/.test(message.text())) {
       problems.push(`console: ${message.text()}`);
     }
   });

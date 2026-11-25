@@ -32,6 +32,8 @@ Password = Annotated[str, StringConstraints(min_length=1, max_length=PASSWORD_IN
 EmailLinkToken = Annotated[
     str, StringConstraints(min_length=1, max_length=EMAIL_LINK_TOKEN_MAX_LENGTH)
 ]
+# What the "I'm not a robot" box gave the browser; required only when reCAPTCHA is on.
+CaptchaToken = Annotated[str | None, StringConstraints(max_length=4096)]
 SelfRegistrableRole = Literal[UserRole.CITIZEN, UserRole.TAX_PROFESSIONAL]
 
 
@@ -48,6 +50,7 @@ class RegistrationRequest(_Request):
     email: EmailStr
     password: Password
     role: SelfRegistrableRole
+    captcha_token: CaptchaToken = None
 
 
 class EmailVerificationRequest(_Request):
@@ -61,6 +64,7 @@ class LoginRequest(_Request):
 
     email: Annotated[str, StringConstraints(min_length=1, max_length=EMAIL_MAX_LENGTH)]
     password: Password
+    captcha_token: CaptchaToken = None
 
 
 class PasswordResetRequest(_Request):

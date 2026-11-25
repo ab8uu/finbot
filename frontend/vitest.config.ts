@@ -9,6 +9,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Unit tests never load Google's reCAPTCHA, whatever .env.local says.
+    env: { VITE_RECAPTCHA_SITE_KEY: '' },
     include: ['src/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',

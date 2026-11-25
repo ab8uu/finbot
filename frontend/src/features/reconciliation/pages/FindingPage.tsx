@@ -21,6 +21,7 @@ import {
   RESOLUTION_TEXT,
   SEVERITY_TEXT,
 } from '../reconciliationWording';
+import { Loading } from '../../../shared/components/Loading';
 
 const MONEY_FIELDS = new Set([
   'amount',
@@ -157,7 +158,7 @@ export function FindingPage() {
           ? `${FINDING_TYPE_TEXT[detail.data.finding.finding_type]}${detail.data.finding.period !== null ? ` - ${formatPeriod(detail.data.finding.period)}` : ''}`
           : 'Finding'}
       </h1>
-      {detail.isPending && <p role="status">Loading the finding…</p>}
+      {detail.isPending && <Loading>Loading the finding…</Loading>}
       {detail.isError && <FormAlert tone="error">{describeError(detail.error)}</FormAlert>}
       {detail.isSuccess && <Finding detail={detail.data} />}
     </main>

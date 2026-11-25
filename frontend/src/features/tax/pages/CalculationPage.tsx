@@ -23,6 +23,7 @@ import {
   WORKING_TEXT,
 } from '../taxWording';
 import { POLL_INTERVAL_MS } from './AskPage';
+import { Loading } from '../../../shared/components/Loading';
 
 function changeInputsLink(calculation: Calculation): string {
   const params = new URLSearchParams({ tax_year: String(calculation.tax_year) });
@@ -124,7 +125,7 @@ export function CalculationPage() {
         New calculation
       </Link>
       <h1 className="text-2xl font-bold">Tax calculation</h1>
-      {calculation.isPending && <p role="status">Loading the calculation…</p>}
+      {calculation.isPending && <Loading>Loading the calculation…</Loading>}
       {calculation.isError && (
         <FormAlert tone="error">{describeError(calculation.error)}</FormAlert>
       )}

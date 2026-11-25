@@ -6,6 +6,7 @@
 import { useEffect } from 'react';
 import { Outlet, ScrollRestoration, useMatches } from 'react-router-dom';
 
+import { PageLoader, RouteProgress } from '../shared/components/Loading';
 import { useRestoreSession } from '../shared/session/useSession';
 
 const SITE_TITLE = 'FinBot - tax answers you can trust';
@@ -27,16 +28,13 @@ export function AppLayout() {
   const { isRestoring } = useRestoreSession();
 
   if (isRestoring) {
-    return (
-      <p role="status" className="text-muted p-8">
-        Loading…
-      </p>
-    );
+    return <PageLoader />;
   }
   // A new page opens at its top; Back returns to where the reader was.
   return (
     <>
       <ScrollRestoration />
+      <RouteProgress />
       <Outlet />
     </>
   );

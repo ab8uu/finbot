@@ -10,6 +10,20 @@ the change.
 ## [Unreleased]
 
 ### Added
+- Google reCAPTCHA ("I'm not a robot") on sign-up and sign-in, verified on the
+  server. Off unless `FINBOT_RECAPTCHA_SECRET_KEY` and `VITE_RECAPTCHA_SITE_KEY`
+  are set; the privacy policy and the production Content-Security-Policy cover it.
+- Filters on the admin dashboard's Users page: role, status (active, suspended,
+  locked out, email not confirmed, no consent), sort order, a match count and
+  "Clear filters" (`GET /api/v1/admin/users?role=&state=&sort=`).
+- Loading states across the site: a branded splash while FinBot starts, a
+  progress bar while the next page loads, and a spinner while a page's data arrives.
+
+### Changed
+- Larger text throughout the landing page.
+
+### Fixed
+- Searching the admin user list for `%` or `_` matched every account.
 - QA sweeps that run in CI: every API endpoint is sent hostile input (wrong
   types, huge and empty values, emoji, null bytes, markup, SQL, path traversal,
   ids that are not ids) and must never answer 5xx, and every private endpoint

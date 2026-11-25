@@ -8,6 +8,7 @@ import { getImport, getPreview, importQueryKey, previewQueryKey } from '../api/i
 import { ImportOutcome } from '../components/ImportOutcome';
 import { MappingForm } from '../components/MappingForm';
 import { POLL_INTERVAL_MS } from './ImportsPage';
+import { Loading } from '../../../shared/components/Loading';
 
 export function ImportPage() {
   const { importId = '' } = useParams();
@@ -30,9 +31,9 @@ export function ImportPage() {
         Back to your records
       </Link>
       <h1 className="text-2xl font-bold">{found.data?.source_filename ?? 'Import'}</h1>
-      {found.isPending && <p role="status">Loading the import…</p>}
+      {found.isPending && <Loading>Loading the import…</Loading>}
       {found.isError && <FormAlert tone="error">{describeError(found.error)}</FormAlert>}
-      {awaitingMapping && preview.isPending && <p role="status">Reading the first rows…</p>}
+      {awaitingMapping && preview.isPending && <Loading>Reading the first rows…</Loading>}
       {awaitingMapping && preview.isError && (
         <FormAlert tone="error">{describeError(preview.error)}</FormAlert>
       )}

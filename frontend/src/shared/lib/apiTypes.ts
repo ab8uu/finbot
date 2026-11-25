@@ -73,7 +73,7 @@ export interface paths {
         };
         /**
          * Users
-         * @description Accounts, newest first, matching ``search`` in the name or email.
+         * @description Accounts matching ``search`` in the name or email, a role and a state.
          */
         get: operations["users_api_v1_admin_users_get"];
         put?: never;
@@ -1128,6 +1128,12 @@ export interface components {
             user_id: string;
         };
         /**
+         * AccountState
+         * @description What the user list can be narrowed to.
+         * @enum {string}
+         */
+        AccountState: "active" | "suspended" | "locked" | "unverified" | "no_consent";
+        /**
          * ActivityResponse
          * @description One day of activity.
          */
@@ -1977,6 +1983,8 @@ export interface components {
          * @description UC-02 step 2. The email is not format-checked here: a malformed one simply fails.
          */
         LoginRequest: {
+            /** Captcha Token */
+            captcha_token?: string | null;
             /** Email */
             email: string;
             /** Password */
@@ -2296,6 +2304,8 @@ export interface components {
          * @description UC-01 steps 2-3: the registration form.
          */
         RegistrationRequest: {
+            /** Captcha Token */
+            captcha_token?: string | null;
             /**
              * Email
              * Format: email
@@ -2580,6 +2590,12 @@ export interface components {
          */
         UserRole: "CITIZEN" | "TAX_PROFESSIONAL" | "PLATFORM_ADMIN";
         /**
+         * UserSort
+         * @description How the user list is ordered.
+         * @enum {string}
+         */
+        UserSort: "newest" | "oldest" | "name" | "last_seen";
+        /**
          * UserStateResponse
          * @description An account after an admin action.
          */
@@ -2805,6 +2821,12 @@ export interface operations {
         parameters: {
             query?: {
                 search?: string;
+                /** @description Only accounts with this role */
+                role?: components["schemas"]["UserRole"] | null;
+                /** @description Only accounts in this state */
+                state?: components["schemas"]["AccountState"] | null;
+                /** @description How the list is ordered */
+                sort?: components["schemas"]["UserSort"];
                 limit?: number;
                 offset?: number;
             };
