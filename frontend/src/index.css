@@ -691,41 +691,41 @@
   }
 }
 
-/* The landing page's name: the brand font, in a slow holographic sheen with a
-   soft lift, so it reads as 3D without a new typeface. */
+/* The landing page's name, in the headline's ink and fonts. A narrow band of
+   light glides across it now and then, like light over glass. */
 @layer components {
   .hero-name {
-    padding: 0.06em 0.04em 0.12em;
-    background: linear-gradient(
-        115deg,
-        #112a4b 0%,
-        #1f66c4 22%,
-        #6fa8ff 36%,
-        #b9a7ff 46%,
-        #7ee0d2 56%,
-        #1f66c4 72%,
-        #112a4b 100%
-      )
-      0 0 / 260% 100%;
+    filter: drop-shadow(0 14px 28px rgb(17 42 75 / 0.14));
+  }
+  .hero-name > span {
+    display: inline-block;
+    padding: 0.04em 0.02em 0.14em;
+    background:
+      linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.75) 50%, transparent 58%) 120%
+        0 / 250% 100% no-repeat,
+      linear-gradient(180deg, #1d3557 0%, #0a0a0a 78%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.7)) drop-shadow(0 2px 0 rgb(17 42 75 / 0.18))
-      drop-shadow(0 18px 30px rgb(31 102 196 / 0.28));
-    animation: hero-name-sheen 9s ease-in-out infinite alternate;
+    animation: hero-name-glint 7s ease-in-out 1.2s infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero-name {
+    .hero-name > span {
       animation: none;
     }
   }
 }
 
-@keyframes hero-name-sheen {
-  from {
-    background-position: 0% 50%;
+@keyframes hero-name-glint {
+  0% {
+    background-position:
+      120% 0,
+      0 0;
   }
-  to {
-    background-position: 100% 50%;
+  35%,
+  100% {
+    background-position:
+      -20% 0,
+      0 0;
   }
 }

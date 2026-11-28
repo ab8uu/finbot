@@ -333,8 +333,10 @@ export function LandingPage() {
       <main className="relative z-10">
         <section id="top" className="mx-auto max-w-6xl px-6 pt-14 pb-10 text-center sm:pt-20">
           <div className="animate-rise flex flex-col items-center gap-4">
-            <p className="hero-name font-brand text-7xl leading-none font-bold tracking-[-0.05em] sm:text-9xl">
-              FinBot
+            {/* The name, in the headline's own pairing: the display sans, then the serif. */}
+            <p className="hero-name text-7xl leading-none sm:text-[8.5rem]" aria-label="FinBot">
+              <span className="font-display font-semibold tracking-[-0.055em]">Fin</span>
+              <span className="ui-serif tracking-[-0.03em] italic">Bot</span>
             </p>
             <p className="border-line bg-solid/70 text-muted inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-base backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)]" /> Your AI tax

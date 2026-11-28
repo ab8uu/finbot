@@ -28,8 +28,9 @@ the change.
 ### Changed
 - A new logo: the navy "Fb" monogram on its own (no wordmark) in every header and
   the admin rail, and in white on a navy tile for the favicon, chat avatar and
-  loading screen. The landing page opens with "FinBot" in large type with a slow
-  holographic sheen and a soft 3D lift (still at rest for reduced-motion users).
+  loading screen. The landing page opens with "FinBot" in large type, in the
+  headline's own pairing (display sans "Fin", serif italic "Bot") and ink, with a
+  band of light gliding across it now and then (still for reduced-motion users).
 - Larger text throughout the landing page.
 - A cleaner back button everywhere: a plain arrow in a quiet square, centred on
   the logo beside it with a thin divider between them.
