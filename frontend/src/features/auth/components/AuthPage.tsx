@@ -78,9 +78,10 @@ export function AuthPage({ title, subtitle, children }: AuthPageProps) {
     <div className="relative grid min-h-dvh gap-6 p-4 lg:grid-cols-[1fr_1.05fr] lg:p-5">
       <Aurora />
       <main className="relative flex flex-col px-2 py-4 sm:px-8">
-        <div className="flex items-center gap-3 self-start">
+        <div className="flex items-center gap-2.5 self-start">
           <BackButton />
-          <Link to="/" aria-label="FinBot home">
+          <span aria-hidden className="bg-line h-5 w-px" />
+          <Link to="/" aria-label="FinBot home" className="flex items-center">
             <Logo size={30} className="text-lg" />
           </Link>
         </div>

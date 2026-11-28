@@ -27,8 +27,8 @@ the change.
 
 ### Changed
 - Larger text throughout the landing page.
-- A cleaner back button everywhere: a round frosted button with a plain arrow,
-  the same size on every page so it lines up with the logo or title beside it.
+- A cleaner back button everywhere: a plain arrow in a quiet square, centred on
+  the logo beside it with a thin divider between them.
 
 ### Fixed
 - Searching the admin user list for `%` or `_` matched every account.

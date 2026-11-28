@@ -11,9 +11,10 @@ export function StatusPage() {
     <div className="relative min-h-dvh">
       <Aurora />
       <main className="relative mx-auto max-w-xl px-6 py-10">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <BackButton />
-          <Link to="/" aria-label="FinBot home">
+          <span aria-hidden className="bg-line h-5 w-px" />
+          <Link to="/" aria-label="FinBot home" className="flex items-center">
             <Logo size={28} className="text-lg" />
           </Link>
         </div>

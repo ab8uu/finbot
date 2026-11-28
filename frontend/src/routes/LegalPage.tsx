@@ -163,9 +163,10 @@ function Legal({ title, sections }: { title: string; sections: readonly Section[
     <div className="relative min-h-dvh">
       <Aurora />
       <header className="relative mx-auto max-w-3xl px-6 py-5">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <BackButton />
-          <Link to="/" aria-label="FinBot home">
+          <span aria-hidden className="bg-line h-5 w-px" />
+          <Link to="/" aria-label="FinBot home" className="flex items-center">
             <Logo size={28} className="text-lg" />
           </Link>
         </div>
