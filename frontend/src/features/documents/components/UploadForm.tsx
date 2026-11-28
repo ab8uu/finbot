@@ -77,7 +77,7 @@ export function UploadForm() {
             onChange={(event) => {
               setDocumentType(event.target.value as DocumentType);
             }}
-            className="rounded border border-gray-400 px-3 py-2"
+            className="rounded border border-line px-3 py-2"
           >
             {Object.entries(DOCUMENT_TYPE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -96,7 +96,7 @@ export function UploadForm() {
             onChange={(event) => {
               setTaxYear(Number(event.target.value));
             }}
-            className="rounded border border-gray-400 px-3 py-2"
+            className="rounded border border-line px-3 py-2"
           >
             {Array.from({ length: YEARS_OFFERED }, (_, index) => latest + 1 - index).map((year) => (
               <option key={year} value={year}>
@@ -118,7 +118,7 @@ export function UploadForm() {
               setProblem(null);
             }}
           />
-          <p className="text-sm text-gray-600">PDF, JPEG or PNG, up to 10 MB.</p>
+          <p className="text-sm text-muted">PDF, JPEG or PNG, up to 10 MB.</p>
         </div>
         {problem !== null && <FormAlert tone="error">{problem}</FormAlert>}
         {upload.isSuccess && (
@@ -128,9 +128,9 @@ export function UploadForm() {
         )}
         {upload.isError &&
           (needsConsent ? (
-            <p role="alert" className="rounded bg-red-50 p-3 text-red-800">
+            <p role="alert" className="rounded bg-danger-soft p-3 text-danger">
               FinBot needs your consent before it can read documents.{' '}
-              <Link to="/profile" className="underline">
+              <Link to="/profile?tab=privacy" className="underline">
                 Give consent in your profile
               </Link>
               .

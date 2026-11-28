@@ -50,8 +50,8 @@ function Rail({ onNavigate }: { onNavigate: () => void }) {
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-white/80 text-[var(--color-ink)] shadow-[inset_3px_0_0_#1f66c4,0_1px_2px_rgb(16_24_40/0.06)]'
-                  : 'text-[var(--color-muted)] hover:bg-white/60 hover:text-[var(--color-ink)]'
+                  ? 'bg-solid text-[var(--color-ink)] shadow-[inset_3px_0_0_var(--color-accent),0_1px_2px_rgb(16_24_40/0.06)]'
+                  : 'text-[var(--color-muted)] hover:bg-[var(--color-raised)] hover:text-[var(--color-ink)]'
               }`
             }
           >
@@ -66,7 +66,7 @@ function Rail({ onNavigate }: { onNavigate: () => void }) {
           onClick={() => {
             void logOut().then(() => navigate('/login'));
           }}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-muted)] transition-colors hover:bg-white/60 hover:text-[var(--color-ink)]"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-muted)] transition-colors hover:bg-[var(--color-raised)] hover:text-[var(--color-ink)]"
         >
           <LogOut size={18} aria-hidden /> Sign out
         </button>

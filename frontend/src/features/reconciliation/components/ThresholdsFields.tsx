@@ -60,9 +60,9 @@ export function ThresholdsFields({
                   onChange({ ...value, [key]: parsed });
                 }
               }}
-              className="w-32 rounded border border-gray-400 px-3 py-2"
+              className="w-32 rounded border border-line px-3 py-2"
             />
-            <p className="text-sm text-gray-600">{hint}</p>
+            <p className="text-sm text-muted">{hint}</p>
           </div>
         ))}
       </div>

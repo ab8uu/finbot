@@ -31,15 +31,12 @@ export function FieldEditor({ documentId, field, pending, onCorrect }: FieldEdit
         {fieldLabel(field.name)}
       </h3>
       {field.issues.map((issue) => (
-        <p
-          key={issue.code}
-          className={issue.severity === 'ERROR' ? 'text-red-800' : 'text-amber-900'}
-        >
+        <p key={issue.code} className={issue.severity === 'ERROR' ? 'text-danger' : 'text-warn'}>
           {describeIssue(issue.code)}
         </p>
       ))}
       {isIdentifier && (
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted">
           For your privacy FinBot keeps only the last four characters of this number. To correct it,
           type the full number.
         </p>
@@ -55,14 +52,14 @@ export function FieldEditor({ documentId, field, pending, onCorrect }: FieldEdit
             setValue(event.target.value);
             check.reset();
           }}
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className="w-full rounded border border-line px-3 py-2"
         />
       </div>
       {check.isSuccess &&
         (accepted ? (
           <FormAlert tone="success">{`Accepted as ${check.data.canonical ?? ''}.`}</FormAlert>
         ) : (
-          <p role="alert" className="rounded bg-red-50 p-3 text-red-800">
+          <p role="alert" className="rounded bg-danger-soft p-3 text-danger">
             {check.data.issues.map((issue) => describeIssue(issue.code)).join(' ')}
           </p>
         ))}
@@ -84,7 +81,7 @@ export function FieldEditor({ documentId, field, pending, onCorrect }: FieldEdit
           onClick={() => {
             onCorrect(field.name, value);
           }}
-          className="rounded bg-blue-700 px-3 py-1 text-white disabled:opacity-60"
+          className="rounded bg-accent px-3 py-1 text-white disabled:opacity-60"
         >
           Use this value
         </button>

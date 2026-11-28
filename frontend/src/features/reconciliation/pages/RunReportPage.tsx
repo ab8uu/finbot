@@ -39,7 +39,7 @@ function Rerun({ report }: { report: RunReport }) {
       <h2 id="rerun-heading" className="text-xl font-semibold">
         Run again with other thresholds
       </h2>
-      <p className="text-sm text-gray-600">This report stays as it is; the new run is separate.</p>
+      <p className="text-sm text-muted">This report stays as it is; the new run is separate.</p>
       <ThresholdsFields value={thresholds} onChange={setThresholds} />
       {again.isError && (
         <FormAlert tone="error">

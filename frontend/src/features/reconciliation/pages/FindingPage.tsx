@@ -64,7 +64,7 @@ function SideBySide({ detail }: { detail: FindingDetail }) {
         </thead>
         <tbody>
           {finding.comparison.map((row) => (
-            <tr key={row.field} className={`border-b ${row.differs ? 'bg-amber-50' : ''}`}>
+            <tr key={row.field} className={`border-b ${row.differs ? 'bg-warn-soft' : ''}`}>
               <td className="py-2">{COMPARISON_FIELD_TEXT[row.field] ?? row.field}</td>
               <td className="py-2">{shown(row.field, row.document_value)}</td>
               <td className="py-2">{shown(row.field, row.record_value)}</td>

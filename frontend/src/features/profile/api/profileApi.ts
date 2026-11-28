@@ -63,3 +63,40 @@ export function withdrawConsent(consequencesConfirmed: boolean): Promise<Account
     }),
   );
 }
+
+/** How many browsers are signed in to this account, this one included. */
+export async function fetchActiveSessions(): Promise<number> {
+  const body = await call(() =>
+    apiClient.get<Schemas['ActiveSessionsResponse']>('/profile/sessions'),
+  );
+  return body.active;
+}
+
+/** End every other session; this browser carries on with the fresh tokens returned. */
+export async function signOutOtherDevices(): Promise<void> {
+  const session = await call(() =>
+    apiClient.post<Schemas['SessionResponse']>('/profile/sessions/sign-out-others'),
+  );
+  sessionStore.start(session);
+}
+
+/** Download a JSON copy of everything FinBot holds for this account. */
+export async function downloadMyData(): Promise<void> {
+  const blob = await call(() => apiClient.get<Blob>('/profile/export', { responseType: 'blob' }));
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `finbot-data-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** Delete the account and everything in it; the session ends with it. */
+export async function deleteAccount(currentPassword: string): Promise<void> {
+  await call(() =>
+    apiClient.post('/profile/closure', { current_password: currentPassword, confirmed: true }),
+  );
+  sessionStore.clear();
+}

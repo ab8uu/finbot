@@ -48,7 +48,7 @@ function AmountCorrection({
         onChange={(event) => {
           setAmount(event.target.value);
         }}
-        className="w-48 rounded border border-gray-400 px-3 py-2"
+        className="w-48 rounded border border-line px-3 py-2"
       />
       <button
         type="button"
@@ -138,7 +138,7 @@ export function FindingDecision({ detail }: { detail: FindingDetail }) {
           onChange={(event) => {
             setReason(event.target.value);
           }}
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className="w-full rounded border border-line px-3 py-2"
         />
         <button
           type="button"
@@ -153,7 +153,7 @@ export function FindingDecision({ detail }: { detail: FindingDetail }) {
       </div>
       <div className="space-y-2">
         <h3 className="font-semibold">Escalate</h3>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted">
           The finding is marked escalated and its summary is saved for a tax professional. In this
           version no professional is contacted and no case is opened.
         </p>

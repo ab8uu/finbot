@@ -172,7 +172,7 @@ export function CalculatePage() {
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-8">
       <h1 className="text-2xl font-bold">Calculate income tax on salary</h1>
-      <p className="text-gray-700">
+      <p className="text-muted">
         FinBot calculates the figure with a tested rule for each tax year - never with a language
         model - and shows every step. It covers salaried individuals only: those whose salary is
         more than 75% of their taxable income.
@@ -191,7 +191,7 @@ export function CalculatePage() {
               onChange={(event) => {
                 setSearch({ tax_year: event.target.value });
               }}
-              className="rounded border border-gray-400 px-3 py-2"
+              className="rounded border border-line px-3 py-2"
             >
               {[...years].reverse().map((year) => (
                 <option key={year} value={String(year)}>

@@ -16,7 +16,7 @@ export function SourcePreview({ documentId, field }: { documentId: string; field
   const region = field.source_region;
   if (region === null) {
     return (
-      <p className="rounded bg-gray-50 p-3 text-gray-700">
+      <p className="rounded bg-raised p-3 text-muted">
         FinBot could not record where this value is on the page, so it cannot be shown beside it.
         You can still check and correct it.
       </p>
@@ -65,7 +65,7 @@ function RegionOnPage({
         <div
           data-testid="source-region"
           aria-hidden="true"
-          className="absolute border-4 border-amber-500 bg-amber-200/30"
+          className="absolute border-4 border-warn bg-warn-soft"
           style={{
             left: percent(region.x),
             top: percent(region.y),
@@ -74,7 +74,7 @@ function RegionOnPage({
           }}
         />
       </div>
-      <figcaption className="text-sm text-gray-600">{`Where "${label}" was read`}</figcaption>
+      <figcaption className="text-sm text-muted">{`Where "${label}" was read`}</figcaption>
     </figure>
   );
 }

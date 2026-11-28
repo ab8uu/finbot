@@ -86,7 +86,7 @@ export function ImportUploadForm() {
               setProblem(null);
             }}
           />
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted">
             CSV, XLSX or JSON, up to 20 MB and 50,000 rows. You will check the columns before
             anything is imported.
           </p>
@@ -94,9 +94,9 @@ export function ImportUploadForm() {
         {problem !== null && <FormAlert tone="error">{problem}</FormAlert>}
         {upload.isError &&
           (needsConsent ? (
-            <p role="alert" className="rounded bg-red-50 p-3 text-red-800">
+            <p role="alert" className="rounded bg-danger-soft p-3 text-danger">
               FinBot needs your consent before it can import records.{' '}
-              <Link to="/profile" className="underline">
+              <Link to="/profile?tab=privacy" className="underline">
                 Give consent in your profile
               </Link>
               .

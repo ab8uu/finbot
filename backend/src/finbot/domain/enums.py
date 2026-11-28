@@ -31,6 +31,7 @@ class AuditAction(StrEnum):
     """Every state-changing account event (NFR-DAT-02). Details never hold PII."""
 
     ACCOUNT_REGISTERED = "account.registered"
+    ACCOUNT_CLOSED = "account.closed"
     ADMIN_SEEDED = "account.admin_seeded"
     REGISTRATION_EXISTING_EMAIL = "account.registration_existing_email"
     EMAIL_VERIFIED = "account.email_verified"
@@ -40,6 +41,7 @@ class AuditAction(StrEnum):
     ACCOUNT_LOCKED = "session.account_locked"
     REFRESH_TOKEN_REUSED = "session.refresh_token_reused"
     LOGGED_OUT = "session.logged_out"
+    OTHER_SESSIONS_ENDED = "session.other_sessions_ended"
     PASSWORD_RESET_REQUESTED = "password.reset_requested"
     PASSWORD_RESET_COMPLETED = "password.reset_completed"
     PASSWORD_CHANGED = "password.changed"

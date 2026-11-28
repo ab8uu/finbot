@@ -17,7 +17,7 @@ export function EvidenceList({ evidence, label }: EvidenceListProps) {
               {`${item.source_title}, ${item.section_ref}`}
             </a>
           </p>
-          <p className="text-sm text-gray-600">{`In force from ${item.effective_date}`}</p>
+          <p className="text-sm text-muted">{`In force from ${item.effective_date}`}</p>
           <p className="mt-1 text-sm">{item.snippet}</p>
         </li>
       ))}
@@ -26,5 +26,5 @@ export function EvidenceList({ evidence, label }: EvidenceListProps) {
 }
 
 export function Disclaimer({ text }: { text: string }) {
-  return <p className="text-sm text-gray-600">{text}</p>;
+  return <p className="text-sm text-muted">{text}</p>;
 }

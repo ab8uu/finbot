@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from finbot.domain.enums import EmailTokenPurpose
@@ -71,6 +71,19 @@ class SqlSessionRepository:
             .values(revoked_at=at)
         )
         return int(result.rowcount)  # type: ignore[attr-defined]
+
+    async def count_active_for_user(self, user_id: UUID, now: datetime) -> int:
+        """Sessions still usable: not revoked and not yet expired."""
+        statement = (
+            select(func.count())
+            .select_from(tables.RefreshToken)
+            .where(
+                tables.RefreshToken.user_id == user_id,
+                tables.RefreshToken.revoked_at.is_(None),
+                tables.RefreshToken.expires_at > now,
+            )
+        )
+        return int((await self._session.execute(statement)).scalar_one())
 
 
 class SqlEmailTokenRepository:

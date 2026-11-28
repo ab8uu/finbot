@@ -70,6 +70,13 @@ _CONTENT: dict[EmailKind, tuple[str, str]] = {
         "messages will go to the new address.\n\n"
         "If you did not make this change, contact your FinBot administrator at once.",
     ),
+    EmailKind.ACCOUNT_CLOSED: (
+        "Your FinBot account was deleted",
+        "Your FinBot account was just deleted at your request. Your documents, "
+        "transaction records, questions, calculations and chats have been removed, "
+        "and every signed-in session was ended.\n\n"
+        "If you did not do this, contact your FinBot administrator at once.",
+    ),
     EmailKind.RULE_VERSION_BLOCKED: (
         "FinBot blocked a tax rule version",
         "A tax rule version failed its own worked cases when the worker started, so it has "

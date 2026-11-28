@@ -29,3 +29,7 @@ class ISessionRepository(Protocol):
     async def revoke_all_for_user(self, user_id: UUID, at: datetime) -> int:
         """End every active session of a user; return how many were ended."""
         ...
+
+    async def count_active_for_user(self, user_id: UUID, now: datetime) -> int:
+        """How many of the user's sessions are neither revoked nor expired."""
+        ...

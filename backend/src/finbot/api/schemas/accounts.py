@@ -101,6 +101,19 @@ class ConsentWithdrawalRequest(_Request):
     consequences_confirmed: bool
 
 
+class AccountClosureRequest(_Request):
+    """Delete the account: the password again, and an explicit confirmation."""
+
+    current_password: Password
+    confirmed: bool
+
+
+class ActiveSessionsResponse(BaseModel):
+    """How many browsers are signed in to the account, this one included."""
+
+    active: int
+
+
 class AccountResponse(BaseModel):
     """The signed-in user's own account. Never includes credentials or lockout state."""
 

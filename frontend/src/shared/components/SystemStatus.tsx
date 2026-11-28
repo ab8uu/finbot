@@ -11,7 +11,7 @@ export function SystemStatus() {
   }
   if (isError) {
     return (
-      <p role="alert" className="text-red-700">
+      <p role="alert" className="text-danger">
         FinBot API is unreachable ({error.message}).
       </p>
     );
@@ -23,7 +23,7 @@ export function SystemStatus() {
   const isReady = data.status === 'ready';
   return (
     <section aria-label="Service status" className="space-y-3">
-      <p role="status" className={isReady ? 'text-green-700' : 'text-amber-700'}>
+      <p role="status" className={isReady ? 'text-ok' : 'text-warn'}>
         {isReady ? 'All FinBot services are ready.' : 'Some FinBot services are unavailable.'}
       </p>
       <ul className="space-y-1">

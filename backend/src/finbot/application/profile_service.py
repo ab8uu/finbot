@@ -146,6 +146,31 @@ class ProfileService:
         )
         return session
 
+    async def active_session_count(self, user_id: UUID) -> int:
+        """How many browsers are signed in to this account right now, this one included."""
+        async with self._unit_of_work() as unit:
+            await _require_user(unit, user_id)
+            return await unit.sessions.count_active_for_user(user_id, self._clock.now())
+
+    async def sign_out_other_devices(self, user_id: UUID) -> tuple[SessionTokens, int]:
+        """End every session but a fresh one for the caller; return it and how many ended.
+
+        Only this browser stays signed in.
+        """
+        now = self._clock.now()
+        async with self._unit_of_work() as unit:
+            user = await _require_user(unit, user_id, for_update=True)
+            ended = await unit.sessions.revoke_all_for_user(user_id, now)
+            session = await issue_session(
+                unit, self._tokens, user, now=now, refresh_ttl=self._refresh_ttl
+            )
+            others = max(ended - 1, 0)
+            await unit.audit.record(
+                AuditEntry(AuditAction.OTHER_SESSIONS_ENDED, now, user_id, {"ended": others})
+            )
+            await unit.commit()
+        return session, others
+
     async def _check_current_password(self, user: User, current_password: str | None) -> None:
         if not current_password:
             raise FieldValidationError("current_password", [REQUIRED])

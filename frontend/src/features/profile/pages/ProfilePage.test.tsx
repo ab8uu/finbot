@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Account } from '../../../shared/session/sessionStore';
 import { sessionStore } from '../../../shared/session/sessionStore';
@@ -26,14 +26,22 @@ function serveProfile(account: Account) {
   server.use(http.get(PROFILE_URL, () => HttpResponse.json(account)));
 }
 
-function renderProfile(account: Account = anAccount()) {
+function renderProfile(account: Account = anAccount(), tab?: string) {
   signIn(account);
   serveProfile(account);
-  renderAtRoute('/profile', <ProfilePage />);
+  renderAtRoute('/profile', <ProfilePage />, {
+    at: tab === undefined ? '/profile' : `/profile?tab=${tab}`,
+  });
   return userEvent.setup();
 }
 
+/** A settings card, opening whichever tab holds it first. */
 async function section(name: string) {
+  await screen.findByRole('tablist', { name: 'Settings' });
+  for (const tab of screen.getAllByRole('tab')) {
+    if (screen.queryByRole('region', { name }) !== null) break;
+    fireEvent.click(tab);
+  }
   return within(await screen.findByRole('region', { name }));
 }
 
@@ -150,7 +158,7 @@ describe('ProfilePage', () => {
   });
 
   it('does not offer consent until the email is confirmed', async () => {
-    renderProfile(anAccount({ email_verified: false }));
+    renderProfile(anAccount({ email_verified: false }), 'privacy');
 
     expect(await screen.findByRole('button', { name: 'Give consent' })).toBeDisabled();
   });
@@ -161,7 +169,7 @@ describe('ProfilePage', () => {
         HttpResponse.json(anAccount({ consent_granted_at: '2026-10-12T10:00:00Z' })),
       ),
     );
-    const user = renderProfile();
+    const user = renderProfile(anAccount(), 'privacy');
 
     await user.click(await screen.findByRole('button', { name: 'Give consent' }));
 
@@ -179,7 +187,10 @@ describe('ProfilePage', () => {
         return HttpResponse.json(anAccount());
       }),
     );
-    const user = renderProfile(anAccount({ consent_granted_at: '2026-10-12T10:00:00Z' }));
+    const user = renderProfile(
+      anAccount({ consent_granted_at: '2026-10-12T10:00:00Z' }),
+      'privacy',
+    );
 
     await user.click(await screen.findByRole('button', { name: 'Withdraw consent…' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Withdraw consent?' }));
@@ -200,12 +211,111 @@ describe('ProfilePage', () => {
         HttpResponse.json({ consequences: ALL_CONSEQUENCES, affected_records: {} }),
       ),
     );
-    const user = renderProfile(anAccount({ consent_granted_at: '2026-10-12T10:00:00Z' }));
+    const user = renderProfile(
+      anAccount({ consent_granted_at: '2026-10-12T10:00:00Z' }),
+      'privacy',
+    );
 
     await user.click(await screen.findByRole('button', { name: 'Withdraw consent…' }));
     await user.click(await screen.findByRole('button', { name: 'Keep consent' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText(/You gave consent on/)).toBeInTheDocument();
+  });
+
+  it('counts other sessions and signs them out', async () => {
+    let active = 3;
+    server.use(
+      http.get(`${PROFILE_URL}/sessions`, () => HttpResponse.json({ active })),
+      http.post(`${PROFILE_URL}/sessions/sign-out-others`, () => {
+        active = 1;
+        return HttpResponse.json(aSession('access-2'));
+      }),
+    );
+    const user = renderProfile();
+    const devices = await section('Signed-in devices');
+
+    expect(await devices.findByText(/2 other sessions are signed in/)).toBeInTheDocument();
+    await user.click(devices.getByRole('button', { name: 'Sign out of all other devices' }));
+
+    expect(await devices.findByText('Only this browser is signed in.')).toBeInTheDocument();
+    expect(sessionStore.getSnapshot().accessToken).toBe('access-2');
+  });
+
+  it('deletes the account only with the password and a confirmation', async () => {
+    let body: unknown = null;
+    server.use(
+      http.post(`${PROFILE_URL}/closure`, async ({ request }) => {
+        body = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = renderProfile();
+    const data = await section('Your data');
+
+    await user.click(data.getByRole('button', { name: 'Delete my account' }));
+    const confirm = data.getByRole('button', { name: 'Delete permanently' });
+    expect(confirm).toBeDisabled();
+    await user.type(data.getByLabelText('Your password'), 'Tangerine-Falcon-42');
+    expect(confirm).toBeDisabled();
+    await user.click(data.getByRole('checkbox'));
+    await user.click(confirm);
+
+    await vi.waitFor(() => {
+      expect(body).toEqual({ current_password: 'Tangerine-Falcon-42', confirmed: true });
+    });
+    expect(sessionStore.getSnapshot().accessToken).toBeNull();
+  });
+
+  it('says when the password for deletion is wrong', async () => {
+    server.use(
+      http.post(`${PROFILE_URL}/closure`, () =>
+        HttpResponse.json(
+          {
+            status: 422,
+            code: 'request.invalid',
+            errors: [
+              { location: ['body', 'current_password'], message: 'incorrect', type: 'incorrect' },
+            ],
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    const user = renderProfile();
+    const data = await section('Your data');
+
+    await user.click(data.getByRole('button', { name: 'Delete my account' }));
+    await user.type(data.getByLabelText('Your password'), 'wrong-password');
+    await user.click(data.getByRole('checkbox'));
+    await user.click(data.getByRole('button', { name: 'Delete permanently' }));
+
+    expect(await data.findByText('That password is not right.')).toBeInTheDocument();
+  });
+
+  it('does not offer deletion to an administrator', async () => {
+    renderProfile(anAccount({ role: 'PLATFORM_ADMIN' }));
+    const data = await section('Your data');
+
+    expect(data.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
+    expect(data.getByText(/removed by another administrator/)).toBeInTheDocument();
+  });
+
+  it('splits the settings into tabs and remembers the open one in the address', async () => {
+    const user = renderProfile();
+
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      expect.stringContaining('Profile'),
+      expect.stringContaining('Security'),
+      expect.stringContaining('Privacy & data'),
+    ]);
+    expect(screen.getByLabelText('Full name')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Security/ }));
+
+    expect(screen.getByRole('tab', { name: /Security/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Signed-in devices' })).toBeInTheDocument();
   });
 });

@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from finbot.api.session_cookie import REFRESH_COOKIE_NAME, REFRESH_COOKIE_PATH
+from finbot.domain.enums import UserRole
 from finbot.interfaces.email_outbox import EmailKind
 from tests.fakes.harness import NEW_PASSWORD, PASSWORD, Harness
 from tests.unit.api.routers.conftest import API, bearer, log_in
@@ -192,3 +193,110 @@ def test_unsupported_method_lists_every_method_of_the_path(client: TestClient) -
 
     assert response.status_code == 405
     assert response.headers["allow"] == "GET, PATCH"
+
+
+SESSIONS_PATH = f"{PROFILE}/sessions"
+SIGN_OUT_OTHERS = f"{PROFILE}/sessions/sign-out-others"
+EXPORT = f"{PROFILE}/export"
+CLOSURE = f"{PROFILE}/closure"
+
+
+async def test_active_sessions_are_counted(client: TestClient, harness: Harness) -> None:
+    token = await _signed_in(client, harness)
+    log_in(client)  # a second browser
+
+    response = client.get(SESSIONS_PATH, headers=bearer(token))
+
+    assert response.json() == {"active": 2}
+
+
+async def test_signing_out_other_devices_keeps_only_this_browser(
+    client: TestClient, harness: Harness
+) -> None:
+    token = await _signed_in(client, harness)
+    other_refresh = client.cookies[REFRESH_COOKIE_NAME]
+    log_in(client)
+
+    response = client.post(SIGN_OUT_OTHERS, headers=bearer(token))
+
+    assert response.status_code == 200
+    fresh = response.json()["access_token"]
+    assert client.get(SESSIONS_PATH, headers=bearer(fresh)).json() == {"active": 1}
+    # The other browser's refresh token no longer works.
+    client.cookies.set(REFRESH_COOKIE_NAME, other_refresh, path=REFRESH_COOKIE_PATH)
+    assert client.post(TOKENS).status_code == 401
+
+
+async def test_export_is_a_json_download_of_the_users_own_data(
+    client: TestClient, harness: Harness
+) -> None:
+    token = await _signed_in(client, harness)
+
+    response = client.get(EXPORT, headers=bearer(token))
+
+    assert response.status_code == 200
+    assert "attachment" in response.headers["content-disposition"]
+    body = response.json()
+    assert set(body) == {"exported_at", "account", "conversations", "documents", "calculations"}
+    assert body["account"]["email"] == "areeb@example.test"
+    assert "password_hash" not in response.text
+
+
+async def test_account_deletion_needs_confirmation(client: TestClient, harness: Harness) -> None:
+    token = await _signed_in(client, harness)
+
+    response = client.post(
+        CLOSURE, headers=bearer(token), json={"current_password": PASSWORD, "confirmed": False}
+    )
+
+    assert response.status_code == 422
+    assert client.get(PROFILE, headers=bearer(token)).status_code == 200
+
+
+async def test_account_deletion_needs_the_right_password(
+    client: TestClient, harness: Harness
+) -> None:
+    token = await _signed_in(client, harness)
+
+    response = client.post(
+        CLOSURE,
+        headers=bearer(token),
+        json={"current_password": "Not-My-Password-1", "confirmed": True},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["errors"][0]["type"] == "incorrect"
+
+
+async def test_deleted_account_cannot_sign_in_and_its_owner_is_told(
+    client: TestClient, harness: Harness
+) -> None:
+    token = await _signed_in(client, harness)
+
+    response = client.post(
+        CLOSURE, headers=bearer(token), json={"current_password": PASSWORD, "confirmed": True}
+    )
+
+    assert response.status_code == 204
+    assert client.post(TOKENS).status_code == 401
+    signin = client.post(
+        f"{API}/auth/sessions", json={"email": "areeb@example.test", "password": PASSWORD}
+    )
+    assert signin.status_code == 401
+    assert harness.outbox.last(EmailKind.ACCOUNT_CLOSED).recipient == "areeb@example.test"
+    # The account keeps no personal details, so the address is free again.
+    assert all(u.email != "areeb@example.test" for u in harness.store.state.users.values())
+
+
+async def test_an_administrator_cannot_delete_their_own_account(
+    client: TestClient, harness: Harness
+) -> None:
+    admin = await harness.register_verified()
+    harness.store.state.users[admin.user_id] = admin.with_role(UserRole.PLATFORM_ADMIN)
+    token = log_in(client)
+
+    response = client.post(
+        CLOSURE, headers=bearer(token), json={"current_password": PASSWORD, "confirmed": True}
+    )
+
+    assert response.status_code == 403

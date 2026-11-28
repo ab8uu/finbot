@@ -1,13 +1,13 @@
 // FinBot's landing page, written for anyone who pays tax in Pakistan - not
 // only people who know the jargon. It says who FinBot is for, what it does and
-// why it can be trusted, after the "Modern clean SaaS" reference. Every figure
-// shown is the demo's synthetic data (SRS NFR-04).
+// why it can be trusted. Look after the 2026 references: numbered sections
+// (Redo), a row of plain facts and a "New" pill (Polyq), large step numbers
+// (BusyBox). Figures in the preview are the demo's synthetic data (SRS NFR-04).
 import {
   ArrowRight,
   BadgeCheck,
   Briefcase,
   Calculator,
-  Check,
   ChevronDown,
   EyeOff,
   FileSearch,
@@ -93,6 +93,14 @@ const STEPS = [
     title: 'You get a clear answer',
     body: 'Plain-language answers with their sources, and a list of anything that needs your attention.',
   },
+] as const;
+
+// Plain facts about the product, never usage numbers (SRS NFR-04).
+const FACTS = [
+  { figure: 'Rs 0', caption: 'Free to use' },
+  { figure: '5', caption: 'Tax years, 2023–27' },
+  { figure: '3', caption: 'Languages incl. اردو' },
+  { figure: '4', caption: 'Document types read' },
 ] as const;
 
 const PROMISES = [
@@ -194,7 +202,7 @@ function CtaLink({
 }) {
   const look =
     variant === 'solid'
-      ? 'bg-[#0a0a0a] text-white hover:shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]'
+      ? 'bg-ink text-paper hover:shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]'
       : 'border-line bg-solid/80 text-ink border backdrop-blur hover:border-ink/30';
   return (
     <Link
@@ -243,17 +251,22 @@ function useReveal() {
 }
 
 function SectionHeading({
+  num,
   eyebrow,
   title,
   rest,
 }: {
+  num: string;
   eyebrow: string;
   title: string;
   rest: string;
 }) {
   return (
     <div data-reveal className="mx-auto max-w-2xl text-center">
-      <p className="ui-mono text-sm tracking-wider text-[var(--color-link)] uppercase">{eyebrow}</p>
+      <p className="label-num justify-center">
+        <b>{num}</b>
+        {eyebrow}
+      </p>
       <h2 className="mt-3 text-3xl sm:text-4xl">
         <span className="font-display font-semibold tracking-[-0.04em]">{title}</span>{' '}
         <span className="ui-serif text-muted">{rest}</span>
@@ -433,7 +446,11 @@ export function LandingPage() {
               <span aria-hidden className="hero-tagline-rule" />
             </p>
           </div>
-          <h1 className="animate-rise mt-10 [animation-delay:80ms] sm:mt-14">
+          <p className="animate-rise border-line bg-solid mx-auto mt-10 inline-flex items-center gap-2 rounded-md border py-1 pr-3 pl-1 text-sm [animation-delay:60ms] sm:mt-12">
+            <span className="tag-new">New</span>
+            Covers tax years 2023 to 2027
+          </p>
+          <h1 className="animate-rise mt-6 [animation-delay:80ms]">
             <span className="font-display block text-5xl leading-[1.02] font-semibold tracking-[-0.05em] sm:text-7xl">
               Understand your taxes,
             </span>
@@ -461,18 +478,27 @@ export function LandingPage() {
               See how it works
             </a>
           </div>
-          <ul className="animate-rise text-muted mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-base [animation-delay:220ms]">
-            {['Free to use', 'English, اردو & Roman Urdu', 'Private and encrypted'].map((item) => (
-              <li key={item} className="flex items-center gap-1.5">
-                <Check size={15} aria-hidden className="text-[var(--color-ok)]" /> {item}
-              </li>
+          <dl className="animate-rise border-line mx-auto mt-12 grid max-w-3xl grid-cols-2 border-y [animation-delay:220ms] sm:grid-cols-4">
+            {FACTS.map(({ figure, caption }, index) => (
+              <div
+                key={caption}
+                className={`border-line px-4 py-5 text-left ${index > 0 ? 'sm:border-l' : ''} ${index % 2 === 1 ? 'border-l' : ''}`}
+              >
+                <dd className="stat-figure text-4xl">{figure}</dd>
+                <dt className="stat-caption mt-2">{caption}</dt>
+              </div>
             ))}
-          </ul>
+          </dl>
           <ProductPreview />
         </section>
 
         <section id="who" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
-          <SectionHeading eyebrow="Who it’s for" title="Made for everyone" rest="who pays tax." />
+          <SectionHeading
+            num="01"
+            eyebrow="Who it’s for"
+            title="Made for everyone"
+            rest="who pays tax."
+          />
           <ul className="mt-12 grid gap-4 md:grid-cols-3">
             {AUDIENCES.map(({ icon: Icon, title, body, example }, index) => (
               <li
@@ -494,6 +520,7 @@ export function LandingPage() {
 
         <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
           <SectionHeading
+            num="02"
             eyebrow="Features"
             title="Everything in one conversation,"
             rest="no forms to learn."
@@ -520,19 +547,28 @@ export function LandingPage() {
         </section>
 
         <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
-          <SectionHeading eyebrow="How it works" title="Three simple steps." rest="No guesswork." />
-          <ol className="mt-12 grid gap-4 md:grid-cols-3">
+          <SectionHeading
+            num="03"
+            eyebrow="How it works"
+            title="Three simple steps."
+            rest="No guesswork."
+          />
+          <ol className="border-line mt-14 grid border-t md:grid-cols-3">
             {STEPS.map((step, index) => (
               <li
                 key={step.title}
                 data-reveal
                 style={stagger(index)}
-                className="border-line bg-solid/70 rounded-2xl border p-6"
+                className={`border-line relative px-2 pt-8 pb-4 md:px-8 ${index > 0 ? 'md:border-l' : ''}`}
               >
-                <span className="font-display flex h-9 w-9 items-center justify-center rounded-full bg-[#0a0a0a] font-semibold text-white">
-                  {index + 1}
+                <span
+                  aria-hidden
+                  className="absolute -top-px left-2 h-0.5 w-10 bg-[var(--color-accent)] md:left-8"
+                />
+                <span className="stat-figure text-muted block text-6xl">
+                  {String(index + 1).padStart(2, '0')}
                 </span>
-                <h3 className="font-display mt-5 text-2xl font-semibold tracking-tight">
+                <h3 className="font-display mt-6 text-2xl font-semibold tracking-tight">
                   {step.title}
                 </h3>
                 <p className="text-muted mt-2 leading-relaxed">{step.body}</p>
@@ -546,7 +582,8 @@ export function LandingPage() {
             data-reveal
             className="card-light glass border-line relative overflow-hidden rounded-[1.75rem] border p-8 sm:p-12"
           >
-            <p className="ui-mono relative text-sm tracking-wider text-[var(--color-link)] uppercase">
+            <p className="label-num relative">
+              <b>04</b>
               Privacy & security
             </p>
             <h2 className="relative mt-3 text-3xl sm:text-4xl">
@@ -570,7 +607,7 @@ export function LandingPage() {
         </section>
 
         <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-6 py-20">
-          <SectionHeading eyebrow="FAQ" title="Questions," rest="answered." />
+          <SectionHeading num="05" eyebrow="FAQ" title="Questions," rest="answered." />
           <div className="mt-10 space-y-3">
             {FAQ.map(({ q, a }, index) => (
               <details

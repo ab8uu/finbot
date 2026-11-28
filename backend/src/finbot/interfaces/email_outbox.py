@@ -20,6 +20,7 @@ class EmailKind(StrEnum):
     EXISTING_ACCOUNT_NOTICE = "existing_account_notice"
     PASSWORD_CHANGED = "password_changed"  # noqa: S105 - an email kind, not a secret
     EMAIL_CHANGED_NOTICE = "email_changed_notice"
+    ACCOUNT_CLOSED = "account_closed"
     RULE_VERSION_BLOCKED = "rule_version_blocked"
 
 

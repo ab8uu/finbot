@@ -24,7 +24,7 @@ function LawDate({ question }: { question: Question }) {
     return null;
   }
   return (
-    <p className="text-sm text-gray-600">
+    <p className="text-sm text-muted">
       {`The law as it stood on ${question.effective_date}, ${DATE_SOURCE_TEXT[question.effective_date_source]}.`}
     </p>
   );
@@ -56,7 +56,7 @@ function NoAnswer({ question }: { question: Question }) {
         <p>{QUESTION_EXPLAINED[outcome]}</p>
       )}
       {typeof reason === 'string' && CASE_REASON_TEXT[reason] !== undefined && (
-        <p className="text-sm text-gray-600">{CASE_REASON_TEXT[reason]}</p>
+        <p className="text-sm text-muted">{CASE_REASON_TEXT[reason]}</p>
       )}
       <LawDate question={question} />
       {question.evidence.length > 0 && (

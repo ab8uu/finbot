@@ -48,6 +48,7 @@ from finbot.api.routers import (
     transaction_router,
 )
 from finbot.api.tax_services import TaxServices
+from finbot.application.account_closure_service import AccountClosureService
 from finbot.application.admin_service import AdminService
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
@@ -96,6 +97,7 @@ from finbot.infrastructure.metrics import exposition
 from finbot.infrastructure.queue.arq_job_queue import ArqJobQueue
 from finbot.infrastructure.rate_limiting.redis_rate_limiter import RedisRateLimiter
 from finbot.infrastructure.storage.filesystem_blob_store import FilesystemBlobStore
+from finbot.interfaces.consent_withdrawal import IConsentWithdrawalParticipant
 from finbot.interfaces.health_probe import IHealthProbe
 from finbot.interfaces.human_check import IHumanCheck, NoHumanCheck
 from finbot.security.password_hasher import BcryptPasswordHasher
@@ -191,6 +193,13 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         if settings.recaptcha_secret_key is None
         else RecaptchaHumanCheck(settings.recaptcha_secret_key.get_secret_value())
     )
+    # Everyone who holds a user's data, for consent withdrawal and account deletion alike.
+    data_owners: list[IConsentWithdrawalParticipant] = [
+        DocumentConsentParticipant(blobs),
+        TransactionConsentParticipant(blobs),
+        FindingConsentParticipant(),
+        TaxConsentParticipant(),
+    ]
     accounts = AccountServices(
         human_check=human_check,
         registration=RegistrationService(
@@ -232,15 +241,13 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
             link_issuer=link_issuer,
             refresh_ttl=refresh_ttl,
         ),
-        consent=ConsentService(
+        consent=ConsentService(unit_of_work=unit_of_work, clock=clock, participants=data_owners),
+        closure=AccountClosureService(
             unit_of_work=unit_of_work,
             clock=clock,
-            participants=[
-                DocumentConsentParticipant(blobs),
-                TransactionConsentParticipant(blobs),
-                FindingConsentParticipant(),
-                TaxConsentParticipant(),
-            ],
+            hasher=hasher,
+            outbox=outbox,
+            participants=data_owners,
         ),
         rate_limiter=rate_limiter,
         rate_limit=rate_limit,

@@ -53,6 +53,7 @@ export async function signedInWithConsent(page: Page, request: APIRequestContext
   await page.goto(await waitForEmailLink(request, email, '/verify-email'));
   await expect(page.getByRole('heading', { name: 'Email confirmed' })).toBeVisible();
   await signIn(page, email, PASSWORD);
+  await page.getByRole('tab', { name: /Privacy & data/ }).click();
   await page.getByRole('button', { name: 'Give consent' }).click();
   await expect(page.getByText(/You gave consent on/)).toBeVisible();
 }

@@ -165,7 +165,7 @@ function Breakdown({ title, counts }: { title: string; counts: Record<string, nu
 const SERIES = [
   { key: 'questions', label: 'Questions', colour: '#1f66c4' },
   { key: 'documents', label: 'Documents', colour: '#5fb3a1' },
-  { key: 'registrations', label: 'Sign-ups', colour: '#16263d' },
+  { key: 'registrations', label: 'Sign-ups', colour: 'var(--color-brand)' },
 ] as const;
 
 type SeriesKey = (typeof SERIES)[number]['key'];

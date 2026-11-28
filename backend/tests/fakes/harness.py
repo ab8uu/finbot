@@ -14,6 +14,7 @@ from finbot.api.admin_services import AdminServices
 from finbot.api.document_services import DocumentServices
 from finbot.api.reconciliation_services import ReconciliationServices
 from finbot.api.tax_services import TaxServices
+from finbot.application.account_closure_service import AccountClosureService
 from finbot.application.admin_service import AdminService
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
@@ -75,6 +76,7 @@ class Harness:
     password_reset: PasswordResetService
     profile: ProfileService
     consent: ConsentService
+    closure: AccountClosureService
     rate_limiter: FakeRateLimiter
     blobs: InMemoryBlobStore
     job_queue: RecordingJobQueue
@@ -92,6 +94,7 @@ class Harness:
             password_reset=self.password_reset,
             profile=self.profile,
             consent=self.consent,
+            closure=self.closure,
             rate_limiter=self.rate_limiter,
             rate_limit=rate_limit,
             refresh_cookie=RefreshCookiePolicy(
@@ -245,6 +248,13 @@ def build_harness() -> Harness:
         consent=ConsentService(
             unit_of_work=unit_of_work,
             clock=clock,
+            participants=[DocumentConsentParticipant(blobs)],
+        ),
+        closure=AccountClosureService(
+            unit_of_work=unit_of_work,
+            clock=clock,
+            hasher=hasher,
+            outbox=outbox,
             participants=[DocumentConsentParticipant(blobs)],
         ),
         rate_limiter=FakeRateLimiter(),

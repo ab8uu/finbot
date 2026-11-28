@@ -111,6 +111,22 @@ class User:
         """UC-03 A1.3: record consent."""
         return replace(self, consent_granted_at=now)
 
+    def closed(self, now: datetime, password_hash: str) -> User:
+        """The owner deleted the account; it keeps no personal details and never signs in.
+
+        The row stays only so the audit trail keeps its subject.
+        """
+        return replace(
+            self,
+            full_name="Deleted account",
+            email=f"deleted-{self.user_id}@deleted.invalid",
+            password_hash=password_hash,
+            consent_granted_at=None,
+            failed_login_count=0,
+            locked_until=None,
+            suspended_at=now,
+        )
+
     def without_consent(self) -> User:
         """UC-03 A2.3: clear consent; processing stops for new material."""
         return replace(self, consent_granted_at=None)

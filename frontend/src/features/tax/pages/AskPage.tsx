@@ -89,7 +89,7 @@ export function AskPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-8">
       <h1 className="text-2xl font-bold">Ask a tax question</h1>
-      <p className="text-gray-700">
+      <p className="text-muted">
         Ask about income tax on salary in English, اردو or Roman Urdu. FinBot answers only from the
         Income Tax Ordinance, 2001, and shows an answer only when it has checked every claim against
         the law.
@@ -118,9 +118,9 @@ export function AskPage() {
             onChange={(event) => {
               setQuestion(event.target.value);
             }}
-            className="w-full rounded border border-gray-400 px-3 py-2"
+            className="w-full rounded border border-line px-3 py-2"
           />
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted">
             Leave out names, CNICs and account numbers. FinBot removes any it finds before anything
             else reads your question.
           </p>
@@ -135,7 +135,7 @@ export function AskPage() {
             onChange={(event) => {
               setTaxYear(event.target.value);
             }}
-            className="rounded border border-gray-400 px-3 py-2"
+            className="rounded border border-line px-3 py-2"
           >
             <option value="">The one my question names, or the current one</option>
             {TAX_YEARS.map((year) => (

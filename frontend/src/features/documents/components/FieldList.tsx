@@ -100,13 +100,15 @@ function FieldButton({ field, label, pending, isSelected, onSelect }: FieldButto
         onSelect(field.name);
       }}
       className={`flex w-full items-center justify-between gap-3 rounded px-2 py-1 text-left ${
-        isSelected ? 'bg-blue-50 ring-2 ring-blue-600' : 'hover:bg-gray-50'
-      } ${needsLook ? 'text-amber-900' : ''}`}
+        isSelected ? 'bg-accent-soft ring-2 ring-blue-600' : 'hover:bg-raised'
+      } ${needsLook ? 'text-warn' : ''}`}
     >
       <span>
-        <span className="sr-only md:not-sr-only md:mr-2 md:text-gray-600">{label}</span>
+        <span className="sr-only md:not-sr-only md:mr-2 md:text-muted">{label}</span>
         <span className="font-medium">{pending ?? shown}</span>
-        {pending !== undefined && <span className="ml-2 text-sm text-blue-800">(corrected)</span>}
+        {pending !== undefined && (
+          <span className="ml-2 text-sm text-accent-strong">(corrected)</span>
+        )}
       </span>
       <span className="text-sm">
         {needsLook && <span className="mr-2 font-semibold">⚠ Check</span>}

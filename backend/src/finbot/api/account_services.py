@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from finbot.application.account_closure_service import AccountClosureService
 from finbot.application.authentication_service import AuthenticationService
 from finbot.application.consent_service import ConsentService
 from finbot.application.password_reset_service import PasswordResetService
@@ -42,6 +43,7 @@ class AccountServices:
     password_reset: PasswordResetService
     profile: ProfileService
     consent: ConsentService
+    closure: AccountClosureService
     rate_limiter: IRateLimiter
     rate_limit: RateLimit
     refresh_cookie: RefreshCookiePolicy

@@ -124,6 +124,11 @@ class InMemorySessionRepository:
             self._state.sessions[session.token_id] = replace(session, revoked_at=at)
         return len(active)
 
+    async def count_active_for_user(self, user_id: UUID, now: datetime) -> int:
+        return sum(
+            1 for s in self._state.sessions.values() if s.user_id == user_id and s.is_active(now)
+        )
+
 
 class InMemoryEmailTokenRepository:
     def __init__(self, state: InMemoryState) -> None:

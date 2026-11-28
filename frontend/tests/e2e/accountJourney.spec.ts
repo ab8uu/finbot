@@ -16,6 +16,7 @@ test('register, confirm the email, sign in and give consent', async ({ page, req
   expect(new URL(page.url()).hash).toBe('');
 
   await signIn(page, email, PASSWORD);
+  await page.getByRole('tab', { name: /Privacy & data/ }).click();
   await page.getByRole('button', { name: 'Give consent' }).click();
   await expect(page.getByText(/You gave consent on/)).toBeVisible();
 

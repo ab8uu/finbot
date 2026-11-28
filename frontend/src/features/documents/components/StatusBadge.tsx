@@ -2,13 +2,13 @@ import type { DocumentStatus } from '../api/documentsApi';
 import { STATUS_LABELS } from '../documentWording';
 
 const TONES: Record<DocumentStatus, string> = {
-  UPLOADED: 'bg-gray-100 text-gray-800',
-  MASKED: 'bg-gray-100 text-gray-800',
-  EXTRACTING: 'bg-gray-100 text-gray-800',
-  NEEDS_REVIEW: 'bg-amber-100 text-amber-900',
-  EXTRACTED: 'bg-green-100 text-green-900',
-  REJECTED: 'bg-red-100 text-red-900',
-  DISCARDED: 'bg-gray-100 text-gray-600',
+  UPLOADED: 'bg-raised text-ink',
+  MASKED: 'bg-raised text-ink',
+  EXTRACTING: 'bg-raised text-ink',
+  NEEDS_REVIEW: 'bg-warn-soft text-warn',
+  EXTRACTED: 'bg-ok-soft text-ok',
+  REJECTED: 'bg-danger-soft text-danger',
+  DISCARDED: 'bg-raised text-muted',
 };
 
 /** A document's state in words, coloured by whether it needs the user. */

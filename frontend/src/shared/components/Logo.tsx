@@ -22,7 +22,13 @@ const MONOGRAM = [
 ].join('');
 
 /** The bare monogram, ``height`` pixels tall. */
-export function Monogram({ height = 24, color = BRAND_NAVY }: { height?: number; color?: string }) {
+export function Monogram({
+  height = 24,
+  color = 'var(--color-brand)',
+}: {
+  height?: number;
+  color?: string;
+}) {
   return (
     <svg
       aria-hidden
@@ -31,7 +37,7 @@ export function Monogram({ height = 24, color = BRAND_NAVY }: { height?: number;
       width={(height * MONOGRAM_WIDTH) / MONOGRAM_HEIGHT}
       className="shrink-0"
     >
-      <path d={MONOGRAM} fill={color} />
+      <path d={MONOGRAM} style={{ fill: color }} />
     </svg>
   );
 }
@@ -70,7 +76,7 @@ export function Logo({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       {thinking ? <LogoMark size={size} thinking /> : <Monogram height={Math.round(size * 0.78)} />}
       {withWordmark && (
-        <span className="font-brand text-[1.2em] leading-none font-bold tracking-[-0.04em] text-[#112a4b]">
+        <span className="font-brand text-[1.2em] leading-none font-bold tracking-[-0.04em] text-[var(--color-brand)]">
           finbot
         </span>
       )}

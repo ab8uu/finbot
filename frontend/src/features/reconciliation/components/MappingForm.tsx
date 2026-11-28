@@ -71,7 +71,7 @@ export function MappingForm({ importId, preview }: { importId: string; preview: 
         onChange={(event) => {
           setColumns((current) => ({ ...current, [field]: event.target.value }));
         }}
-        className="rounded border border-gray-400 px-3 py-2"
+        className="rounded border border-line px-3 py-2"
       >
         <option value={NOT_IN_FILE}>Not in this file</option>
         {headers.map((header) => (
@@ -116,7 +116,7 @@ export function MappingForm({ importId, preview }: { importId: string; preview: 
             ))}
           </tbody>
         </table>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted">
           {`${String(preview.transaction_import.total_rows)} rows in the file.`}
         </p>
       </section>
@@ -134,7 +134,7 @@ export function MappingForm({ importId, preview }: { importId: string; preview: 
             onChange={(event) => {
               setDateFormat(event.target.value as DateFormat);
             }}
-            className="rounded border border-gray-400 px-3 py-2"
+            className="rounded border border-line px-3 py-2"
           >
             {DATE_FORMATS.map((format) => (
               <option key={format} value={format}>

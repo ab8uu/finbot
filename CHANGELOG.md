@@ -9,7 +9,37 @@ the change.
 
 ## [Unreleased]
 
+### Changed
+- A new look across the whole site (landing page, sign-in, chat and admin), after
+  the 2026 design references: warm paper background with two soft, still pools
+  of colour, white panels with hairline borders, one blue accent, monospace
+  labels and a serif beside the sans. Dark mode is deep navy instead of emerald.
+  The moving particles, sheen and drifting sidebar glows are gone, so pages
+  scroll more smoothly on slower machines.
+- Landing page: numbered sections (01-05), a "New" pill, a row of plain facts
+  under the hero (free, 5 tax years, 3 languages, 4 document types) and
+  large-numbered "How it works" steps.
+- The logo and the admin chart's sign-ups colour follow the theme, so they stay
+  visible in dark mode; the admin menu's selected item no longer turns white in
+  dark mode.
+- Document, reconciliation and tax screens use the theme's colours instead of
+  plain greys, reds and ambers, so they match the rest of the site.
+
 ### Added
+- Account settings in three tabs: **Profile** (who you are, name and email),
+  **Security** (password, signed-in devices) and **Privacy & data** (document
+  consent, download, delete). The open tab is kept in the address
+  (`/profile?tab=security`), and "give consent" links open the right tab.
+- Signed-in devices: see how many browsers are signed in and sign out of all
+  the others without changing the password
+  (`GET /api/v1/profile/sessions`, `POST /api/v1/profile/sessions/sign-out-others`).
+- Download your data: one JSON file with the account, chats with their questions
+  and answers, documents and calculations (`GET /api/v1/profile/export`).
+- Delete your account: needs the password and an explicit confirmation; removes
+  documents and their files, transactions, findings, questions, calculations and
+  chats, strips the name and email, ends every session and emails the old
+  address. The audit log keeps its records. Administrators cannot delete their
+  own account (`POST /api/v1/profile/closure`).
 - The admin overview's four tiles (Accounts, Tax questions, Documents,
   Reconciliations) open their own detailed pages: headline numbers, a 30-day
   trend, breakdowns (for example outcome, verification, language and tax year for

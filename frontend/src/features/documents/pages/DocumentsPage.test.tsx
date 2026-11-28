@@ -138,7 +138,7 @@ describe('DocumentsPage', () => {
 
     expect(
       await screen.findByRole('link', { name: 'Give consent in your profile' }),
-    ).toHaveAttribute('href', '/profile');
+    ).toHaveAttribute('href', '/profile?tab=privacy');
   });
 
   it('keeps checking while a document is being read', async () => {

@@ -26,10 +26,10 @@ function ShowcasePanel() {
   return (
     <aside
       aria-hidden
-      className="border-line/70 relative hidden overflow-hidden rounded-[1.75rem] border bg-white/45 p-10 shadow-[0_24px_60px_-30px_rgb(22_38_61/0.35)] backdrop-blur-xl lg:flex lg:flex-col"
+      className="border-line/70 relative hidden overflow-hidden rounded-[1.75rem] border bg-solid/60 p-10 shadow-[0_24px_60px_-30px_rgb(22_38_61/0.35)] backdrop-blur-xl lg:flex lg:flex-col"
     >
-      <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#a9d3fb]/60 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-[#f6e3b4]/50 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[rgb(255_186_130/0.45)] blur-3xl dark:bg-[rgb(70_112_175/0.35)]" />
+      <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-[rgb(140_182_240/0.4)] blur-3xl dark:bg-[rgb(60_90_150/0.3)]" />
       <p className="ui-mono text-muted relative text-xs tracking-wider uppercase">
         Tax answers you can trust
       </p>
@@ -39,12 +39,12 @@ function ShowcasePanel() {
       </p>
 
       <div className="relative mt-10 space-y-3">
-        <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[#cfe6fb] px-4 py-3 text-sm">
+        <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-accent-soft px-4 py-3 text-sm">
           Who deducts tax on my salary, and at what rate for 2026?
         </div>
         <div className="flex max-w-[92%] gap-3">
           <LogoMark size={28} />
-          <div className="border-line rounded-2xl rounded-tl-md border bg-white px-4 py-3 text-sm shadow-[0_10px_30px_-18px_rgb(22_38_61/0.4)]">
+          <div className="border-line rounded-2xl rounded-tl-md border bg-solid px-4 py-3 text-sm shadow-[0_10px_30px_-18px_rgb(22_38_61/0.4)]">
             <p>
               Your employer withholds it each month under <strong>section 149</strong>, at the
               average rate on your estimated annual salary for TY2026.

@@ -138,7 +138,7 @@ function Review({ document }: { document: DocumentDetail }) {
         onClick={() => {
           confirm.mutate();
         }}
-        className="rounded bg-blue-700 px-4 py-2 font-medium text-white disabled:opacity-60"
+        className="rounded bg-accent px-4 py-2 font-medium text-white disabled:opacity-60"
       >
         {confirm.isPending
           ? 'Confirming…'
@@ -182,7 +182,7 @@ function ImportStatementButton({ documentId }: { documentId: string }) {
         onClick={() => {
           importRows.mutate();
         }}
-        className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-60"
+        className="rounded bg-accent px-4 py-2 text-white disabled:opacity-60"
       >
         Import these transactions
       </button>
@@ -209,7 +209,7 @@ function DiscardButton({ documentId }: { documentId: string }) {
         onClick={() => {
           setConfirming(true);
         }}
-        className="rounded border border-red-700 px-4 py-2 text-red-800"
+        className="rounded border border-danger px-4 py-2 text-danger"
       >
         Discard document…
       </button>
@@ -229,7 +229,7 @@ function DiscardButton({ documentId }: { documentId: string }) {
           onClick={() => {
             discard.mutate();
           }}
-          className="rounded bg-red-700 px-4 py-2 text-white disabled:opacity-60"
+          className="rounded bg-danger px-4 py-2 text-white disabled:opacity-60"
         >
           {discard.isPending ? 'Discarding…' : 'Discard'}
         </button>

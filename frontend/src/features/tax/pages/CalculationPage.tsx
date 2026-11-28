@@ -89,7 +89,7 @@ function Result({ calculation }: { calculation: Calculation }) {
           ))}
         </tbody>
       </table>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-muted">
         {`Rule ${calculation.rule_id}, version ${calculation.rule_version ?? '-'}, applying the law as it stood on ${calculation.effective_date ?? '-'}.`}
       </p>
       {calculation.explanation !== null ? (
