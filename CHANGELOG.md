@@ -26,6 +26,8 @@ the change.
   progress bar while the next page loads, and a spinner while a page's data arrives.
 
 ### Changed
+- A new logo: the navy "Fb" monogram beside the "finbot" wordmark, and in white on
+  a navy tile for the favicon, chat avatar, admin rail and loading screen.
 - Larger text throughout the landing page.
 - A cleaner back button everywhere: a plain arrow in a quiet square, centred on
   the logo beside it with a thin divider between them.
