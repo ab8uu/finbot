@@ -19,7 +19,7 @@ import {
   UserCheck,
   Wallet,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Aurora } from '../shared/components/Aurora';
@@ -206,6 +206,50 @@ function CtaLink({
   );
 }
 
+// The landing page's three accent colours (as RGB), taken in turn by its cards.
+const TINTS = ['47 125 225', '20 184 166', '124 92 246'] as const;
+
+/** A card's accent colour, by its place in the row. */
+function tint(index: number): CSSProperties {
+  return { '--tint': TINTS[index % TINTS.length] } as CSSProperties;
+}
+
+/** Each revealed item waits a little longer than the one before it. */
+function stagger(index: number): CSSProperties {
+  return { '--reveal-delay': `${String(Math.min(index, 6) * 90)}ms` } as CSSProperties;
+}
+
+/**
+ * Items marked ``data-reveal`` rise and fade in the first time they scroll into
+ * view. Only opacity and transform change, so the browser animates them on the
+ * GPU; each item is watched until it shows, then let go. Without an observer
+ * (old browsers, tests) or with reduced motion, everything simply shows.
+ */
+function useReveal() {
+  useEffect(() => {
+    const items = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof IntersectionObserver === 'undefined' || reduce) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-shown');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    );
+    for (const item of items) {
+      item.classList.add('reveal');
+      observer.observe(item);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+}
+
 function SectionHeading({
   eyebrow,
   title,
@@ -216,7 +260,7 @@ function SectionHeading({
   rest: string;
 }) {
   return (
-    <div className="mx-auto max-w-2xl text-center">
+    <div data-reveal className="mx-auto max-w-2xl text-center">
       <p className="ui-mono text-sm tracking-wider text-[var(--color-link)] uppercase">{eyebrow}</p>
       <h2 className="mt-3 text-3xl sm:text-4xl">
         <span className="font-display font-semibold tracking-[-0.04em]">{title}</span>{' '}
@@ -276,6 +320,7 @@ function ProductPreview() {
 
 export function LandingPage() {
   const { active, scrolled } = useScrollState(SECTION_IDS);
+  useReveal();
 
   return (
     <div className="relative min-h-dvh overflow-x-clip">
@@ -333,11 +378,63 @@ export function LandingPage() {
       <main className="relative z-10">
         <section id="top" className="mx-auto max-w-6xl px-6 pt-14 pb-10 text-center sm:pt-20">
           <div className="animate-rise flex flex-col items-center gap-4">
-            {/* The name, in the headline's own pairing: the display sans, then the serif. */}
-            <p className="hero-name text-7xl leading-none sm:text-[8.5rem]" aria-label="FinBot">
-              <span className="font-display font-semibold tracking-[-0.055em]">Fin</span>
-              <span className="ui-serif tracking-[-0.03em] italic">Bot</span>
-            </p>
+            {/* The name, in the headline's own pairing: the display sans, then the serif,
+                framed by an orbit with a travelling light and lines that draw outwards. */}
+            <div className="hero-frame relative flex items-center justify-center">
+              <svg
+                aria-hidden
+                viewBox="0 0 800 260"
+                className="pointer-events-none absolute top-1/2 left-1/2 h-[150%] w-[min(130%,56rem)] -translate-x-1/2 -translate-y-1/2 overflow-visible"
+              >
+                <defs>
+                  <radialGradient id="hero-glow" cx="50%" cy="55%" r="50%">
+                    <stop offset="0" stopColor="#7fb2ff" stopOpacity="0.35" />
+                    <stop offset="1" stopColor="#7fb2ff" stopOpacity="0" />
+                  </radialGradient>
+                  <linearGradient id="hero-orbit" x1="0" x2="1">
+                    <stop offset="0" stopColor="#1f66c4" stopOpacity="0" />
+                    <stop offset="0.5" stopColor="#1f66c4" stopOpacity="0.35" />
+                    <stop offset="1" stopColor="#1f66c4" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <ellipse cx="400" cy="140" rx="330" ry="110" fill="url(#hero-glow)" />
+                <g className="hero-orbit-spin">
+                  {/* An ellipse drawn as a path, so the light can travel along it. */}
+                  <path
+                    id="hero-orbit-path"
+                    d="M40 135a360 92 0 1 0 720 0a360 92 0 1 0 -720 0"
+                    fill="none"
+                    stroke="url(#hero-orbit)"
+                    strokeWidth="1.2"
+                  />
+                  <circle r="3.5" fill="#1f66c4" className="hero-orbit-dot">
+                    <animateMotion dur="12s" repeatCount="indefinite">
+                      <mpath href="#hero-orbit-path" />
+                    </animateMotion>
+                  </circle>
+                </g>
+                <ellipse
+                  cx="400"
+                  cy="135"
+                  rx="300"
+                  ry="70"
+                  fill="none"
+                  stroke="#112a4b"
+                  strokeOpacity="0.1"
+                  strokeDasharray="2 7"
+                  className="hero-orbit-dash"
+                />
+              </svg>
+              <span aria-hidden className="hero-line hero-line-left" />
+              <p
+                className="hero-name relative text-7xl leading-none sm:text-[8.5rem]"
+                aria-label="FinBot"
+              >
+                <span className="font-display font-semibold tracking-[-0.055em]">Fin</span>
+                <span className="ui-serif tracking-[-0.03em] italic">Bot</span>
+              </p>
+              <span aria-hidden className="hero-line hero-line-right" />
+            </div>
             <p className="border-line bg-solid/70 text-muted inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-base backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)]" /> Your AI tax
               assistant for Pakistan
@@ -384,12 +481,14 @@ export function LandingPage() {
         <section id="who" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
           <SectionHeading eyebrow="Who it’s for" title="Made for everyone" rest="who pays tax." />
           <ul className="mt-12 grid gap-4 md:grid-cols-3">
-            {AUDIENCES.map(({ icon: Icon, title, body, example }) => (
+            {AUDIENCES.map(({ icon: Icon, title, body, example }, index) => (
               <li
                 key={title}
-                className="card-light glass border-line flex flex-col rounded-2xl border p-6"
+                data-reveal
+                style={{ ...stagger(index), ...tint(index) }}
+                className="tint-card flex flex-col rounded-2xl border p-6"
               >
-                <span className="bg-accent-soft text-ink flex h-11 w-11 items-center justify-center rounded-xl">
+                <span className="tint-chip flex h-11 w-11 items-center justify-center rounded-xl">
                   <Icon size={20} aria-hidden />
                 </span>
                 <h3 className="font-display mt-5 text-2xl font-semibold tracking-tight">{title}</h3>
@@ -407,13 +506,15 @@ export function LandingPage() {
             rest="no forms to learn."
           />
           <ul className="mt-12 grid gap-4 sm:grid-cols-2">
-            {FEATURES.map(({ icon: Icon, title, body, tag }) => (
+            {FEATURES.map(({ icon: Icon, title, body, tag }, index) => (
               <li
                 key={title}
-                className="group card-light glass border-line hover:shadow-float rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1"
+                data-reveal
+                style={{ ...stagger(index), ...tint(index + 1) }}
+                className="group tint-card hover:shadow-float rounded-2xl border p-7 transition-shadow duration-300"
               >
                 <div className="flex items-start justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0a0a0a] text-white transition-transform duration-300 group-hover:rotate-[-6deg]">
+                  <span className="tint-chip-solid flex h-11 w-11 items-center justify-center rounded-xl text-white transition-transform duration-300 group-hover:rotate-[-6deg]">
                     <Icon size={20} aria-hidden />
                   </span>
                   <span className="ui-tag">{tag}</span>
@@ -429,8 +530,13 @@ export function LandingPage() {
           <SectionHeading eyebrow="How it works" title="Three simple steps." rest="No guesswork." />
           <ol className="mt-12 grid gap-4 md:grid-cols-3">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="border-line bg-solid/70 rounded-2xl border p-6">
-                <span className="font-display flex h-9 w-9 items-center justify-center rounded-full bg-[#0a0a0a] font-semibold text-white">
+              <li
+                key={step.title}
+                data-reveal
+                style={{ ...stagger(index), ...tint(index + 2) }}
+                className="tint-card rounded-2xl border p-6"
+              >
+                <span className="tint-chip-solid font-display flex h-9 w-9 items-center justify-center rounded-full font-semibold text-white">
                   {index + 1}
                 </span>
                 <h3 className="font-display mt-5 text-2xl font-semibold tracking-tight">
@@ -443,25 +549,28 @@ export function LandingPage() {
         </section>
 
         <section id="security" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-[linear-gradient(150deg,#24497f_0%,#16263d_55%,#0f1d33_100%)] p-8 text-white sm:p-12">
-            <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#2f7de1]/35 blur-3xl" />
-            <p className="ui-mono relative text-sm tracking-wider text-white/60 uppercase">
+          <div
+            data-reveal
+            style={tint(0)}
+            className="tint-card relative overflow-hidden rounded-[1.75rem] border p-8 sm:p-12"
+          >
+            <p className="ui-mono relative text-sm tracking-wider text-[var(--color-link)] uppercase">
               Privacy & security
             </p>
             <h2 className="relative mt-3 text-3xl sm:text-4xl">
               <span className="font-display font-semibold tracking-[-0.04em]">
                 Your finances stay yours.
               </span>{' '}
-              <span className="ui-serif text-white/70">Always.</span>
+              <span className="ui-serif text-muted">Always.</span>
             </h2>
             <ul className="relative mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {PROMISES.map(({ icon: Icon, title, body }) => (
-                <li key={title}>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
+              {PROMISES.map(({ icon: Icon, title, body }, index) => (
+                <li key={title} data-reveal style={{ ...stagger(index + 2), ...tint(index) }}>
+                  <span className="tint-chip flex h-10 w-10 items-center justify-center rounded-xl">
                     <Icon size={19} aria-hidden />
                   </span>
                   <h3 className="font-display mt-4 font-semibold">{title}</h3>
-                  <p className="mt-1 text-base leading-relaxed text-white/70">{body}</p>
+                  <p className="text-muted mt-1 text-base leading-relaxed">{body}</p>
                 </li>
               ))}
             </ul>
@@ -471,10 +580,12 @@ export function LandingPage() {
         <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-6 py-20">
           <SectionHeading eyebrow="FAQ" title="Questions," rest="answered." />
           <div className="mt-10 space-y-3">
-            {FAQ.map(({ q, a }) => (
+            {FAQ.map(({ q, a }, index) => (
               <details
                 key={q}
-                className="group border-line bg-solid/80 rounded-2xl border px-5 py-4 backdrop-blur open:shadow-sm"
+                data-reveal
+                style={{ ...stagger(index), ...tint(index) }}
+                className="group tint-card rounded-2xl border px-5 py-4 open:shadow-sm"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
                   {q}
@@ -491,7 +602,11 @@ export function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-6 pt-10 pb-24">
-          <div className="card-light glass border-line rounded-[1.75rem] border px-6 py-14 text-center">
+          <div
+            data-reveal
+            style={tint(2)}
+            className="tint-card tint-card-wide rounded-[1.75rem] border px-6 py-14 text-center"
+          >
             <h2 className="text-3xl sm:text-5xl">
               <span className="font-display block font-semibold tracking-[-0.04em]">
                 Your tax questions, answered.

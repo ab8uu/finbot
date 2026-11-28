@@ -26,6 +26,14 @@ the change.
   progress bar while the next page loads, and a spinner while a page's data arrives.
 
 ### Changed
+- The landing page moves: "FinBot" floats inside a slowly tilting orbit with a
+  light travelling round it, framed by lines that draw outwards; sections and
+  cards rise into view as you scroll, one after another. Only opacity and
+  transform animate (smooth on modest devices), each item is animated once, and
+  everything is still for reduced-motion users.
+- The landing page's white cards are now frosted glass washed with an accent
+  colour (blue, teal or violet) with matching icons, and the dark navy security
+  block matches them.
 - A new logo: the navy "Fb" monogram on its own (no wordmark) in every header and
   the admin rail, and in white on a navy tile for the favicon, chat avatar and
   loading screen. The landing page opens with "FinBot" in large type, in the
