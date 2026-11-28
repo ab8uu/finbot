@@ -35,6 +35,8 @@ from finbot.interfaces.admin_queries import (
     DailyActivity,
     EscalationRow,
     IAdminQueries,
+    Insight,
+    InsightArea,
     ISpendLedger,
     PlatformCounts,
     UserFilter,
@@ -133,6 +135,13 @@ class AdminService:
         return await self._queries.audit(
             action_prefix=action_prefix, actor_id=actor_id, limit=min(max(limit, 1), MAX_PAGE)
         )
+
+    async def insight(self, admin: User, area: InsightArea) -> Insight:
+        """One overview tile's detailed page, over the last 30 days where it shows a trend."""
+        _require_admin(admin)
+        now = self._clock.now()
+        since = now.date() - timedelta(days=ACTIVITY_DAYS - 1)
+        return await self._queries.insight(area, since=since, now=now)
 
     async def escalations(self, admin: User, *, limit: int) -> Sequence[EscalationRow]:
         """Work FinBot handed to a human."""

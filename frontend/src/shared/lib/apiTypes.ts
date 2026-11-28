@@ -44,6 +44,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/insights/{area}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Insight
+         * @description The detailed page behind one of the overview's four tiles.
+         */
+        get: operations["insight_api_v1_admin_insights__area__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -1928,6 +1948,68 @@ export interface components {
          */
         InputKind: "money" | "yes_no";
         /**
+         * InsightArea
+         * @description The overview's four tiles, each with its own detailed page.
+         * @enum {string}
+         */
+        InsightArea: "accounts" | "questions" | "documents" | "reconciliations";
+        /**
+         * InsightBreakdownResponse
+         * @description Counts by one property, largest first.
+         */
+        InsightBreakdownResponse: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Title */
+            title: string;
+        };
+        /**
+         * InsightDayResponse
+         * @description One day of the page's trend.
+         */
+        InsightDayResponse: {
+            /** Count */
+            count: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+        };
+        /**
+         * InsightResponse
+         * @description A detailed page behind one of the overview's tiles; rows are metadata only.
+         */
+        InsightResponse: {
+            area: components["schemas"]["InsightArea"];
+            /** Breakdowns */
+            breakdowns: components["schemas"]["InsightBreakdownResponse"][];
+            /** Columns */
+            columns: string[];
+            /** Daily */
+            daily: components["schemas"]["InsightDayResponse"][];
+            /** Daily Label */
+            daily_label: string;
+            /** Rows */
+            rows: string[][];
+            /** Tiles */
+            tiles: components["schemas"]["InsightTileResponse"][];
+        };
+        /**
+         * InsightTileResponse
+         * @description One headline number on a detailed page.
+         */
+        InsightTileResponse: {
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** Value */
+            value: string;
+        };
+        /**
          * IssueResponse
          * @description A stable reason code; ERROR blocks confirmation, WARNING only flags.
          */
@@ -2730,6 +2812,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EscalationResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    insight_api_v1_admin_insights__area__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Which overview tile */
+                area: components["schemas"]["InsightArea"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightResponse"];
                 };
             };
             /** @description Unauthorized */

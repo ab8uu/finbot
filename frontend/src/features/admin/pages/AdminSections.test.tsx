@@ -77,6 +77,15 @@ describe('AdminPage', () => {
 
     expect(await screen.findByText('6')).toBeInTheDocument();
     expect(screen.getByText('5 answered with verified law')).toBeInTheDocument();
+    // Each headline tile opens its own detailed page.
+    for (const [name, href] of [
+      [/^Accounts:/, '/admin/accounts'],
+      [/^Tax questions:/, '/admin/questions'],
+      [/^Documents:/, '/admin/documents'],
+      [/^Reconciliations:/, '/admin/reconciliations'],
+    ] as const) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    }
     overviewPage.unmount();
 
     renderAtRoute('/admin/users', <UsersSection />);

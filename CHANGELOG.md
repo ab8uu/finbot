@@ -10,6 +10,12 @@ the change.
 ## [Unreleased]
 
 ### Added
+- The admin overview's four tiles (Accounts, Tax questions, Documents,
+  Reconciliations) open their own detailed pages: headline numbers, a 30-day
+  trend, breakdowns (for example outcome, verification, language and tax year for
+  questions) and the latest 50 entries with a filter. Entries show metadata only,
+  never a question's text or a document's values
+  (`GET /api/v1/admin/insights/{area}`).
 - Google reCAPTCHA ("I'm not a robot") on sign-up and sign-in, verified on the
   server. Off unless `FINBOT_RECAPTCHA_SECRET_KEY` and `VITE_RECAPTCHA_SITE_KEY`
   are set; the privacy policy and the production Content-Security-Policy cover it.
@@ -21,6 +27,8 @@ the change.
 
 ### Changed
 - Larger text throughout the landing page.
+- A cleaner back button everywhere: a round frosted button with a plain arrow,
+  the same size on every page so it lines up with the logo or title beside it.
 
 ### Fixed
 - Searching the admin user list for `%` or `_` matched every account.

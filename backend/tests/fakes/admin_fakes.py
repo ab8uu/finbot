@@ -18,6 +18,10 @@ from finbot.interfaces.admin_queries import (
     AuditRow,
     DailyActivity,
     EscalationRow,
+    Insight,
+    InsightArea,
+    InsightBreakdown,
+    InsightTile,
     PlatformCounts,
     UserFilter,
     UserPage,
@@ -104,6 +108,20 @@ class InMemoryAdminQueries:
             for u in matching[offset : offset + limit]
         ]
         return UserPage(rows, len(matching))
+
+    async def insight(self, area: InsightArea, *, since: date, now: datetime) -> Insight:
+        state = self._store.state
+        del now
+        return Insight(
+            tiles=[InsightTile(area.value.title(), str(len(state.users)))],
+            breakdowns=[
+                InsightBreakdown("By role", Counter(u.role.value for u in state.users.values()))
+            ],
+            daily_label="Per day",
+            daily=[(since, 0)],
+            columns=["Email"],
+            rows=[[u.email] for u in state.users.values()],
+        )
 
     async def audit(
         self, *, action_prefix: str, actor_id: UUID | None, limit: int

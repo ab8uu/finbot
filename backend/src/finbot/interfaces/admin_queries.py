@@ -66,6 +66,48 @@ class UserRow:
     last_seen_at: datetime | None
 
 
+class InsightArea(StrEnum):
+    """The overview's four tiles, each with its own detailed page."""
+
+    ACCOUNTS = "accounts"
+    QUESTIONS = "questions"
+    DOCUMENTS = "documents"
+    RECONCILIATIONS = "reconciliations"
+
+
+@dataclass(frozen=True, slots=True)
+class InsightTile:
+    """One headline number."""
+
+    label: str
+    value: str
+    note: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class InsightBreakdown:
+    """Counts by one property, largest first."""
+
+    title: str
+    counts: Mapping[str, int]
+
+
+@dataclass(frozen=True, slots=True)
+class Insight:
+    """A detailed page: headline numbers, breakdowns, a daily trend and the latest rows.
+
+    Rows carry metadata only (when, whose account, what kind, what state), never
+    the content of a question, a document or a record.
+    """
+
+    tiles: Sequence[InsightTile]
+    breakdowns: Sequence[InsightBreakdown]
+    daily_label: str
+    daily: Sequence[tuple[date, int]]
+    columns: Sequence[str]
+    rows: Sequence[Sequence[str]]
+
+
 class AccountState(StrEnum):
     """What the user list can be narrowed to."""
 
@@ -147,6 +189,10 @@ class IAdminQueries(Protocol):
         self, *, action_prefix: str, actor_id: UUID | None, limit: int
     ) -> Sequence[AuditRow]:
         """The newest audit entries, optionally of one kind or by one actor."""
+        ...
+
+    async def insight(self, area: InsightArea, *, since: date, now: datetime) -> Insight:
+        """The detailed page for one of the overview's tiles."""
         ...
 
     async def escalations(self, *, limit: int) -> Sequence[EscalationRow]:

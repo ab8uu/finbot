@@ -1991,6 +1991,144 @@
         "title": "InputKind",
         "type": "string"
       },
+      "InsightArea": {
+        "description": "The overview's four tiles, each with its own detailed page.",
+        "enum": [
+          "accounts",
+          "questions",
+          "documents",
+          "reconciliations"
+        ],
+        "title": "InsightArea",
+        "type": "string"
+      },
+      "InsightBreakdownResponse": {
+        "description": "Counts by one property, largest first.",
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "counts"
+        ],
+        "title": "InsightBreakdownResponse",
+        "type": "object"
+      },
+      "InsightDayResponse": {
+        "description": "One day of the page's trend.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "count"
+        ],
+        "title": "InsightDayResponse",
+        "type": "object"
+      },
+      "InsightResponse": {
+        "description": "A detailed page behind one of the overview's tiles; rows are metadata only.",
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/InsightArea"
+          },
+          "breakdowns": {
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownResponse"
+            },
+            "title": "Breakdowns",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/InsightDayResponse"
+            },
+            "title": "Daily",
+            "type": "array"
+          },
+          "daily_label": {
+            "title": "Daily Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "tiles": {
+            "items": {
+              "$ref": "#/components/schemas/InsightTileResponse"
+            },
+            "title": "Tiles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "area",
+          "tiles",
+          "breakdowns",
+          "daily_label",
+          "daily",
+          "columns",
+          "rows"
+        ],
+        "title": "InsightResponse",
+        "type": "object"
+      },
+      "InsightTileResponse": {
+        "description": "One headline number on a detailed page.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "note"
+        ],
+        "title": "InsightTileResponse",
+        "type": "object"
+      },
       "IssueResponse": {
         "description": "A stable reason code; ERROR blocks confirmation, WARNING only flags.",
         "properties": {
@@ -3881,6 +4019,85 @@
           }
         ],
         "summary": "Escalations",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/insights/{area}": {
+      "get": {
+        "description": "The detailed page behind one of the overview's four tiles.",
+        "operationId": "insight_api_v1_admin_insights__area__get",
+        "parameters": [
+          {
+            "description": "Which overview tile",
+            "in": "path",
+            "name": "area",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InsightArea",
+              "description": "Which overview tile"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Insight",
         "tags": [
           "admin"
         ]

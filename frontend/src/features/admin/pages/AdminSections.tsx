@@ -5,6 +5,7 @@
 // arrange what it returns.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  ArrowUpRight,
   BookOpen,
   CircleDollarSign,
   FileText,
@@ -17,6 +18,7 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useState, type ReactNode } from 'react';
 
 import { FormAlert } from '../../../shared/components/FormAlert';
@@ -27,6 +29,8 @@ import {
   ADMIN_QUERY_KEY,
   fetchAudit,
   fetchEscalations,
+  fetchInsight,
+  type InsightArea,
   fetchOverview,
   fetchUsers,
   NO_FILTERS,
@@ -54,7 +58,20 @@ function total(counts: Record<string, number>): number {
   return Object.values(counts).reduce((sum, value) => sum + value, 0);
 }
 
+// Codes whose plain reading is not just the words in them.
+const NAMES: Readonly<Record<string, string>> = {
+  EN: 'English',
+  UR: 'Urdu',
+  ROMAN_UR: 'Roman Urdu',
+  PLATFORM_ADMIN: 'Admin',
+  'application/pdf': 'PDF',
+  'image/png': 'PNG image',
+  'image/jpeg': 'JPEG image',
+};
+
 function words(key: string): string {
+  const named = NAMES[key];
+  if (named !== undefined) return named;
   const text = key.replaceAll('_', ' ').toLowerCase();
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -75,23 +92,43 @@ function Stat({
   label,
   value,
   note,
+  to,
 }: {
   icon: ReactNode;
   label: string;
   value: string;
   note?: string;
+  /** The tile's own detailed page; the whole tile is the link. */
+  to?: string;
 }) {
-  return (
-    <div className={CARD}>
+  const body = (
+    <>
       <div className="text-muted flex items-center gap-2 text-sm">
         {icon}
         {label}
+        {to !== undefined && (
+          <ArrowUpRight
+            size={15}
+            aria-hidden
+            className="ml-auto opacity-40 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+          />
+        )}
       </div>
       <p className="font-display mt-3 text-3xl font-semibold tracking-tight tabular-nums">
         {value}
       </p>
-      {note !== undefined && <p className="text-muted mt-1 text-xs">{note}</p>}
-    </div>
+      {note !== undefined && note !== '' && <p className="text-muted mt-1 text-xs">{note}</p>}
+    </>
+  );
+  if (to === undefined) return <div className={CARD}>{body}</div>;
+  return (
+    <Link
+      to={to}
+      aria-label={`${label}: ${value}. Open the details`}
+      className={`${CARD} group block transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgb(31_102_196/0.14)] focus-visible:ring-4 focus-visible:ring-[#1f66c4]/20 focus-visible:outline-none`}
+    >
+      {body}
+    </Link>
   );
 }
 
@@ -255,24 +292,28 @@ function OverviewTab() {
         <Stat
           icon={<Users size={16} aria-hidden />}
           label="Accounts"
+          to="/admin/accounts"
           value={String(users)}
           note={`${String(counts.users_verified)} confirmed · ${String(counts.users_consented)} gave consent · ${String(counts.users_suspended)} suspended`}
         />
         <Stat
           icon={<MessageCircleQuestion size={16} aria-hidden />}
           label="Tax questions"
+          to="/admin/questions"
           value={String(questions)}
           note={`${String(answered)} answered with verified law`}
         />
         <Stat
           icon={<FileText size={16} aria-hidden />}
           label="Documents"
+          to="/admin/documents"
           value={String(total(counts.documents_by_status))}
           note={`${String(counts.documents_by_status.NEEDS_REVIEW ?? 0)} waiting for the user's review`}
         />
         <Stat
           icon={<GitCompareArrows size={16} aria-hidden />}
           label="Reconciliations"
+          to="/admin/reconciliations"
           value={String(total(counts.runs_by_status))}
           note={`${String(openFindings)} findings still open`}
         />
@@ -861,7 +902,129 @@ function SpendSection() {
   );
 }
 
+const INSIGHT_ICONS: Record<InsightArea, ReactNode> = {
+  accounts: <Users size={16} aria-hidden />,
+  questions: <MessageCircleQuestion size={16} aria-hidden />,
+  documents: <FileText size={16} aria-hidden />,
+  reconciliations: <GitCompareArrows size={16} aria-hidden />,
+};
+
+/** ISO times read as dates; enum values read as words. */
+function cell(value: string): string {
+  if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return when(value);
+  if (/^[A-Z][A-Z_]+$/.test(value) || value in NAMES) return words(value);
+  return value;
+}
+
+/** The detailed page behind one of the overview's tiles. */
+function InsightTab({ area }: { area: InsightArea }) {
+  const insight = useQuery({
+    queryKey: [...ADMIN_QUERY_KEY, 'insight', area],
+    queryFn: () => fetchInsight(area),
+  });
+  const [filter, setFilter] = useState('');
+  if (insight.isPending) return <Loading>Loading the details…</Loading>;
+  if (insight.isError) return <FormAlert tone="error">{describeError(insight.error)}</FormAlert>;
+  const { tiles, breakdowns, daily, daily_label: dailyLabel, columns, rows } = insight.data;
+  const needle = filter.trim().toLowerCase();
+  const shown =
+    needle === ''
+      ? rows
+      : rows.filter((row) => row.some((v) => cell(v).toLowerCase().includes(needle)));
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {tiles.map((tile, index) => (
+          <Stat
+            key={tile.label}
+            icon={index === 0 ? INSIGHT_ICONS[area] : null}
+            label={tile.label}
+            value={tile.value}
+            note={tile.note}
+          />
+        ))}
+      </div>
+      <BarChart
+        title={`${dailyLabel}, last 30 days`}
+        days={daily.map((d) => ({ day: d.day, value: d.count }))}
+        series={[{ key: 'value', label: dailyLabel, colour: '#1f66c4' }]}
+      />
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        {breakdowns.map((breakdown) => (
+          <Breakdown key={breakdown.title} title={breakdown.title} counts={breakdown.counts} />
+        ))}
+      </div>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-semibold">{`Latest ${String(rows.length)}`}</h2>
+          <input
+            type="search"
+            aria-label="Filter the latest rows"
+            placeholder="Filter these rows"
+            value={filter}
+            onChange={(event) => {
+              setFilter(event.target.value);
+            }}
+            className="border-line bg-solid w-full max-w-xs rounded-xl border px-3 py-2 text-sm outline-none focus:ring-4 focus:ring-[#1f66c4]/15"
+          />
+        </div>
+        <div className={TABLE}>
+          <table className="w-full min-w-[48rem] text-left text-sm">
+            <thead className="text-muted border-line border-b text-xs">
+              <tr>
+                {columns.map((column) => (
+                  <th key={column} className="px-4 py-3 font-medium">
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((row, index) => (
+                <tr key={index} className="border-line border-b last:border-0">
+                  {row.map((value, column) => (
+                    <td
+                      key={column}
+                      className={`px-4 py-2.5 ${column === 0 ? 'text-muted text-xs whitespace-nowrap' : ''}`}
+                    >
+                      {cell(value)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              {shown.length === 0 && (
+                <tr>
+                  <td colSpan={columns.length} className="text-muted px-4 py-6">
+                    Nothing to show.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AccountsInsight() {
+  return <InsightTab area="accounts" />;
+}
+function QuestionsInsight() {
+  return <InsightTab area="questions" />;
+}
+function DocumentsInsight() {
+  return <InsightTab area="documents" />;
+}
+function ReconciliationsInsight() {
+  return <InsightTab area="reconciliations" />;
+}
+
 export {
+  AccountsInsight,
+  QuestionsInsight,
+  DocumentsInsight,
+  ReconciliationsInsight,
   ActivityTab as ActivitySection,
   EscalationsTab as EscalationsSection,
   LawSection,

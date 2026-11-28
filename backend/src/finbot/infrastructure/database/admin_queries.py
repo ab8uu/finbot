@@ -18,6 +18,7 @@ from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy.sql.sqltypes import Date
 
 from finbot.domain.enums import QueryOutcome, ResolutionStatus
+from finbot.infrastructure.database.admin_insights import build_insight
 from finbot.infrastructure.database.tables import (
     audit_log_entry,
     document,
@@ -32,6 +33,8 @@ from finbot.interfaces.admin_queries import (
     AuditRow,
     DailyActivity,
     EscalationRow,
+    Insight,
+    InsightArea,
     PlatformCounts,
     UserFilter,
     UserPage,
@@ -198,6 +201,11 @@ class SqlAdminQueries:
                 for row, docs, asked, seen in rows.all()
             ]
         return UserPage(found, total)
+
+    async def insight(self, area: InsightArea, *, since: date, now: datetime) -> Insight:
+        """The detailed page for one of the overview's tiles."""
+        async with self._sessions() as session:
+            return await build_insight(session, area, since=since, now=now)
 
     async def audit(
         self, *, action_prefix: str, actor_id: UUID | None, limit: int

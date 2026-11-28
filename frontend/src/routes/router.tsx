@@ -32,7 +32,11 @@ function section(
     | 'EscalationsSection'
     | 'ActivitySection'
     | 'LawSection'
-    | 'SpendSection',
+    | 'SpendSection'
+    | 'AccountsInsight'
+    | 'QuestionsInsight'
+    | 'DocumentsInsight'
+    | 'ReconciliationsInsight',
 ) {
   return page(() => import('../features/admin/pages/AdminSections'), name);
 }
@@ -78,6 +82,26 @@ export const routes: RouteObject[] = [
                 lazy: page(() => import('./AdminLayout'), 'AdminLayout'),
                 children: [
                   { index: true, lazy: section('OverviewSection'), handle: { title: 'Overview' } },
+                  {
+                    path: 'accounts',
+                    lazy: section('AccountsInsight'),
+                    handle: { title: 'Accounts', parent: '/admin' },
+                  },
+                  {
+                    path: 'questions',
+                    lazy: section('QuestionsInsight'),
+                    handle: { title: 'Tax questions', parent: '/admin' },
+                  },
+                  {
+                    path: 'documents',
+                    lazy: section('DocumentsInsight'),
+                    handle: { title: 'Documents', parent: '/admin' },
+                  },
+                  {
+                    path: 'reconciliations',
+                    lazy: section('ReconciliationsInsight'),
+                    handle: { title: 'Reconciliations', parent: '/admin' },
+                  },
                   { path: 'users', lazy: section('UsersSection'), handle: { title: 'Users' } },
                   {
                     path: 'escalations',

@@ -19,6 +19,7 @@ from finbot.api.schemas.admin import (
     AdminUserResponse,
     AuditEntryResponse,
     EscalationResponse,
+    InsightResponse,
     OverviewResponse,
     RoleRequest,
     SignOutResponse,
@@ -26,7 +27,7 @@ from finbot.api.schemas.admin import (
     UserStateResponse,
 )
 from finbot.domain.enums import UserRole
-from finbot.interfaces.admin_queries import AccountState, UserFilter, UserSort
+from finbot.interfaces.admin_queries import AccountState, InsightArea, UserFilter, UserSort
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -49,6 +50,16 @@ UserId = Annotated[UUID, Path(description="The account's id")]
 async def overview(user: CurrentUser, services: Admin) -> OverviewResponse:
     """Counts, the last 30 days, the law library, the tax rules and the model's spend."""
     return OverviewResponse.of(await services.admin.overview(user))
+
+
+@router.get("/insights/{area}", responses=_READ)
+async def insight(
+    area: Annotated[InsightArea, Path(description="Which overview tile")],
+    user: CurrentUser,
+    services: Admin,
+) -> InsightResponse:
+    """The detailed page behind one of the overview's four tiles."""
+    return InsightResponse.of(area, await services.admin.insight(user, area))
 
 
 @router.get("/users", responses=_READ)

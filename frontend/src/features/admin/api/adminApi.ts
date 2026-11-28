@@ -9,6 +9,8 @@ export type AdminUser = Schemas['AdminUserResponse'];
 export type UserPage = Schemas['UserPageResponse'];
 export type AuditEntry = Schemas['AuditEntryResponse'];
 export type Escalation = Schemas['EscalationResponse'];
+export type Insight = Schemas['InsightResponse'];
+export type InsightArea = Insight['area'];
 export type Role = AdminUser['role'];
 export type AccountAction = 'suspend' | 'reinstate' | 'unlock' | 'sign-out';
 
@@ -20,6 +22,11 @@ async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
   } catch (error: unknown) {
     throw toApiError(error);
   }
+}
+
+/** The detailed page behind one of the overview's four tiles. */
+export function fetchInsight(area: InsightArea): Promise<Insight> {
+  return call(() => apiClient.get<Insight>(`/admin/insights/${area}`));
 }
 
 export function fetchOverview(): Promise<Overview> {

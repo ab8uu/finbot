@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from finbot.domain.enums import AuditAction, UserRole
@@ -43,6 +44,29 @@ async def test_the_overview_counts_the_platform(client: TestClient, harness: Har
     assert body["spend"]["spent_usd"] == 1.25
     assert [rule["tax_year"] for rule in body["rules"]] == [2023, 2024, 2025, 2026, 2027]
     assert all(rule["active"] for rule in body["rules"])
+
+
+@pytest.mark.parametrize("area", ["accounts", "questions", "documents", "reconciliations"])
+async def test_each_overview_tile_opens_a_detailed_page(
+    client: TestClient, harness: Harness, area: str
+) -> None:
+    headers, _ = await _admin(client, harness)
+
+    page = client.get(f"{ADMIN}/insights/{area}", headers=headers)
+
+    assert page.status_code == 200
+    assert set(page.json()) >= {"tiles", "breakdowns", "daily", "columns", "rows"}
+
+
+async def test_detailed_pages_are_admin_only_and_known(
+    client: TestClient, harness: Harness
+) -> None:
+    await harness.register_verified(USER_EMAIL)
+    member = bearer(log_in(client, USER_EMAIL))
+    headers, _ = await _admin(client, harness)
+
+    assert client.get(f"{ADMIN}/insights/questions", headers=member).status_code == 403
+    assert client.get(f"{ADMIN}/insights/payroll", headers=headers).status_code == 422
 
 
 async def test_users_can_be_searched(client: TestClient, harness: Harness) -> None:

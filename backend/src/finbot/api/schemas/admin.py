@@ -11,7 +11,14 @@ from pydantic import BaseModel, ConfigDict
 from finbot.application.admin_service import Overview, RuleStatus
 from finbot.domain.enums import UserRole
 from finbot.domain.models.user import User
-from finbot.interfaces.admin_queries import AuditRow, DailyActivity, EscalationRow, UserRow
+from finbot.interfaces.admin_queries import (
+    AuditRow,
+    DailyActivity,
+    EscalationRow,
+    Insight,
+    InsightArea,
+    UserRow,
+)
 
 
 class CountsResponse(BaseModel):
@@ -265,4 +272,57 @@ class EscalationResponse(BaseModel):
             occurred_at=row.occurred_at,
             reason=row.reason,
             summary=row.summary,
+        )
+
+
+class InsightTileResponse(BaseModel):
+    """One headline number on a detailed page."""
+
+    label: str
+    value: str
+    note: str
+
+
+class InsightBreakdownResponse(BaseModel):
+    """Counts by one property, largest first."""
+
+    title: str
+    counts: dict[str, int]
+
+
+class InsightDayResponse(BaseModel):
+    """One day of the page's trend."""
+
+    day: date
+    count: int
+
+
+class InsightResponse(BaseModel):
+    """A detailed page behind one of the overview's tiles; rows are metadata only."""
+
+    area: InsightArea
+    tiles: list[InsightTileResponse]
+    breakdowns: list[InsightBreakdownResponse]
+    daily_label: str
+    daily: list[InsightDayResponse]
+    columns: list[str]
+    rows: list[list[str]]
+
+    @classmethod
+    def of(cls, area: InsightArea, insight: Insight) -> InsightResponse:
+        """Copy the read model."""
+        return cls(
+            area=area,
+            tiles=[
+                InsightTileResponse(label=t.label, value=t.value, note=t.note)
+                for t in insight.tiles
+            ],
+            breakdowns=[
+                InsightBreakdownResponse(title=b.title, counts=dict(b.counts))
+                for b in insight.breakdowns
+            ],
+            daily_label=insight.daily_label,
+            daily=[InsightDayResponse(day=day, count=count) for day, count in insight.daily],
+            columns=list(insight.columns),
+            rows=[list(row) for row in insight.rows],
         )

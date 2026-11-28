@@ -16,6 +16,7 @@ import {
 import { useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useMatches, useNavigate } from 'react-router-dom';
 
+import { BackButton } from '../shared/components/BackButton';
 import { LogoMark } from '../shared/components/Logo';
 import { logOut } from '../shared/session/sessionApi';
 import { useSession } from '../shared/session/useSession';
@@ -80,10 +81,13 @@ function Rail({ onNavigate }: { onNavigate: () => void }) {
 export function AdminLayout() {
   const { account } = useSession();
   const [open, setOpen] = useState(false);
-  const title = [...useMatches()]
+  const handle = [...useMatches()]
     .reverse()
-    .map((match) => (match.handle as { title?: string } | undefined)?.title)
-    .find((value) => value !== undefined);
+    .map((match) => match.handle as { title?: string; parent?: string } | undefined)
+    .find((value) => value?.title !== undefined);
+  const title = handle?.title;
+  // A detailed page (opened from an overview tile) leads back to its parent.
+  const parent = handle?.parent;
   const initials = (account?.full_name ?? 'A')
     .split(/\s+/)
     .slice(0, 2)
@@ -125,6 +129,7 @@ export function AdminLayout() {
           >
             {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
+          {parent !== undefined && <BackButton to={parent} label="Overview" />}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium tracking-wider text-[var(--color-muted)] uppercase">
               Admin dashboard

@@ -13,7 +13,7 @@ from finbot.domain.models.audit import AuditEntry
 from finbot.domain.models.user import User
 from finbot.infrastructure.database.admin_queries import SqlAdminQueries
 from finbot.infrastructure.database.unit_of_work import SqlAlchemyUnitOfWork
-from finbot.interfaces.admin_queries import AccountState, UserFilter, UserSort
+from finbot.interfaces.admin_queries import AccountState, InsightArea, UserFilter, UserSort
 
 pytestmark = pytest.mark.integration
 
@@ -72,3 +72,19 @@ async def test_users_counts_and_audit_are_read_across_the_platform(
     assert [day.day for day in activity][-1] == now.date()
     assert activity[-1].registrations >= 1
     assert isinstance(await queries.escalations(limit=5), list)
+
+
+@pytest.mark.parametrize("area", list(InsightArea))
+async def test_each_overview_tile_has_a_detailed_page(
+    session_factory: SessionFactory, area: InsightArea
+) -> None:
+    now = datetime.now(UTC)
+    since = now.date() - timedelta(days=29)
+
+    page = await SqlAdminQueries(session_factory).insight(area, since=since, now=now)
+
+    assert page.tiles
+    assert page.breakdowns
+    assert len(page.daily) == 30
+    assert page.daily[-1][0] == now.date()
+    assert all(len(row) == len(page.columns) for row in page.rows)
