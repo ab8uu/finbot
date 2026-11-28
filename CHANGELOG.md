@@ -11,11 +11,10 @@ the change.
 
 ### Changed
 - A new look across the whole site (landing page, sign-in, chat and admin), after
-  the 2026 design references: warm paper background with two soft, still pools
-  of colour, white panels with hairline borders, one blue accent, monospace
-  labels and a serif beside the sans. Dark mode is deep navy instead of emerald.
-  The moving particles, sheen and drifting sidebar glows are gone, so pages
-  scroll more smoothly on slower machines.
+  the 2026 design references: white panels with hairline borders, one blue
+  accent, monospace labels and a serif beside the sans, over the existing
+  sky-to-cream background. Dark mode is deep navy instead of emerald. The
+  sidebar is a quiet panel without drifting glows.
 - Landing page: numbered sections (01-05), a "New" pill, a row of plain facts
   under the hero (free, 5 tax years, 3 languages, 4 document types) and
   large-numbered "How it works" steps.
