@@ -17,7 +17,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useMatches, useNavigate } from 'react-router-dom';
 
 import { BackButton } from '../shared/components/BackButton';
-import { LogoMark } from '../shared/components/Logo';
+import { Monogram } from '../shared/components/Logo';
 import { logOut } from '../shared/session/sessionApi';
 import { useSession } from '../shared/session/useSession';
 
@@ -35,13 +35,10 @@ function Rail({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className="sidebar-panel relative flex h-full flex-col border-r border-[var(--admin-line)] text-[var(--color-ink)]">
       <div className="flex items-center gap-2.5 px-5 py-5">
-        <LogoMark size={30} />
-        <div className="leading-tight">
-          <p className="font-brand text-lg font-bold tracking-[-0.03em]">finbot</p>
-          <p className="ui-mono text-[11px] tracking-wider text-[var(--color-muted)] uppercase">
-            Admin
-          </p>
-        </div>
+        <Monogram height={26} />
+        <span className="ui-mono rounded-md border border-[var(--admin-line)] px-1.5 py-0.5 text-[11px] tracking-wider text-[var(--color-muted)] uppercase">
+          Admin
+        </span>
       </div>
       <nav aria-label="Admin sections" className="flex-1 space-y-1 px-3">
         {SECTIONS.map((section) => (

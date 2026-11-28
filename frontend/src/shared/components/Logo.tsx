@@ -1,7 +1,8 @@
 // FinBot's logo: the "Fb" monogram, two blocky navy letters whose cut-outs
-// meet like a ledger's columns. ``Logo`` sets the monogram beside the lowercase
-// "finbot" wordmark; ``LogoMark`` puts it, in white, on a navy rounded tile for
-// square places (the chat avatar, the admin rail, the loader, the favicon).
+// meet like a ledger's columns. ``Logo`` is the monogram alone (the landing
+// page spells out the name); ``withWordmark`` adds "finbot" beside it.
+// ``LogoMark`` puts it, in white, on a navy rounded tile for square places
+// (the chat avatar, the loader, the favicon).
 // ``thinking`` makes the tile breathe while FinBot works. public/favicon.svg is
 // the same tile.
 interface LogoProps {
@@ -61,7 +62,7 @@ export function LogoMark({ size = 28, thinking = false }: { size?: number; think
 
 export function Logo({
   size = 28,
-  withWordmark = true,
+  withWordmark = false,
   thinking = false,
   className = '',
 }: LogoProps) {

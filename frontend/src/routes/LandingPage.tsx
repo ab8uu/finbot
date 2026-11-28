@@ -332,10 +332,15 @@ export function LandingPage() {
 
       <main className="relative z-10">
         <section id="top" className="mx-auto max-w-6xl px-6 pt-14 pb-10 text-center sm:pt-20">
-          <p className="animate-rise border-line bg-solid/70 text-muted mx-auto inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)]" /> Your AI tax assistant
-            for Pakistan
-          </p>
+          <div className="animate-rise flex flex-col items-center gap-4">
+            <p className="font-brand text-4xl font-bold tracking-[-0.04em] text-[#112a4b] sm:text-5xl">
+              Meet FinBot
+            </p>
+            <p className="border-line bg-solid/70 text-muted inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-base backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)]" /> Your AI tax
+              assistant for Pakistan
+            </p>
+          </div>
           <h1 className="animate-rise mt-6 [animation-delay:80ms]">
             <span className="font-display block text-5xl leading-[1.02] font-semibold tracking-[-0.05em] sm:text-7xl">
               Understand your taxes,
