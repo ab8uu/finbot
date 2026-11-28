@@ -206,14 +206,6 @@ function CtaLink({
   );
 }
 
-// The landing page's three accent colours (as RGB), taken in turn by its cards.
-const TINTS = ['47 125 225', '20 184 166', '124 92 246'] as const;
-
-/** A card's accent colour, by its place in the row. */
-function tint(index: number): CSSProperties {
-  return { '--tint': TINTS[index % TINTS.length] } as CSSProperties;
-}
-
 /** Each revealed item waits a little longer than the one before it. */
 function stagger(index: number): CSSProperties {
   return { '--reveal-delay': `${String(Math.min(index, 6) * 90)}ms` } as CSSProperties;
@@ -435,12 +427,13 @@ export function LandingPage() {
               </p>
               <span aria-hidden className="hero-line hero-line-right" />
             </div>
-            <p className="border-line bg-solid/70 text-muted inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-base backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)]" /> Your AI tax
-              assistant for Pakistan
+            <p className="hero-tagline mt-3 sm:mt-6">
+              <span aria-hidden className="hero-tagline-rule" />
+              Your AI tax assistant for Pakistan
+              <span aria-hidden className="hero-tagline-rule" />
             </p>
           </div>
-          <h1 className="animate-rise mt-6 [animation-delay:80ms]">
+          <h1 className="animate-rise mt-10 [animation-delay:80ms] sm:mt-14">
             <span className="font-display block text-5xl leading-[1.02] font-semibold tracking-[-0.05em] sm:text-7xl">
               Understand your taxes,
             </span>
@@ -485,10 +478,10 @@ export function LandingPage() {
               <li
                 key={title}
                 data-reveal
-                style={{ ...stagger(index), ...tint(index) }}
-                className="tint-card flex flex-col rounded-2xl border p-6"
+                style={stagger(index)}
+                className="card-light glass border-line flex flex-col rounded-2xl border p-6"
               >
-                <span className="tint-chip flex h-11 w-11 items-center justify-center rounded-xl">
+                <span className="bg-accent-soft text-ink flex h-11 w-11 items-center justify-center rounded-xl">
                   <Icon size={20} aria-hidden />
                 </span>
                 <h3 className="font-display mt-5 text-2xl font-semibold tracking-tight">{title}</h3>
@@ -510,11 +503,11 @@ export function LandingPage() {
               <li
                 key={title}
                 data-reveal
-                style={{ ...stagger(index), ...tint(index + 1) }}
-                className="group tint-card hover:shadow-float rounded-2xl border p-7 transition-shadow duration-300"
+                style={stagger(index)}
+                className="group card-light glass border-line hover:shadow-float rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1"
               >
                 <div className="flex items-start justify-between">
-                  <span className="tint-chip-solid flex h-11 w-11 items-center justify-center rounded-xl text-white transition-transform duration-300 group-hover:rotate-[-6deg]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0a0a0a] text-white transition-transform duration-300 group-hover:rotate-[-6deg]">
                     <Icon size={20} aria-hidden />
                   </span>
                   <span className="ui-tag">{tag}</span>
@@ -533,10 +526,10 @@ export function LandingPage() {
               <li
                 key={step.title}
                 data-reveal
-                style={{ ...stagger(index), ...tint(index + 2) }}
-                className="tint-card rounded-2xl border p-6"
+                style={stagger(index)}
+                className="border-line bg-solid/70 rounded-2xl border p-6"
               >
-                <span className="tint-chip-solid font-display flex h-9 w-9 items-center justify-center rounded-full font-semibold text-white">
+                <span className="font-display flex h-9 w-9 items-center justify-center rounded-full bg-[#0a0a0a] font-semibold text-white">
                   {index + 1}
                 </span>
                 <h3 className="font-display mt-5 text-2xl font-semibold tracking-tight">
@@ -551,8 +544,7 @@ export function LandingPage() {
         <section id="security" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
           <div
             data-reveal
-            style={tint(0)}
-            className="tint-card relative overflow-hidden rounded-[1.75rem] border p-8 sm:p-12"
+            className="card-light glass border-line relative overflow-hidden rounded-[1.75rem] border p-8 sm:p-12"
           >
             <p className="ui-mono relative text-sm tracking-wider text-[var(--color-link)] uppercase">
               Privacy & security
@@ -565,8 +557,8 @@ export function LandingPage() {
             </h2>
             <ul className="relative mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {PROMISES.map(({ icon: Icon, title, body }, index) => (
-                <li key={title} data-reveal style={{ ...stagger(index + 2), ...tint(index) }}>
-                  <span className="tint-chip flex h-10 w-10 items-center justify-center rounded-xl">
+                <li key={title} data-reveal style={stagger(index + 2)}>
+                  <span className="bg-accent-soft text-ink flex h-10 w-10 items-center justify-center rounded-xl">
                     <Icon size={19} aria-hidden />
                   </span>
                   <h3 className="font-display mt-4 font-semibold">{title}</h3>
@@ -584,8 +576,8 @@ export function LandingPage() {
               <details
                 key={q}
                 data-reveal
-                style={{ ...stagger(index), ...tint(index) }}
-                className="group tint-card rounded-2xl border px-5 py-4 open:shadow-sm"
+                style={stagger(index)}
+                className="group border-line bg-solid/80 rounded-2xl border px-5 py-4 backdrop-blur open:shadow-sm"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
                   {q}
@@ -604,8 +596,7 @@ export function LandingPage() {
         <section className="mx-auto max-w-6xl px-6 pt-10 pb-24">
           <div
             data-reveal
-            style={tint(2)}
-            className="tint-card tint-card-wide rounded-[1.75rem] border px-6 py-14 text-center"
+            className="card-light glass border-line rounded-[1.75rem] border px-6 py-14 text-center"
           >
             <h2 className="text-3xl sm:text-5xl">
               <span className="font-display block font-semibold tracking-[-0.04em]">

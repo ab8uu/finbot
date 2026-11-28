@@ -31,9 +31,8 @@ the change.
   cards rise into view as you scroll, one after another. Only opacity and
   transform animate (smooth on modest devices), each item is animated once, and
   everything is still for reduced-motion users.
-- The landing page's white cards are now frosted glass washed with an accent
-  colour (blue, teal or violet) with matching icons, and the dark navy security
-  block matches them.
+- The landing page's dark navy security block is now a light glass card like the
+  others; the tagline sits under "FinBot" between two fine rules.
 - A new logo: the navy "Fb" monogram on its own (no wordmark) in every header and
   the admin rail, and in white on a navy tile for the favicon, chat avatar and
   loading screen. The landing page opens with "FinBot" in large type, in the
