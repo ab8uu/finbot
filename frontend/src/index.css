@@ -690,3 +690,42 @@
     transform: translateX(290%);
   }
 }
+
+/* The landing page's name: the brand font, in a slow holographic sheen with a
+   soft lift, so it reads as 3D without a new typeface. */
+@layer components {
+  .hero-name {
+    padding: 0.06em 0.04em 0.12em;
+    background: linear-gradient(
+        115deg,
+        #112a4b 0%,
+        #1f66c4 22%,
+        #6fa8ff 36%,
+        #b9a7ff 46%,
+        #7ee0d2 56%,
+        #1f66c4 72%,
+        #112a4b 100%
+      )
+      0 0 / 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.7)) drop-shadow(0 2px 0 rgb(17 42 75 / 0.18))
+      drop-shadow(0 18px 30px rgb(31 102 196 / 0.28));
+    animation: hero-name-sheen 9s ease-in-out infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-name {
+      animation: none;
+    }
+  }
+}
+
+@keyframes hero-name-sheen {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}

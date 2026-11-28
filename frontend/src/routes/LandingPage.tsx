@@ -333,8 +333,8 @@ export function LandingPage() {
       <main className="relative z-10">
         <section id="top" className="mx-auto max-w-6xl px-6 pt-14 pb-10 text-center sm:pt-20">
           <div className="animate-rise flex flex-col items-center gap-4">
-            <p className="font-brand text-4xl font-bold tracking-[-0.04em] text-[#112a4b] sm:text-5xl">
-              Meet FinBot
+            <p className="hero-name font-brand text-7xl leading-none font-bold tracking-[-0.05em] sm:text-9xl">
+              FinBot
             </p>
             <p className="border-line bg-solid/70 text-muted inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-base backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)]" /> Your AI tax
