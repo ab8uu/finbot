@@ -130,7 +130,7 @@ export function YourDataSection({ account }: { account: Account }) {
     <section
       aria-labelledby="data-heading"
       id="data"
-      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-6 rounded-2xl border p-6 backdrop-blur"
+      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-6 rounded-2xl border p-6"
     >
       <header>
         <h2 id="data-heading" className="font-display text-lg font-semibold tracking-tight">

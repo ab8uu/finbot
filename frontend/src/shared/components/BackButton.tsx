@@ -35,7 +35,7 @@ export function BackButton({
       className={`group text-ink/70 hover:text-ink inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg transition-colors duration-200 outline-none hover:bg-black/[0.05] focus-visible:ring-4 focus-visible:ring-[#2f7de1]/20 active:bg-black/[0.08] ${
         label === undefined
           ? 'size-8'
-          : 'border-line h-8 border bg-white/70 pr-3 pl-2 text-sm font-medium backdrop-blur hover:bg-white'
+          : 'border-line h-8 border bg-white/70 pr-3 pl-2 text-sm font-medium hover:bg-white'
       } ${className}`}
     >
       <ArrowLeft

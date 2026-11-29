@@ -26,7 +26,7 @@ function ShowcasePanel() {
   return (
     <aside
       aria-hidden
-      className="border-line/70 relative hidden overflow-hidden rounded-[1.75rem] border bg-solid/60 p-10 shadow-[0_24px_60px_-30px_rgb(22_38_61/0.35)] backdrop-blur-xl lg:flex lg:flex-col"
+      className="border-line/70 relative hidden overflow-hidden rounded-[1.75rem] border bg-solid/60 p-10 shadow-[0_24px_60px_-30px_rgb(22_38_61/0.35)] lg:flex lg:flex-col"
     >
       <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[rgb(255_186_130/0.45)] blur-3xl dark:bg-[rgb(70_112_175/0.35)]" />
       <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-[rgb(140_182_240/0.4)] blur-3xl dark:bg-[rgb(60_90_150/0.3)]" />

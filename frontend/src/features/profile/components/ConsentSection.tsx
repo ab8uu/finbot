@@ -49,7 +49,7 @@ export function ConsentSection({ account }: { account: Account }) {
     <section
       aria-labelledby="consent-heading"
       id="privacy"
-      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6 backdrop-blur"
+      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6"
     >
       <header>
         <h2 id="consent-heading" className="font-display text-lg font-semibold tracking-tight">

@@ -71,7 +71,7 @@ export function AttachmentTray({
             ) : (
               <img src={file.previewUrl} alt="" className="h-full w-full object-cover" />
             )}
-            <span className="absolute bottom-2 left-2 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white backdrop-blur">
+            <span className="absolute bottom-2 left-2 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white">
               {file.badge}
             </span>
             <button

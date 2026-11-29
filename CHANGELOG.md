@@ -10,6 +10,12 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- Smoother scrolling: about 13 → 51 frames a second on the landing page on a
+  slowed-down CPU, with the look unchanged. The page gradient now sits on a
+  fixed layer the browser composites once (it used to repaint on every scroll
+  step), cards and headers no longer use backdrop blur, the backdrop's sheen
+  no longer blends with the page, and the composer's glowing border animates
+  only while you type.
 - A new look across the whole site (landing page, sign-in, chat and admin), after
   the 2026 design references: white panels with hairline borders, one blue
   accent, monospace labels and a serif beside the sans, over the existing

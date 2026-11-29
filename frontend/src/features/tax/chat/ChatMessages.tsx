@@ -73,7 +73,7 @@ export function UserMessage({ text }: { text: string }) {
       <p
         dir={urdu ? 'rtl' : 'auto'}
         lang={urdu ? 'ur' : undefined}
-        className="bg-accent-soft border-accent/15 max-w-[85%] rounded-[var(--radius-bubble)] rounded-br-md border px-4 py-2.5 whitespace-pre-line backdrop-blur"
+        className="bg-accent-soft border-accent/15 max-w-[85%] rounded-[var(--radius-bubble)] rounded-br-md border px-4 py-2.5 whitespace-pre-line"
       >
         {text}
       </p>
@@ -305,7 +305,7 @@ function NoAnswer({ question }: { question: Question }) {
   const reason = question.case_summary?.reason;
   return (
     <div className="space-y-4">
-      <div className="border-line bg-solid/80 space-y-2 rounded-2xl border p-4 shadow-[0_10px_30px_-22px_rgb(22_38_61/0.4)] backdrop-blur">
+      <div className="border-line bg-solid/80 space-y-2 rounded-2xl border p-4 shadow-[0_10px_30px_-22px_rgb(22_38_61/0.4)]">
         <h2 className="text-ink flex items-center gap-2 font-semibold">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#e6f0fc] text-[#1d3f73]">
             <Info size={14} aria-hidden />

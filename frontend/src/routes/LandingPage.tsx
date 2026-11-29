@@ -203,7 +203,7 @@ function CtaLink({
   const look =
     variant === 'solid'
       ? 'bg-ink text-paper hover:shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]'
-      : 'border-line bg-solid/80 text-ink border backdrop-blur hover:border-ink/30';
+      : 'border-line bg-solid/80 text-ink border hover:border-ink/30';
   return (
     <Link
       to={to}
@@ -277,7 +277,7 @@ function SectionHeading({
 
 function ProductPreview() {
   return (
-    <div className="animate-rise border-line bg-solid/90 shadow-float mx-auto mt-16 max-w-4xl rounded-[1.75rem] border p-3 text-left backdrop-blur [animation-delay:240ms]">
+    <div className="animate-rise border-line bg-solid/90 shadow-float mx-auto mt-16 max-w-4xl rounded-[1.75rem] border p-3 text-left [animation-delay:240ms]">
       <div className="border-line flex items-center gap-1.5 border-b px-3 pb-3">
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
@@ -331,9 +331,10 @@ export function LandingPage() {
     <div className="relative min-h-dvh overflow-x-clip">
       <Aurora />
       <header
-        // Transparent over the page; once scrolled, a light blur keeps the links legible.
-        className={`sticky top-0 z-30 bg-transparent transition-[backdrop-filter] duration-300 ${
-          scrolled ? 'backdrop-blur-md' : ''
+        // Transparent over the page; once scrolled, a nearly opaque wash keeps the links
+        // legible (a blur here was recomputed on every scroll step).
+        className={`sticky top-0 z-30 transition-colors duration-300 ${
+          scrolled ? 'border-line border-b bg-[rgb(238_244_250/0.985)]' : 'bg-transparent'
         }`}
       >
         <nav
@@ -473,7 +474,7 @@ export function LandingPage() {
             </CtaLink>
             <a
               href="#how"
-              className="border-line bg-solid/80 text-ink hover:border-ink/30 inline-flex items-center gap-2 rounded-xl border px-5 py-3 font-medium backdrop-blur transition-all hover:-translate-y-0.5"
+              className="border-line bg-solid/80 text-ink hover:border-ink/30 inline-flex items-center gap-2 rounded-xl border px-5 py-3 font-medium transition-all hover:-translate-y-0.5"
             >
               See how it works
             </a>
@@ -614,7 +615,7 @@ export function LandingPage() {
                 key={q}
                 data-reveal
                 style={stagger(index)}
-                className="group border-line bg-solid/80 rounded-2xl border px-5 py-4 backdrop-blur open:shadow-sm"
+                className="group border-line bg-solid/80 rounded-2xl border px-5 py-4 open:shadow-sm"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
                   {q}
@@ -658,7 +659,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-line bg-solid/60 relative z-10 border-t backdrop-blur">
+      <footer className="border-line bg-solid/60 relative z-10 border-t">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-[2fr_1fr_1fr]">
           <div className="space-y-3">
             <Logo size={26} />

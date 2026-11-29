@@ -52,7 +52,7 @@ export function AccountDetailsForm({ account }: { account: Account }) {
     <section
       aria-labelledby="details-heading"
       id="account"
-      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6 backdrop-blur"
+      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6"
     >
       <header>
         <h2 id="details-heading" className="font-display text-lg font-semibold tracking-tight">

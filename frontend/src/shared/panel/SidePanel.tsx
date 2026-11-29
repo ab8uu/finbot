@@ -72,7 +72,7 @@ export function SidePanel() {
       className="animate-slide-in fixed inset-0 z-40 flex flex-col p-0 lg:static lg:z-auto lg:w-[min(46%,40rem)] lg:p-3 lg:pl-0"
     >
       {/* A floating sheet of glass over the page's own sky, like the cards. */}
-      <div className="border-line bg-solid/75 flex min-h-0 flex-1 flex-col overflow-hidden border shadow-[0_24px_60px_-30px_rgb(22_38_61/0.45)] backdrop-blur-xl lg:rounded-[1.5rem]">
+      <div className="border-line bg-solid/75 flex min-h-0 flex-1 flex-col overflow-hidden border shadow-[0_24px_60px_-30px_rgb(22_38_61/0.45)] lg:rounded-[1.5rem]">
         <header className="flex items-center gap-3 px-5 pt-4 pb-2">
           <p className="ui-mono text-muted flex-1 truncate text-xs tracking-wider uppercase">
             {content.title}

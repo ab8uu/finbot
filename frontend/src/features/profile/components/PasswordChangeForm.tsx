@@ -38,7 +38,7 @@ export function PasswordChangeForm() {
     <section
       aria-labelledby="password-heading"
       id="security"
-      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6 backdrop-blur"
+      className="card-light bg-solid/90 border-line scroll-mt-6 space-y-5 rounded-2xl border p-6"
     >
       <header>
         <h2 id="password-heading" className="font-display text-lg font-semibold tracking-tight">
