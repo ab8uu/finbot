@@ -10,6 +10,10 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- The demo pack has every kind of file FinBot reads: a scanned bank statement
+  PDF, a photographed withholding certificate and an invoice image join the
+  certificates, CSV and Excel records. `demo/README.md` lists demo questions in
+  English, Roman Urdu and Urdu, with and without documents.
 - Greetings, thanks, "what can you do?" and goodbyes get an instant fixed reply in
   English, Roman Urdu or Urdu, with no model call and no worker run.
 - A tax question whose answer is only partly confirmed now shows the confirmed

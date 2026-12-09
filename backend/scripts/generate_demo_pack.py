@@ -110,6 +110,67 @@ def invoice_html() -> str:
 {FOOTER}</body></html>"""
 
 
+def bank_statement_html() -> str:
+    """A scanned bank statement: three months of salary credits and bills."""
+    rows = []
+    balance = 412_350
+    opening = balance
+    month = date(2026, 4, 1)
+    for _ in range(3):
+        tag = f"{month:%Y-%m}"
+        for day, narration, amount in (
+            (5, "ELECTRICITY BILL PAYMENT", -14_500),
+            (15, "GROCERY STORE POS", -22_300),
+            (28, f"SALARY CREDIT {data.EMPLOYER_NAME_ON_BANK_STATEMENT} {tag}", NET_SALARY),
+        ):
+            balance += amount
+            debit = f"{-amount:,}" if amount < 0 else ""
+            credit = f"{amount:,}" if amount > 0 else ""
+            rows.append(
+                f"<tr><td>{date(month.year, month.month, day):%d/%m/%Y}</td><td>{narration}</td>"
+                f"<td class='n'>{debit}</td><td class='n'>{credit}</td>"
+                f"<td class='n'>{balance:,}</td></tr>"
+            )
+        month = date(month.year + month.month // 12, month.month % 12 + 1, 1)
+    return f"""<html><head>{STYLE}</head><body>
+<h1>Meezan Crescent Bank Limited</h1>
+<div class="sub">Gulberg Branch, Lahore</div>
+<h2>ACCOUNT STATEMENT</h2>
+<table>
+<tr><th>Account Title</th><td>{data.EMPLOYEE_NAME}</td></tr>
+<tr><th>Account Number</th><td>PK36MCBL0000001123456702</td></tr>
+<tr><th>Statement Period</th><td>01/04/2026 to 30/06/2026</td></tr>
+<tr><th>Opening Balance</th><td>{opening:,}</td></tr>
+<tr><th>Closing Balance</th><td>{balance:,}</td></tr>
+</table>
+<table>
+<tr><th>Date</th><th>Description</th><th class='n'>Debit</th><th class='n'>Credit</th>
+<th class='n'>Balance</th></tr>
+{"".join(rows)}
+</table>
+{FOOTER}</body></html>"""
+
+
+async def render_page(html: str) -> bytes:
+    """The page as a PNG, at the size of an A4 scan."""
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch()
+        page = await browser.new_page(viewport={"width": WIDTH, "height": HEIGHT})
+        await page.set_content(html, wait_until="load")
+        png = await page.screenshot(full_page=False)
+        await browser.close()
+    return png
+
+
+async def render_image(html: str, path: Path) -> None:
+    """A page saved as a PNG or a phone-camera JPEG, by the file's extension."""
+    image = Image.open(io.BytesIO(await render_page(html))).convert("RGB")
+    if path.suffix == ".png":
+        image.save(path, "PNG")
+    else:
+        image.save(path, "JPEG", quality=82)
+
+
 async def render_pdf(html: str, path: Path) -> None:
     """A page image saved as a PDF, the way an office scanner saves one."""
     async with async_playwright() as playwright:
@@ -166,6 +227,9 @@ def main() -> None:
     clean_statement(OUT / "5_bank_statement_all_matching.xlsx")
     asyncio.run(render_pdf(withholding_html(), OUT / "6_dividend_withholding_certificate.pdf"))
     asyncio.run(render_pdf(invoice_html(), OUT / "7_supplier_invoice.pdf"))
+    asyncio.run(render_pdf(bank_statement_html(), OUT / "8_bank_statement_scan.pdf"))
+    asyncio.run(render_image(withholding_html(), OUT / "9_dividend_certificate_photo.jpg"))
+    asyncio.run(render_image(invoice_html(), OUT / "10_supplier_invoice_image.png"))
     sys.stdout.write(f"wrote {OUT}\n")
 
 

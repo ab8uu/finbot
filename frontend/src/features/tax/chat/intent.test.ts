@@ -17,6 +17,16 @@ describe('detectIntent', () => {
     ['Compare my salary certificate with my bank statement', 'reconcile', null],
     ['Find discrepancies for 2025-26', 'reconcile', 2026],
     ['What is tax year 2019?', 'ask', null],
+    // The demo script (demo/README.md).
+    ['3 lakh mahana salary pe 2026 ka tax calculate karo', 'calculate', 2026],
+    ['3600000 تنخواہ پر 2026 کا ٹیکس calculate کریں', 'calculate', 2026],
+    ['Calculate tax on 36 lakh salary for 2027', 'calculate', 2027],
+    ['Is the tax deducted on this certificate right for my salary in 2025-26?', 'ask', 2026],
+    ['2025-26 ke liye mera salary certificate aur bank statement compare karo', 'reconcile', 2026],
+    ['Reconcile my 2026 records', 'reconcile', 2026],
+    ["Meri salary se tax kaun kaat'ta hai aur kab?", 'ask', null],
+    ['Is there a surcharge on a salary above 1 crore in tax year 2027?', 'ask', 2027],
+    ['Read this invoice for 2026 and tell me the totals', 'ask', 2026],
   ] as const)('%s', (text, mode, taxYear) => {
     expect(detectIntent(text)).toEqual({ mode, taxYear });
   });
