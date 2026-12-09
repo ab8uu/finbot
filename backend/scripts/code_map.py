@@ -401,9 +401,9 @@ FEATURES: list[Feature] = [
     ),
     Feature(
         "Documents",
-        "Document review page",
-        F + "features/documents/pages/DocumentReviewPage.tsx",
-        r"^export function DocumentReviewPage",
+        "Document review in the chat card",
+        F + "routes/chat/DocumentDetails.tsx",
+        r"^export function DocumentDetails",
     ),
     # Reconciliation
     Feature(

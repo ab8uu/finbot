@@ -1,24 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
-
-import { FormAlert } from '../../../shared/components/FormAlert';
-import { describeError } from '../../../shared/lib/problemMessages';
-import { findingQueryKey, getFinding, type FindingDetail } from '../api/reconciliationApi';
-import { FindingDecision } from '../components/FindingDecision';
+import type { FindingDetail } from '../api/reconciliationApi';
 import {
   COMPARISON_FIELD_TEXT,
   DOCUMENT_KIND_TEXT,
-  FINDING_TYPE_TEXT,
   formatDay,
   formatMoney,
   formatPeriod,
   formatScore,
   METHOD_TEXT,
   PARTY_TEXT,
-  RESOLUTION_TEXT,
-  SEVERITY_TEXT,
 } from '../reconciliationWording';
-import { Loading } from '../../../shared/components/Loading';
 
 const MONEY_FIELDS = new Set([
   'amount',
@@ -41,17 +31,17 @@ function shown(field: string, value: string | null): string {
   return field === 'period' ? formatPeriod(value) : value;
 }
 
-function SideBySide({ detail }: { detail: FindingDetail }) {
+export function FindingEvidence({ detail }: { detail: FindingDetail }) {
   const { finding, records, certificate } = detail;
   return (
-    <section aria-labelledby="evidence-heading" className="space-y-4">
-      <h2 id="evidence-heading" className="text-xl font-semibold">
+    <section aria-labelledby="evidence-heading" className="space-y-2 overflow-x-auto">
+      <h4 id="evidence-heading" className="text-xs font-semibold">
         Document and records side by side
-      </h2>
+      </h4>
       {certificate !== null && (
         <p>{`${DOCUMENT_KIND_TEXT[certificate.document_type] ?? 'Document'}, tax year ${String(certificate.tax_year)}. ${PARTY_TEXT[certificate.document_type] ?? 'Party'}: ${certificate.party ?? 'not read'}`}</p>
       )}
-      <table className="w-full text-left">
+      <table className="w-full text-left text-xs">
         <thead>
           <tr className="border-b">
             <th className="py-2">Field</th>
@@ -70,7 +60,7 @@ function SideBySide({ detail }: { detail: FindingDetail }) {
         </tbody>
       </table>
       {records.length > 0 && (
-        <table className="w-full text-left text-sm" aria-label="Records compared">
+        <table className="w-full text-left text-xs" aria-label="Records compared">
           <thead>
             <tr className="border-b">
               <th className="py-2">Row</th>
@@ -104,60 +94,5 @@ function SideBySide({ detail }: { detail: FindingDetail }) {
         </p>
       )}
     </section>
-  );
-}
-
-function Finding({ detail }: { detail: FindingDetail }) {
-  const { finding } = detail;
-  return (
-    <div className="space-y-6">
-      <p className="flex flex-wrap gap-x-4">
-        <span>{`Severity: ${SEVERITY_TEXT[finding.severity]}`}</span>
-        <span>{`Confidence: ${formatScore(finding.confidence)}`}</span>
-        <span>{`Status: ${RESOLUTION_TEXT[finding.resolution_status]}`}</span>
-      </p>
-      {finding.explained && finding.explanation !== null ? (
-        <p>{finding.explanation}</p>
-      ) : (
-        <FormAlert tone="error">
-          Unexplained: the supporting evidence for an explanation is not available, so only the raw
-          comparison is shown.
-        </FormAlert>
-      )}
-      <SideBySide detail={detail} />
-      {finding.resolution_status === 'OPEN' ? (
-        <FindingDecision detail={detail} />
-      ) : (
-        <FormAlert tone="success">
-          {`Decision recorded: ${RESOLUTION_TEXT[finding.resolution_status]}${finding.resolution_reason !== null ? ` - ${finding.resolution_reason}` : ''}.`}
-        </FormAlert>
-      )}
-    </div>
-  );
-}
-
-export function FindingPage() {
-  const { findingId = '' } = useParams();
-  const detail = useQuery({
-    queryKey: findingQueryKey(findingId),
-    queryFn: () => getFinding(findingId),
-  });
-
-  return (
-    <main className="mx-auto max-w-4xl space-y-6 p-8">
-      {detail.isSuccess && (
-        <Link to={`/reconciliation/${detail.data.finding.run_id}`} className="underline">
-          Back to the report
-        </Link>
-      )}
-      <h1 className="text-2xl font-bold">
-        {detail.isSuccess
-          ? `${FINDING_TYPE_TEXT[detail.data.finding.finding_type]}${detail.data.finding.period !== null ? ` - ${formatPeriod(detail.data.finding.period)}` : ''}`
-          : 'Finding'}
-      </h1>
-      {detail.isPending && <Loading>Loading the finding…</Loading>}
-      {detail.isError && <FormAlert tone="error">{describeError(detail.error)}</FormAlert>}
-      {detail.isSuccess && <Finding detail={detail.data} />}
-    </main>
   );
 }

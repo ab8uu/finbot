@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 from finbot.domain.enums import AuditAction, DocumentStatus
 from finbot.domain.models.audit import document_event
 from finbot.orchestration.nodes.ingestion.dependencies import (
@@ -27,6 +29,7 @@ class RecordOutcome:
             document = await unit.documents.get(state["document_id"], for_update=True)
             if document is None:
                 raise DocumentGoneError(str(state["document_id"]))
+            document = replace(document, document_type=state["document_type"], detect_type=False)
             finished = document.scored(
                 min((field.confidence for field in fields), default=0.0), len(state["pages"])
             ).moved_to(self._status)

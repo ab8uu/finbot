@@ -46,7 +46,7 @@ _logger = structlog.get_logger(__name__)
 @dataclass(frozen=True, slots=True)
 class UploadCommand:
     user_id: UUID
-    document_type: DocumentType
+    document_type: DocumentType | None
     tax_year: int
     file: bytes
 
@@ -76,7 +76,8 @@ class DocumentService:
         document = FinancialDocument(
             document_id=document_id,
             user_id=command.user_id,
-            document_type=command.document_type,
+            document_type=command.document_type or DocumentType.SALARY_CERTIFICATE,
+            detect_type=command.document_type is None,
             tax_year=command.tax_year,
             mime_type=mime_type,
             status=DocumentStatus.UPLOADED,

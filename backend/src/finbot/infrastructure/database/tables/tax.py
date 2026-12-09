@@ -113,6 +113,7 @@ class TaxQuery(TimestampsMixin, Base):
     )
     retrieval_mode: Mapped[RetrievalMode | None] = mapped_column(retrieval_mode_enum)
     escalation_payload: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    follow_up_questions: Mapped[list[str] | None] = mapped_column(JSONB)
     status: Mapped[RunStatus] = mapped_column(run_status_enum, nullable=False)
     asked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

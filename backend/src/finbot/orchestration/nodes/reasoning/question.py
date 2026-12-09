@@ -61,7 +61,7 @@ class PrepareQuestion:
                 query.user_id, conversation_id=query.conversation_id
             )
         turns = [
-            Exchange(q.question_text, q.answer_text or UNANSWERED_TURN)
+            Exchange(q.question_text, _turn_text(q))
             for q in reversed(earlier)
             if q.query_id != query.query_id and q.question_text is not None and q.is_finished
         ]
@@ -329,6 +329,13 @@ class RecordAnswer:
         return {}
 
 
+def _turn_text(query: TaxQuery) -> str:
+    text = query.answer_text or UNANSWERED_TURN
+    if query.follow_up_questions:
+        text += " FinBot asked: " + " ".join(query.follow_up_questions)
+    return text
+
+
 def _masked(query: TaxQuery) -> str:
     if query.question_text is None:
         raise SubjectGoneError(str(query.query_id))
@@ -346,6 +353,7 @@ def _base(
     escalation_payload: Mapping[str, Any] | None = None,
 ) -> QueryResult:
     routed, retrieved = state["route"], state["retrieval"]
+    draft = state.get("draft")
     day = retrieved.effective_date
     return QueryResult(
         language=routed.language,
@@ -361,4 +369,5 @@ def _base(
         wants_calculation=routed.wants_calculation,
         question_english=state["english"],
         citations=citations,
+        follow_up_questions=() if draft is None else draft.follow_up_questions,
     )

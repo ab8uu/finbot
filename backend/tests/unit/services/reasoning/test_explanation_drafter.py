@@ -105,3 +105,33 @@ async def test_a_draft_saying_the_question_is_not_answered_is_read_as_such() -> 
     draft = await _answer(llm)
 
     assert draft.answers_question is False  # type: ignore[attr-defined]
+
+
+async def test_questions_for_missing_facts_are_kept_at_most_three() -> None:
+    asked = ["Which tax year?", " ", "Is it salary or business income?", "Filer?", "Amount?"]
+    reply = {**draft_reply("Part answer.", ("x", ["E1"], "q?")), "follow_up_questions": asked}
+    llm = ScriptedLlm({"answer": [reply]})
+
+    draft = await _answer(llm)
+
+    assert draft.follow_up_questions == (  # type: ignore[attr-defined]
+        "Which tax year?",
+        "Is it salary or business income?",
+        "Filer?",
+    )
+
+
+async def test_a_draft_without_questions_asks_none() -> None:
+    llm = ScriptedLlm({"answer": [draft_reply("Jawab", ("Daawa", ["E1"], "Who deducts?"))]})
+
+    draft = await _answer(llm)
+
+    assert draft.follow_up_questions == ()  # type: ignore[attr-defined]
+
+
+async def test_the_prompt_asks_for_follow_up_questions_only_when_facts_are_missing() -> None:
+    llm = ScriptedLlm({"answer": [draft_reply("Jawab", ("Daawa", ["E1"], "Who deducts?"))]})
+
+    await _answer(llm)
+
+    assert "follow_up_questions" in llm.prompts[0]

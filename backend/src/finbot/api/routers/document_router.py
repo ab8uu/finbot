@@ -61,8 +61,8 @@ async def upload_document(
     request: Request,
     user: CurrentUser,
     documents: Documents,
-    document_type: Annotated[DocumentType, Query()],
     tax_year: Annotated[int, Query(ge=MIN_TAX_YEAR, le=MAX_TAX_YEAR)],
+    document_type: Annotated[DocumentType | None, Query()] = None,
 ) -> DocumentResponse:
     file = await read_limited(request, MAX_UPLOAD_BYTES, FileTooLargeError)
     document = await documents.documents.upload(

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
 
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
@@ -128,89 +128,19 @@ export const routes: RouteObject[] = [
                   },
                   {
                     path: '/profile',
-                    lazy: page(
-                      () => import('../features/profile/pages/ProfilePage'),
-                      'ProfilePage',
-                    ),
+                    lazy: page(() => import('./ProfileRoute'), 'ProfileRoute'),
                     handle: { title: 'Your profile' },
                   },
-                  {
-                    path: '/documents',
-                    lazy: page(
-                      () => import('../features/documents/pages/DocumentsPage'),
-                      'DocumentsPage',
-                    ),
-                    handle: { title: 'Documents' },
-                  },
-                  {
-                    path: '/documents/:documentId',
-                    lazy: page(
-                      () => import('../features/documents/pages/DocumentReviewPage'),
-                      'DocumentReviewPage',
-                    ),
-                    handle: { title: 'Document review' },
-                  },
-                  {
-                    path: '/transactions',
-                    lazy: page(
-                      () => import('../features/reconciliation/pages/ImportsPage'),
-                      'ImportsPage',
-                    ),
-                    handle: { title: 'Bank records' },
-                  },
-                  {
-                    path: '/transactions/:importId',
-                    lazy: page(
-                      () => import('../features/reconciliation/pages/ImportPage'),
-                      'ImportPage',
-                    ),
-                    handle: { title: 'Bank records import' },
-                  },
-                  {
-                    path: '/reconciliation',
-                    lazy: page(
-                      () => import('../features/reconciliation/pages/ReconciliationPage'),
-                      'ReconciliationPage',
-                    ),
-                    handle: { title: 'Reconciliation' },
-                  },
-                  {
-                    path: '/reconciliation/:runId',
-                    lazy: page(
-                      () => import('../features/reconciliation/pages/RunReportPage'),
-                      'RunReportPage',
-                    ),
-                    handle: { title: 'Reconciliation report' },
-                  },
-                  {
-                    path: '/findings/:findingId',
-                    lazy: page(
-                      () => import('../features/reconciliation/pages/FindingPage'),
-                      'FindingPage',
-                    ),
-                    handle: { title: 'Finding' },
-                  },
-                  {
-                    path: '/ask',
-                    lazy: page(() => import('../features/tax/pages/AskPage'), 'AskPage'),
-                    handle: { title: 'Ask' },
-                  },
-                  {
-                    path: '/calculate',
-                    lazy: page(
-                      () => import('../features/tax/pages/CalculatePage'),
-                      'CalculatePage',
-                    ),
-                    handle: { title: 'Calculate tax' },
-                  },
-                  {
-                    path: '/calculations/:calculationId',
-                    lazy: page(
-                      () => import('../features/tax/pages/CalculationPage'),
-                      'CalculationPage',
-                    ),
-                    handle: { title: 'Tax calculation' },
-                  },
+                  { path: '/documents', element: <Navigate to="/" replace /> },
+                  { path: '/documents/:documentId', element: <Navigate to="/" replace /> },
+                  { path: '/transactions', element: <Navigate to="/" replace /> },
+                  { path: '/transactions/:importId', element: <Navigate to="/" replace /> },
+                  { path: '/reconciliation', element: <Navigate to="/" replace /> },
+                  { path: '/reconciliation/:runId', element: <Navigate to="/" replace /> },
+                  { path: '/findings/:findingId', element: <Navigate to="/" replace /> },
+                  { path: '/ask', element: <Navigate to="/" replace /> },
+                  { path: '/calculate', element: <Navigate to="/" replace /> },
+                  { path: '/calculations/:calculationId', element: <Navigate to="/" replace /> },
                 ],
               },
             ],

@@ -297,6 +297,7 @@ def _copy_query(query: TaxQuery, row: tables.TaxQuery) -> None:
     row.effective_date_source = query.effective_date_source
     row.retrieval_mode = query.retrieval_mode
     row.escalation_payload = dict(query.escalation_payload) if query.escalation_payload else None
+    row.follow_up_questions = list(query.follow_up_questions) or None
     row.status = query.status
     row.asked_at = query.asked_at
     row.completed_at = query.completed_at
@@ -326,6 +327,7 @@ def _to_query(row: tables.TaxQuery, citations: Sequence[UUID]) -> TaxQuery:
         retrieval_mode=row.retrieval_mode,
         escalation_payload=row.escalation_payload,
         citations=tuple(citations),
+        follow_up_questions=tuple(row.follow_up_questions or ()),
         completed_at=row.completed_at,
         failure_reason=row.failure_reason,
     )

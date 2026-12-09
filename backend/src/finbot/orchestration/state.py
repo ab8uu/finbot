@@ -14,6 +14,7 @@ class IngestionState(TypedDict, total=False):
     user_id: UUID
     tax_year: int
     document_type: DocumentType
+    detect_type: bool
     mime_type: str
     storage_ref: str
     file: bytes

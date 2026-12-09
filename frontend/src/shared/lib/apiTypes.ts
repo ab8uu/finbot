@@ -1967,6 +1967,11 @@ export interface components {
             evidence: components["schemas"]["EvidenceResponse"][];
             /** Failure Reason */
             failure_reason: string | null;
+            /**
+             * Follow Up Questions
+             * @description What FinBot needs to know to answer fully
+             */
+            follow_up_questions?: string[];
             language: components["schemas"]["QueryLanguage"] | null;
             outcome: components["schemas"]["QueryOutcome"] | null;
             /**
@@ -3851,8 +3856,8 @@ export interface operations {
     upload_document_api_v1_documents_post: {
         parameters: {
             query: {
-                document_type: components["schemas"]["DocumentType"];
                 tax_year: number;
+                document_type?: components["schemas"]["DocumentType"] | null;
             };
             header?: never;
             path?: never;

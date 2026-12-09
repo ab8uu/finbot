@@ -22,6 +22,7 @@ class Draft:
     claims: tuple[Claim, ...]
     model: str
     answers_question: bool = True
+    follow_up_questions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

@@ -59,6 +59,7 @@ class FinancialDocument:
     confidence_score: float | None = None
     rejection_reason: RejectionReason | None = None
     discarded_at: datetime | None = None
+    detect_type: bool = False
 
     @property
     def is_processing(self) -> bool:

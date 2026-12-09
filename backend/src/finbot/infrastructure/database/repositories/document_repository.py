@@ -117,6 +117,7 @@ def _copy_document(document: FinancialDocument, row: tables.FinancialDocument) -
     row.encrypted_data_key = document.wrapped_data_key
     row.uploaded_at = document.uploaded_at
     row.discarded_at = document.discarded_at
+    row.detect_type = document.detect_type
 
 
 def _to_document(row: tables.FinancialDocument) -> FinancialDocument:
@@ -134,6 +135,7 @@ def _to_document(row: tables.FinancialDocument) -> FinancialDocument:
         confidence_score=row.confidence_score,
         rejection_reason=row.rejection_reason,
         discarded_at=row.discarded_at,
+        detect_type=row.detect_type,
     )
 
 

@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import { FormAlert } from '../../../shared/components/FormAlert';
 import { ApiError } from '../../../shared/lib/http';
@@ -45,11 +44,11 @@ function AmountCorrection({
         onChange={(event) => {
           setAmount(event.target.value);
         }}
-        className="w-48 rounded border border-line px-3 py-2"
+        className="border-line bg-solid w-48 rounded-lg border px-2.5 py-1.5"
       />
       <button
         type="button"
-        className="ml-2 rounded border px-3 py-2"
+        className="border-line bg-solid ml-2 rounded-lg border px-3 py-1.5 text-xs font-medium"
         disabled={!valid}
         onClick={() => {
           onSave({ recordId: record.record_id, amount: amount.trim() });
@@ -71,7 +70,7 @@ function Resolve({ detail, onSave }: { detail: FindingDetail; onSave: (c: Correc
           <button
             key={record.record_id}
             type="button"
-            className="rounded border px-3 py-2"
+            className="border-line bg-solid hover:bg-raised rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
             onClick={() => {
               onSave({ recordId: record.record_id, remove: true });
             }}
@@ -86,15 +85,20 @@ function Resolve({ detail, onSave }: { detail: FindingDetail; onSave: (c: Correc
   return record === undefined ? null : <AmountCorrection record={record} onSave={onSave} />;
 }
 
-export function FindingDecision({ detail }: { detail: FindingDetail }) {
-  const navigate = useNavigate();
+export function FindingDecision({
+  detail,
+  onDone,
+}: {
+  detail: FindingDetail;
+  onDone?: () => void;
+}) {
   const queryClient = useQueryClient();
   const reasonId = useId();
   const [reason, setReason] = useState('');
   const findingId = detail.finding.finding_id;
   const done = async () => {
     await queryClient.invalidateQueries({ queryKey: runQueryKey(detail.finding.run_id) });
-    await navigate(`/reconciliation/${detail.finding.run_id}`);
+    onDone?.();
   };
   const resolve = useMutation({
     mutationFn: (correction: Correction) => resolveFinding(findingId, correction),
@@ -108,13 +112,16 @@ export function FindingDecision({ detail }: { detail: FindingDetail }) {
   const failed = [resolve, accept, escalate].find((mutation) => mutation.isError);
 
   return (
-    <section aria-labelledby="decision-heading" className="space-y-6 rounded border p-4">
-      <h2 id="decision-heading" className="text-xl font-semibold">
+    <section
+      aria-labelledby="decision-heading"
+      className="border-line bg-raised/40 space-y-4 rounded-xl border p-3"
+    >
+      <h2 id="decision-heading" className="text-sm font-semibold">
         Your decision
       </h2>
       {detail.finding.resolvable && (
         <div className="space-y-2">
-          <h3 className="font-semibold">Resolve: correct the record</h3>
+          <h3 className="text-xs font-semibold">Resolve: correct the record</h3>
           <Resolve
             detail={detail}
             onSave={(correction) => {
@@ -124,7 +131,7 @@ export function FindingDecision({ detail }: { detail: FindingDetail }) {
         </div>
       )}
       <div className="space-y-2">
-        <h3 className="font-semibold">Accept: the difference is expected</h3>
+        <h3 className="text-xs font-semibold">Accept: the difference is expected</h3>
         <label htmlFor={reasonId} className="block">
           Why is it expected?
         </label>
@@ -135,11 +142,11 @@ export function FindingDecision({ detail }: { detail: FindingDetail }) {
           onChange={(event) => {
             setReason(event.target.value);
           }}
-          className="w-full rounded border border-line px-3 py-2"
+          className="border-line bg-solid w-full rounded-lg border px-2.5 py-1.5 text-sm"
         />
         <button
           type="button"
-          className="rounded border px-3 py-2"
+          className="border-line bg-solid hover:bg-raised rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
           disabled={reason.trim() === '' || accept.isPending}
           onClick={() => {
             accept.mutate();
@@ -149,14 +156,14 @@ export function FindingDecision({ detail }: { detail: FindingDetail }) {
         </button>
       </div>
       <div className="space-y-2">
-        <h3 className="font-semibold">Escalate</h3>
-        <p className="text-sm text-muted">
+        <h3 className="text-xs font-semibold">Escalate</h3>
+        <p className="text-muted text-xs">
           The finding is marked escalated and its summary is saved for a tax professional. In this
           version no professional is contacted and no case is opened.
         </p>
         <button
           type="button"
-          className="rounded border px-3 py-2"
+          className="border-line bg-solid hover:bg-raised rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
           disabled={escalate.isPending}
           onClick={() => {
             escalate.mutate();

@@ -2727,6 +2727,14 @@
             ],
             "title": "Failure Reason"
           },
+          "follow_up_questions": {
+            "description": "What FinBot needs to know to answer fully",
+            "items": {
+              "type": "string"
+            },
+            "title": "Follow Up Questions",
+            "type": "array"
+          },
           "language": {
             "anyOf": [
               {
@@ -5796,14 +5804,6 @@
         "parameters": [
           {
             "in": "query",
-            "name": "document_type",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/DocumentType"
-            }
-          },
-          {
-            "in": "query",
             "name": "tax_year",
             "required": true,
             "schema": {
@@ -5811,6 +5811,22 @@
               "minimum": 2000,
               "title": "Tax Year",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "document_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DocumentType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document Type"
             }
           }
         ],

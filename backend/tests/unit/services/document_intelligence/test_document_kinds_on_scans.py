@@ -23,8 +23,10 @@ from finbot.domain.document_kinds import (
     WITHHOLDING_CERTIFICATE,
     DocumentKind,
 )
+from finbot.domain.enums import DocumentType, RejectionReason
 from finbot.domain.field_values import ValueFormatError, normalize
 from finbot.interfaces.ocr_engine import BoundingBox, OcrLine, OcrPage, OcrResult
+from finbot.orchestration.nodes.ingestion.classify_document import ClassifyDocument
 from finbot.services.document_intelligence.document_classifier import is_kind
 from finbot.services.document_intelligence.field_extractor import extract_document
 from finbot.services.reconciliation.record_file import read_record_file
@@ -124,6 +126,31 @@ def test_each_scan_reads_as_recorded(
 def test_each_scan_is_recognised_as_its_own_kind_only(scan: str, kind_name: str) -> None:
     for name, kind in KINDS.items():
         assert is_kind(kind.document_type, _scan(scan)) is (name == kind_name)
+
+
+@pytest.mark.parametrize(("scan", "kind_name"), [(s[0], s[1]) for s in SCANS])
+async def test_an_upload_without_a_kind_is_detected_as_its_kind(scan: str, kind_name: str) -> None:
+    state = {
+        "detect_type": True,
+        "document_type": DocumentType.SALARY_CERTIFICATE,
+        "ocr": _scan(scan),
+    }
+
+    result = await ClassifyDocument()(state)  # type: ignore[arg-type]
+
+    assert result == {"document_type": KINDS[kind_name].document_type}
+
+
+async def test_an_upload_without_a_kind_that_matches_none_is_rejected() -> None:
+    state = {
+        "detect_type": True,
+        "document_type": DocumentType.SALARY_CERTIFICATE,
+        "ocr": OcrResult(pages=()),
+    }
+
+    result = await ClassifyDocument()(state)  # type: ignore[arg-type]
+
+    assert result == {"rejection": RejectionReason.UNSUPPORTED_DOCUMENT_TYPE}
 
 
 def test_a_scanned_statement_becomes_a_record_file_the_import_reads() -> None:

@@ -78,6 +78,7 @@ class FinancialDocument(TimestampsMixin, Base):
     encrypted_data_key: Mapped[bytes | None] = mapped_column(LargeBinary)
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     discarded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    detect_type: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
 
 
 class ExtractedField(TimestampsMixin, Base):

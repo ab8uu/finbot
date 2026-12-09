@@ -75,7 +75,7 @@ code by `backend/scripts/code_map.py`; regenerate it after changing code
 | Consent give / withdraw | [backend/src/finbot/application/consent_service.py:34](../backend/src/finbot/application/consent_service.py#L34) |
 | Sign-in page | [frontend/src/features/auth/pages/LoginPage.tsx:35](../frontend/src/features/auth/pages/LoginPage.tsx#L35) |
 | Sign-up page | [frontend/src/features/auth/pages/RegisterPage.tsx:36](../frontend/src/features/auth/pages/RegisterPage.tsx#L36) |
-| Profile page | [frontend/src/features/profile/pages/ProfilePage.tsx:198](../frontend/src/features/profile/pages/ProfilePage.tsx#L198) |
+| Profile page | [frontend/src/features/profile/pages/ProfilePage.tsx:204](../frontend/src/features/profile/pages/ProfilePage.tsx#L204) |
 
 ### Chat
 
@@ -85,9 +85,9 @@ code by `backend/scripts/code_map.py`; regenerate it after changing code
 | Message box (composer) | [frontend/src/features/tax/chat/Composer.tsx:19](../frontend/src/features/tax/chat/Composer.tsx#L19) |
 | Attachment cards in the composer | [frontend/src/features/tax/chat/Attachments.tsx:36](../frontend/src/features/tax/chat/Attachments.tsx#L36) |
 | Item menu: remove / delete | [frontend/src/features/tax/chat/ItemActions.tsx:9](../frontend/src/features/tax/chat/ItemActions.tsx#L9) |
-| + menu (upload choices) | [frontend/src/routes/ChatRoute.tsx:68](../frontend/src/routes/ChatRoute.tsx#L68) |
+| + menu (upload choices) | [frontend/src/routes/ChatRoute.tsx:31](../frontend/src/routes/ChatRoute.tsx#L31) |
 | Sidebar: chat list, rename, pin, delete | [frontend/src/features/tax/chat/ConversationList.tsx:213](../frontend/src/features/tax/chat/ConversationList.tsx#L213) |
-| Answer bubble and citations | [frontend/src/features/tax/chat/ChatMessages.tsx:276](../frontend/src/features/tax/chat/ChatMessages.tsx#L276) |
+| Answer bubble and citations | [frontend/src/features/tax/chat/ChatMessages.tsx:293](../frontend/src/features/tax/chat/ChatMessages.tsx#L293) |
 | Chats (start, rename, link, unlink) | [backend/src/finbot/application/conversation_service.py:32](../backend/src/finbot/application/conversation_service.py#L32) |
 
 ### Questions
@@ -99,7 +99,7 @@ code by `backend/scripts/code_map.py`; regenerate it after changing code
 | Hello / small-talk replies | [backend/src/finbot/services/reasoning/general_replier.py:33](../backend/src/finbot/services/reasoning/general_replier.py#L33) |
 | Urdu / Roman Urdu translation | [backend/src/finbot/services/reasoning/question_translator.py:17](../backend/src/finbot/services/reasoning/question_translator.py#L17) |
 | Law retrieval (Qdrant + Neo4j) | [backend/src/finbot/services/retrieval/retriever.py:59](../backend/src/finbot/services/retrieval/retriever.py#L59) |
-| Answer drafting (Claude) | [backend/src/finbot/services/reasoning/explanation_drafter.py:108](../backend/src/finbot/services/reasoning/explanation_drafter.py#L108) |
+| Answer drafting (Claude) | [backend/src/finbot/services/reasoning/explanation_drafter.py:117](../backend/src/finbot/services/reasoning/explanation_drafter.py#L117) |
 | Fact-checking each claim | [backend/src/finbot/services/verification/verification_service.py:68](../backend/src/finbot/services/verification/verification_service.py#L68) |
 | Claude API client | [backend/src/finbot/infrastructure/llm/anthropic_llm_service.py:24](../backend/src/finbot/infrastructure/llm/anthropic_llm_service.py#L24) |
 | Spending budget for Claude | [backend/src/finbot/infrastructure/llm/budgeted_llm_service.py:23](../backend/src/finbot/infrastructure/llm/budgeted_llm_service.py#L23) |
@@ -111,7 +111,7 @@ code by `backend/scripts/code_map.py`; regenerate it after changing code
 | Request a calculation | [backend/src/finbot/application/tax_calculation_service.py:102](../backend/src/finbot/application/tax_calculation_service.py#L102) |
 | Tax rules by year (registry) | [backend/src/finbot/services/reasoning/rule_registry.py:42](../backend/src/finbot/services/reasoning/rule_registry.py#L42) |
 | Salary tax rule, TY2026 | [backend/src/finbot/services/reasoning/rules/salary_tax_ty2026_v1.py:8](../backend/src/finbot/services/reasoning/rules/salary_tax_ty2026_v1.py#L8) |
-| Calculation card in chat | [frontend/src/features/tax/chat/CalculationCard.tsx:11](../frontend/src/features/tax/chat/CalculationCard.tsx#L11) |
+| Calculation card in chat | [frontend/src/features/tax/chat/CalculationCard.tsx:12](../frontend/src/features/tax/chat/CalculationCard.tsx#L12) |
 
 ### Documents
 
@@ -125,7 +125,7 @@ code by `backend/scripts/code_map.py`; regenerate it after changing code
 | Field extraction | [backend/src/finbot/services/document_intelligence/field_extractor.py:83](../backend/src/finbot/services/document_intelligence/field_extractor.py#L83) |
 | Document kinds and their fields | [backend/src/finbot/domain/document_kinds.py:91](../backend/src/finbot/domain/document_kinds.py#L91) |
 | Review and confirm values | [backend/src/finbot/application/document_review_service.py:44](../backend/src/finbot/application/document_review_service.py#L44) |
-| Document review page | [frontend/src/features/documents/pages/DocumentReviewPage.tsx:26](../frontend/src/features/documents/pages/DocumentReviewPage.tsx#L26) |
+| Document review in the chat card | [frontend/src/routes/chat/DocumentDetails.tsx:283](../frontend/src/routes/chat/DocumentDetails.tsx#L283) |
 
 ### Reconciliation
 
@@ -275,18 +275,18 @@ code by `backend/scripts/code_map.py`; regenerate it after changing code
 | `/admin/law` | [frontend/src/routes/router.tsx:108](../frontend/src/routes/router.tsx#L108) | LawSection |
 | `/admin/spend` | [frontend/src/routes/router.tsx:110](../frontend/src/routes/router.tsx#L110) | SpendSection |
 | `/c/:conversationId` | [frontend/src/routes/router.tsx:125](../frontend/src/routes/router.tsx#L125) | ChatRoute |
-| `/profile` | [frontend/src/routes/router.tsx:130](../frontend/src/routes/router.tsx#L130) | ProfilePage |
-| `/documents` | [frontend/src/routes/router.tsx:138](../frontend/src/routes/router.tsx#L138) | DocumentsPage |
-| `/documents/:documentId` | [frontend/src/routes/router.tsx:146](../frontend/src/routes/router.tsx#L146) | DocumentReviewPage |
-| `/transactions` | [frontend/src/routes/router.tsx:154](../frontend/src/routes/router.tsx#L154) | ImportsPage |
-| `/transactions/:importId` | [frontend/src/routes/router.tsx:162](../frontend/src/routes/router.tsx#L162) | ImportPage |
-| `/reconciliation` | [frontend/src/routes/router.tsx:170](../frontend/src/routes/router.tsx#L170) | ReconciliationPage |
-| `/reconciliation/:runId` | [frontend/src/routes/router.tsx:178](../frontend/src/routes/router.tsx#L178) | RunReportPage |
-| `/findings/:findingId` | [frontend/src/routes/router.tsx:186](../frontend/src/routes/router.tsx#L186) | FindingPage |
-| `/ask` | [frontend/src/routes/router.tsx:194](../frontend/src/routes/router.tsx#L194) | AskPage |
-| `/calculate` | [frontend/src/routes/router.tsx:199](../frontend/src/routes/router.tsx#L199) | CalculatePage |
-| `/calculations/:calculationId` | [frontend/src/routes/router.tsx:207](../frontend/src/routes/router.tsx#L207) | CalculationPage |
-| `(any other address)` | [frontend/src/routes/router.tsx:220](../frontend/src/routes/router.tsx#L220) | NotFoundPage |
+| `/profile` | [frontend/src/routes/router.tsx:130](../frontend/src/routes/router.tsx#L130) | ProfileRoute |
+| `/documents` | [frontend/src/routes/router.tsx:134](../frontend/src/routes/router.tsx#L134) |  |
+| `/documents/:documentId` | [frontend/src/routes/router.tsx:135](../frontend/src/routes/router.tsx#L135) |  |
+| `/transactions` | [frontend/src/routes/router.tsx:136](../frontend/src/routes/router.tsx#L136) |  |
+| `/transactions/:importId` | [frontend/src/routes/router.tsx:137](../frontend/src/routes/router.tsx#L137) |  |
+| `/reconciliation` | [frontend/src/routes/router.tsx:138](../frontend/src/routes/router.tsx#L138) |  |
+| `/reconciliation/:runId` | [frontend/src/routes/router.tsx:139](../frontend/src/routes/router.tsx#L139) |  |
+| `/findings/:findingId` | [frontend/src/routes/router.tsx:140](../frontend/src/routes/router.tsx#L140) |  |
+| `/ask` | [frontend/src/routes/router.tsx:141](../frontend/src/routes/router.tsx#L141) |  |
+| `/calculate` | [frontend/src/routes/router.tsx:142](../frontend/src/routes/router.tsx#L142) |  |
+| `/calculations/:calculationId` | [frontend/src/routes/router.tsx:143](../frontend/src/routes/router.tsx#L143) |  |
+| `(any other address)` | [frontend/src/routes/router.tsx:150](../frontend/src/routes/router.tsx#L150) | NotFoundPage |
 
 ## 5. Every source file
 
@@ -344,7 +344,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[reconciliation.py](../backend/src/finbot/api/schemas/reconciliation.py)**  
   `ThresholdsBody`:47, `RunRequest`:64, `RerunRequest`:70, `AcceptRequest`:74, `ResolveRequest`:78, `RunResponse`:84, `ComparisonResponse`:122, `FindingResponse`:138, `RecordResponse`:185, `PairedMonthResponse`:207, `RunReportResponse`:229, `CertificateResponse`:245 (+1 more)
 - **[tax.py](../backend/src/finbot/api/schemas/tax.py)**  
-  `QuestionRequest`:46, `EvidenceResponse`:54, `CalculationOfferResponse`:74, `QuestionSummaryResponse`:79, `QuestionResponse`:99, `CalculationInputResponse`:151, `CalculationTypeResponse`:159, `CalculationRequest`:187, `CalculationStepResponse`:204, `CalculationSummaryResponse`:209, `CalculationResponse`:231, `ConversationResponse`:268 (+4 more)
+  `QuestionRequest`:46, `EvidenceResponse`:54, `CalculationOfferResponse`:74, `QuestionSummaryResponse`:79, `QuestionResponse`:99, `CalculationInputResponse`:155, `CalculationTypeResponse`:163, `CalculationRequest`:191, `CalculationStepResponse`:208, `CalculationSummaryResponse`:213, `CalculationResponse`:235, `ConversationResponse`:272 (+4 more)
 - **[transactions.py](../backend/src/finbot/api/schemas/transactions.py)**  
   `MappingBody`:27, `RejectedRowResponse`:41, `ImportResponse`:51, `ImportPreviewResponse`:93
 
@@ -374,7 +374,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[document_review_service.py](../backend/src/finbot/application/document_review_service.py)**  
   `CheckedValue`:38, `DocumentReviewService`:44
 - **[document_service.py](../backend/src/finbot/application/document_service.py)**  
-  `UploadCommand`:47, `DocumentService`:54, `owned_document`:138, `destroy_parts`:147
+  `UploadCommand`:47, `DocumentService`:54, `owned_document`:139, `destroy_parts`:148
 - **[document_views.py](../backend/src/finbot/application/document_views.py)**  
   `ShownValue`:19, `FieldView`:25, `DocumentDetail`:38, `FieldPresenter`:43
 - **[email_link_issuer.py](../backend/src/finbot/application/email_link_issuer.py)**  
@@ -439,7 +439,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[document.py](../backend/src/finbot/domain/models/document.py)**  
   `storage_ref_for`:31, `part_ref`:35, `part_context`:39, `can_move`:43, `FinancialDocument`:48
 - **[explanation.py](../backend/src/finbot/domain/models/explanation.py)**  
-  `Claim`:13, `Draft`:20, `ClaimCheck`:28, `VerificationOutcome`:36, `evidence_ref`:49, `evidence_listing`:53
+  `Claim`:13, `Draft`:20, `ClaimCheck`:29, `VerificationOutcome`:37, `evidence_ref`:50, `evidence_listing`:54
 - **[extracted_field.py](../backend/src/finbot/domain/models/extracted_field.py)**  
   `PlainValue`:11, `ProtectedIdentifier`:16, `EncryptedText`:22, `SourceRegion`:30, `IssueSeverity`:38, `ValidationIssue`:44, `ExtractedField`:50
 - **[job.py](../backend/src/finbot/domain/models/job.py)**  
@@ -449,7 +449,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[reconciliation.py](../backend/src/finbot/domain/models/reconciliation.py)**  
   `Thresholds`:29, `ReconciliationRun`:50, `MatchResult`:105, `FieldComparison`:118, `DiscrepancyFinding`:126
 - **[tax.py](../backend/src/finbot/domain/models/tax.py)**  
-  `question_context`:28, `checked_question`:32, `TaxQuery`:42, `QueryResult`:121, `CalculationStep`:149, `TaxCalculation`:155, `CalculationResult`:207, `VerificationResult`:224, `Conversation`:238, `ConversationItem`:253
+  `question_context`:28, `checked_question`:32, `TaxQuery`:42, `QueryResult`:123, `CalculationStep`:152, `TaxCalculation`:158, `CalculationResult`:210, `VerificationResult`:227, `Conversation`:241, `ConversationItem`:256
 - **[transaction.py](../backend/src/finbot/domain/models/transaction.py)**  
   `import_storage_ref`:43, `import_context`:47, `record_context`:51, `header_signature`:55, `ColumnMapping`:61, `RejectedRow`:82, `TransactionImport`:89, `TransactionRecord`:193
 - **[user.py](../backend/src/finbot/domain/models/user.py)**  
@@ -524,7 +524,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[credentials.py](../backend/src/finbot/infrastructure/database/tables/credentials.py)**  
   `RefreshToken`:21, `EmailToken`:34
 - **[document.py](../backend/src/finbot/infrastructure/database/tables/document.py)**  
-  `FinancialDocument`:45, `ExtractedField`:83
+  `FinancialDocument`:45, `ExtractedField`:84
 - **[job.py](../backend/src/finbot/infrastructure/database/tables/job.py)**  
   `Job`:16
 - **[knowledge_base.py](../backend/src/finbot/infrastructure/database/tables/knowledge_base.py)**  
@@ -532,7 +532,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[reconciliation.py](../backend/src/finbot/infrastructure/database/tables/reconciliation.py)**  
   `ReconciliationRun`:49, `ReconciliationRunDocument`:85, `ReconciliationRunImport`:96, `MatchResult`:107, `DiscrepancyFinding`:130
 - **[tax.py](../backend/src/finbot/infrastructure/database/tables/tax.py)**  
-  `TaxQuery`:57, `TaxCalculation`:122, `QueryCitation`:163, `CalculationCitation`:175, `VerificationResult`:187, `Conversation`:208, `ConversationItem`:223
+  `TaxQuery`:57, `TaxCalculation`:123, `QueryCitation`:164, `CalculationCitation`:176, `VerificationResult`:188, `Conversation`:209, `ConversationItem`:224
 - **[transaction.py](../backend/src/finbot/infrastructure/database/tables/transaction.py)**  
   `TransactionImport`:44, `TransactionRecord`:95
 - **[user.py](../backend/src/finbot/infrastructure/database/tables/user.py)**  
@@ -740,7 +740,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[check_quality.py](../backend/src/finbot/orchestration/nodes/ingestion/check_quality.py)**  
   `CheckQuality`:14
 - **[classify_document.py](../backend/src/finbot/orchestration/nodes/ingestion/classify_document.py)**  
-  `ClassifyDocument`:8
+  `ClassifyDocument`:15
 - **[dependencies.py](../backend/src/finbot/orchestration/nodes/ingestion/dependencies.py)**  
   `DocumentGoneError`:21, `IngestionDependencies`:25
 - **[extract_fields.py](../backend/src/finbot/orchestration/nodes/ingestion/extract_fields.py)**  
@@ -752,7 +752,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[recognize_text.py](../backend/src/finbot/orchestration/nodes/ingestion/recognize_text.py)**  
   `RecognizeText`:7
 - **[record_outcome.py](../backend/src/finbot/orchestration/nodes/ingestion/record_outcome.py)**  
-  `RecordOutcome`:17, `RejectDocument`:49
+  `RecordOutcome`:19, `RejectDocument`:52
 
 #### `backend/src/finbot/orchestration/nodes/reasoning/`
 
@@ -836,7 +836,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[calculation_types.py](../backend/src/finbot/services/reasoning/calculation_types.py)**  
   `InputKind`:17, `InputSpec`:23, `CalculationType`:32, `checked_salary_inputs`:72, `stored_inputs`:84, `inputs_from_stored`:94
 - **[explanation_drafter.py](../backend/src/finbot/services/reasoning/explanation_drafter.py)**  
-  `Exchange`:97, `WorkingLine`:103, `ExplanationDrafter`:108
+  `Exchange`:106, `WorkingLine`:112, `ExplanationDrafter`:117
 - **[general_replier.py](../backend/src/finbot/services/reasoning/general_replier.py)**  
   `GeneralReplier`:33
 - **[question_translator.py](../backend/src/finbot/services/reasoning/question_translator.py)**  
@@ -963,18 +963,8 @@ functions and exports (`name:line`). Tests are left out.
 
 #### `frontend/src/features/documents/components/`
 
-- **[DocumentList.tsx](../frontend/src/features/documents/components/DocumentList.tsx)**  
-  `DocumentList`:9
-- **[FieldEditor.tsx](../frontend/src/features/documents/components/FieldEditor.tsx)**  
-  `FieldEditor`:17
-- **[FieldList.tsx](../frontend/src/features/documents/components/FieldList.tsx)**  
-  `FieldList`:14
-- **[SourcePreview.tsx](../frontend/src/features/documents/components/SourcePreview.tsx)**  
-  `SourcePreview`:12
 - **[StatusBadge.tsx](../frontend/src/features/documents/components/StatusBadge.tsx)**  
   `StatusBadge`:14
-- **[UploadForm.tsx](../frontend/src/features/documents/components/UploadForm.tsx)**  
-  `latestCompletedTaxYear`:17, `UploadForm`:36
 
 #### `frontend/src/features/documents/`
 
@@ -982,13 +972,6 @@ functions and exports (`name:line`). Tests are left out.
   `DOCUMENT_TYPE_LABELS`:3, `documentTitle`:10, `STATUS_LABELS`:14, `REJECTION_MESSAGES`:24, `describeIssue`:57, `itemParts`:114, `monthlyParts`:146, `periodLabel`:155, `fieldLabel`:160
 - **[fieldDisplay.ts](../frontend/src/features/documents/fieldDisplay.ts)**  
   `currentValue`:29, `displayValue`:33, `editableText`:46
-
-#### `frontend/src/features/documents/pages/`
-
-- **[DocumentReviewPage.tsx](../frontend/src/features/documents/pages/DocumentReviewPage.tsx)**  
-  `DocumentReviewPage`:26
-- **[DocumentsPage.tsx](../frontend/src/features/documents/pages/DocumentsPage.tsx)**  
-  `POLL_INTERVAL_MS`:10, `DocumentsPage`:12
 
 #### `frontend/src/features/profile/api/`
 
@@ -1018,7 +1001,7 @@ functions and exports (`name:line`). Tests are left out.
 #### `frontend/src/features/profile/pages/`
 
 - **[ProfilePage.tsx](../frontend/src/features/profile/pages/ProfilePage.tsx)**  
-  `ProfilePage`:198
+  `ProfilePage`:204
 
 #### `frontend/src/features/reconciliation/api/`
 
@@ -1030,34 +1013,15 @@ functions and exports (`name:line`). Tests are left out.
 #### `frontend/src/features/reconciliation/components/`
 
 - **[FindingDecision.tsx](../frontend/src/features/reconciliation/components/FindingDecision.tsx)**  
-  `FindingDecision`:89
-- **[ImportList.tsx](../frontend/src/features/reconciliation/components/ImportList.tsx)**  
-  `ImportList`:8
+  `FindingDecision`:88
+- **[FindingEvidence.tsx](../frontend/src/features/reconciliation/components/FindingEvidence.tsx)**  
+  `FindingEvidence`:34
 - **[ImportOutcome.tsx](../frontend/src/features/reconciliation/components/ImportOutcome.tsx)**  
   `ImportOutcome`:77
-- **[ImportUploadForm.tsx](../frontend/src/features/reconciliation/components/ImportUploadForm.tsx)**  
-  `describeUploadError`:28, `ImportUploadForm`:42
 - **[MappingForm.tsx](../frontend/src/features/reconciliation/components/MappingForm.tsx)**  
   `mappingProblem`:24, `MappingForm`:35
-- **[ReportSections.tsx](../frontend/src/features/reconciliation/components/ReportSections.tsx)**  
-  `FindingList`:15, `PairedMonths`:38
-- **[RunRequestForm.tsx](../frontend/src/features/reconciliation/components/RunRequestForm.tsx)**  
-  `RunRequestForm`:29
 - **[ThresholdsFields.tsx](../frontend/src/features/reconciliation/components/ThresholdsFields.tsx)**  
   `ThresholdsFields`:23
-
-#### `frontend/src/features/reconciliation/pages/`
-
-- **[FindingPage.tsx](../frontend/src/features/reconciliation/pages/FindingPage.tsx)**  
-  `FindingPage`:139
-- **[ImportPage.tsx](../frontend/src/features/reconciliation/pages/ImportPage.tsx)**  
-  `ImportPage`:12
-- **[ImportsPage.tsx](../frontend/src/features/reconciliation/pages/ImportsPage.tsx)**  
-  `POLL_INTERVAL_MS`:10, `ImportsPage`:12
-- **[ReconciliationPage.tsx](../frontend/src/features/reconciliation/pages/ReconciliationPage.tsx)**  
-  `ReconciliationPage`:43
-- **[RunReportPage.tsx](../frontend/src/features/reconciliation/pages/RunReportPage.tsx)**  
-  `RunReportPage`:108
 
 #### `frontend/src/features/reconciliation/`
 
@@ -1074,9 +1038,9 @@ functions and exports (`name:line`). Tests are left out.
 - **[Attachments.tsx](../frontend/src/features/tax/chat/Attachments.tsx)**  
   `Attachment`:5, `badgeOf`:14, `AttachmentTray`:36
 - **[CalculationCard.tsx](../frontend/src/features/tax/chat/CalculationCard.tsx)**  
-  `CalculationCard`:11
+  `CalculationCard`:12
 - **[ChatMessages.tsx](../frontend/src/features/tax/chat/ChatMessages.tsx)**  
-  `STAGES`:29, `UserMessage`:35, `WorkingIndicator`:50, `AssistantMessage`:276
+  `STAGES`:29, `UserMessage`:35, `WorkingIndicator`:50, `AssistantMessage`:293
 - **[ChatPage.tsx](../frontend/src/features/tax/chat/ChatPage.tsx)**  
   `ChatActions`:36, `ChatPageProps`:43, `ChatPage`:103
 - **[Composer.tsx](../frontend/src/features/tax/chat/Composer.tsx)**  
@@ -1100,17 +1064,6 @@ functions and exports (`name:line`). Tests are left out.
 
 - **[EvidenceList.tsx](../frontend/src/features/tax/components/EvidenceList.tsx)**  
   `EvidenceList`:8, `Disclaimer`:26
-- **[QuestionCard.tsx](../frontend/src/features/tax/components/QuestionCard.tsx)**  
-  `QuestionCard`:69
-
-#### `frontend/src/features/tax/pages/`
-
-- **[AskPage.tsx](../frontend/src/features/tax/pages/AskPage.tsx)**  
-  `POLL_INTERVAL_MS`:20, `TAX_YEARS`:21, `AskPage`:59
-- **[CalculatePage.tsx](../frontend/src/features/tax/pages/CalculatePage.tsx)**  
-  `CalculatePage`:158
-- **[CalculationPage.tsx](../frontend/src/features/tax/pages/CalculationPage.tsx)**  
-  `CalculationPage`:108
 
 #### `frontend/src/features/tax/`
 
@@ -1130,13 +1083,19 @@ functions and exports (`name:line`). Tests are left out.
 
 #### `frontend/src/routes/chat/`
 
+- **[DocumentDetails.tsx](../frontend/src/routes/chat/DocumentDetails.tsx)**  
+  `DocumentDetails`:283
 - **[ItemCards.tsx](../frontend/src/routes/chat/ItemCards.tsx)**  
-  `ItemCard`:214
+  `ItemCard`:258
+- **[reports.ts](../frontend/src/routes/chat/reports.ts)**  
+  `downloadReconciliationReport`:25, `downloadDocumentReport`:96
+- **[RunDetails.tsx](../frontend/src/routes/chat/RunDetails.tsx)**  
+  `RunDetails`:100
 
 #### `frontend/src/routes/`
 
 - **[ChatRoute.tsx](../frontend/src/routes/ChatRoute.tsx)**  
-  `ChatRoute`:176
+  `ChatRoute`:112
 - **[ChatShell.tsx](../frontend/src/routes/ChatShell.tsx)**  
   `ChatShell`:37
 - **[ErrorPage.tsx](../frontend/src/routes/ErrorPage.tsx)**  
@@ -1147,6 +1106,8 @@ functions and exports (`name:line`). Tests are left out.
   `LandingPage`:311
 - **[LegalPage.tsx](../frontend/src/routes/LegalPage.tsx)**  
   `PrivacyPage`:188, `TermsPage`:192
+- **[ProfileRoute.tsx](../frontend/src/routes/ProfileRoute.tsx)**  
+  `ProfileRoute`:4
 - **[RequireAdmin.tsx](../frontend/src/routes/RequireAdmin.tsx)**  
   `RequireAdmin`:6
 - **[RequireMember.tsx](../frontend/src/routes/RequireMember.tsx)**  
@@ -1154,11 +1115,13 @@ functions and exports (`name:line`). Tests are left out.
 - **[RequireSession.tsx](../frontend/src/routes/RequireSession.tsx)**  
   `RequireSession`:5
 - **[router.tsx](../frontend/src/routes/router.tsx)**  
-  `routes`:39, `router`:225
+  `routes`:39, `router`:155
 - **[SignedInHome.tsx](../frontend/src/routes/SignedInHome.tsx)**  
   `SignedInHome`:4
 - **[StatusPage.tsx](../frontend/src/routes/StatusPage.tsx)**  
   `StatusPage`:8
+- **[YourFilesSection.tsx](../frontend/src/routes/YourFilesSection.tsx)**  
+  `YourFilesSection`:82
 
 #### `frontend/src/shared/components/`
 
@@ -1167,7 +1130,7 @@ functions and exports (`name:line`). Tests are left out.
 - **[BackButton.tsx](../frontend/src/shared/components/BackButton.tsx)**  
   `BackButton`:4
 - **[ChatCard.tsx](../frontend/src/shared/components/ChatCard.tsx)**  
-  `ChatCardTone`:5, `ChatCard`:24
+  `ChatCardTone`:4, `CardDetails`:13, `ChatCard`:30
 - **[Dropdown.tsx](../frontend/src/shared/components/Dropdown.tsx)**  
   `DropdownOption`:4, `Dropdown`:24
 - **[FormAlert.tsx](../frontend/src/shared/components/FormAlert.tsx)**  
@@ -1212,6 +1175,8 @@ functions and exports (`name:line`). Tests are left out.
   `UserFacingError`:77, `describeError`:81, `describeFieldProblem`:99
 - **[queryKeys.ts](../frontend/src/shared/lib/queryKeys.ts)**  
   `PROFILE_QUERY_KEY`:1
+- **[reportPdf.ts](../frontend/src/shared/lib/reportPdf.ts)**  
+  `ReportTable`:1, `ReportSection`:7, `Report`:14, `safeFilename`:28, `downloadReport`:35, `buildReport`:39
 
 #### `frontend/src/shared/panel/`
 

@@ -1,16 +1,17 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, FileUp, ReceiptText } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { FileUp } from 'lucide-react';
+import { useRef } from 'react';
 
 import {
   discardDocument,
   DOCUMENTS_QUERY_KEY,
-  listDocuments,
   uploadDocument,
-  type DocumentType,
 } from '../features/documents/api/documentsApi';
-import { documentTitle } from '../features/documents/documentWording';
-import { listImports, uploadRecords } from '../features/reconciliation/api/importsApi';
+import {
+  IMPORTS_QUERY_KEY,
+  listImports,
+  uploadRecords,
+} from '../features/reconciliation/api/importsApi';
 import {
   DEFAULT_THRESHOLDS,
   listReconcilableDocuments,
@@ -19,75 +20,34 @@ import {
 import { badgeOf } from '../features/tax/chat/Attachments';
 import { ChatPage, type ChatActions } from '../features/tax/chat/ChatPage';
 import { PlusTrigger } from '../features/tax/chat/Composer';
-import { Dropdown, type DropdownOption } from '../shared/components/Dropdown';
+import { Dropdown } from '../shared/components/Dropdown';
 import { UserFacingError } from '../shared/lib/problemMessages';
 import { ItemCard } from './chat/ItemCards';
 
-const IMPORTS_QUERY_KEY = ['transaction-imports'] as const;
-const RECENT_FILES = 6;
-
-type UploadChoice = `upload:${DocumentType}` | 'records';
-type PlusChoice = UploadChoice | `document:${string}` | `import:${string}`;
-
-const UPLOADS: readonly DropdownOption<UploadChoice>[] = [
-  {
-    value: 'upload:SALARY_CERTIFICATE',
-    label: 'Salary certificate',
-    description: 'From your employer · PDF or photo',
-    icon: <FileUp size={17} aria-hidden />,
-  },
-  {
-    value: 'upload:WITHHOLDING_CERTIFICATE',
-    label: 'Withholding certificate',
-    description: 'Tax deducted at source · PDF or photo',
-    icon: <FileUp size={17} aria-hidden />,
-  },
-  {
-    value: 'upload:INVOICE',
-    label: 'Invoice',
-    description: 'For work you were paid for · PDF or photo',
-    icon: <FileUp size={17} aria-hidden />,
-  },
-  {
-    value: 'upload:BANK_STATEMENT',
-    label: 'Bank statement',
-    description: 'A scanned or PDF statement',
-    icon: <FileUp size={17} aria-hidden />,
-  },
-  {
-    value: 'records',
-    label: 'Bank records file',
-    description: 'CSV, XLSX or JSON export from your bank',
-    icon: <ReceiptText size={17} aria-hidden />,
-  },
-];
-
-const DOCUMENT_FILES = 'application/pdf,image/png,image/jpeg';
-const RECORD_FILES = '.csv,.xlsx,.json,text/csv,application/json';
+const ACCEPTED_FILES =
+  'application/pdf,image/png,image/jpeg,.csv,.xlsx,.json,text/csv,application/json';
+const RECORD_FILE = /\.(csv|xlsx|json)$/i;
 
 function PlusMenu({ actions }: { actions: ChatActions }) {
   const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
-  const [choice, setChoice] = useState<UploadChoice | null>(null);
-  const documents = useQuery({ queryKey: DOCUMENTS_QUERY_KEY, queryFn: listDocuments });
-  const imports = useQuery({ queryKey: IMPORTS_QUERY_KEY, queryFn: listImports });
 
-  const stage = (file: File, chosen: UploadChoice) => {
+  const stage = (file: File) => {
+    const isRecords = RECORD_FILE.test(file.name);
     const isImage = file.type.startsWith('image/');
     actions.stage({
       id: `${file.name}-${String(Date.now())}`,
       name: file.name,
-      label: UPLOADS.find((option) => option.value === chosen)?.label ?? 'File',
+      label: isRecords ? 'Bank records' : 'Document',
       badge: badgeOf(file.name),
       previewUrl: isImage ? URL.createObjectURL(file) : undefined,
       upload: async (taxYear) => {
         let linked: { kind: 'DOCUMENT' | 'TRANSACTION_IMPORT'; subjectId: string };
-        if (chosen === 'records') {
+        if (isRecords) {
           const preview = await uploadRecords(file);
           linked = { kind: 'TRANSACTION_IMPORT', subjectId: preview.transaction_import.import_id };
         } else {
-          const documentType = chosen.slice('upload:'.length) as DocumentType;
-          const document = await uploadDocument({ file, documentType, taxYear });
+          const document = await uploadDocument({ file, taxYear });
           linked = { kind: 'DOCUMENT', subjectId: document.document_id };
         }
         await queryClient.invalidateQueries({ queryKey: DOCUMENTS_QUERY_KEY });
@@ -96,31 +56,6 @@ function PlusMenu({ actions }: { actions: ChatActions }) {
       },
     });
   };
-  const add = (picked: string) => {
-    const [kind, id = ''] = picked.split(':');
-    actions.run(() => actions.attach(kind === 'document' ? 'DOCUMENT' : 'TRANSACTION_IMPORT', id));
-  };
-
-  const recent: DropdownOption<PlusChoice>[] = [
-    ...(documents.data ?? [])
-      .filter((document) => document.status !== 'DISCARDED')
-      .slice(0, RECENT_FILES)
-      .map((document) => ({
-        value: `document:${document.document_id}` as const,
-        label: documentTitle(document),
-        description: 'Already uploaded · add it to this chat',
-        icon: <FileText size={17} aria-hidden />,
-      })),
-    ...(imports.data ?? [])
-      .filter((found) => found.status === 'IMPORTED' || found.status === 'AWAITING_MAPPING')
-      .slice(0, RECENT_FILES)
-      .map((found) => ({
-        value: `import:${found.import_id}` as const,
-        label: found.source_filename,
-        description: 'Bank records already imported · add them to this chat',
-        icon: <ReceiptText size={17} aria-hidden />,
-      })),
-  ];
 
   return (
     <>
@@ -129,25 +64,26 @@ function PlusMenu({ actions }: { actions: ChatActions }) {
         type="file"
         hidden
         aria-label="File to add"
-        accept={choice === 'records' ? RECORD_FILES : DOCUMENT_FILES}
+        accept={ACCEPTED_FILES}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
-          if (file !== undefined && choice !== null) {
-            stage(file, choice);
+          if (file !== undefined) {
+            stage(file);
           }
         }}
       />
       <Dropdown
         label="Add to the chat"
-        heading="Upload to the chat"
-        options={[...UPLOADS, ...recent]}
-        onChoose={(value) => {
-          if (value.startsWith('document:') || value.startsWith('import:')) {
-            add(value);
-            return;
-          }
-          setChoice(value as UploadChoice);
+        options={[
+          {
+            value: 'upload',
+            label: 'Upload a document',
+            description: 'Certificate, invoice, statement or bank export · FinBot works out which',
+            icon: <FileUp size={17} aria-hidden />,
+          },
+        ]}
+        onChoose={() => {
           window.setTimeout(() => input.current?.click(), 0);
         }}
         triggerClassName="text-muted hover:bg-raised hover:text-ink flex h-9 w-9 items-center justify-center rounded-full transition-colors"

@@ -24,10 +24,12 @@ from PIL import Image
 from playwright.async_api import async_playwright
 
 from scripts import demo_fixture_data as data
+from scripts.certificate_template import ENGLISH, ROMAN_URDU, render_certificate_html
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "backend" / "tests" / "fixtures" / "demo"
 OUT = ROOT / "demo"
+CLEAN = OUT / "clean"
 WIDTH, HEIGHT, DPI = 1240, 1754, 150
 NET_SALARY = 261_166
 
@@ -230,6 +232,17 @@ def main() -> None:
     asyncio.run(render_pdf(bank_statement_html(), OUT / "8_bank_statement_scan.pdf"))
     asyncio.run(render_image(withholding_html(), OUT / "9_dividend_certificate_photo.jpg"))
     asyncio.run(render_image(invoice_html(), OUT / "10_supplier_invoice_image.png"))
+    CLEAN.mkdir(exist_ok=True)
+    for labels, name in [
+        (ENGLISH, "1_salary_certificate_english.pdf"),
+        (ROMAN_URDU, "2_salary_certificate_roman_urdu.png"),
+    ]:
+        html = render_certificate_html(labels)
+        render = render_pdf if name.endswith(".pdf") else render_image
+        asyncio.run(render(html, CLEAN / name))
+    clean_statement(CLEAN / "3_bank_statement_all_matching.xlsx")
+    asyncio.run(render_pdf(withholding_html(), CLEAN / "4_dividend_withholding_certificate.pdf"))
+    asyncio.run(render_pdf(bank_statement_html(), CLEAN / "5_bank_statement.pdf"))
     sys.stdout.write(f"wrote {OUT}\n")
 
 

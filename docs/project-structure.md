@@ -4,7 +4,7 @@ Where each feature lives. Backend paths are under `backend/src/finbot/`, fronten
 
 ## How a request flows
 
-1. **Website page:** `features/<feature>/pages/`
+1. **Website page:** `routes/` for the chat and its cards, `features/<feature>/pages/` for sign-in, settings and admin
 2. **API call:** `features/<feature>/api/`
 3. **Endpoint:** `api/routers/<feature>_router.py`
 4. **Use case:** `application/<feature>_service.py`
@@ -45,28 +45,28 @@ Slow work goes through the background worker:
 | Password reset | `application/password_reset_service.py` | `features/auth/pages/` |
 | Password rules and strength | `domain/password_policy.py`, `security/password_screen.py`, `security/password_hasher.py` | `shared/password/PasswordStrength.tsx` |
 | reCAPTCHA | `security/recaptcha.py` | `shared/components/HumanCheck.tsx` |
-| Profile, consent, account deletion | `application/profile_service.py`, `application/consent_service.py`, `application/account_closure_service.py`, `api/routers/profile_router.py` | `features/profile/` |
+| Profile, consent, account deletion | `application/profile_service.py`, `application/consent_service.py`, `application/account_closure_service.py`, `api/routers/profile_router.py` | `features/profile/`, `routes/ProfileRoute.tsx` |
 
 ### UC-04 to UC-06: Documents
 
 | Feature | Backend | Frontend |
 |---|---|---|
-| Upload and encrypted storage | `application/document_service.py`, `api/routers/document_router.py`, `infrastructure/storage/`, `infrastructure/crypto/` | `features/documents/pages/` |
+| Upload and encrypted storage | `application/document_service.py`, `api/routers/document_router.py`, `infrastructure/storage/`, `infrastructure/crypto/` | `routes/ChatRoute.tsx` (the + menu), `routes/YourFilesSection.tsx` (Settings, Privacy & data) |
 | Document pipeline | `orchestration/ingestion_graph.py`, `orchestration/nodes/ingestion/` | |
 | OCR | `services/document_intelligence/ocr_engine.py`, `page_renderer.py`, `image_quality.py` | |
 | PII masking (UC-05) | `services/document_intelligence/pii_masker.py` | |
-| Classification and field extraction | `services/document_intelligence/document_classifier.py`, `field_extractor.py`, `confidence_scorer.py`, `domain/document_kinds.py` | |
-| Review and confirm fields (UC-06) | `application/document_review_service.py` | `features/documents/pages/DocumentReviewPage.tsx` |
+| Detecting the kind, and field extraction | `orchestration/nodes/ingestion/classify_document.py`, `services/document_intelligence/document_classifier.py`, `field_extractor.py`, `confidence_scorer.py`, `domain/document_kinds.py` | |
+| Review and confirm fields (UC-06) | `application/document_review_service.py` | `routes/chat/DocumentDetails.tsx` (inside the document card) |
 
 ### UC-07 to UC-09: Reconciliation
 
 | Feature | Backend | Frontend |
 |---|---|---|
 | Import bank records (CSV, Excel) | `application/transaction_import_service.py`, `application/statement_import_service.py`, `services/reconciliation/column_mapper.py`, `api/routers/transaction_router.py` | `features/reconciliation/` |
-| Run reconciliation (UC-08) | `application/reconciliation_service.py`, `orchestration/reconciliation_graph.py`, `orchestration/nodes/reconciliation/` | `features/reconciliation/pages/` |
+| Run reconciliation (UC-08) | `application/reconciliation_service.py`, `orchestration/reconciliation_graph.py`, `orchestration/nodes/reconciliation/` | `routes/chat/ItemCards.tsx`, `routes/chat/RunDetails.tsx` |
 | Matching | `services/reconciliation/exact_matcher.py`, `fuzzy_matcher.py`, `semantic_matcher.py`, `scorer.py` | |
 | Findings and their wording | `services/reconciliation/discrepancy_classifier.py`, `explanations.py` | |
-| Accept, dismiss, escalate (UC-09) | `application/finding_service.py`, `api/routers/reconciliation_router.py` | `features/reconciliation/pages/` |
+| Accept, dismiss, escalate (UC-09) | `application/finding_service.py`, `api/routers/reconciliation_router.py` | `routes/chat/RunDetails.tsx`, `features/reconciliation/components/FindingDecision.tsx` |
 
 ### UC-10 to UC-12: Tax questions and calculation
 
@@ -80,6 +80,7 @@ Slow work goes through the background worker:
 | Routing and Urdu translation | `services/reasoning/router.py`, `question_translator.py`, `general_replier.py` | |
 | Law retrieval (UC-12) | `services/retrieval/retriever.py`, `orchestration/evidence_retrieval.py`, `infrastructure/vector/`, `infrastructure/graph/` | |
 | Answer drafting | `services/reasoning/explanation_drafter.py`, `infrastructure/llm/` | |
+| Follow-up questions when facts are missing | `services/reasoning/explanation_drafter.py` (rule 5), `orchestration/nodes/reasoning/question.py` | `features/tax/chat/ChatMessages.tsx` (`FollowUps`) |
 | Claim verification | `services/verification/verification_service.py`, `claim_checker.py` | |
 | Tax calculation (UC-11) | `application/tax_calculation_service.py`, `services/reasoning/rule_registry.py`, `services/reasoning/rules/` | `features/tax/chat/CalculationCard.tsx` |
 | Claude spending limit | `infrastructure/llm/budgeted_llm_service.py` | |

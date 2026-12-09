@@ -25,7 +25,7 @@ async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
 
 export interface UploadRequest {
   file: File;
-  documentType: DocumentType;
+  documentType?: DocumentType;
   taxYear: number;
 }
 
@@ -36,7 +36,10 @@ export function uploadDocument({
 }: UploadRequest): Promise<DocumentSummary> {
   return call(() =>
     apiClient.post<DocumentSummary>('/documents', file, {
-      params: { document_type: documentType, tax_year: taxYear },
+      params: {
+        tax_year: taxYear,
+        ...(documentType === undefined ? {} : { document_type: documentType }),
+      },
       headers: { 'Content-Type': file.type },
     }),
   );

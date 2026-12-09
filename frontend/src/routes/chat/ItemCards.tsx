@@ -7,7 +7,14 @@ import {
   PROCESSING_STATUSES,
 } from '../../features/documents/api/documentsApi';
 import { documentTitle, STATUS_LABELS } from '../../features/documents/documentWording';
-import { getImport } from '../../features/reconciliation/api/importsApi';
+import {
+  getImport,
+  getPreview,
+  importQueryKey,
+  previewQueryKey,
+} from '../../features/reconciliation/api/importsApi';
+import { ImportOutcome } from '../../features/reconciliation/components/ImportOutcome';
+import { MappingForm } from '../../features/reconciliation/components/MappingForm';
 import {
   getReport,
   runQueryKey,
@@ -22,7 +29,11 @@ import {
 import type { ConversationItem } from '../../features/tax/api/taxApi';
 import { POLL_INTERVAL_MS } from '../../features/tax/chat/polling';
 import { ChatCard, type ChatCardTone } from '../../shared/components/ChatCard';
+import { Loading } from '../../shared/components/Loading';
 import { describeError } from '../../shared/lib/problemMessages';
+import { DocumentDetails } from './DocumentDetails';
+import { downloadDocumentReport, downloadReconciliationReport } from './reports';
+import { RunDetails } from './RunDetails';
 
 function Unavailable({
   icon,
@@ -77,10 +88,16 @@ function DocumentCard({ documentId }: { documentId: string }) {
       title={documentTitle(data)}
       status={STATUS_LABELS[data.status]}
       tone={tone}
-      open={{
-        to: `/documents/${documentId}`,
-        label: tone === 'attention' ? 'Review the values' : 'Open the document',
-      }}
+      download={tone === 'done' ? () => downloadDocumentReport(data) : undefined}
+      details={
+        tone === 'attention' || tone === 'done'
+          ? {
+              label: tone === 'attention' ? 'Review the values' : 'See the values read',
+              content: <DocumentDetails document={data} />,
+              startOpen: tone === 'attention',
+            }
+          : undefined
+      }
     >
       {message[tone] !== undefined && <p className="text-muted">{message[tone]}</p>}
     </ChatCard>
@@ -89,7 +106,7 @@ function DocumentCard({ documentId }: { documentId: string }) {
 
 function ImportCard({ importId }: { importId: string }) {
   const found = useQuery({
-    queryKey: ['transaction-imports', importId],
+    queryKey: importQueryKey(importId),
     queryFn: () => getImport(importId),
     refetchInterval: (query) =>
       query.state.data?.status === 'IMPORTING' ? POLL_INTERVAL_MS : false,
@@ -118,10 +135,20 @@ function ImportCard({ importId }: { importId: string }) {
       title={data.source_filename}
       status={IMPORT_STATUS_TEXT[data.status]}
       tone={tone}
-      open={{
-        to: `/transactions/${importId}`,
-        label: tone === 'attention' ? 'Match the columns' : 'Open the import',
-      }}
+      details={
+        tone === 'working'
+          ? undefined
+          : {
+              label: tone === 'attention' ? 'Match the columns' : 'See the import details',
+              content:
+                tone === 'attention' ? (
+                  <ImportMapping importId={importId} />
+                ) : (
+                  <ImportOutcome found={data} />
+                ),
+              startOpen: tone === 'attention',
+            }
+      }
     >
       {tone === 'attention' && (
         <p className="text-muted">
@@ -137,6 +164,20 @@ function ImportCard({ importId }: { importId: string }) {
       )}
     </ChatCard>
   );
+}
+
+function ImportMapping({ importId }: { importId: string }) {
+  const preview = useQuery({
+    queryKey: previewQueryKey(importId),
+    queryFn: () => getPreview(importId),
+  });
+  if (preview.isPending) {
+    return <Loading>Reading the first rows…</Loading>;
+  }
+  if (preview.isError) {
+    return <p className="text-danger">{describeError(preview.error)}</p>;
+  }
+  return <MappingForm importId={importId} preview={preview.data} />;
 }
 
 function RunCard({ runId }: { runId: string }) {
@@ -158,7 +199,6 @@ function RunCard({ runId }: { runId: string }) {
   }
   const { run, findings } = report.data;
   const title = `${String(run.document_ids.length)} document(s) against ${String(run.import_ids.length)} import(s)`;
-  const open = { to: `/reconciliation/${runId}`, label: 'Open the full report' };
   if (WORKING_RUN_STATUSES.includes(run.status)) {
     return (
       <ChatCard
@@ -174,7 +214,7 @@ function RunCard({ runId }: { runId: string }) {
   }
   if (run.status === 'FAILED') {
     return (
-      <ChatCard icon={icon} kind={kind} title={title} status="Failed" tone="failed" open={open}>
+      <ChatCard icon={icon} kind={kind} title={title} status="Failed" tone="failed">
         <p>{RUN_FAILURE_TEXT[run.failure_reason ?? ''] ?? 'The run could not be completed.'}</p>
       </ChatCard>
     );
@@ -191,7 +231,11 @@ function RunCard({ runId }: { runId: string }) {
       title={title}
       status={findings.length === 0 ? 'All matched' : `${String(findings.length)} to review`}
       tone={findings.length === 0 ? 'done' : 'attention'}
-      open={open}
+      download={() => downloadReconciliationReport(report.data)}
+      details={{
+        label: findings.length === 0 ? 'See the matched months' : 'Review the differences',
+        content: <RunDetails report={report.data} />,
+      }}
     >
       <p className="text-muted">
         {findings.length === 0

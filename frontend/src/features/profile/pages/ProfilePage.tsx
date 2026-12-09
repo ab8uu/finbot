@@ -25,7 +25,12 @@ import { YourDataSection } from '../components/YourDataSection';
 const TABS = [
   { id: 'profile', label: 'Profile', hint: 'Name and email', icon: UserRound },
   { id: 'security', label: 'Security', hint: 'Password and devices', icon: KeyRound },
-  { id: 'privacy', label: 'Privacy & data', hint: 'Consent and your data', icon: ShieldCheck },
+  {
+    id: 'privacy',
+    label: 'Privacy & data',
+    hint: 'Consent, files and your data',
+    icon: ShieldCheck,
+  },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -109,7 +114,7 @@ function IdentityCard({ account }: { account: Account }) {
   );
 }
 
-function SettingsTabs({ account }: { account: Account }) {
+function SettingsTabs({ account, files }: { account: Account; files?: ReactNode }) {
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
   const current: TabId = isTab(requested) ? requested : 'profile';
@@ -187,6 +192,7 @@ function SettingsTabs({ account }: { account: Account }) {
         {current === 'privacy' && (
           <>
             <ConsentSection account={account} />
+            {files}
             <YourDataSection account={account} />
           </>
         )}
@@ -195,7 +201,7 @@ function SettingsTabs({ account }: { account: Account }) {
   );
 }
 
-export function ProfilePage() {
+export function ProfilePage({ files }: { files?: ReactNode } = {}) {
   const profile = useQuery({ queryKey: PROFILE_QUERY_KEY, queryFn: fetchProfile });
 
   return (
@@ -221,7 +227,7 @@ export function ProfilePage() {
       )}
       {profile.isSuccess && (
         <div className="mt-8 space-y-6">
-          <SettingsTabs account={profile.data} />
+          <SettingsTabs account={profile.data} files={files} />
         </div>
       )}
     </main>

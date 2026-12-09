@@ -9,7 +9,34 @@ the change.
 
 ## [Unreleased]
 
+### Added
+- Reports download as professional PDFs: a small download icon at the side of
+  the reconciliation, tax calculation and confirmed-document cards saves an A4
+  report with a FinBot header, summary, tables, page numbers and the
+  disclaimer (`shared/lib/reportPdf.ts`, using jsPDF, loaded only on click).
+- `demo/clean/`: demo documents with no smudge or blur. FinBot's own OCR and
+  extraction read every value in them confidently, so they need no review.
+- FinBot asks follow-up questions when a question leaves out facts the answer
+  depends on (tax year, kind of income, filer status, an amount), or when the
+  law it holds answers only part. The questions appear under the answer, and
+  the next turn sees them. New column `tax_queries.follow_up_questions`
+  (migration 0014).
+- When a document has values FinBot could not read clearly, its card asks
+  "I read X as Y. Is that right?" with Yes / No, fix it.
+- Settings, Privacy & data: "Your files" lists every uploaded document and
+  bank-records file, and a document can be deleted there.
+
 ### Changed
+- The + menu has one option, "Upload a document". FinBot detects whether the
+  file is a salary certificate, withholding certificate, invoice, bank
+  statement or a bank-records export (`document_type` is now optional on
+  `POST /documents`; migration 0013 adds `financial_documents.detect_type`).
+  Earlier uploads are no longer listed in the menu.
+- Document review, bank-records column matching, the reconciliation report and
+  discrepancy decisions now open inside their chat cards. The separate
+  Documents, Bank records, Reconciliation, Ask and Calculate pages are removed;
+  their old addresses go to the chat home. "Calculate the figure" now asks in
+  the chat.
 - Source code carries no comments or docstrings; `docs/project-structure.md`
   maps each feature to its folders and files, and `docs/code-map.md` gives
   line numbers. The docstring lint rule is off.

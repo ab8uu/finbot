@@ -31,6 +31,7 @@ class LoadDocument:
             "user_id": document.user_id,
             "tax_year": document.tax_year,
             "document_type": document.document_type,
+            "detect_type": document.detect_type,
             "mime_type": document.mime_type,
             "storage_ref": document.storage_ref,
             "file": file,

@@ -3,6 +3,7 @@ import { BadgeCheck, Calculator } from 'lucide-react';
 
 import { ChatCard } from '../../../shared/components/ChatCard';
 import { formatMoney } from '../../../shared/lib/money';
+import { downloadReport } from '../../../shared/lib/reportPdf';
 import { describeError } from '../../../shared/lib/problemMessages';
 import { calculationQueryKey, getCalculation, WORKING_STATUSES } from '../api/taxApi';
 import { CASE_REASON_TEXT, FAILURE_TEXT, WORKING_TEXT } from '../taxWording';
@@ -33,11 +34,10 @@ export function CalculationCard({ calculationId }: { calculationId: string }) {
   const data = calculation.data;
   const income = data.inputs.taxable_income;
   const title = `Tax year ${String(data.tax_year)}${income === undefined ? '' : ` · income ${formatMoney(income)}`}`;
-  const open = { to: `/calculations/${calculationId}`, label: 'Open the full calculation' };
 
   if (data.status === 'FAILED') {
     return (
-      <ChatCard icon={icon} kind={kind} title={title} status="Failed" tone="failed" open={open}>
+      <ChatCard icon={icon} kind={kind} title={title} status="Failed" tone="failed">
         <p>{FAILURE_TEXT[data.failure_reason ?? ''] ?? FAILURE_TEXT.processing_failed}</p>
       </ChatCard>
     );
@@ -56,14 +56,7 @@ export function CalculationCard({ calculationId }: { calculationId: string }) {
   if (data.outcome === 'DECLINED') {
     const reason = data.case_summary?.reason;
     return (
-      <ChatCard
-        icon={icon}
-        kind={kind}
-        title={title}
-        status="Not calculated"
-        tone="attention"
-        open={open}
-      >
+      <ChatCard icon={icon} kind={kind} title={title} status="Not calculated" tone="attention">
         <p>
           {typeof reason === 'string'
             ? (CASE_REASON_TEXT[reason] ?? reason)
@@ -75,7 +68,58 @@ export function CalculationCard({ calculationId }: { calculationId: string }) {
 
   const refund = data.balance?.startsWith('-') ?? false;
   return (
-    <ChatCard icon={icon} kind={kind} title={title} status="Calculated" tone="done" open={open}>
+    <ChatCard
+      icon={icon}
+      kind={kind}
+      title={title}
+      status="Calculated"
+      tone="done"
+      download={() =>
+        downloadReport({
+          title: 'Income tax calculation',
+          subtitle: `Tax year ${String(data.tax_year)}`,
+          filename: `finbot-tax-calculation-${String(data.tax_year)}`,
+          sections: [
+            {
+              heading: 'Result',
+              facts: [
+                ['Tax year', String(data.tax_year)],
+                ...(income === undefined
+                  ? []
+                  : [['Taxable income', formatMoney(income)] as [string, string]]),
+                ...(data.result === null
+                  ? []
+                  : [['Income tax', formatMoney(data.result)] as [string, string]]),
+                ...(data.balance === null
+                  ? []
+                  : [
+                      [
+                        refund ? 'Refundable' : 'Still payable',
+                        formatMoney(refund ? data.balance.slice(1) : data.balance),
+                      ] as [string, string],
+                    ]),
+              ],
+            },
+            {
+              heading: 'How it was calculated',
+              table: {
+                head: ['Step', 'Amount'],
+                numericColumns: [1],
+                rows: data.steps.map((step) => [step.description, formatMoney(step.amount)]),
+              },
+            },
+            ...(data.explanation === null
+              ? []
+              : [
+                  {
+                    heading: 'Explanation, checked against the law',
+                    paragraphs: [data.explanation],
+                  },
+                ]),
+          ],
+        })
+      }
+    >
       <div className="grid gap-2 sm:grid-cols-2">
         {data.result !== null && (
           <div className="border-line rounded-xl border px-3 py-2">

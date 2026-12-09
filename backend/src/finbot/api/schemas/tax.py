@@ -112,6 +112,9 @@ class QuestionResponse(QuestionSummaryResponse):
         description="What was found, when no answer could be given (E2.4, A2.6)"
     )
     case_summary: dict[str, Any] | None
+    follow_up_questions: list[str] = Field(
+        default_factory=list, description="What FinBot needs to know to answer fully"
+    )
     calculation_offer: CalculationOfferResponse | None
     completed_at: datetime | None
     failure_reason: str | None
@@ -140,6 +143,7 @@ class QuestionResponse(QuestionSummaryResponse):
             case_summary=None
             if query.escalation_payload is None
             else dict(query.escalation_payload),
+            follow_up_questions=list(query.follow_up_questions),
             calculation_offer=CalculationOfferResponse(rule_id=SALARY_TAX, tax_year=query.tax_year)
             if query.wants_calculation and query.is_finished
             else None,

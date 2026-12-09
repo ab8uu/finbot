@@ -295,7 +295,7 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
                         'Your question'
                       }
                     />
-                    <AssistantMessage question={entry.question} />
+                    <AssistantMessage question={entry.question} onAsk={send} />
                   </section>
                 ) : (
                   <ItemActions

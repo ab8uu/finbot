@@ -5,11 +5,11 @@ import {
   ChevronDown,
   Copy,
   ExternalLink,
+  MessageCircleQuestion,
   Info,
   ShieldCheck,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 
 import { LogoMark } from '../../../shared/components/Logo';
 import { useSidePanel } from '../../../shared/panel/SidePanel';
@@ -273,7 +273,30 @@ function NoAnswer({ question }: { question: Question }) {
   );
 }
 
-export function AssistantMessage({ question }: { question: Question }) {
+function FollowUps({ questions }: { questions: readonly string[] }) {
+  return (
+    <div className="border-accent/30 bg-accent-soft/40 space-y-2 rounded-xl border px-4 py-3 text-sm">
+      <p className="flex items-center gap-1.5 font-medium">
+        <MessageCircleQuestion size={15} aria-hidden className="text-accent" />
+        To answer this fully, I need to know:
+      </p>
+      <ol className="list-decimal space-y-1 pl-5">
+        {questions.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ol>
+      <p className="text-muted text-xs">Reply below and I will complete the answer.</p>
+    </div>
+  );
+}
+
+export function AssistantMessage({
+  question,
+  onAsk,
+}: {
+  question: Question;
+  onAsk?: (text: string) => void;
+}) {
   const working = WORKING_STATUSES.includes(question.status);
   const supported = question.answer !== null && question.support_status === 'SUPPORTED';
   const general = question.outcome === 'GENERAL_REPLY' && question.answer !== null;
@@ -296,18 +319,25 @@ export function AssistantMessage({ question }: { question: Question }) {
             ) : (
               <NoAnswer question={question} />
             )}
+            {(question.follow_up_questions ?? []).length > 0 && (
+              <FollowUps questions={question.follow_up_questions ?? []} />
+            )}
             {question.calculation_offer !== null && (
-              <Link
-                to={
-                  question.calculation_offer.tax_year === null
-                    ? '/calculate'
-                    : `/calculate?tax_year=${String(question.calculation_offer.tax_year)}`
-                }
+              <button
+                type="button"
+                onClick={() => {
+                  const year = question.calculation_offer?.tax_year ?? null;
+                  onAsk?.(
+                    year === null
+                      ? 'Calculate my income tax'
+                      : `Calculate my income tax for tax year ${String(year)}`,
+                  );
+                }}
                 className="glass border-line hover:border-accent/50 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-all hover:-translate-y-px"
               >
                 <Calculator size={15} aria-hidden className="text-accent" />
                 Calculate the figure with FinBot’s tested rule
-              </Link>
+              </button>
             )}
             {!general && <p className="text-faint text-xs">{question.disclaimer}</p>}
             {(supported || general) && <Actions text={question.answer ?? ''} />}

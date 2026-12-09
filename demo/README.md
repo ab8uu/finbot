@@ -30,6 +30,25 @@ FinBot uses the year in force today (2027).
 | `9_dividend_certificate_photo.jpg` | Withholding certificate | JPEG photo | File 6 as a phone photo. |
 | `10_supplier_invoice_image.png` | Invoice | PNG image | File 7 as an image. |
 
+## Clean versions: `demo/clean/`
+
+The same documents without the smudge, blur and tilt, for a demo that should
+simply work. Each one was read by FinBot's own OCR and extraction and every
+value came out confident and valid, so the card shows **Confirmed** with nothing
+to review.
+
+| File | Kind |
+|---|---|
+| `1_salary_certificate_english.pdf` | Salary certificate (49 values) |
+| `2_salary_certificate_roman_urdu.png` | Salary certificate, Roman Urdu (49 values) |
+| `3_bank_statement_all_matching.xlsx` | Bank records: reconciliation finds nothing wrong |
+| `4_dividend_withholding_certificate.pdf` | Withholding certificate (12 values) |
+| `5_bank_statement.pdf` | Bank statement (42 values) |
+
+There is no clean Urdu certificate or invoice: even a perfect Urdu page has a
+few values the OCR reads unsurely, and the invoice reader does not pick up the
+subtotal, so both always ask you to check a value.
+
 ## Questions without a document
 
 Each idea is given in English, Roman Urdu and Urdu. Any of the three works.

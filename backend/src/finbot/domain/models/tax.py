@@ -61,6 +61,7 @@ class TaxQuery:
     wants_calculation: bool = False
     question_english: str | None = None
     citations: tuple[UUID, ...] = ()
+    follow_up_questions: tuple[str, ...] = ()
     completed_at: datetime | None = None
     failure_reason: str | None = None
 
@@ -104,6 +105,7 @@ class TaxQuery:
             wants_calculation=result.wants_calculation,
             question_english=result.question_english,
             citations=result.citations,
+            follow_up_questions=result.follow_up_questions,
         )
 
     def failed(self, now: datetime, reason: str) -> TaxQuery:
@@ -132,6 +134,7 @@ class QueryResult:
     wants_calculation: bool = False
     question_english: str | None = None
     citations: tuple[UUID, ...] = ()
+    follow_up_questions: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         general = self.outcome is QueryOutcome.GENERAL_REPLY

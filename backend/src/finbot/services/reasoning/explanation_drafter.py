@@ -19,6 +19,7 @@ LANGUAGE_NAMES = {
     QueryLanguage.UR: "Urdu, written in Urdu script",
     QueryLanguage.ROMAN_UR: "Roman Urdu (Urdu written in Latin letters, as Pakistanis text it)",
 }
+MAX_FOLLOW_UPS = 3
 DRAFT_SCHEMA: Mapping[str, Any] = {
     "type": "object",
     "properties": {
@@ -36,6 +37,7 @@ DRAFT_SCHEMA: Mapping[str, Any] = {
                 "required": ["claim", "evidence_ids", "verification_question"],
             },
         },
+        "follow_up_questions": {"type": "array", "items": {"type": "string"}},
     },
     "required": ["answer", "answers_question", "claims"],
 }
@@ -66,6 +68,13 @@ _ANSWER_RULES = (
     ' you)"). Mention a section number only in brackets after the plain explanation. No'
     " evidence ids in the answer: they go only in the claims. Write each claim in simple"
     " words too, keeping its conditions.",
+    "5. When the right answer depends on facts the taxpayer has not given - for example the"
+    " tax year, whether the income is salary, business or rent, whether they are on the"
+    " active taxpayer list, or an amount - or when the evidence answers only part of the"
+    " question, add up to three follow_up_questions: short, friendly questions in the"
+    " taxpayer's language whose answers would let FinBot answer fully. Ask only what would"
+    " change the answer, never what the question already says. Otherwise return none. Do not"
+    " repeat these questions in the answer.",
 )
 _CALCULATION_RULES = (
     "FinBot's tested tax rule has calculated the figures below. Explain to the taxpayer, using"
@@ -195,4 +204,9 @@ class ExplanationDrafter:
             claims=claims,
             model=response.model,
             answers_question=data.get("answers_question", True) is not False,
+            follow_up_questions=tuple(
+                text
+                for text in (str(item).strip() for item in data.get("follow_up_questions") or [])
+                if text
+            )[:MAX_FOLLOW_UPS],
         )
