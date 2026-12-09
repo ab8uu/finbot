@@ -41,14 +41,17 @@ def test_registration_is_accepted_without_a_body(client: TestClient, harness: Ha
     assert harness.outbox.messages[-1].kind is EmailKind.VERIFY_EMAIL
 
 
-async def test_registering_an_existing_email_looks_identical(
+async def test_registering_an_existing_email_says_it_is_taken(
     client: TestClient, harness: Harness
 ) -> None:
-    first = client.post(REGISTRATIONS, json=NEW_ACCOUNT)
+    client.post(REGISTRATIONS, json=NEW_ACCOUNT)
+    sent = len(harness.outbox.messages)
     second = client.post(REGISTRATIONS, json=NEW_ACCOUNT)
 
-    assert (second.status_code, second.content) == (first.status_code, first.content)
-    assert harness.outbox.messages[-1].kind is EmailKind.EXISTING_ACCOUNT_NOTICE
+    assert second.status_code == 422
+    assert second.json()["errors"][0]["location"] == ["body", "email"]
+    assert second.json()["errors"][0]["type"] == "email_taken"
+    assert len(harness.outbox.messages) == sent
 
 
 def test_weak_password_is_refused_with_reasons(client: TestClient) -> None:

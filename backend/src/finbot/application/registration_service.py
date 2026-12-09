@@ -1,9 +1,11 @@
 """UC-01 Register Account, plus email confirmation (UC-01 step 6, UC-02 A3.3).
 
-The defining requirement is UC-01 A1.3: registering an address that already
-exists must be indistinguishable from registering a new one - same response,
-same status, same *time*. Both paths therefore hash the password, run one
-transaction and queue one email; only the content of that email differs.
+UC-01 A1.3: registering an address that already has an account is refused
+with a field error on ``email`` (reason ``email_taken``), so the person is told
+to sign in or reset their password instead. This was a deliberate product
+decision: it trades away hiding which addresses have accounts for a clearer
+sign-up. reCAPTCHA and the registration rate limit slow anyone who would use
+the form to check addresses, and each attempt is audited.
 """
 
 from __future__ import annotations
@@ -32,6 +34,10 @@ from finbot.interfaces.repositories.unit_of_work import UnitOfWorkFactory
 from finbot.interfaces.token_service import ITokenService
 
 NOT_SELF_REGISTRABLE = "not_self_registrable"
+
+
+EMAIL_TAKEN = "email_taken"
+"""Reason code: an account with this email already exists."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,14 +89,12 @@ class RegistrationService:
         )
         if problems:
             raise FieldValidationError("password", problems)
-        # Hash on both paths: skipping it for a known address would make that path faster.
         password_hash = await asyncio.to_thread(self._hasher.hash, command.password)
         try:
-            message = await self._register_or_notify(command, email, password_hash)
+            message = await self._register(command, email, password_hash)
         except DuplicateEmailError:
-            # Lost a race with a concurrent registration of the same address. The
-            # other request owns the account; answer exactly as for any other address.
-            return
+            # Lost a race with a concurrent registration of the same address.
+            raise FieldValidationError("email", [EMAIL_TAKEN]) from None
         await self._outbox.enqueue(message)
 
     async def confirm_email(self, raw_token: str) -> None:
@@ -128,24 +132,19 @@ class RegistrationService:
             OutboundEmail(EmailKind.VERIFY_EMAIL, user.email, user.full_name, link)
         )
 
-    async def _register_or_notify(
+    async def _register(
         self, command: RegisterCommand, email: str, password_hash: str
     ) -> OutboundEmail:
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             existing = await unit.users.get_by_email(email)
             if existing is not None:
-                # A1.3: tell the real owner, with a reset link in case it was them.
-                link = await self._link_issuer.issue(
-                    unit, existing, EmailTokenPurpose.RESET, now=now
-                )
+                # A1.3: refuse, and keep a record of the attempt.
                 await unit.audit.record(
                     AuditEntry(AuditAction.REGISTRATION_EXISTING_EMAIL, now, existing.user_id)
                 )
                 await unit.commit()
-                return OutboundEmail(
-                    EmailKind.EXISTING_ACCOUNT_NOTICE, existing.email, existing.full_name, link
-                )
+                raise FieldValidationError("email", [EMAIL_TAKEN])
             user = User(
                 user_id=uuid4(),
                 full_name=command.full_name.strip(),

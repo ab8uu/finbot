@@ -855,3 +855,9 @@ The brief asked us to confirm that salaried slabs differ between TY2026 and TY20
 - **Docker on the development machine needs WSL 2.** Until it is installed, the integration suite skips locally. In CI it can only fail, never skip, and runs on every push.
 - **The Urdu fixture renders in Segoe UI (Naskh-style), not Nastaliq.** Installing `Noto Nastaliq Urdu` and regenerating gives the harder Nastaliq variant.
 - **CI is written but has not run yet.** It needs a GitHub remote.
+
+## Sign-up says when an email is taken (2026-12-09)
+
+- **Decision:** UC-01 A1.3 now refuses an email that already has an account with a field error (`email_taken`) and a message pointing to sign-in and password reset. It no longer answers as if the sign-up succeeded and emails the owner.
+- **Why:** people who already had an account were left waiting for a confirmation email that never came. A clear message is better for real users and for the demo.
+- **Trade-off:** the sign-up form now reveals whether an address has an account. reCAPTCHA, the registration rate limit and the audit log (`REGISTRATION_EXISTING_EMAIL`) limit and record anyone using it to check addresses. Sign-in and password reset still give the same answer for every address.

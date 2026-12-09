@@ -5018,7 +5018,7 @@
     },
     "/api/v1/auth/registrations": {
       "post": {
-        "description": "UC-01: create an account and email a confirmation link.\n\nAnswers 202 whether or not the email already has an account (A1.3); the\nowner of an existing account is emailed instead.",
+        "description": "UC-01: create an account and email a confirmation link.\n\nAn email that already has an account is refused with a field error on\n``email`` (reason ``email_taken``, A1.3).",
         "operationId": "register_api_v1_auth_registrations_post",
         "requestBody": {
           "content": {

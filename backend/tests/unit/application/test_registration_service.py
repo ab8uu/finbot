@@ -71,38 +71,32 @@ async def test_register_stores_only_the_hash_of_the_confirmation_token(harness: 
     assert stored == [harness.tokens.hash_opaque_token(raw)]
 
 
-async def test_existing_email_creates_no_second_account(harness: Harness) -> None:
+async def test_existing_email_is_refused_as_taken(harness: Harness) -> None:
     await harness.register()
 
-    await harness.registration.register(_command())
+    with pytest.raises(FieldValidationError) as raised:
+        await harness.registration.register(_command())
 
-    assert len(harness.store.state.users) == 1
+    assert (raised.value.field, raised.value.reasons) == ("email", ["email_taken"])
 
 
-async def test_existing_email_emails_the_owner_a_reset_link(harness: Harness) -> None:
+async def test_existing_email_creates_no_second_account_and_sends_nothing(
+    harness: Harness,
+) -> None:
     await harness.register()
+    sent = len(harness.outbox.messages)
 
-    await harness.registration.register(_command())
+    with pytest.raises(FieldValidationError):
+        await harness.registration.register(_command())
 
-    notice = harness.outbox.last(EmailKind.EXISTING_ACCOUNT_NOTICE)
-    assert "/reset-password#token=" in (notice.link or "")
-
-
-async def test_existing_email_does_the_same_hashing_work_as_a_new_one(harness: Harness) -> None:
-    before_new = harness.hasher.hash_calls
-    await harness.registration.register(_command(email="new@example.test"))
-    new_path_hashes = harness.hasher.hash_calls - before_new
-
-    await harness.registration.register(_command(email="new@example.test"))
-    existing_path_hashes = harness.hasher.hash_calls - before_new - new_path_hashes
-
-    assert existing_path_hashes == new_path_hashes == 1
+    assert (len(harness.store.state.users), len(harness.outbox.messages)) == (1, sent)
 
 
 async def test_existing_email_is_audited_against_the_owner(harness: Harness) -> None:
     user = await harness.register()
 
-    await harness.registration.register(_command())
+    with pytest.raises(FieldValidationError):
+        await harness.registration.register(_command())
 
     last = harness.store.state.audit[-1]
     assert (last.action, last.actor_id) == (AuditAction.REGISTRATION_EXISTING_EMAIL, user.user_id)
@@ -178,8 +172,8 @@ async def test_unknown_confirmation_link_is_refused(harness: Harness) -> None:
 
 async def test_reset_link_cannot_be_used_as_a_confirmation_link(harness: Harness) -> None:
     await harness.register()
-    await harness.registration.register(_command())
-    reset_raw = harness.outbox.token_in_last(EmailKind.EXISTING_ACCOUNT_NOTICE)
+    await harness.password_reset.request_reset(EMAIL)
+    reset_raw = harness.outbox.token_in_last(EmailKind.PASSWORD_RESET)
 
     with pytest.raises(InvalidEmailLinkError):
         await harness.registration.confirm_email(reset_raw)

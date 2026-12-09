@@ -30,6 +30,7 @@ const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
 
 const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
   captcha_failed: 'The “I’m not a robot” check did not pass. Tick the box again.',
+  email_taken: 'An account already exists with this email. Sign in, or reset your password if you forgot it.',
   name_has_digits: NAME_DIGITS,
   name_has_symbols: NAME_SYMBOLS,
   name_too_few_letters: NAME_TOO_SHORT,

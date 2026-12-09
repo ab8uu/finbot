@@ -277,8 +277,8 @@ export interface paths {
          * Register
          * @description UC-01: create an account and email a confirmation link.
          *
-         *     Answers 202 whether or not the email already has an account (A1.3); the
-         *     owner of an existing account is emailed instead.
+         *     An email that already has an account is refused with a field error on
+         *     ``email`` (reason ``email_taken``, A1.3).
          */
         post: operations["register_api_v1_auth_registrations_post"];
         delete?: never;

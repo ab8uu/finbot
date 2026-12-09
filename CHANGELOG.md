@@ -10,6 +10,11 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- Signing up with an email that already has an account now says so on the
+  email field ("An account already exists with this email. Sign in, or reset
+  your password if you forgot it.") instead of looking like a new sign-up. No
+  email is sent; the attempt is still audited. This changes UC-01 A1.3; see
+  `docs/decisions.md`.
 - The password strength meter moves while you type an everyday password: its
   bars step at about 10 thousand, 10 million and 10 billion guesses instead of
   sitting on one red bar until the password is already long. "Strong" still
