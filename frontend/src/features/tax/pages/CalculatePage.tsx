@@ -1,7 +1,3 @@
-// UC-11 steps 1-6, A1.5, A2.10 and E2.6: choose the tax year, confirm the inputs -
-// pre-filled from a confirmed salary certificate where there is one - and request
-// the calculation. A refused input is shown next to its field. The URL can carry
-// earlier inputs, so "change the inputs" on a result starts from them.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';

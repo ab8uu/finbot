@@ -1,12 +1,3 @@
-"""Nodes: UC-08 steps 7-10, join the matchers, classify, and store the report.
-
-``Reconcile`` runs once all three branches have finished (the graph's join),
-so the merge sees every matcher's output; the service makes the result
-independent of their completion order. ``RecordResults`` stores the matches,
-the findings and the completed run in one transaction, which is also what
-the owner's poll sees as the notification that the report is ready (step 10).
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -22,10 +13,7 @@ from finbot.services.reconciliation.discrepancy_classifier import reconcile
 
 
 class Reconcile:
-    """Merge, pair, classify, explain."""
-
     async def __call__(self, state: ReconciliationState) -> ReconciliationState:
-        """The run's matches and findings."""
         result = await asyncio.to_thread(
             lambda: reconcile(
                 state["run_id"],
@@ -40,14 +28,10 @@ class Reconcile:
 
 
 class RecordResults:
-    """Store the report and complete the run, together."""
-
     def __init__(self, dependencies: ReconciliationDependencies) -> None:
-        """Dependencies are shared by every run."""
         self._deps = dependencies
 
     async def __call__(self, state: ReconciliationState) -> ReconciliationState:
-        """A run stopped meanwhile (consent withdrawn) is left as it is."""
         result, now = state["result"], self._deps.clock.now()
         async with self._deps.unit_of_work() as unit:
             run = await unit.reconciliation.get_run(state["run_id"], for_update=True)

@@ -1,6 +1,3 @@
-// User-facing wording for tax questions and calculations. The server sends stable
-// codes only; the sentences live here. FinBot gives decision support, never a
-// determination, and never shows a generated answer it could not verify.
 import type {
   CalculationOutcome,
   EffectiveDateSource,
@@ -25,7 +22,6 @@ export const OUTCOME_TEXT: Record<QueryOutcome, string> = {
   GENERAL_REPLY: 'General reply - not tax advice, and not checked against the law',
 };
 
-/** UC-12 A1.1: why the law was read as at this date. */
 export const DATE_SOURCE_TEXT: Record<EffectiveDateSource, string> = {
   TRANSACTION_DATE: 'the date of the record the question is about',
   SELECTED_TAX_YEAR: 'the last day of the tax year you chose',
@@ -33,7 +29,6 @@ export const DATE_SOURCE_TEXT: Record<EffectiveDateSource, string> = {
   CURRENT_TAX_YEAR: 'the last day of the current tax year',
 };
 
-/** UC-12 E2.3 and E3.4: an answer from a partial search says so. */
 export const DEGRADED_TEXT: Partial<Record<RetrievalMode, string>> = {
   DEGRADED_NO_VECTOR:
     'Part of FinBot’s search was unavailable, so it looked the law up by topic only. The answer was still verified, but it may have missed a relevant provision.',
@@ -50,7 +45,6 @@ export const QUESTION_EXPLAINED: Partial<Record<QueryOutcome, string>> = {
     'FinBot holds no provision that answers this question. It covers income tax on salary under the Income Tax Ordinance, 2001, for tax years 2023 to 2027.',
 };
 
-/** The case summary's reason codes. */
 export const CASE_REASON_TEXT: Readonly<Record<string, string>> = {
   no_relevant_evidence: 'No relevant provision was found.',
   claims_not_supported: 'Not every claim could be verified against the law.',

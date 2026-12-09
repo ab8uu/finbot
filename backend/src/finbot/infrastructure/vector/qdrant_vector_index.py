@@ -1,18 +1,3 @@
-"""IVectorQuery and IVectorIndexWriter on Qdrant (brief section 8).
-
-One collection per knowledge-base version, so publishing a new version never
-disturbs the one being read, and evidence stays traceable to the exact
-index it came from. Each provision version is a point whose payload holds
-everything needed to cite it - including its in-force dates, stored as day
-numbers so Qdrant can filter on them. That payload is what lets retrieval
-still return version-correct provisions when the graph is down (UC-12 E3.4).
-
-Cosine distance: Qdrant normalises the vectors, so a score is the cosine
-similarity. Every client or server failure becomes
-``VectorIndexUnavailableError``, which the retriever turns into a degraded
-retrieval rather than an error (UC-12 E2.3).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -32,7 +17,6 @@ COLLECTION_PREFIX = "finbot_kb_"
 POINT_NAMESPACE = UUID("2c8e7f0a-4b6d-4e3a-9c1f-7d5b8a2e6f10")
 PROVISION = "provision"
 TOPIC = "topic"
-# An open-ended version is stored as ending on the last representable day.
 OPEN_END = date.max.toordinal()
 UPSERT_BATCH = 64
 DEFAULT_TIMEOUT_SECONDS = 10
@@ -40,24 +24,16 @@ _FAILURES = (UnexpectedResponse, ResponseHandlingException, httpx.HTTPError, OSE
 
 
 def collection_name(knowledge_base: UUID) -> str:
-    """The collection holding one knowledge-base version."""
     return f"{COLLECTION_PREFIX}{knowledge_base.hex}"
 
 
 class QdrantVectorIndex:
-    """Reads and writes through one shared async client."""
-
     def __init__(self, url: str, *, timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS) -> None:
-        """No connection is made until the first call."""
-        # The server release is pinned to the client's in compose and CI. The client's own
-        # version probe would warn on every start while Qdrant is down, which is a state
-        # retrieval handles (UC-12 E2.3), not a misconfiguration.
         self._client = AsyncQdrantClient(
             url=url, timeout=timeout_seconds, check_compatibility=False
         )
 
     async def close(self) -> None:
-        """Release the client's connections."""
         await self._client.close()
 
     async def search(
@@ -68,7 +44,6 @@ class QdrantVectorIndex:
         effective_date: date | None,
         knowledge_base: UUID,
     ) -> list[EvidenceChunk]:
-        """Closest provision versions, limited to those in force on the date when one is given."""
         conditions = [_kind(PROVISION)]
         if effective_date is not None:
             day = effective_date.toordinal()
@@ -82,14 +57,12 @@ class QdrantVectorIndex:
     async def search_topics(
         self, vector: Vector, *, top_k: int, knowledge_base: UUID
     ) -> list[TopicMatch]:
-        """Closest topics."""
         points = await self._query(knowledge_base, vector, [_kind(TOPIC)], top_k)
         return [TopicMatch(str((point.payload or {})["topic_id"]), point.score) for point in points]
 
     async def similarities(
         self, vector: Vector, version_ids: Sequence[str], *, knowledge_base: UUID
     ) -> dict[str, float]:
-        """Scores for the named versions only."""
         if not version_ids:
             return {}
         condition = models.FieldCondition(
@@ -101,7 +74,6 @@ class QdrantVectorIndex:
         return {str((point.payload or {})["version_id"]): point.score for point in points}
 
     async def create(self, knowledge_base: UUID, dimension: int) -> None:
-        """A fresh collection, with payload indexes for the filters retrieval uses."""
         name = collection_name(knowledge_base)
         try:
             if await self._client.collection_exists(name):
@@ -123,7 +95,6 @@ class QdrantVectorIndex:
     async def add_versions(
         self, knowledge_base: UUID, entries: Sequence[tuple[ProvisionVersion, Vector]]
     ) -> None:
-        """Upsert one point per version; its id is derived from the version id."""
         points = [
             models.PointStruct(
                 id=str(uuid5(POINT_NAMESPACE, f"{PROVISION}:{version.version_id}")),
@@ -137,7 +108,6 @@ class QdrantVectorIndex:
     async def add_topics(
         self, knowledge_base: UUID, entries: Sequence[tuple[Topic, Vector]]
     ) -> None:
-        """Upsert one point per topic."""
         points = [
             models.PointStruct(
                 id=str(uuid5(POINT_NAMESPACE, f"{TOPIC}:{topic.topic_id}")),
@@ -149,7 +119,6 @@ class QdrantVectorIndex:
         await self._upsert(knowledge_base, points)
 
     async def count(self, knowledge_base: UUID) -> int:
-        """Points in the version's collection, 0 when there is none."""
         name = collection_name(knowledge_base)
         try:
             if not await self._client.collection_exists(name):
@@ -159,7 +128,6 @@ class QdrantVectorIndex:
             raise VectorIndexUnavailableError(f"could not count ({error!r})") from None
 
     async def drop(self, knowledge_base: UUID) -> None:
-        """Delete the version's collection if it exists."""
         name = collection_name(knowledge_base)
         try:
             if await self._client.collection_exists(name):

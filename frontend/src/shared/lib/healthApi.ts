@@ -1,5 +1,3 @@
-// Health endpoints. Readiness answers 503 with a full body when a store is down,
-// so a 503 here is a result to display, not an error to throw.
 import { apiClient, toApiError, type ReadinessResponse } from './apiClient';
 
 const SERVICE_UNAVAILABLE = 503;

@@ -1,7 +1,3 @@
-// Documents, bank-record imports and reconciliation runs, as the chat shows
-// them. Each card follows its subject until the worker is done with it, then
-// says what came of it and links to its own page for the full review. They
-// live here, not in a feature, because the chat (tax) shows other features' work.
 import { useQuery } from '@tanstack/react-query';
 import { FileText, GitCompareArrows, ReceiptText } from 'lucide-react';
 
@@ -215,7 +211,6 @@ function RunCard({ runId }: { runId: string }) {
   );
 }
 
-/** The card for one item the chat shows; calculations are drawn by the chat itself. */
 export function ItemCard({ item }: { item: ConversationItem }) {
   switch (item.kind) {
     case 'DOCUMENT':

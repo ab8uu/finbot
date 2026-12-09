@@ -1,20 +1,3 @@
-"""Plain-language explanations of findings, built from the compared fields (FR-REC-05).
-
-Every sentence here is a template filled with values the engine compared, so
-an explanation can never state a figure that is not in the evidence beside it
-(brief R2: no language model produces a number). The wording is neutral -
-"potential discrepancy", "requires review" - because a finding is never a
-determination (NFR-REL-06).
-
-A template that lacks one of its facts returns None rather than guessing,
-and the finding is then shown with its raw comparison, labelled unexplained
-(UC-09 E1.3).
-
-Each kind of document has its own words for what it expects (``Wording``),
-chosen from the entry's period label, so the same templates speak of a
-month's net pay, a payment after tax or an invoice's total.
-"""
-
 from __future__ import annotations
 
 import re
@@ -34,32 +17,27 @@ _METHOD_WORDS = {
 
 
 def money(amount: Decimal) -> str:
-    """``Rs 261,166.00``; a negative amount keeps its sign."""
     return f"Rs {amount:,.2f}"
 
 
 def month_name(period: str) -> str:
-    """``2025-11`` as ``November 2025``."""
     year, month = (int(part) for part in period.split("-"))
     return date(year, month, 1).strftime("%B %Y")
 
 
 def day(value: date) -> str:
-    """``28 Mar 2026``."""
     return value.strftime("%d %b %Y").lstrip("0")
 
 
 @dataclass(frozen=True, slots=True)
 class Wording:
-    """How one kind of document speaks of the money it expects."""
-
-    source: str  # "the certificate"
-    subject: str  # "net pay"
-    certified: str  # "the certified net pay"
-    occasion: str  # "for November 2025"
-    movement: str  # "credit"
-    paired_with: str  # "that month"
-    agree: str  # "the payer and the pay date agree"
+    source: str
+    subject: str
+    certified: str
+    occasion: str
+    movement: str
+    paired_with: str
+    agree: str
 
 
 _MONTH = re.compile(r"^\d{4}-\d{2}$")
@@ -69,7 +47,6 @@ PAYMENT_PREFIX = "payment"
 
 
 def wording(period: str) -> Wording:
-    """The words for an entry, from its period label (see ``ExpectedEntry``)."""
     if _MONTH.match(period):
         return Wording(
             "the certificate",
@@ -105,7 +82,6 @@ def wording(period: str) -> Wording:
 
 
 def missing(period: str, expected: Decimal | None, window: tuple[date, date]) -> str | None:
-    """An expected entry with no record."""
     if expected is None:
         return None
     words = wording(period)
@@ -125,7 +101,6 @@ def inconsistent_amount(
     method: MatchMethod,
     score: float,
 ) -> str:
-    """An entry paid, but not the certified amount; says how the record was paired."""
     words = wording(period)
     credited = abs(credited)
     difference = credited - expected
@@ -139,7 +114,6 @@ def inconsistent_amount(
     )
 
 
-# What a record shows instead of the expected amount, per alternate (``ExpectedEntry``).
 _ALTERNATE_MEANING = {
     "gross_amount": (
         "the gross amount before tax",
@@ -161,7 +135,6 @@ def alternate_paid(
     paid: Decimal,
     paid_on: date,
 ) -> str | None:
-    """A record that shows the document's other amount: tax stated but not taken."""
     meaning = _ALTERNATE_MEANING.get(alternate)
     if meaning is None:
         return None
@@ -173,7 +146,6 @@ def alternate_paid(
     )
 
 
-# A consistency warning the user saw at review and confirmed anyway (``document_kinds``).
 _WARNING_TEXT = {
     "tax_exceeds_gross": "the certificate's tax deducted is more than the amount paid",
     "tax_year_mismatch": "the document's tax year differs from the one selected",
@@ -185,7 +157,6 @@ _WARNING_TEXT = {
 
 
 def confirmed_warning(code: str) -> str | None:
-    """A document that disagrees with itself, confirmed despite the review warning."""
     text = _WARNING_TEXT.get(code)
     if text is None:
         return None
@@ -193,7 +164,6 @@ def confirmed_warning(code: str) -> str | None:
 
 
 def duplicate(amount: Decimal, on: date, copies: int, same_reference: bool) -> str:
-    """The same credit recorded more than once."""
     reference = " with the same reference" if same_reference else ""
     return (
         f"{PREFIX} a record of {money(amount)} on {day(on)} appears {copies} times{reference};"
@@ -202,7 +172,6 @@ def duplicate(amount: Decimal, on: date, copies: int, same_reference: bool) -> s
 
 
 def totals_disagree(field_label: str, tax_year: int, first: Decimal, second: Decimal) -> str:
-    """Two confirmed certificates for one tax year state different figures."""
     return (
         f"{PREFIX} two confirmed certificates for tax year {tax_year} state different"
         f" {field_label}: {money(first)} and {money(second)}. {SUFFIX}"
@@ -210,7 +179,6 @@ def totals_disagree(field_label: str, tax_year: int, first: Decimal, second: Dec
 
 
 def total_not_sum(field_label: str, total: Decimal, monthly_sum: Decimal) -> str:
-    """A certificate's annual total is not the sum of its months."""
     return (
         f"{PREFIX} the certificate's {field_label} of {money(total)} does not equal the sum of"
         f" its monthly figures, {money(monthly_sum)}. {SUFFIX}"
@@ -218,7 +186,6 @@ def total_not_sum(field_label: str, total: Decimal, monthly_sum: Decimal) -> str
 
 
 def unlisted_credit(amount: Decimal, on: date) -> str:
-    """A credit from the employer that no certified month accounts for."""
     return (
         f"{PREFIX} a credit of {money(amount)} on {day(on)} appears to come from the employer,"
         f" but no month on the certificate accounts for it. {SUFFIX}"
@@ -226,7 +193,6 @@ def unlisted_credit(amount: Decimal, on: date) -> str:
 
 
 def unusual_amount(amount: Decimal, on: date, typical: Decimal) -> str:
-    """A paired credit far from the employer's usual amount."""
     return (
         f"{PREFIX} the credit of {money(amount)} on {day(on)} is far from this employer's"
         f" usual {money(typical)}. {SUFFIX}"

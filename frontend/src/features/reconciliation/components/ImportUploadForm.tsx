@@ -1,6 +1,3 @@
-// UC-07 step 1: choose a CSV, XLSX or JSON file. The size and type are checked here
-// for quick feedback; the server checks them again, properly, and reads the
-// whole file before anything is stored (E1.1).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -28,7 +25,6 @@ function fileProblem(file: File | null): string | null {
   return null;
 }
 
-/** E1.1: why the file could not be read, and where, without echoing any cell. */
 export function describeUploadError(error: unknown): string {
   if (error instanceof ApiError && error.code === 'transactions.unreadable_file') {
     const problem = error.fieldProblems[0];

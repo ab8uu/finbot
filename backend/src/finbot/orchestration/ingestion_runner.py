@@ -1,13 +1,3 @@
-"""Runs the ingestion graph for one job and keeps the ``jobs`` record true.
-
-The graph knows nothing about attempts; this runner does. Each run counts an
-attempt. An OCR or masking failure - or any unexpected error - is retried
-until the third attempt (UC-04 E3.4, UC-05 E1.2), after which the document
-enters Rejected with the reason recorded. A document discarded mid-run
-simply ends the job. The runner reports what should happen next and leaves
-the queue mechanics (deferral) to the job layer.
-"""
-
 from __future__ import annotations
 
 from uuid import UUID
@@ -41,15 +31,11 @@ _logger = structlog.get_logger(__name__)
 
 
 class IngestionRunner:
-    """One per worker process; safe to call for the same job more than once."""
-
     def __init__(self, dependencies: IngestionDependencies, graph: IngestionGraph) -> None:
-        """The graph is compiled once and reused."""
         self._deps = dependencies
         self._graph = graph
 
     async def run(self, job_id: UUID) -> RunResult:
-        """Run the job once, if it still needs running."""
         job = await start_job(self._deps.unit_of_work, self._deps.clock, job_id)
         if job is None:
             return RunResult(RunOutcome.SKIPPED)

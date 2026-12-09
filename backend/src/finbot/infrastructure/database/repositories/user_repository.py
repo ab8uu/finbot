@@ -1,5 +1,3 @@
-"""IUserRepository over PostgreSQL."""
-
 from __future__ import annotations
 
 from uuid import UUID
@@ -16,14 +14,10 @@ UNIQUE_EMAIL_CONSTRAINT = "uq_users_email"
 
 
 class SqlUserRepository:
-    """Maps ``users`` rows to and from the domain ``User``."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add(self, user: User) -> None:
-        """Insert; a concurrent registration of the same email raises DuplicateEmailError."""
         self._session.add(
             user_table.User(
                 user_id=user.user_id,
@@ -47,17 +41,14 @@ class SqlUserRepository:
             raise
 
     async def get(self, user_id: UUID, *, for_update: bool = False) -> User | None:
-        """Load by primary key."""
         statement = select(user_table.User).where(user_table.User.user_id == user_id)
         return await self._first(statement, for_update=for_update)
 
     async def get_by_email(self, email: str, *, for_update: bool = False) -> User | None:
-        """Load by normalised email."""
         statement = select(user_table.User).where(user_table.User.email == email)
         return await self._first(statement, for_update=for_update)
 
     async def save(self, user: User) -> None:
-        """Copy every mutable field onto the stored row."""
         row = await self._session.get(user_table.User, user.user_id)
         if row is None:
             raise LookupError("cannot save a user that was never added")

@@ -1,11 +1,3 @@
-"""Signed access tokens (PyJWT, HS256) and random opaque secrets.
-
-Access tokens are short-lived and stateless; refresh tokens and email links
-are opaque random strings whose SHA-256 is the only thing stored. Expiry is
-checked against the injected clock rather than the wall clock, so every
-expiry rule is testable without sleeping.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -30,10 +22,7 @@ _REQUIRED_CLAIMS = ("sub", "exp", "iat", "jti", "role", "email_verified", "typ")
 
 
 class JwtTokenService:
-    """ITokenService implementation."""
-
     def __init__(self, secret: str, access_token_ttl: timedelta) -> None:
-        """A short secret makes HS256 brute-forceable, so it is refused outright."""
         if len(secret.encode("utf-8")) < MIN_SECRET_BYTES:
             raise ValueError(f"JWT secret must be at least {MIN_SECRET_BYTES} bytes")
         self._secret = secret
@@ -42,7 +31,6 @@ class JwtTokenService:
     def issue_access_token(
         self, user_id: UUID, role: UserRole, *, email_verified: bool, now: datetime
     ) -> IssuedAccessToken:
-        """Sign a token carrying the user's id, role and verification state."""
         expires_at = now + self._ttl
         claims: dict[str, Any] = {
             "iss": ISSUER,
@@ -59,7 +47,6 @@ class JwtTokenService:
         return IssuedAccessToken(token=token, expires_at=expires_at)
 
     def decode_access_token(self, token: str, *, now: datetime) -> AccessTokenClaims:
-        """Verify signature, issuer, audience, type and expiry; anything wrong is invalid."""
         try:
             claims = jwt.decode(
                 token,
@@ -82,10 +69,8 @@ class JwtTokenService:
             raise InvalidTokenError("access token rejected") from error
 
     def new_opaque_token(self) -> OpaqueToken:
-        """256 bits of randomness, URL-safe."""
         raw = secrets.token_urlsafe(OPAQUE_TOKEN_BYTES)
         return OpaqueToken(raw=raw, token_hash=self.hash_opaque_token(raw))
 
     def hash_opaque_token(self, raw: str) -> str:
-        """SHA-256 is enough here: the input is already 256 random bits, not a password."""
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()

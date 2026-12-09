@@ -1,18 +1,3 @@
-"""UC-03 A2.3 for M3 data: what withdrawing consent does to imports, records and runs.
-
-Brief section 7, applied inside the withdrawal's own transaction:
-
-* transaction records are deleted outright - they are user content with no
-  audit value of their own - while each import row keeps its filename and
-  row counts, and loses its key, its uploaded file and its rejected rows;
-* reconciliation runs, match results and findings are kept as the record of
-  what was run, but every finding's explanation, evidence, stated reason and
-  case summary are cleared; a run still queued or running is stopped.
-
-Queued import and reconciliation jobs are cancelled with every other job of
-the user by the documents participant. Re-granting consent restores nothing.
-"""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -28,21 +13,16 @@ CONSENT_WITHDRAWN = "consent_withdrawn"
 
 
 class TransactionConsentParticipant:
-    """Deletes the user's records and destroys every import's key."""
-
     subject = "transaction_records"
 
     def __init__(self, blob_store: IBlobStore) -> None:
-        """The blob store holds uploads still waiting for a mapping."""
         self._blobs = blob_store
 
     async def count_affected(self, user_id: UUID, unit_of_work: IUnitOfWork) -> int:
-        """Records withdrawal would delete - shown before the user confirms."""
         imports = await unit_of_work.transactions.list_with_content_for_user(user_id)
         return sum([await unit_of_work.transactions.count_records(i.import_id) for i in imports])
 
     async def withdraw(self, user_id: UUID, unit_of_work: IUnitOfWork, now: datetime) -> int:
-        """Delete every record; keep each import's filename and counts, destroy the rest."""
         imports = await unit_of_work.transactions.list_with_content_for_user(
             user_id, for_update=True
         )
@@ -64,17 +44,13 @@ class TransactionConsentParticipant:
 
 
 class FindingConsentParticipant:
-    """Stops unfinished runs and clears every finding's content."""
-
     subject = "reconciliation_findings"
 
     async def count_affected(self, user_id: UUID, unit_of_work: IUnitOfWork) -> int:
-        """Findings whose explanations and evidence withdrawal would clear."""
         runs = await unit_of_work.reconciliation.list_runs_for_user(user_id)
         return sum([len(await unit_of_work.reconciliation.list_findings(r.run_id)) for r in runs])
 
     async def withdraw(self, user_id: UUID, unit_of_work: IUnitOfWork, now: datetime) -> int:
-        """The statistical record of each run stays; its content does not."""
         repository = unit_of_work.reconciliation
         for run in await repository.list_unfinished_runs_for_user(user_id, for_update=True):
             await repository.save_run(run.failed(now, CANCELLED_BY_CONSENT_WITHDRAWAL))

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { fullNameProblem, NAME_DIGITS, NAME_SYMBOLS, NAME_TOO_SHORT } from './fieldSchemas';
 
-// The same cases as backend/tests/unit/domain/test_name_policy.py.
 describe('fullNameProblem', () => {
   it.each([
     'Areeb Nawaz Khokhar',

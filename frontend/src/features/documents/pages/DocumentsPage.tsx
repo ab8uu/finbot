@@ -1,4 +1,3 @@
-// UC-04: upload a certificate and follow it through processing.
 import { useQuery } from '@tanstack/react-query';
 
 import { FormAlert } from '../../../shared/components/FormAlert';
@@ -14,7 +13,6 @@ export function DocumentsPage() {
   const documents = useQuery({
     queryKey: DOCUMENTS_QUERY_KEY,
     queryFn: listDocuments,
-    // Keep polling while the worker is still reading something.
     refetchInterval: (query) =>
       query.state.data?.some((d) => PROCESSING_STATUSES.includes(d.status))
         ? POLL_INTERVAL_MS

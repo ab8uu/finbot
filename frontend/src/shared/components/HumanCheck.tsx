@@ -1,7 +1,3 @@
-// Google reCAPTCHA v2, the "I'm not a robot" box, on sign-up and sign-in.
-// It appears only when VITE_RECAPTCHA_SITE_KEY is set; the server checks the
-// token with its secret key. Google's script loads only on the pages that show
-// the box, and Google sees the visitor's IP address when it does (privacy policy).
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 interface Grecaptcha {
@@ -57,7 +53,6 @@ function loadRecaptcha(): Promise<Grecaptcha> {
 }
 
 export interface HumanCheckHandle {
-  /** Clear the tick, after a refused form: each token can be used once. */
   reset: () => void;
 }
 

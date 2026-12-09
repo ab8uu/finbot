@@ -1,14 +1,3 @@
-"""Runs the question and calculation graphs for one job and keeps the ``jobs`` record true.
-
-Each run counts an attempt. A question or calculation that finished or was
-deleted meanwhile (consent withdrawn) simply ends the job. Anything else
-that goes wrong - the masker failing (UC-05 E1.2), both retrieval stores
-down, a bug - is retried until the third attempt, after which the question
-or calculation is FAILED with a stable reason the client shows; a failed
-question keeps nothing sealed. A model that cannot be reached is not a
-failure here: the graphs answer with the evidence alone instead (E2.4).
-"""
-
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -53,8 +42,6 @@ def _reason(error: Exception) -> str:
 
 
 class _GraphRunner(ABC):
-    """The attempt bookkeeping both runners share."""
-
     def __init__(self, dependencies: ReasoningDependencies, event: str) -> None:
         self._deps = dependencies
         self._event = event
@@ -90,20 +77,15 @@ class _GraphRunner(ABC):
         return RunResult(RunOutcome.GAVE_UP)
 
     @abstractmethod
-    async def _fail_subject(self, unit: IUnitOfWork, job: Job, reason: str) -> None:
-        """Mark the question or calculation FAILED, if it is still unfinished."""
+    async def _fail_subject(self, unit: IUnitOfWork, job: Job, reason: str) -> None: ...
 
 
 class QuestionRunner(_GraphRunner):
-    """One per worker process; safe to call for the same job more than once."""
-
     def __init__(self, dependencies: ReasoningDependencies, graph: QuestionGraph) -> None:
-        """The graph is compiled once and reused."""
         super().__init__(dependencies, "tax_question_crashed")
         self._graph = graph
 
     async def run(self, job_id: UUID) -> RunResult:
-        """Answer the question once, if it still needs answering."""
         return await self._run(job_id, lambda subject: self._graph.ainvoke({"query_id": subject}))
 
     async def _fail_subject(self, unit: IUnitOfWork, job: Job, reason: str) -> None:
@@ -124,15 +106,11 @@ class QuestionRunner(_GraphRunner):
 
 
 class CalculationRunner(_GraphRunner):
-    """One per worker process; safe to call for the same job more than once."""
-
     def __init__(self, dependencies: ReasoningDependencies, graph: CalculationGraph) -> None:
-        """The graph is compiled once and reused."""
         super().__init__(dependencies, "tax_calculation_crashed")
         self._graph = graph
 
     async def run(self, job_id: UUID) -> RunResult:
-        """Run the calculation once, if it still needs running."""
         return await self._run(
             job_id, lambda subject: self._graph.ainvoke({"calculation_id": subject})
         )

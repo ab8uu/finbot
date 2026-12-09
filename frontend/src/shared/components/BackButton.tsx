@@ -1,8 +1,3 @@
-// The back button: a plain arrow in a quiet 32 px square (its background shows only on
-// hover), the same height as the logo beside it so the two share a centre line.
-// With a ``label`` it becomes a small outlined pill that says where it goes.
-// It returns to the previous page in this tab, or to ``fallback`` when there
-// is none (opened from a bookmark or a link) or when ``to`` fixes the target.
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -13,9 +8,7 @@ export function BackButton({
   className = '',
 }: {
   fallback?: string;
-  /** Always go here, rather than back through the tab's history. */
   to?: string;
-  /** Visible text; without it the button is a round icon named "Back". */
   label?: string;
   className?: string;
 }) {

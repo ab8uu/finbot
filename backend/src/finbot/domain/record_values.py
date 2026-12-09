@@ -1,12 +1,3 @@
-"""Reading the cells of an imported record file as dates and amounts (UC-07 step 5).
-
-Record files are bank statements and ledgers, not certificates, so their
-amounts are signed (a debit is negative) and their dates come in whatever
-layout the bank chose. The user confirms that layout with the column mapping;
-an ISO date (which is how a spreadsheet's own date cells arrive) is accepted
-whatever layout was chosen. Amounts are Decimals, never floats (UC-07 Qualities).
-"""
-
 from __future__ import annotations
 
 import re
@@ -17,18 +8,17 @@ from decimal import Decimal, InvalidOperation
 from finbot.domain.enums import DateFormat
 from finbot.domain.field_values import MAX_TAX_YEAR, MIN_TAX_YEAR, ValueFormatError, western_digits
 
-# NUMERIC(18,2): sixteen digits before the point.
 MAX_ABSOLUTE_AMOUNT = Decimal("9999999999999999.99")
 _PAISA = Decimal("0.01")
 _TWO_DIGIT_YEAR_BASE = 2000
 _TWO_DIGIT_YEAR_LIMIT = 100
 
-_CURRENCY = re.compile(r"(?i)(rs\.?|pkr|روپے)")  # last: Urdu "rupees"
+_CURRENCY = re.compile(r"(?i)(rs\.?|pkr|روپے)")
 _DEBIT_CREDIT = re.compile(r"(?i)\s*(dr|cr)\.?$")
 _AMOUNT = re.compile(r"\d+(\.\d{1,2})?")
 _SEPARATORS = re.compile(r"[/\-.\s]+")
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-_MINUS_SIGNS = ("-", chr(0x2212))  # hyphen-minus and the minus sign
+_MINUS_SIGNS = ("-", chr(0x2212))
 _MONTHS = {
     name: number
     for number, names in enumerate(
@@ -50,7 +40,6 @@ _MONTHS = {
     )
     for name in names
 }
-# When more than one layout reads every sample, the Pakistani convention wins.
 _DETECTION_ORDER = (
     DateFormat.DAY_MONTH_YEAR,
     DateFormat.YEAR_MONTH_DAY,
@@ -60,7 +49,6 @@ _DETECTION_ORDER = (
 
 
 def parse_record_amount(raw: str) -> Decimal:
-    """A signed amount: ``-14,250.00``, ``(14,250.00)``, ``14,250.00 Dr`` are all debits."""
     text = western_digits(raw).strip()
     negative = False
     marker = _DEBIT_CREDIT.search(text)
@@ -86,7 +74,6 @@ def parse_record_amount(raw: str) -> Decimal:
 
 
 def parse_record_date(raw: str, date_format: DateFormat) -> date:
-    """A date in the chosen layout, or in ISO form; two-digit years mean 20xx."""
     text = western_digits(raw).strip()
     if _ISO_DATE.fullmatch(text):
         return _checked(*(int(part) for part in text.split("-")))
@@ -110,7 +97,6 @@ def parse_record_date(raw: str, date_format: DateFormat) -> date:
 
 
 def detect_date_format(samples: Iterable[str]) -> DateFormat | None:
-    """The first layout that reads every non-empty sample, or None if none does."""
     present = [sample for sample in samples if sample.strip()]
     if not present:
         return None

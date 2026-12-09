@@ -1,9 +1,7 @@
-// Field rules shared by every form that takes an email or a new password. They
-// mirror the backend's policy for instant feedback; the server's verdict is final.
 import { z } from 'zod';
 
 export const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_BYTES = 72; // bcrypt reads no further
+const MAX_PASSWORD_BYTES = 72;
 const utf8 = new TextEncoder();
 
 export const newPasswordField = z
@@ -19,7 +17,6 @@ export const NAME_SYMBOLS =
   'Use letters only. Spaces, hyphens (-), apostrophes (’) and full stops are fine between them.';
 export const NAME_TOO_SHORT = 'Enter your full name (at least two letters).';
 
-/** The problem with a full name, as the server judges it (domain/name_policy.py). */
 export function fullNameProblem(raw: string): string | null {
   const name = raw.normalize('NFC').split(/\s+/u).filter(Boolean).join(' ');
   if (/\p{N}/u.test(name)) return NAME_DIGITS;
@@ -43,7 +40,6 @@ export const fullNameField = z
 
 export const emailField = z.email('Enter a valid email address.');
 
-/** Attach to a schema with ``confirmPassword`` so a mismatch shows on that field. */
 export const PASSWORDS_DIFFER = {
   message: 'The passwords do not match.',
   path: ['confirmPassword'],

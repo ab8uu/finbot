@@ -1,21 +1,3 @@
-"""IGraphQuery and IGraphWriter on Neo4j: the temporal tax-law graph (FR-LAW-03).
-
-Per knowledge-base version (every node carries its ``kb`` id):
-
-    (:Topic)<-[:ABOUT]-(:Provision)<-[:VERSION_OF]-(:ProvisionVersion)
-    (:Provision)-[:CITES]->(:Provision)
-    (:ProvisionVersion)-[:SUPERSEDES]->(:ProvisionVersion)
-    (:ProvisionVersion)-[:AMENDED_BY]->(:Amendment)
-
-Citations link provisions, not versions: section 149 cites "the salary table",
-and which version of the table that means depends on the date it is read
-at. So every read resolves a provision to the version in force on the
-effective date, in the query itself.
-
-Every driver failure becomes ``GraphUnavailableError``, which the retriever
-turns into vector-only, degraded retrieval (UC-12 E3.4).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -112,27 +94,21 @@ _TOPICS: LiteralString = "MATCH (t:Topic {kb: $kb}) RETURN t ORDER BY t.topic_id
 
 
 class Neo4jKnowledgeGraph:
-    """Reads and writes through one shared async driver."""
-
     def __init__(self, uri: str, user: str, password: str) -> None:
-        """The driver connects lazily, on the first query."""
         self._driver: AsyncDriver = AsyncGraphDatabase.driver(uri, auth=(user, password))
 
     async def close(self) -> None:
-        """Release the driver's connections."""
         await self._driver.close()
 
     async def provisions_in_force(
         self, topic: str, effective_date: date, *, knowledge_base: UUID
     ) -> list[ProvisionVersion]:
-        """Versions in force on the date, of the provisions indexed under the topic."""
         rows = await self._read(_BY_TOPIC, kb=str(knowledge_base), topic=topic, day=effective_date)
         return [_to_version(row) for row in rows]
 
     async def versions_in_force(
         self, provision_ids: Sequence[str], effective_date: date, *, knowledge_base: UUID
     ) -> list[ProvisionVersion]:
-        """The in-force version of each named provision."""
         if not provision_ids:
             return []
         rows = await self._read(
@@ -143,7 +119,6 @@ class Neo4jKnowledgeGraph:
     async def cited_in_force(
         self, provision_ids: Sequence[str], effective_date: date, *, knowledge_base: UUID
     ) -> list[CitedVersion]:
-        """One hop along CITES, each target resolved to its in-force version."""
         if not provision_ids:
             return []
         rows = await self._read(
@@ -152,7 +127,6 @@ class Neo4jKnowledgeGraph:
         return [CitedVersion(str(row["cited_by"]), _to_version(row)) for row in rows]
 
     async def topics(self, *, knowledge_base: UUID) -> list[Topic]:
-        """Every topic of the version."""
         rows = await self._read(_TOPICS, kb=str(knowledge_base))
         return [
             Topic(
@@ -167,7 +141,6 @@ class Neo4jKnowledgeGraph:
     async def write(
         self, knowledge_base: UUID, topics: Sequence[Topic], provisions: Sequence[Provision]
     ) -> None:
-        """Replace the version's graph in one transaction."""
         kb = str(knowledge_base)
         versions = [version for provision in provisions for version in provision.versions]
         amendments = {
@@ -208,12 +181,10 @@ class Neo4jKnowledgeGraph:
             raise GraphUnavailableError(f"could not write the graph ({error!r})") from None
 
     async def count(self, knowledge_base: UUID) -> int:
-        """Provision versions held for the version."""
         rows = await self._read(_COUNT, kb=str(knowledge_base))
         return int(rows[0]["n"]) if rows else 0
 
     async def drop(self, knowledge_base: UUID) -> None:
-        """Delete every node of the version."""
         try:
             async with self._driver.session() as session:
                 await session.run(_DROP, kb=str(knowledge_base))

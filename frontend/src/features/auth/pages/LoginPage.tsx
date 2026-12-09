@@ -1,5 +1,3 @@
-// UC-02 Log In. Every failure reads the same (E1.3), so the page never hints
-// whether the email exists or the account is locked.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
@@ -22,10 +20,8 @@ import { AuthPage } from '../components/AuthPage';
 import { loginSchema, type LoginValues } from '../formSchemas';
 
 const DEFAULT_DESTINATION = '/';
-// Administrators use the admin dashboard only; it has no chat.
 const ADMIN_HOME = '/admin';
 
-/** Where a guarded route sent the user from, so sign-in can return them there. */
 function destinationFrom(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'from' in state) {
     const { from } = state;
@@ -51,7 +47,6 @@ export function LoginPage() {
     mutationFn: (values: LoginValues) =>
       logIn({ ...values, ...(captcha === null ? {} : { captcha_token: captcha }) }),
     onError: () => {
-      // A token works once: tick again before the next try.
       robot.current?.reset();
     },
     onSuccess: (account) => {

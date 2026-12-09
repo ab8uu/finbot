@@ -1,17 +1,3 @@
-"""Salary tax, tax year 2026 (1 July 2025 - 30 June 2026), version 1.
-
-Encodes, from the Income Tax Ordinance, 2001 as amended up to 31.07.2025:
-
-* First Schedule, Part I, Division I, clause (2) - the salaried individuals'
-  table as substituted by the Finance Act, 2025
-  (knowledge base: ITO2001-SCH1-P1-DIV1-CL2-TY2026);
-* section 4AB - for an individual with salary income, a surcharge of nine
-  percent of that tax where taxable income exceeds ten million rupees
-  (ITO2001-S4AB-SURCHARGE-TY2026).
-
-Never edit this file to change the law: a new law is a new version in a new file.
-"""
-
 from __future__ import annotations
 
 from datetime import date

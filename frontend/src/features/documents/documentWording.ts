@@ -1,5 +1,3 @@
-// What the user reads for each field, state, rejection reason and validation code.
-// The API sends stable codes only; every word shown lives here.
 import type { DocumentStatus, DocumentType, RejectionReason } from './api/documentsApi';
 
 export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
@@ -9,7 +7,6 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
   BANK_STATEMENT: 'Bank statement',
 };
 
-/** "Invoice, tax year 2026". */
 export function documentTitle(document: { document_type: DocumentType; tax_year: number }): string {
   return `${DOCUMENT_TYPE_LABELS[document.document_type]}, tax year ${String(document.tax_year)}`;
 }
@@ -57,7 +54,6 @@ const ISSUE_MESSAGES: Record<string, string> = {
   balance_mismatch: 'Does not follow from the balance before it and this row’s debit or credit.',
 };
 
-/** The message for a validation code from the server. */
 export function describeIssue(code: string): string {
   return ISSUE_MESSAGES[code] ?? 'This value needs checking.';
 }
@@ -115,7 +111,6 @@ const ITEM_COLUMN_LABELS: Record<string, string> = {
   amount: 'amount',
 };
 
-/** "items.03.amount" -> { table: "items", row: 3, column: "amount" }. */
 export function itemParts(
   fieldName: string,
 ): { table: string; row: number; column: string } | null {
@@ -148,7 +143,6 @@ const MONTHS = [
   'December',
 ];
 
-/** "monthly.2025-07.net_paid" -> { period: "2025-07", column: "net_paid" }. */
 export function monthlyParts(fieldName: string): { period: string; column: string } | null {
   const match = /^monthly\.(\d{4}-\d{2})\.(\w+)$/.exec(fieldName);
   if (match === null) {
@@ -158,13 +152,11 @@ export function monthlyParts(fieldName: string): { period: string; column: strin
   return { period, column };
 }
 
-/** "2025-07" -> "July 2025". */
 export function periodLabel(period: string): string {
   const [year = '', month = ''] = period.split('-');
   return `${MONTHS[Number(month) - 1] ?? month} ${year}`;
 }
 
-/** A human name for any field of any document kind. */
 export function fieldLabel(fieldName: string): string {
   const monthly = monthlyParts(fieldName);
   if (monthly !== null) {

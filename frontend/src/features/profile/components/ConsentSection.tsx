@@ -1,6 +1,3 @@
-// UC-03 A1.3 and A2.3: grant or withdraw consent to process financial
-// documents. Withdrawal shows its consequences first and needs explicit
-// confirmation (E2.3); the server refuses it otherwise.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 

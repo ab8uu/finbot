@@ -1,14 +1,3 @@
-"""Request and response bodies for tax questions and calculations (UC-10, UC-11).
-
-A response carries generated text only when verification supported it: an
-answer only with ``support_status`` SUPPORTED, an explanation only with
-outcome CALCULATED (R3). The one other text is a general reply to a message
-that is not about tax law (outcome GENERAL_REPLY): it cites nothing and claims
-no verification. Whatever else the user is shown - the evidence
-found, a case summary - is FinBot's own record, never the model's draft.
-Every response carries the decision-support disclaimer (UC-10 qualities).
-"""
-
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -43,7 +32,6 @@ DISCLAIMER = (
     "FinBot gives decision support, not legal or tax advice. Check important decisions"
     " with a qualified tax professional."
 )
-# Long enough for any question, short enough that a pasted document is refused early.
 MAX_QUESTION_BODY = 4000
 ANSWER_OUTCOMES = frozenset({QueryOutcome.ANSWERED, QueryOutcome.DEGRADED_RETRIEVAL})
 
@@ -56,8 +44,6 @@ class _Request(BaseModel):
 
 
 class QuestionRequest(_Request):
-    """UC-10 step 1: the question, the tax year it is about, and its conversation."""
-
     question: Question
     tax_year: TaxYear | None = None
     conversation_id: UUID | None = Field(
@@ -66,8 +52,6 @@ class QuestionRequest(_Request):
 
 
 class EvidenceResponse(BaseModel):
-    """A provision as cited: enough to open it at its source (UC-12 post-condition 2)."""
-
     evidence_id: UUID
     source_title: str
     section_ref: str
@@ -77,7 +61,6 @@ class EvidenceResponse(BaseModel):
 
     @classmethod
     def of(cls, record: EvidenceRecord) -> EvidenceResponse:
-        """Copy a stored evidence record."""
         return cls(
             evidence_id=record.evidence_id,
             source_title=record.source_title,
@@ -89,15 +72,11 @@ class EvidenceResponse(BaseModel):
 
 
 class CalculationOfferResponse(BaseModel):
-    """UC-10 A1.2: the question asks for a figure, so the calculation is offered."""
-
     rule_id: str
     tax_year: int | None
 
 
 class QuestionSummaryResponse(BaseModel):
-    """A question in a list: its state and outcome, not its evidence."""
-
     query_id: UUID
     conversation_id: UUID
     status: RunStatus
@@ -107,7 +86,6 @@ class QuestionSummaryResponse(BaseModel):
 
     @classmethod
     def of(cls, query: TaxQuery) -> QuestionSummaryResponse:
-        """Copy a question."""
         return cls(
             query_id=query.query_id,
             conversation_id=query.conversation_id,
@@ -119,8 +97,6 @@ class QuestionSummaryResponse(BaseModel):
 
 
 class QuestionResponse(QuestionSummaryResponse):
-    """UC-10 step 8: the answer, its citations, confidence and the date the law was read at."""
-
     language: QueryLanguage | None
     tax_year: int | None
     support_status: SupportStatus | None
@@ -143,7 +119,6 @@ class QuestionResponse(QuestionSummaryResponse):
 
     @classmethod
     def of_view(cls, view: QueryView) -> QuestionResponse:
-        """Copy a question; an unverified draft can never be in it (R3)."""
         query = view.query
         shown = [EvidenceResponse.of(record) for record in view.evidence]
         answered = query.outcome in ANSWER_OUTCOMES and (
@@ -174,8 +149,6 @@ class QuestionResponse(QuestionSummaryResponse):
 
 
 class CalculationInputResponse(BaseModel):
-    """UC-11 step 4: one input the calculation needs, pre-filled where a certificate has it."""
-
     name: str
     kind: InputKind
     required: bool
@@ -184,8 +157,6 @@ class CalculationInputResponse(BaseModel):
 
 
 class CalculationTypeResponse(BaseModel):
-    """UC-11 step 1: a calculation the user can choose."""
-
     rule_id: str
     title: str
     tax_years: list[int] = Field(description="Years a tested rule version covers")
@@ -194,7 +165,6 @@ class CalculationTypeResponse(BaseModel):
 
     @classmethod
     def of(cls, offer: CalculationOffer) -> CalculationTypeResponse:
-        """Copy an offer."""
         values = offer.prefill.values if offer.prefill is not None else {}
         return cls(
             rule_id=offer.kind.rule_id,
@@ -215,8 +185,6 @@ class CalculationTypeResponse(BaseModel):
 
 
 class CalculationRequest(_Request):
-    """UC-11 step 5: the inputs the user confirmed. Changing one is a new request (A2.10)."""
-
     rule_id: str = SALARY_TAX
     tax_year: TaxYear
     taxable_income: Decimal = Field(allow_inf_nan=False)
@@ -224,7 +192,6 @@ class CalculationRequest(_Request):
     tax_already_deducted: Decimal | None = Field(default=None, allow_inf_nan=False)
 
     def to_request(self) -> SalaryTaxRequest:
-        """The application-level request, checked again by the rule's own input rules."""
         return SalaryTaxRequest(
             tax_year=self.tax_year,
             taxable_income=self.taxable_income,
@@ -235,15 +202,11 @@ class CalculationRequest(_Request):
 
 
 class CalculationStepResponse(BaseModel):
-    """One line of the rule's working."""
-
     description: str
     amount: Decimal
 
 
 class CalculationSummaryResponse(BaseModel):
-    """A calculation in a list."""
-
     calculation_id: UUID
     status: RunStatus
     rule_id: str
@@ -254,7 +217,6 @@ class CalculationSummaryResponse(BaseModel):
 
     @classmethod
     def of(cls, calculation: TaxCalculation) -> CalculationSummaryResponse:
-        """Copy a calculation."""
         return cls(
             calculation_id=calculation.calculation_id,
             status=calculation.status,
@@ -267,8 +229,6 @@ class CalculationSummaryResponse(BaseModel):
 
 
 class CalculationResponse(CalculationSummaryResponse):
-    """UC-11 step 10: the result, its steps, the rule version and the citations."""
-
     rule_version: str | None
     effective_date: date | None
     inputs: dict[str, str]
@@ -283,7 +243,6 @@ class CalculationResponse(CalculationSummaryResponse):
 
     @classmethod
     def of_view(cls, view: CalculationView) -> CalculationResponse:
-        """Copy a calculation; an unverified explanation can never be in it (R3)."""
         calculation = view.calculation
         explained = calculation.outcome is CalculationOutcome.CALCULATED
         return cls(
@@ -307,27 +266,21 @@ class CalculationResponse(CalculationSummaryResponse):
 
 
 class ConversationResponse(BaseModel):
-    """A conversation as started: its id, to ask in or link work to."""
-
     conversation_id: UUID
     created_at: datetime
 
     @classmethod
     def of(cls, conversation: Conversation) -> ConversationResponse:
-        """Copy a conversation."""
         return cls(conversation_id=conversation.conversation_id, created_at=conversation.created_at)
 
 
 class ConversationSummaryResponse(BaseModel):
-    """One line of the chat history."""
-
     conversation_id: UUID
     title: str
     last_activity_at: datetime
 
     @classmethod
     def of(cls, summary: ConversationSummary) -> ConversationSummaryResponse:
-        """Copy a summary."""
         return cls(
             conversation_id=summary.conversation_id,
             title=summary.title,
@@ -336,21 +289,15 @@ class ConversationSummaryResponse(BaseModel):
 
 
 class ConversationRenameRequest(_Request):
-    """A chat's new title, as the user typed it."""
-
     title: Annotated[str, StringConstraints(min_length=1, max_length=200)]
 
 
 class ConversationItemRequest(_Request):
-    """Show the user's own document, import, run or calculation in a conversation."""
-
     kind: ConversationItemKind
     subject_id: UUID
 
 
 class ConversationItemResponse(BaseModel):
-    """Something done from a conversation's chat box."""
-
     item_id: UUID
     kind: ConversationItemKind
     subject_id: UUID
@@ -358,7 +305,6 @@ class ConversationItemResponse(BaseModel):
 
     @classmethod
     def of(cls, item: ConversationItem) -> ConversationItemResponse:
-        """Copy an item."""
         return cls(
             item_id=item.item_id,
             kind=item.kind,

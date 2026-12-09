@@ -1,5 +1,3 @@
-"""What the question and calculation nodes need, injected once by the composition root."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,14 +14,11 @@ from finbot.services.reasoning.rule_registry import RuleRegistry
 from finbot.services.verification.verification_service import VerificationService
 
 
-class SubjectGoneError(Exception):
-    """The question or calculation finished, or was deleted, while the worker had it."""
+class SubjectGoneError(Exception): ...
 
 
 @dataclass(frozen=True, slots=True)
 class ReasoningDependencies:
-    """Stores, models and rules for one worker process."""
-
     unit_of_work: UnitOfWorkFactory
     cipher: IDocumentCipher
     masker: IPiiMasker

@@ -1,18 +1,3 @@
-"""UC-10 step 2: a masked question's language, its tax year, and whether it asks for a figure.
-
-Fixed rules, not a model call (approved for M5): they are free, instant and
-testable, and their mistakes are visible. The selected tax year always wins
-over one written in the question.
-
-* Language: mostly Urdu script is Urdu; Latin text with more Roman Urdu
-  function words than English ones is Roman Urdu; otherwise English.
-* Tax year: a four-digit year next to "tax year", "TY", "ٹیکس سال" or
-  "tax saal" (in any of the three scripts' digits).
-* Calculation: words that ask for an amount ("how much tax", "calculate",
-  "kitna tax", "کتنا ٹیکس"). Such a question is still answered from the law,
-  and the reply offers the calculation (A1.2).
-"""
-
 from __future__ import annotations
 
 import re
@@ -67,7 +52,6 @@ _ROMAN_URDU = frozenset(
         "tankhwa",
         "saal",
         "sal",
-        # Measured on realistic questions: informal spellings and everyday words.
         "hy",
         "krni",
         "karni",
@@ -159,18 +143,13 @@ _CALCULATION = (
 
 @dataclass(frozen=True, slots=True)
 class Route:
-    """What the router decided."""
-
     language: QueryLanguage
     tax_year: int | None
     wants_calculation: bool
 
 
 def detect_language(text: str) -> QueryLanguage:
-    """English, Urdu or Roman Urdu."""
     letters = [c for c in text if c.isalpha()]
-    # Urdu script carrying English terms ("کیا pension fund میں contribution ...") is
-    # still a question asked in Urdu, so a minority of Urdu letters is enough.
     if letters and sum("؀" <= c <= "ۿ" for c in letters) / len(letters) >= URDU_SHARE:
         return QueryLanguage.UR
     words = re.findall(r"[a-z']+", text.lower())
@@ -180,14 +159,12 @@ def detect_language(text: str) -> QueryLanguage:
 
 
 def tax_year_in(text: str) -> int | None:
-    """The tax year the question names, if it names one the Ordinance has (2003 on)."""
     match = _TAX_YEAR.search(text.translate(URDU_DIGITS))
     year = int(match.group(1)) if match else None
     return year if year is not None and year >= FIRST_TAX_YEAR else None
 
 
 def route(text: str, *, selected_tax_year: int | None = None) -> Route:
-    """Language, tax year (the selection first) and calculation intent."""
     lowered = text.casefold()
     return Route(
         language=detect_language(text),

@@ -1,15 +1,3 @@
-"""Merging the three matchers' results and pairing months with records (UC-08 step 7).
-
-The matchers run in parallel, so their results arrive in any order. Merging
-first puts every score into one canonical order, and every later decision is
-taken from that order with explicit tie-breaks, so the outcome is identical
-whichever matcher finished first.
-
-Pairing is one-to-one: a month is paid by at most one record and a record
-pays at most one month. Pairs are taken best first; a pair scoring below the
-probable threshold is never taken, which is what leaves a month MISSING.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -31,8 +19,6 @@ PairKey = tuple[str, str]
 
 @dataclass(frozen=True, slots=True)
 class Assignment:
-    """A month paired with the record that paid it, and the score that decided it."""
-
     entry: ExpectedEntry
     record: CandidateRecord
     best: MethodScore
@@ -40,7 +26,6 @@ class Assignment:
 
 
 def merge(outputs: Iterable[Sequence[MethodScore]]) -> tuple[MethodScore, ...]:
-    """Every method's scores in one canonical order, whatever order they arrived in."""
     return tuple(
         sorted(
             (score for output in outputs for score in output),
@@ -50,7 +35,6 @@ def merge(outputs: Iterable[Sequence[MethodScore]]) -> tuple[MethodScore, ...]:
 
 
 def best_per_pair(scores: Sequence[MethodScore]) -> dict[PairKey, MethodScore]:
-    """The winning method for each pair: highest score, the stricter method on a tie."""
     best: dict[PairKey, MethodScore] = {}
     for score in scores:
         current = best.get(score.pair_key)
@@ -62,7 +46,6 @@ def best_per_pair(scores: Sequence[MethodScore]) -> dict[PairKey, MethodScore]:
 def assign(
     pairs: Sequence[CandidatePair], best: Mapping[PairKey, MethodScore], thresholds: Thresholds
 ) -> tuple[Assignment, ...]:
-    """Greedy one-to-one pairing, best pairs first, never below the probable threshold."""
     ranked = sorted(
         (pair for pair in pairs if _key(pair) in best),
         key=lambda pair: (best[_key(pair)].rank, pair.entry.ref, pair.record.sort_key),
@@ -90,11 +73,6 @@ def match_results(
     thresholds: Thresholds,
     new_id: Callable[[], UUID] = uuid4,
 ) -> tuple[MatchResult, ...]:
-    """UC-08 post-condition 1: every compared pair, by every method, with its class.
-
-    The score that won each assignment is marked selected, so the report can
-    say which record paid which month and by which method.
-    """
     winners = {(a.best.pair_key, a.best.method) for a in assignments}
     return tuple(
         MatchResult(

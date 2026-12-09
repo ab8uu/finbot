@@ -11,10 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Audit
-         * @description The newest audit entries.
-         */
+        /** Audit */
         get: operations["audit_api_v1_admin_audit_get"];
         put?: never;
         post?: never;
@@ -31,10 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Escalations
-         * @description Questions FinBot could not answer and findings users escalated.
-         */
+        /** Escalations */
         get: operations["escalations_api_v1_admin_escalations_get"];
         put?: never;
         post?: never;
@@ -51,10 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Insight
-         * @description The detailed page behind one of the overview's four tiles.
-         */
+        /** Insight */
         get: operations["insight_api_v1_admin_insights__area__get"];
         put?: never;
         post?: never;
@@ -71,10 +62,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Overview
-         * @description Counts, the last 30 days, the law library, the tax rules and the model's spend.
-         */
+        /** Overview */
         get: operations["overview_api_v1_admin_overview_get"];
         put?: never;
         post?: never;
@@ -91,10 +79,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Users
-         * @description Accounts matching ``search`` in the name or email, a role and a state.
-         */
+        /** Users */
         get: operations["users_api_v1_admin_users_get"];
         put?: never;
         post?: never;
@@ -113,10 +98,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Reinstate
-         * @description Lift a suspension.
-         */
+        /** Reinstate */
         post: operations["reinstate_api_v1_admin_users__user_id__reinstate_post"];
         delete?: never;
         options?: never;
@@ -132,10 +114,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Set Role
-         * @description Change what an account may do.
-         */
+        /** Set Role */
         put: operations["set_role_api_v1_admin_users__user_id__role_put"];
         post?: never;
         delete?: never;
@@ -153,10 +132,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Sign Out
-         * @description End every session of an account.
-         */
+        /** Sign Out */
         post: operations["sign_out_api_v1_admin_users__user_id__sign_out_post"];
         delete?: never;
         options?: never;
@@ -173,10 +149,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Suspend
-         * @description Suspend an account and end its sessions.
-         */
+        /** Suspend */
         post: operations["suspend_api_v1_admin_users__user_id__suspend_post"];
         delete?: never;
         options?: never;
@@ -193,10 +166,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Unlock
-         * @description Lift a lockout from failed sign-ins early.
-         */
+        /** Unlock */
         post: operations["unlock_api_v1_admin_users__user_id__unlock_post"];
         delete?: never;
         options?: never;
@@ -213,10 +183,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Verify Email
-         * @description UC-01: confirm the address with the token from the emailed link.
-         */
+        /** Verify Email */
         post: operations["verify_email_api_v1_auth_email_verifications_post"];
         delete?: never;
         options?: never;
@@ -233,10 +200,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Request Password Reset
-         * @description UC-02 A1.2: email a reset link. Answers 202 whether or not the account exists.
-         */
+        /** Request Password Reset */
         post: operations["request_password_reset_api_v1_auth_password_resets_post"];
         delete?: never;
         options?: never;
@@ -253,10 +217,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Confirm Password Reset
-         * @description UC-02 A1.2: set a new password with the emailed token. Every session ends.
-         */
+        /** Confirm Password Reset */
         post: operations["confirm_password_reset_api_v1_auth_password_resets_confirmation_post"];
         delete?: never;
         options?: never;
@@ -273,13 +234,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Register
-         * @description UC-01: create an account and email a confirmation link.
-         *
-         *     An email that already has an account is refused with a field error on
-         *     ``email`` (reason ``email_taken``, A1.3).
-         */
+        /** Register */
         post: operations["register_api_v1_auth_registrations_post"];
         delete?: never;
         options?: never;
@@ -296,10 +251,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Log In
-         * @description UC-02: sign in. The refresh token is set as an httpOnly cookie, never returned.
-         */
+        /** Log In */
         post: operations["log_in_api_v1_auth_sessions_post"];
         delete?: never;
         options?: never;
@@ -317,10 +269,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Log Out
-         * @description UC-02: end this session. Succeeds even if the session had already ended.
-         */
+        /** Log Out */
         delete: operations["log_out_api_v1_auth_sessions_current_delete"];
         options?: never;
         head?: never;
@@ -336,10 +285,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Refresh Session
-         * @description UC-02 A2.1: exchange the refresh cookie for a new access token and a rotated cookie.
-         */
+        /** Refresh Session */
         post: operations["refresh_session_api_v1_auth_tokens_post"];
         delete?: never;
         options?: never;
@@ -356,10 +302,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Resend Verification Email
-         * @description UC-02 A3.3: send a fresh confirmation link; earlier links stop working.
-         */
+        /** Resend Verification Email */
         post: operations["resend_verification_email_api_v1_auth_verification_emails_post"];
         delete?: never;
         options?: never;
@@ -374,16 +317,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Conversations
-         * @description The chat history, most recently active first.
-         */
+        /** List Conversations */
         get: operations["list_conversations_api_v1_conversations_get"];
         put?: never;
-        /**
-         * Start Conversation
-         * @description A new chat, for one that begins with an upload rather than a question.
-         */
+        /** Start Conversation */
         post: operations["start_conversation_api_v1_conversations_post"];
         delete?: never;
         options?: never;
@@ -401,17 +338,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Conversation
-         * @description Delete a chat and its questions; the documents and work linked to it stay.
-         */
+        /** Delete Conversation */
         delete: operations["delete_conversation_api_v1_conversations__conversation_id__delete"];
         options?: never;
         head?: never;
-        /**
-         * Rename Conversation
-         * @description Give a chat the user's own title.
-         */
+        /** Rename Conversation */
         patch: operations["rename_conversation_api_v1_conversations__conversation_id__patch"];
         trace?: never;
     };
@@ -422,16 +353,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Conversation Items
-         * @description The documents, imports, runs and calculations shown in a chat, oldest first.
-         */
+        /** List Conversation Items */
         get: operations["list_conversation_items_api_v1_conversations__conversation_id__items_get"];
         put?: never;
-        /**
-         * Link Conversation Item
-         * @description Show the user's own document, import, run or calculation in a chat.
-         */
+        /** Link Conversation Item */
         post: operations["link_conversation_item_api_v1_conversations__conversation_id__items_post"];
         delete?: never;
         options?: never;
@@ -449,10 +374,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Unlink Conversation Item
-         * @description Remove a document, import, run or calculation from a chat; the work itself stays.
-         */
+        /** Unlink Conversation Item */
         delete: operations["unlink_conversation_item_api_v1_conversations__conversation_id__items__item_id__delete"];
         options?: never;
         head?: never;
@@ -466,19 +388,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Documents
-         * @description The user's documents, newest first.
-         */
+        /** List Documents */
         get: operations["list_documents_api_v1_documents_get"];
         put?: never;
-        /**
-         * Upload Document
-         * @description UC-04 steps 1-3: store the file encrypted and queue it for processing.
-         *
-         *     Answers 202: reading the document happens in the background, and the
-         *     client polls the document until it leaves the processing states.
-         */
+        /** Upload Document */
         post: operations["upload_document_api_v1_documents_post"];
         delete?: never;
         options?: never;
@@ -493,17 +406,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Document
-         * @description UC-06 step 2: the document and every field, flagged ones marked.
-         */
+        /** Get Document */
         get: operations["get_document_api_v1_documents__document_id__get"];
         put?: never;
         post?: never;
-        /**
-         * Discard Document
-         * @description UC-04 A3.11: the content is destroyed; the record and its audit trail remain.
-         */
+        /** Discard Document */
         delete: operations["discard_document_api_v1_documents__document_id__delete"];
         options?: never;
         head?: never;
@@ -519,10 +426,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Confirm Document
-         * @description UC-06 steps 7-8: apply the corrections and confirm the record, all or nothing.
-         */
+        /** Confirm Document */
         post: operations["confirm_document_api_v1_documents__document_id__confirmation_post"];
         delete?: never;
         options?: never;
@@ -539,10 +443,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Check Field
-         * @description UC-06 step 6: would this value be accepted? Nothing is saved.
-         */
+        /** Check Field */
         post: operations["check_field_api_v1_documents__document_id__field_checks_post"];
         delete?: never;
         options?: never;
@@ -557,10 +458,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Page Image
-         * @description UC-06 step 4: one page, to show a value beside its source region.
-         */
+        /** Get Page Image */
         get: operations["get_page_image_api_v1_documents__document_id__pages__page__get"];
         put?: never;
         post?: never;
@@ -577,10 +475,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Finding
-         * @description UC-09 steps 2-3: the records side by side with the certificate, and why.
-         */
+        /** Get Finding */
         get: operations["get_finding_api_v1_findings__finding_id__get"];
         put?: never;
         post?: never;
@@ -599,10 +494,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Accept Finding
-         * @description UC-09 step 6: the difference is expected, for the reason given.
-         */
+        /** Accept Finding */
         post: operations["accept_finding_api_v1_findings__finding_id__acceptance_post"];
         delete?: never;
         options?: never;
@@ -619,10 +511,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Escalate Finding
-         * @description UC-09 step 7 and E2.7: ESCALATED with its case summary; no case is created.
-         */
+        /** Escalate Finding */
         post: operations["escalate_finding_api_v1_findings__finding_id__escalation_post"];
         delete?: never;
         options?: never;
@@ -639,10 +528,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Resolve Finding
-         * @description UC-09 step 5: correct the record; only this finding is re-checked (A2.5).
-         */
+        /** Resolve Finding */
         post: operations["resolve_finding_api_v1_findings__finding_id__resolution_post"];
         delete?: never;
         options?: never;
@@ -657,10 +543,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Read Liveness
-         * @description Report that the process is alive.
-         */
+        /** Read Liveness */
         get: operations["read_liveness_api_v1_health_live_get"];
         put?: never;
         post?: never;
@@ -677,10 +560,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Read Readiness
-         * @description Check every store concurrently; answer 503 if any is down.
-         */
+        /** Read Readiness */
         get: operations["read_readiness_api_v1_health_ready_get"];
         put?: never;
         post?: never;
@@ -697,20 +577,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Read Profile
-         * @description UC-03 step 2: the current account details and consent status.
-         */
+        /** Read Profile */
         get: operations["read_profile_api_v1_profile_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Update Profile
-         * @description UC-03 A3: change the name and/or email. A new email must be confirmed again.
-         */
+        /** Update Profile */
         patch: operations["update_profile_api_v1_profile_patch"];
         trace?: never;
     };
@@ -723,10 +597,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Close Account
-         * @description Delete the account and everything in it. Needs the password and a confirmation.
-         */
+        /** Close Account */
         post: operations["close_account_api_v1_profile_closure_post"];
         delete?: never;
         options?: never;
@@ -743,10 +614,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Grant Consent
-         * @description UC-03 A1.3: record consent to process financial documents. Needs a confirmed email.
-         */
+        /** Grant Consent */
         post: operations["grant_consent_api_v1_profile_consent_grants_post"];
         delete?: never;
         options?: never;
@@ -763,10 +631,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Withdraw Consent
-         * @description UC-03 A2.3: withdraw consent; refused unless the consequences were confirmed (E2.3).
-         */
+        /** Withdraw Consent */
         post: operations["withdraw_consent_api_v1_profile_consent_withdrawals_post"];
         delete?: never;
         options?: never;
@@ -781,10 +646,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Read Withdrawal Impact
-         * @description UC-03 A2: what withdrawing consent would do, to show before asking for confirmation.
-         */
+        /** Read Withdrawal Impact */
         get: operations["read_withdrawal_impact_api_v1_profile_consent_withdrawal_impact_get"];
         put?: never;
         post?: never;
@@ -801,13 +663,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Export Data
-         * @description A copy of everything FinBot holds for this account, as one JSON file.
-         *
-         *     It is built from the same views the app shows, so it never contains another
-         *     user's data, credentials or the masked identity numbers.
-         */
+        /** Export Data */
         get: operations["export_data_api_v1_profile_export_get"];
         put?: never;
         post?: never;
@@ -825,10 +681,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Change Password
-         * @description UC-03 A3.3: every other session ends; this one continues with fresh tokens.
-         */
+        /** Change Password */
         put: operations["change_password_api_v1_profile_password_put"];
         post?: never;
         delete?: never;
@@ -844,10 +697,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Read Sessions
-         * @description How many browsers are signed in to this account right now.
-         */
+        /** Read Sessions */
         get: operations["read_sessions_api_v1_profile_sessions_get"];
         put?: never;
         post?: never;
@@ -866,10 +716,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Sign Out Other Devices
-         * @description End every other session; this browser continues with fresh tokens.
-         */
+        /** Sign Out Other Devices */
         post: operations["sign_out_other_devices_api_v1_profile_sessions_sign_out_others_post"];
         delete?: never;
         options?: never;
@@ -884,16 +731,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Runs
-         * @description The user's runs, newest first.
-         */
+        /** List Runs */
         get: operations["list_runs_api_v1_reconciliation_runs_get"];
         put?: never;
-        /**
-         * Request Run
-         * @description UC-08 step 3: compare the chosen certificates with the chosen record sets.
-         */
+        /** Request Run */
         post: operations["request_run_api_v1_reconciliation_runs_post"];
         delete?: never;
         options?: never;
@@ -908,10 +749,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Report
-         * @description UC-08 step 11 and UC-09 step 1: the run and its report, findings most severe first.
-         */
+        /** Get Report */
         get: operations["get_report_api_v1_reconciliation_runs__run_id__get"];
         put?: never;
         post?: never;
@@ -930,10 +768,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Rerun
-         * @description A2.11: the same choice with new thresholds, as a new run; the old report stays.
-         */
+        /** Rerun */
         post: operations["rerun_api_v1_reconciliation_runs__run_id__reruns_post"];
         delete?: never;
         options?: never;
@@ -948,10 +783,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Calculation Types
-         * @description UC-11 steps 1 and 4: the calculations, their years and inputs, pre-filled if possible.
-         */
+        /** List Calculation Types */
         get: operations["list_calculation_types_api_v1_tax_calculation_types_get"];
         put?: never;
         post?: never;
@@ -968,16 +800,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Calculations
-         * @description The user's calculations, newest first.
-         */
+        /** List Calculations */
         get: operations["list_calculations_api_v1_tax_calculations_get"];
         put?: never;
-        /**
-         * Request Calculation
-         * @description UC-11 steps 5-6: inputs are checked at once, field by field (E2.6); poll the result.
-         */
+        /** Request Calculation */
         post: operations["request_calculation_api_v1_tax_calculations_post"];
         delete?: never;
         options?: never;
@@ -992,10 +818,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Calculation
-         * @description UC-11 step 10: the result, steps, rule version and citations.
-         */
+        /** Get Calculation */
         get: operations["get_calculation_api_v1_tax_calculations__calculation_id__get"];
         put?: never;
         post?: never;
@@ -1012,10 +835,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Conversation
-         * @description A3.8: a conversation's questions and answers, oldest first.
-         */
+        /** Get Conversation */
         get: operations["get_conversation_api_v1_tax_conversations__conversation_id__get"];
         put?: never;
         post?: never;
@@ -1032,16 +852,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Questions
-         * @description The user's questions, newest first.
-         */
+        /** List Questions */
         get: operations["list_questions_api_v1_tax_questions_get"];
         put?: never;
-        /**
-         * Ask Question
-         * @description UC-10 step 1: ask in English, Urdu or Roman Urdu; poll the result.
-         */
+        /** Ask Question */
         post: operations["ask_question_api_v1_tax_questions_post"];
         delete?: never;
         options?: never;
@@ -1056,10 +870,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Question
-         * @description UC-10 step 8: the answer with citations and confidence, or why there is none.
-         */
+        /** Get Question */
         get: operations["get_question_api_v1_tax_questions__query_id__get"];
         put?: never;
         post?: never;
@@ -1076,16 +887,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Imports
-         * @description The user's imports, newest first.
-         */
+        /** List Imports */
         get: operations["list_imports_api_v1_transaction_imports_get"];
         put?: never;
-        /**
-         * Upload Records
-         * @description UC-07 steps 1-3: read the file, keep it encrypted, propose a mapping.
-         */
+        /** Upload Records */
         post: operations["upload_records_api_v1_transaction_imports_post"];
         delete?: never;
         options?: never;
@@ -1102,10 +907,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Import Statement
-         * @description FR-DOC-01: a confirmed scanned statement's rows, offered for mapping like a CSV.
-         */
+        /** Import Statement */
         post: operations["import_statement_api_v1_transaction_imports_from_document__document_id__post"];
         delete?: never;
         options?: never;
@@ -1120,10 +922,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Import
-         * @description One import; polled for progress while its rows are stored (E4.6).
-         */
+        /** Get Import */
         get: operations["get_import_api_v1_transaction_imports__import_id__get"];
         put?: never;
         post?: never;
@@ -1141,10 +940,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Confirm Mapping
-         * @description UC-07 step 4 and E2.4: a complete mapping starts the import in the background.
-         */
+        /** Confirm Mapping */
         put: operations["confirm_mapping_api_v1_transaction_imports__import_id__mapping_put"];
         post?: never;
         delete?: never;
@@ -1160,10 +956,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Preview
-         * @description The preview again, while the upload waits for its mapping.
-         */
+        /** Get Preview */
         get: operations["get_preview_api_v1_transaction_imports__import_id__preview_get"];
         put?: never;
         post?: never;
@@ -1180,10 +973,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Download Rejected Rows
-         * @description A2.7: the rejected rows with the reason on each, to correct and re-import.
-         */
+        /** Download Rejected Rows */
         get: operations["download_rejected_rows_api_v1_transaction_imports__import_id__rejected_rows_get"];
         put?: never;
         post?: never;
@@ -1197,28 +987,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /**
-         * AcceptRequest
-         * @description UC-09 step 6: why the difference is expected.
-         */
+        /** AcceptRequest */
         AcceptRequest: {
             /** Reason */
             reason: string;
         };
-        /**
-         * AccountClosureRequest
-         * @description Delete the account: the password again, and an explicit confirmation.
-         */
+        /** AccountClosureRequest */
         AccountClosureRequest: {
             /** Confirmed */
             confirmed: boolean;
             /** Current Password */
             current_password: string;
         };
-        /**
-         * AccountResponse
-         * @description The signed-in user's own account. Never includes credentials or lockout state.
-         */
+        /** AccountResponse */
         AccountResponse: {
             /** Consent Granted At */
             consent_granted_at: string | null;
@@ -1242,22 +1023,15 @@ export interface components {
         };
         /**
          * AccountState
-         * @description What the user list can be narrowed to.
          * @enum {string}
          */
         AccountState: "active" | "suspended" | "locked" | "unverified" | "no_consent";
-        /**
-         * ActiveSessionsResponse
-         * @description How many browsers are signed in to the account, this one included.
-         */
+        /** ActiveSessionsResponse */
         ActiveSessionsResponse: {
             /** Active */
             active: number;
         };
-        /**
-         * ActivityResponse
-         * @description One day of activity.
-         */
+        /** ActivityResponse */
         ActivityResponse: {
             /** Calculations */
             calculations: number;
@@ -1273,10 +1047,7 @@ export interface components {
             /** Registrations */
             registrations: number;
         };
-        /**
-         * AdminUserResponse
-         * @description One account in the user list.
-         */
+        /** AdminUserResponse */
         AdminUserResponse: {
             /** Consent Granted At */
             consent_granted_at: string | null;
@@ -1308,10 +1079,7 @@ export interface components {
              */
             user_id: string;
         };
-        /**
-         * AuditEntryResponse
-         * @description One audit entry.
-         */
+        /** AuditEntryResponse */
         AuditEntryResponse: {
             /** Action */
             action: string;
@@ -1334,10 +1102,7 @@ export interface components {
              */
             occurred_at: string;
         };
-        /**
-         * CalculationInputResponse
-         * @description UC-11 step 4: one input the calculation needs, pre-filled where a certificate has it.
-         */
+        /** CalculationInputResponse */
         CalculationInputResponse: {
             kind: components["schemas"]["InputKind"];
             /** Label */
@@ -1352,10 +1117,7 @@ export interface components {
             /** Required */
             required: boolean;
         };
-        /**
-         * CalculationOfferResponse
-         * @description UC-10 A1.2: the question asks for a figure, so the calculation is offered.
-         */
+        /** CalculationOfferResponse */
         CalculationOfferResponse: {
             /** Rule Id */
             rule_id: string;
@@ -1364,19 +1126,10 @@ export interface components {
         };
         /**
          * CalculationOutcome
-         * @description What a calculation request produced (UC-11).
-         *
-         *     CALCULATED   the rule's result with its steps, citations and a verified explanation
-         *     UNEXPLAINED  the rule's result with its steps and citations; the explanation was not
-         *                  verified or the model was unavailable, so none is shown (R3)
-         *     DECLINED     no tested rule covers the scenario, or its law was not in force (E1.3)
          * @enum {string}
          */
         CalculationOutcome: "CALCULATED" | "UNEXPLAINED" | "DECLINED";
-        /**
-         * CalculationRequest
-         * @description UC-11 step 5: the inputs the user confirmed. Changing one is a new request (A2.10).
-         */
+        /** CalculationRequest */
         CalculationRequest: {
             /**
              * Rule Id
@@ -1392,10 +1145,7 @@ export interface components {
             /** Taxable Income */
             taxable_income: number | string;
         };
-        /**
-         * CalculationResponse
-         * @description UC-11 step 10: the result, its steps, the rule version and the citations.
-         */
+        /** CalculationResponse */
         CalculationResponse: {
             /**
              * Balance
@@ -1451,20 +1201,14 @@ export interface components {
             /** Tax Year */
             tax_year: number;
         };
-        /**
-         * CalculationStepResponse
-         * @description One line of the rule's working.
-         */
+        /** CalculationStepResponse */
         CalculationStepResponse: {
             /** Amount */
             amount: string;
             /** Description */
             description: string;
         };
-        /**
-         * CalculationSummaryResponse
-         * @description A calculation in a list.
-         */
+        /** CalculationSummaryResponse */
         CalculationSummaryResponse: {
             /**
              * Calculation Id
@@ -1485,10 +1229,7 @@ export interface components {
             /** Tax Year */
             tax_year: number;
         };
-        /**
-         * CalculationTypeResponse
-         * @description UC-11 step 1: a calculation the user can choose.
-         */
+        /** CalculationTypeResponse */
         CalculationTypeResponse: {
             /** Inputs */
             inputs: components["schemas"]["CalculationInputResponse"][];
@@ -1504,10 +1245,7 @@ export interface components {
             /** Title */
             title: string;
         };
-        /**
-         * CertificateResponse
-         * @description The document's side of the comparison: who paid or was paid, and for which year.
-         */
+        /** CertificateResponse */
         CertificateResponse: {
             /**
              * Document Id
@@ -1520,10 +1258,7 @@ export interface components {
             /** Tax Year */
             tax_year: number;
         };
-        /**
-         * ComparisonResponse
-         * @description One row of the side-by-side view.
-         */
+        /** ComparisonResponse */
         ComparisonResponse: {
             /** Differs */
             differs: boolean;
@@ -1534,34 +1269,24 @@ export interface components {
             /** Record Value */
             record_value: string | null;
         };
-        /**
-         * ConfirmationRequest
-         * @description UC-06 steps 7-8: corrections to apply, keyed by field name, and the confirmation.
-         */
+        /** ConfirmationRequest */
         ConfirmationRequest: {
             /** Corrections */
             corrections?: {
                 [key: string]: string;
             };
         };
-        /**
-         * ConsentWithdrawalRequest
-         * @description UC-03 A2.3 and E2.3: withdrawal happens only when the consequences are confirmed.
-         */
+        /** ConsentWithdrawalRequest */
         ConsentWithdrawalRequest: {
             /** Consequences Confirmed */
             consequences_confirmed: boolean;
         };
         /**
          * ConversationItemKind
-         * @description What a conversation can hold besides questions: the work done from its chat box.
          * @enum {string}
          */
         ConversationItemKind: "DOCUMENT" | "TRANSACTION_IMPORT" | "RECONCILIATION_RUN" | "TAX_CALCULATION";
-        /**
-         * ConversationItemRequest
-         * @description Show the user's own document, import, run or calculation in a conversation.
-         */
+        /** ConversationItemRequest */
         ConversationItemRequest: {
             kind: components["schemas"]["ConversationItemKind"];
             /**
@@ -1570,10 +1295,7 @@ export interface components {
              */
             subject_id: string;
         };
-        /**
-         * ConversationItemResponse
-         * @description Something done from a conversation's chat box.
-         */
+        /** ConversationItemResponse */
         ConversationItemResponse: {
             /**
              * Created At
@@ -1592,18 +1314,12 @@ export interface components {
              */
             subject_id: string;
         };
-        /**
-         * ConversationRenameRequest
-         * @description A chat's new title, as the user typed it.
-         */
+        /** ConversationRenameRequest */
         ConversationRenameRequest: {
             /** Title */
             title: string;
         };
-        /**
-         * ConversationResponse
-         * @description A conversation as started: its id, to ask in or link work to.
-         */
+        /** ConversationResponse */
         ConversationResponse: {
             /**
              * Conversation Id
@@ -1616,10 +1332,7 @@ export interface components {
              */
             created_at: string;
         };
-        /**
-         * ConversationSummaryResponse
-         * @description One line of the chat history.
-         */
+        /** ConversationSummaryResponse */
         ConversationSummaryResponse: {
             /**
              * Conversation Id
@@ -1634,10 +1347,7 @@ export interface components {
             /** Title */
             title: string;
         };
-        /**
-         * CountsResponse
-         * @description How much of everything there is, by state.
-         */
+        /** CountsResponse */
         CountsResponse: {
             /** Calculations By Outcome */
             calculations_by_outcome: {
@@ -1684,14 +1394,10 @@ export interface components {
         };
         /**
          * DateFormat
-         * @description Date layouts a record file may use; the user confirms one with the mapping.
          * @enum {string}
          */
         DateFormat: "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD" | "DD-MMM-YYYY";
-        /**
-         * DependencyHealthResponse
-         * @description Reachability of one backing store.
-         */
+        /** DependencyHealthResponse */
         DependencyHealthResponse: {
             /** Detail */
             detail?: string | null;
@@ -1701,10 +1407,7 @@ export interface components {
             name: string;
             status: components["schemas"]["ProbeStatus"];
         };
-        /**
-         * DocumentDetailResponse
-         * @description A document and its fields.
-         */
+        /** DocumentDetailResponse */
         DocumentDetailResponse: {
             /** Confidence Score */
             confidence_score: number | null;
@@ -1728,10 +1431,7 @@ export interface components {
              */
             uploaded_at: string;
         };
-        /**
-         * DocumentResponse
-         * @description A document's state, without its content.
-         */
+        /** DocumentResponse */
         DocumentResponse: {
             /** Confidence Score */
             confidence_score: number | null;
@@ -1755,34 +1455,25 @@ export interface components {
         };
         /**
          * DocumentStatus
-         * @description The document lifecycle of SRS Figure 4.20, and nothing more.
          * @enum {string}
          */
         DocumentStatus: "UPLOADED" | "MASKED" | "EXTRACTING" | "NEEDS_REVIEW" | "EXTRACTED" | "REJECTED" | "DISCARDED";
         /**
          * DocumentType
-         * @description Document kinds FinBot can read (FR-DOC-01; ``domain.document_kinds``).
          * @enum {string}
          */
         DocumentType: "SALARY_CERTIFICATE" | "WITHHOLDING_CERTIFICATE" | "INVOICE" | "BANK_STATEMENT";
         /**
          * EffectiveDateSource
-         * @description Which of UC-12 A1.1's four rules resolved the effective date, in priority order.
          * @enum {string}
          */
         EffectiveDateSource: "TRANSACTION_DATE" | "SELECTED_TAX_YEAR" | "DOCUMENT_TAX_YEAR" | "CURRENT_TAX_YEAR";
-        /**
-         * EmailVerificationRequest
-         * @description The token from the confirmation link's ``#token=`` fragment.
-         */
+        /** EmailVerificationRequest */
         EmailVerificationRequest: {
             /** Token */
             token: string;
         };
-        /**
-         * EscalationResponse
-         * @description Work FinBot handed to a human.
-         */
+        /** EscalationResponse */
         EscalationResponse: {
             /** Kind */
             kind: string;
@@ -1808,10 +1499,7 @@ export interface components {
              */
             user_id: string;
         };
-        /**
-         * EvidenceResponse
-         * @description A provision as cited: enough to open it at its source (UC-12 post-condition 2).
-         */
+        /** EvidenceResponse */
         EvidenceResponse: {
             /**
              * Effective Date
@@ -1832,20 +1520,14 @@ export interface components {
             /** Source Url */
             source_url: string;
         };
-        /**
-         * FieldCheckRequest
-         * @description UC-06 step 6: a value to check, which is not saved.
-         */
+        /** FieldCheckRequest */
         FieldCheckRequest: {
             /** Field Name */
             field_name: string;
             /** Value */
             value: string;
         };
-        /**
-         * FieldCheckResponse
-         * @description The verdict on a checked value: its canonical form, or why it is refused.
-         */
+        /** FieldCheckResponse */
         FieldCheckResponse: {
             /** Canonical */
             canonical: string | null;
@@ -1854,10 +1536,7 @@ export interface components {
             /** Issues */
             issues: components["schemas"]["IssueResponse"][];
         };
-        /**
-         * FieldError
-         * @description One invalid request field. The submitted value is deliberately omitted.
-         */
+        /** FieldError */
         FieldError: {
             /** Column */
             column?: number | null;
@@ -1872,18 +1551,10 @@ export interface components {
         };
         /**
          * FieldProtection
-         * @description How an extracted value is held at rest (brief section 8, pipeline order).
-         *
-         *     PLAIN       amounts, dates, designations: stored as text.
-         *     IDENTIFIER  CNIC, NTN, account numbers: keyed hash plus last four only.
-         *     ENCRYPTED   personal names: encrypted with the document's data key.
          * @enum {string}
          */
         FieldProtection: "PLAIN" | "IDENTIFIER" | "ENCRYPTED";
-        /**
-         * FieldResponse
-         * @description One field on the review screen.
-         */
+        /** FieldResponse */
         FieldResponse: {
             /** Confidence */
             confidence: number;
@@ -1900,10 +1571,7 @@ export interface components {
             protection: components["schemas"]["FieldProtection"];
             source_region: components["schemas"]["SourceRegionResponse"] | null;
         };
-        /**
-         * FindingDetailResponse
-         * @description UC-09 step 3: the finding, the records compared, and the certificate beside them.
-         */
+        /** FindingDetailResponse */
         FindingDetailResponse: {
             certificate: components["schemas"]["CertificateResponse"] | null;
             finding: components["schemas"]["FindingResponse"];
@@ -1913,10 +1581,7 @@ export interface components {
             records: components["schemas"]["RecordResponse"][];
             thresholds: components["schemas"]["ThresholdsBody"];
         };
-        /**
-         * FindingResponse
-         * @description A potential discrepancy, its explanation (or the label that it has none) and decision.
-         */
+        /** FindingResponse */
         FindingResponse: {
             /** Case Summary */
             case_summary: {
@@ -1959,7 +1624,6 @@ export interface components {
         };
         /**
          * FindingType
-         * @description The discrepancy classes of FR-REC-03.
          * @enum {string}
          */
         FindingType: "MISSING" | "DUPLICATE" | "INCONSISTENT_AMOUNT" | "TAX_FIELD_MISMATCH" | "UNUSUAL_PATTERN";
@@ -1970,14 +1634,10 @@ export interface components {
         };
         /**
          * ImportFileFormat
-         * @description The record files UC-07 accepts.
          * @enum {string}
          */
         ImportFileFormat: "CSV" | "XLSX" | "JSON";
-        /**
-         * ImportPreviewResponse
-         * @description UC-07 steps 2-3: the first rows and the proposed mapping, before anything is stored.
-         */
+        /** ImportPreviewResponse */
         ImportPreviewResponse: {
             proposal: components["schemas"]["MappingBody"];
             proposal_source: components["schemas"]["MappingSource"];
@@ -1987,10 +1647,7 @@ export interface components {
             rows: string[][];
             transaction_import: components["schemas"]["ImportResponse"];
         };
-        /**
-         * ImportResponse
-         * @description An import's state and counts; progress while it is being stored (E4.6).
-         */
+        /** ImportResponse */
         ImportResponse: {
             /** Accepted Count */
             accepted_count: number;
@@ -2031,33 +1688,20 @@ export interface components {
         };
         /**
          * ImportStatus
-         * @description A transaction import from upload to stored records (UC-07).
-         *
-         *     AWAITING_MAPPING  uploaded and previewed; the user has not confirmed a mapping
-         *     IMPORTING         mapping confirmed; the worker is storing rows in batches
-         *     IMPORTED          finished; accepted rows are records, rejected rows are reported
-         *     FAILED            the file could not be imported after its retries
-         *     EXPIRED           left unmapped too long; the uploaded file was deleted
-         *     CANCELLED         stopped by consent withdrawal (UC-03 A2.3)
          * @enum {string}
          */
         ImportStatus: "AWAITING_MAPPING" | "IMPORTING" | "IMPORTED" | "FAILED" | "EXPIRED" | "CANCELLED";
         /**
          * InputKind
-         * @description How the form asks for a value.
          * @enum {string}
          */
         InputKind: "money" | "yes_no";
         /**
          * InsightArea
-         * @description The overview's four tiles, each with its own detailed page.
          * @enum {string}
          */
         InsightArea: "accounts" | "questions" | "documents" | "reconciliations";
-        /**
-         * InsightBreakdownResponse
-         * @description Counts by one property, largest first.
-         */
+        /** InsightBreakdownResponse */
         InsightBreakdownResponse: {
             /** Counts */
             counts: {
@@ -2066,10 +1710,7 @@ export interface components {
             /** Title */
             title: string;
         };
-        /**
-         * InsightDayResponse
-         * @description One day of the page's trend.
-         */
+        /** InsightDayResponse */
         InsightDayResponse: {
             /** Count */
             count: number;
@@ -2079,10 +1720,7 @@ export interface components {
              */
             day: string;
         };
-        /**
-         * InsightResponse
-         * @description A detailed page behind one of the overview's tiles; rows are metadata only.
-         */
+        /** InsightResponse */
         InsightResponse: {
             area: components["schemas"]["InsightArea"];
             /** Breakdowns */
@@ -2098,10 +1736,7 @@ export interface components {
             /** Tiles */
             tiles: components["schemas"]["InsightTileResponse"][];
         };
-        /**
-         * InsightTileResponse
-         * @description One headline number on a detailed page.
-         */
+        /** InsightTileResponse */
         InsightTileResponse: {
             /** Label */
             label: string;
@@ -2110,10 +1745,7 @@ export interface components {
             /** Value */
             value: string;
         };
-        /**
-         * IssueResponse
-         * @description A stable reason code; ERROR blocks confirmation, WARNING only flags.
-         */
+        /** IssueResponse */
         IssueResponse: {
             /** Code */
             code: string;
@@ -2121,14 +1753,10 @@ export interface components {
         };
         /**
          * IssueSeverity
-         * @description ERROR blocks confirmation (UC-06 E1.6); WARNING only flags the field.
          * @enum {string}
          */
         IssueSeverity: "ERROR" | "WARNING";
-        /**
-         * KnowledgeBaseResponse
-         * @description The law library retrieval reads.
-         */
+        /** KnowledgeBaseResponse */
         KnowledgeBaseResponse: {
             /**
              * Coverage End
@@ -2149,10 +1777,7 @@ export interface components {
             /** Published At */
             published_at: string | null;
         };
-        /**
-         * LivenessResponse
-         * @description The process is running.
-         */
+        /** LivenessResponse */
         LivenessResponse: {
             /**
              * Status
@@ -2161,10 +1786,7 @@ export interface components {
              */
             status: "ok";
         };
-        /**
-         * LoginRequest
-         * @description UC-02 step 2. The email is not format-checked here: a malformed one simply fails.
-         */
+        /** LoginRequest */
         LoginRequest: {
             /** Captcha Token */
             captcha_token?: string | null;
@@ -2173,10 +1795,7 @@ export interface components {
             /** Password */
             password: string;
         };
-        /**
-         * MappingBody
-         * @description Which column feeds which field, and how the file writes its dates.
-         */
+        /** MappingBody */
         MappingBody: {
             /** Columns */
             columns: {
@@ -2186,26 +1805,20 @@ export interface components {
         };
         /**
          * MappingSource
-         * @description Where a proposed mapping came from (UC-07 step 3 and A1.3).
          * @enum {string}
          */
         MappingSource: "SUGGESTED" | "PREVIOUS_IMPORT";
         /**
          * MatchClass
-         * @description UC-08 step 7.
          * @enum {string}
          */
         MatchClass: "MATCHED" | "PROBABLE" | "UNMATCHED";
         /**
          * MatchMethod
-         * @description Which matcher produced a pair's score (UC-08 post-condition 1).
          * @enum {string}
          */
         MatchMethod: "EXACT" | "FUZZY" | "SEMANTIC";
-        /**
-         * OverviewResponse
-         * @description The dashboard's first page.
-         */
+        /** OverviewResponse */
         OverviewResponse: {
             /** Activity */
             activity: components["schemas"]["ActivityResponse"][];
@@ -2215,10 +1828,7 @@ export interface components {
             rules: components["schemas"]["RuleResponse"][];
             spend: components["schemas"]["SpendResponse"];
         };
-        /**
-         * PairedMonthResponse
-         * @description A certified month and the record that paid it.
-         */
+        /** PairedMonthResponse */
         PairedMonthResponse: {
             /**
              * Document Id
@@ -2238,30 +1848,21 @@ export interface components {
             /** Score */
             score: number;
         };
-        /**
-         * PasswordChangeRequest
-         * @description UC-03 A3.3: change the password while signed in.
-         */
+        /** PasswordChangeRequest */
         PasswordChangeRequest: {
             /** Current Password */
             current_password: string;
             /** New Password */
             new_password: string;
         };
-        /**
-         * PasswordResetConfirmation
-         * @description UC-02 A1.2: the token from the reset link and the new password.
-         */
+        /** PasswordResetConfirmation */
         PasswordResetConfirmation: {
             /** New Password */
             new_password: string;
             /** Token */
             token: string;
         };
-        /**
-         * PasswordResetRequest
-         * @description UC-02 A1.2: ask for a reset link.
-         */
+        /** PasswordResetRequest */
         PasswordResetRequest: {
             /**
              * Email
@@ -2271,14 +1872,10 @@ export interface components {
         };
         /**
          * ProbeStatus
-         * @description Outcome of a single reachability check.
          * @enum {string}
          */
         ProbeStatus: "up" | "down";
-        /**
-         * ProblemDetail
-         * @description RFC 7807 body, extended with FinBot's stable ``code`` and the correlation id.
-         */
+        /** ProblemDetail */
         ProblemDetail: {
             /** Code */
             code: string;
@@ -2293,10 +1890,7 @@ export interface components {
             /** Type */
             type: string;
         };
-        /**
-         * ProfileUpdateRequest
-         * @description UC-03 A3: change any subset of the details. A new email needs the current password.
-         */
+        /** ProfileUpdateRequest */
         ProfileUpdateRequest: {
             /** Current Password */
             current_password?: string | null;
@@ -2307,28 +1901,15 @@ export interface components {
         };
         /**
          * QueryLanguage
-         * @description The language a question was asked in (UC-10 step 1); the answer is written in it.
          * @enum {string}
          */
         QueryLanguage: "EN" | "UR" | "ROMAN_UR";
         /**
          * QueryOutcome
-         * @description What the user actually received (UC-10 post-condition 2) - not the verdict.
-         *
-         *     ANSWERED               a verified answer with citations
-         *     ESCALATED_UNSUPPORTED  verification failed: evidence and a case summary, no answer (A2.6)
-         *     OUT_OF_SCOPE           no relevant law, or none for the date: escalation offered (E1.3)
-         *     EVIDENCE_ONLY          the language model was unavailable: evidence, no explanation (E2.4)
-         *     DEGRADED_RETRIEVAL     a verified answer found while a store was down (UC-12 E2.3, E3.4)
-         *     GENERAL_REPLY          not a tax-law question (a greeting, general knowledge): a short
-         *                            general reply, never shown as verified and carrying no tax figures
          * @enum {string}
          */
         QueryOutcome: "ANSWERED" | "ESCALATED_UNSUPPORTED" | "OUT_OF_SCOPE" | "EVIDENCE_ONLY" | "DEGRADED_RETRIEVAL" | "GENERAL_REPLY";
-        /**
-         * QuestionRequest
-         * @description UC-10 step 1: the question, the tax year it is about, and its conversation.
-         */
+        /** QuestionRequest */
         QuestionRequest: {
             /**
              * Conversation Id
@@ -2340,10 +1921,7 @@ export interface components {
             /** Tax Year */
             tax_year?: number | null;
         };
-        /**
-         * QuestionResponse
-         * @description UC-10 step 8: the answer, its citations, confidence and the date the law was read at.
-         */
+        /** QuestionResponse */
         QuestionResponse: {
             /**
              * Answer
@@ -2407,10 +1985,7 @@ export interface components {
             /** Tax Year */
             tax_year: number | null;
         };
-        /**
-         * QuestionSummaryResponse
-         * @description A question in a list: its state and outcome, not its evidence.
-         */
+        /** QuestionSummaryResponse */
         QuestionSummaryResponse: {
             /**
              * Asked At
@@ -2435,10 +2010,7 @@ export interface components {
             question: string | null;
             status: components["schemas"]["RunStatus"];
         };
-        /**
-         * ReadinessResponse
-         * @description Reachability of every store, with the aggregate verdict.
-         */
+        /** ReadinessResponse */
         ReadinessResponse: {
             /** Dependencies */
             dependencies: components["schemas"]["DependencyHealthResponse"][];
@@ -2446,20 +2018,15 @@ export interface components {
         };
         /**
          * ReadinessStatus
-         * @description Aggregate readiness: ready only when every dependency is up.
          * @enum {string}
          */
         ReadinessStatus: "ready" | "not_ready";
         /**
          * RecordField
-         * @description The system fields a file's columns map onto (UC-07 step 3).
          * @enum {string}
          */
         RecordField: "date" | "description" | "amount" | "category" | "counterparty" | "reference";
-        /**
-         * RecordResponse
-         * @description An imported record as its owner sees it.
-         */
+        /** RecordResponse */
         RecordResponse: {
             /** Amount */
             amount: string;
@@ -2482,10 +2049,7 @@ export interface components {
             /** Row Number */
             row_number: number;
         };
-        /**
-         * RegistrationRequest
-         * @description UC-01 steps 2-3: the registration form.
-         */
+        /** RegistrationRequest */
         RegistrationRequest: {
             /** Captcha Token */
             captcha_token?: string | null;
@@ -2504,10 +2068,7 @@ export interface components {
              */
             role: "CITIZEN" | "TAX_PROFESSIONAL";
         };
-        /**
-         * RejectedRowResponse
-         * @description UC-07 post-condition 3: a refused row's number and reason, never its values.
-         */
+        /** RejectedRowResponse */
         RejectedRowResponse: {
             field: components["schemas"]["RecordField"] | null;
             /** Reason */
@@ -2517,27 +2078,19 @@ export interface components {
         };
         /**
          * RejectionReason
-         * @description Why a document entered Rejected; shown to the owner as a stable code.
          * @enum {string}
          */
         RejectionReason: "unreadable_file" | "image_quality_too_low" | "unsupported_document_type" | "ocr_failed" | "masking_failed" | "processing_failed";
-        /**
-         * RerunRequest
-         * @description A2.11: the same choice as an earlier run, with new thresholds.
-         */
+        /** RerunRequest */
         RerunRequest: {
             thresholds: components["schemas"]["ThresholdsBody"];
         };
         /**
          * ResolutionStatus
-         * @description UC-09 post-condition 1. ESCALATED stores a case summary only (brief section 1).
          * @enum {string}
          */
         ResolutionStatus: "OPEN" | "RESOLVED" | "ACCEPTED" | "ESCALATED";
-        /**
-         * ResolveRequest
-         * @description UC-09 step 5: a corrected amount for one record, or removing one duplicate copy.
-         */
+        /** ResolveRequest */
         ResolveRequest: {
             /** Amount */
             amount?: number | string | null;
@@ -2554,21 +2107,14 @@ export interface components {
         };
         /**
          * RetrievalMode
-         * @description How evidence was found (UC-12 E2.3 and E3.4); stored so it can be said later.
          * @enum {string}
          */
         RetrievalMode: "FULL" | "DEGRADED_NO_VECTOR" | "DEGRADED_NO_GRAPH";
-        /**
-         * RoleRequest
-         * @description The role to give an account.
-         */
+        /** RoleRequest */
         RoleRequest: {
             role: components["schemas"]["UserRole"];
         };
-        /**
-         * RuleResponse
-         * @description One tax rule version.
-         */
+        /** RuleResponse */
         RuleResponse: {
             /** Active */
             active: boolean;
@@ -2581,10 +2127,7 @@ export interface components {
             /** Version */
             version: string;
         };
-        /**
-         * RunReportResponse
-         * @description UC-08 step 11: the run, its findings most severe first, and every paired month.
-         */
+        /** RunReportResponse */
         RunReportResponse: {
             /** All Matched */
             all_matched: boolean;
@@ -2594,10 +2137,7 @@ export interface components {
             paired: components["schemas"]["PairedMonthResponse"][];
             run: components["schemas"]["RunResponse"];
         };
-        /**
-         * RunRequest
-         * @description UC-08 step 3: the documents and record sets to compare, and the thresholds.
-         */
+        /** RunRequest */
         RunRequest: {
             /** Document Ids */
             document_ids: string[];
@@ -2605,10 +2145,7 @@ export interface components {
             import_ids: string[];
             thresholds?: components["schemas"]["ThresholdsBody"];
         };
-        /**
-         * RunResponse
-         * @description A run's state and counts; ``semantic_available`` False labels the report (E2.6).
-         */
+        /** RunResponse */
         RunResponse: {
             /** Aligned Count */
             aligned_count: number;
@@ -2647,14 +2184,10 @@ export interface components {
         };
         /**
          * RunStatus
-         * @description A reconciliation run (UC-08); the client polls it.
          * @enum {string}
          */
         RunStatus: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
-        /**
-         * SessionResponse
-         * @description A new session. The refresh token is not here: it travels only in an httpOnly cookie.
-         */
+        /** SessionResponse */
         SessionResponse: {
             /** Access Token */
             access_token: string;
@@ -2673,32 +2206,22 @@ export interface components {
         };
         /**
          * Severity
-         * @description How much a finding matters; findings are listed most severe first (UC-09 step 1).
          * @enum {string}
          */
         Severity: "HIGH" | "MEDIUM" | "LOW";
-        /**
-         * ShownValueResponse
-         * @description Readable text, or for an identifier only its last four characters.
-         */
+        /** ShownValueResponse */
         ShownValueResponse: {
             /** Last Four */
             last_four: string | null;
             /** Text */
             text: string | null;
         };
-        /**
-         * SignOutResponse
-         * @description How many sessions an admin ended.
-         */
+        /** SignOutResponse */
         SignOutResponse: {
             /** Sessions Ended */
             sessions_ended: number;
         };
-        /**
-         * SourceRegionResponse
-         * @description Where on which page the value was read, as fractions of the page.
-         */
+        /** SourceRegionResponse */
         SourceRegionResponse: {
             /** Height */
             height: number;
@@ -2711,10 +2234,7 @@ export interface components {
             /** Y */
             y: number;
         };
-        /**
-         * SpendResponse
-         * @description The language model's cost.
-         */
+        /** SpendResponse */
         SpendResponse: {
             /** Budget Usd */
             budget_usd: number;
@@ -2731,14 +2251,10 @@ export interface components {
         };
         /**
          * SupportStatus
-         * @description The verification verdict (rule R3). Binary: there is no "shown with a warning".
          * @enum {string}
          */
         SupportStatus: "SUPPORTED" | "ESCALATED";
-        /**
-         * ThresholdsBody
-         * @description What a run decides with (A2.11); checked as a whole when the run is requested.
-         */
+        /** ThresholdsBody */
         ThresholdsBody: {
             /**
              * Amount Tolerance
@@ -2756,10 +2272,7 @@ export interface components {
              */
             probable_threshold: number;
         };
-        /**
-         * UserPageResponse
-         * @description A page of accounts.
-         */
+        /** UserPageResponse */
         UserPageResponse: {
             /** Total */
             total: number;
@@ -2768,20 +2281,15 @@ export interface components {
         };
         /**
          * UserRole
-         * @description The three actors of the SRS. Registration offers only the first two (UC-01).
          * @enum {string}
          */
         UserRole: "CITIZEN" | "TAX_PROFESSIONAL" | "PLATFORM_ADMIN";
         /**
          * UserSort
-         * @description How the user list is ordered.
          * @enum {string}
          */
         UserSort: "newest" | "oldest" | "name" | "last_seen";
-        /**
-         * UserStateResponse
-         * @description An account after an admin action.
-         */
+        /** UserStateResponse */
         UserStateResponse: {
             /** Locked Until */
             locked_until: string | null;
@@ -2809,14 +2317,10 @@ export interface components {
         };
         /**
          * WithdrawalConsequence
-         * @description UC-03 A2.3 (a)-(f) plus the re-grant rule, as stable codes the UI renders.
          * @enum {string}
          */
         WithdrawalConsequence: "new_uploads_and_imports_blocked" | "queued_jobs_cancelled" | "documents_discarded" | "transaction_records_deleted" | "finding_text_cleared" | "tax_question_text_cleared" | "audit_log_unchanged" | "regrant_does_not_restore";
-        /**
-         * WithdrawalImpactResponse
-         * @description UC-03: what withdrawing consent would do, shown before the user confirms.
-         */
+        /** WithdrawalImpactResponse */
         WithdrawalImpactResponse: {
             /** Affected Records */
             affected_records: {

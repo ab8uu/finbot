@@ -1,6 +1,3 @@
-// The panel beside the conversation (like a canvas): any feature can open its
-// detail there - a cited provision, a document to review, a finding - without
-// leaving the chat. One panel at a time; Escape or the close button shuts it.
 import { X } from 'lucide-react';
 import {
   createContext,
@@ -34,7 +31,6 @@ export function SidePanelProvider({ children }: { children: ReactNode }) {
   return <SidePanelContext.Provider value={api}>{children}</SidePanelContext.Provider>;
 }
 
-/** Open or close the side panel; outside a provider it does nothing. */
 export function useSidePanel(): SidePanelApi {
   return (
     useContext(SidePanelContext) ?? {

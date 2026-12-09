@@ -1,6 +1,3 @@
-// UC-07 steps 5-7, E4.6 and A2.7: progress while the rows are stored, then how
-// many were imported and rejected, with the rejected rows and a download of
-// exactly those rows to correct and import again.
 import { useMutation } from '@tanstack/react-query';
 
 import { FormAlert } from '../../../shared/components/FormAlert';

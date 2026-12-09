@@ -1,11 +1,3 @@
-"""UC-08 steps 7-9: pair expected entries with records, then classify and explain.
-
-``reconcile`` is the single entry point after the matchers have run. Its
-inputs are plain values and its output depends only on them - not on which
-matcher finished first, nor on the order records were read - so a run can
-be repeated and give the same report.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
@@ -32,8 +24,6 @@ from finbot.services.reconciliation.scorer import assign, best_per_pair, match_r
 
 @dataclass(frozen=True, slots=True)
 class ReconciliationResult:
-    """What a run stores: every compared pair and every finding, with the run's counts."""
-
     matches: tuple[MatchResult, ...]
     findings: tuple[DiscrepancyFinding, ...]
     entry_count: int
@@ -50,7 +40,6 @@ def reconcile(
     thresholds: Thresholds,
     new_id: Callable[[], UUID] = uuid4,
 ) -> ReconciliationResult:
-    """Merge the matchers' scores, pair, and classify every discrepancy."""
     scores = merge(matcher_outputs)
     best = best_per_pair(scores)
     assignments = assign(pairs, best, thresholds)

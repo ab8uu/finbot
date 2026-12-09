@@ -1,6 +1,3 @@
-// Work shown in the chat - a document being read, records imported, a
-// reconciliation or a calculation - as one consistent card: what it is, where it
-// stands, what it found, and a way to open it in full.
 import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';

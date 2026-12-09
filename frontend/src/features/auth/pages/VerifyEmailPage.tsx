@@ -1,5 +1,3 @@
-// UC-01: the page the confirmation email links to. The token is read from the
-// URL fragment once, then removed from the address bar and history.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -26,7 +24,6 @@ export function VerifyEmailPage() {
   const { mutate } = mutation;
 
   useEffect(() => {
-    // The link works once, so React's development double-effect must not spend it twice.
     if (token === null || submitted.current) {
       return;
     }

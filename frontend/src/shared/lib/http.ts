@@ -1,7 +1,3 @@
-// HTTP primitives shared by every API module: the axios factory and the
-// conversion of any failure into an ApiError carrying the backend's stable
-// RFC 7807 code. Kept free of session logic so the session module can use it
-// without an import cycle.
 import axios, { AxiosError, type AxiosInstance } from 'axios';
 
 export const API_BASE_URL: string =
@@ -10,16 +6,13 @@ export const CORRELATION_ID_HEADER = 'x-correlation-id';
 const REQUEST_TIMEOUT_MS = 15_000;
 const NETWORK_ERROR_CODE = 'network.unreachable';
 
-/** One refused field and the stable reason code the server gave for it. */
 export interface FieldProblem {
   field: string;
   reason: string;
-  /** For an unreadable record file: where reading stopped (1-based), when known. */
   row?: number | null;
   column?: number | null;
 }
 
-/** RFC 7807 body returned by every backend error (see backend api/errors.py). */
 export interface ApiProblem {
   type: string;
   title: string;
@@ -35,7 +28,6 @@ export interface ApiProblem {
   }[];
 }
 
-/** A failed call, carrying the stable error code the UI should branch on. */
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -70,7 +62,6 @@ function fieldProblemsOf(problem: ApiProblem): FieldProblem[] {
   });
 }
 
-/** Convert any axios failure into an ApiError, preferring the server's problem body. */
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) {
     return error;
@@ -91,7 +82,6 @@ export function toApiError(error: unknown): ApiError {
   return new ApiError(0, NETWORK_ERROR_CODE, undefined);
 }
 
-/** True when the server answered with this problem code. */
 export function hasProblemCode(error: unknown, code: string): boolean {
   return (
     error instanceof AxiosError &&
@@ -100,10 +90,6 @@ export function hasProblemCode(error: unknown, code: string): boolean {
   );
 }
 
-/**
- * An axios instance for the FinBot API. ``withCredentials`` lets the httpOnly
- * refresh cookie travel even when the API is served from another origin.
- */
 export function createHttpClient(baseURL: string = API_BASE_URL): AxiosInstance {
   return axios.create({ baseURL, timeout: REQUEST_TIMEOUT_MS, withCredentials: true });
 }

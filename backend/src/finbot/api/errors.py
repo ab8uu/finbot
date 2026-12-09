@@ -1,11 +1,3 @@
-"""Maps every failure to an RFC 7807 problem+json response with a stable code.
-
-Clients branch on ``code``; ``title`` is a fixed, safe phrase per code. Internal
-messages, stack traces and submitted values never reach the response body -
-UC-02 requires that a failure must not reveal whether an email exists, and the
-simplest way to guarantee that everywhere is to never echo internals at all.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -41,15 +33,12 @@ _HTTP_CODES: dict[int, str] = {
 }
 _GENERIC_HTTP_CODE = "http.error"
 _HTTP_METHODS = ("DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT")
-# RFC 6750 section 3: a rejected bearer token is answered with this challenge.
 _BEARER_CHALLENGE = {"WWW-Authenticate": 'Bearer error="invalid_token"'}
 
 _logger = get_logger(__name__)
 
 
 class FieldError(BaseModel):
-    """One invalid request field. The submitted value is deliberately omitted."""
-
     location: list[str]
     message: str
     type: str
@@ -58,8 +47,6 @@ class FieldError(BaseModel):
 
 
 class ProblemDetail(BaseModel):
-    """RFC 7807 body, extended with FinBot's stable ``code`` and the correlation id."""
-
     type: str
     title: str
     status: int
@@ -69,11 +56,6 @@ class ProblemDetail(BaseModel):
 
 
 def problem_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
-    """OpenAPI entries for the problem responses an operation can return.
-
-    Declaring them keeps the schema honest (clients and the contract tests see
-    every status an endpoint can produce) and replaces FastAPI's default 422.
-    """
     return {
         status: {"model": ProblemDetail, "description": HTTPStatus(status).phrase}
         for status in statuses
@@ -81,11 +63,6 @@ def problem_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
 
 
 def use_problem_media_type(openapi_schema: dict[str, Any]) -> dict[str, Any]:
-    """Document problem bodies as ``application/problem+json``, which is what is sent.
-
-    FastAPI files every response model under ``application/json``; this moves
-    the ones that use ``ProblemDetail``. Idempotent, so it is safe on a cached schema.
-    """
     problem_ref = f"#/components/schemas/{ProblemDetail.__name__}"
     for path_item in openapi_schema.get("paths", {}).values():
         for operation in path_item.values():
@@ -105,7 +82,6 @@ def build_problem_response(
     errors: Sequence[FieldError] | None = None,
     headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
-    """Render a problem response; the title comes from the HTTP status, never from input."""
     problem = ProblemDetail(
         type=f"{PROBLEM_TYPE_PREFIX}{code}",
         title=HTTPStatus(status).phrase,
@@ -139,11 +115,6 @@ async def _handle_finbot_error(request: Request, error: FinBotError) -> JSONResp
 
 
 def _field_errors_of(error: FinBotError) -> list[FieldError] | None:
-    """A business-rule rejection names its field and stable reason codes, never the value.
-
-    An unreadable record file names the row and column where reading stopped
-    (UC-07 E1.1), still without the cell's content.
-    """
     if isinstance(error, ImportFileError):
         return [
             FieldError(
@@ -164,7 +135,6 @@ def _field_errors_of(error: FinBotError) -> list[FieldError] | None:
 
 async def _handle_http_error(request: Request, error: StarletteHTTPException) -> JSONResponse:
     code = _HTTP_CODES.get(error.status_code, _GENERIC_HTTP_CODE)
-    # Keep protocol headers such as ``Allow`` on a 405, which RFC 9110 requires.
     headers = dict(error.headers or {})
     if error.status_code == HTTPStatus.METHOD_NOT_ALLOWED:
         headers["Allow"] = _allowed_methods(request)
@@ -177,13 +147,6 @@ async def _handle_http_error(request: Request, error: StarletteHTTPException) ->
 
 
 def _allowed_methods(request: Request) -> str:
-    """Every method the path supports, across all of its routes.
-
-    FastAPI registers one route per method, and Starlette's 405 lists only the
-    methods of the first route matching the path, so ``GET /profile`` would hide
-    ``PATCH``. RFC 9110 section 15.5.6 asks for the full set, so each method is
-    tried against the router.
-    """
     allowed = [
         method
         for method in _HTTP_METHODS
@@ -213,11 +176,6 @@ async def _handle_validation_error(request: Request, error: RequestValidationErr
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-    """Install the mapping for deliberate errors, HTTP errors and validation errors.
-
-    Starlette types every handler as taking ``Exception`` but dispatches by the
-    registered class, so each handler is declared with the type it really gets.
-    """
     app.add_exception_handler(FinBotError, cast("ExceptionHandler", _handle_finbot_error))
     app.add_exception_handler(StarletteHTTPException, cast("ExceptionHandler", _handle_http_error))
     app.add_exception_handler(
@@ -226,20 +184,10 @@ def register_exception_handlers(app: FastAPI) -> None:
 
 
 class UnhandledErrorMiddleware:
-    """Last line of defence: an unexpected exception becomes a 500 problem, not a trace.
-
-    Implemented as middleware rather than an ``Exception`` handler because
-    Starlette re-raises after running such a handler and runs it outside the
-    correlation-id middleware, which would lose the id the client needs to
-    report the failure.
-    """
-
     def __init__(self, app: ASGIApp) -> None:
-        """Wrap the downstream ASGI application."""
         self._app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        """Pass through, converting an escaped exception into a problem response."""
         if scope["type"] != "http":
             await self._app(scope, receive, send)
             return
@@ -254,9 +202,8 @@ class UnhandledErrorMiddleware:
         try:
             await self._app(scope, receive, tracking_send)
         except Exception as error:
-            # Type and frame locations only: messages from deep code may carry user data.
             _logger.error(  # noqa: TRY400 - .exception() would render the message
-                "unhandled_error", error_type=type(error).__name__, stack=describe_stack(error)
+                "unhandled_error", error_type=type(error).__name__, frames=describe_stack(error)
             )
             if response_started:
                 raise

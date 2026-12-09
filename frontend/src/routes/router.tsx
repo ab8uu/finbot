@@ -16,15 +16,10 @@ import { RequireAdmin } from './RequireAdmin';
 import { RequireMember } from './RequireMember';
 import { RequireSession } from './RequireSession';
 
-/**
- * A page loaded only when first visited, so the landing and sign-in pages stay
- * small: everything behind sign-in is split into its own chunks.
- */
 function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: keyof M & string) {
   return async () => ({ Component: (await load())[name] as ComponentType });
 }
 
-/** One section of the admin dashboard, all loaded together on first visit. */
 function section(
   name:
     | 'OverviewSection'
@@ -41,12 +36,10 @@ function section(
   return page(() => import('../features/admin/pages/AdminSections'), name);
 }
 
-// Paths of the emailed links must match backend application/email_links.py.
 export const routes: RouteObject[] = [
   {
     element: <AppLayout />,
     errorElement: <ErrorPage />,
-    // While the first page's code loads, before anything else can show.
     hydrateFallbackElement: <PageLoader />,
     children: [
       { path: '/', element: <HomeRoute /> },
@@ -74,7 +67,6 @@ export const routes: RouteObject[] = [
         element: <RequireSession />,
         children: [
           {
-            // The admin dashboard has its own frame, apart from the chat.
             element: <RequireAdmin />,
             children: [
               {
@@ -124,7 +116,6 @@ export const routes: RouteObject[] = [
             ],
           },
           {
-            // Members only: an administrator is sent to the admin dashboard.
             element: <RequireMember />,
             children: [
               {

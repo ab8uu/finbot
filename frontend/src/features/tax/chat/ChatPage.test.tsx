@@ -187,7 +187,6 @@ describe('ChatPage work from the chat box', () => {
       routes: [{ path: '/c/:conversationId', element: <p>conversation</p> }],
     });
 
-    // No picker: the words "calculate" and an amount make it a calculation.
     await userEvent.type(
       screen.getByLabelText('Your question'),
       'Calculate my tax: I earn 1.5 lakh a month{Enter}',

@@ -1,11 +1,3 @@
-"""ITransactionRepository over PostgreSQL.
-
-The only place that knows how a column mapping and the rejected-row report
-are laid out as JSON, and that a record's text lives in ciphertext columns.
-A batch of records is written as one multi-row insert: UC-07 E4.6 stores up
-to 5,000 rows at a time, and one round trip per row would dominate the run.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -30,14 +22,10 @@ _Record = tables.TransactionRecord
 
 
 class SqlTransactionRepository:
-    """Imports and their records."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add_import(self, transaction_import: TransactionImport) -> None:
-        """Store a newly uploaded import."""
         row = _Import(import_id=transaction_import.import_id)
         _copy_import(transaction_import, row)
         self._session.add(row)
@@ -46,12 +34,10 @@ class SqlTransactionRepository:
     async def get_import(
         self, import_id: UUID, *, for_update: bool = False
     ) -> TransactionImport | None:
-        """One import, optionally locked."""
         row = await self._import_row(import_id, for_update=for_update)
         return _to_import(row) if row is not None else None
 
     async def save_import(self, transaction_import: TransactionImport) -> None:
-        """Persist the import's new state."""
         row = await self._import_row(transaction_import.import_id, for_update=False)
         if row is None:
             raise LookupError("import to save does not exist")
@@ -59,7 +45,6 @@ class SqlTransactionRepository:
         await self._session.flush()
 
     async def list_imports_for_user(self, user_id: UUID) -> Sequence[TransactionImport]:
-        """The user's imports, newest first."""
         statement = (
             select(_Import).where(_Import.user_id == user_id).order_by(_Import.uploaded_at.desc())
         )
@@ -68,7 +53,6 @@ class SqlTransactionRepository:
     async def latest_mapping_for(
         self, user_id: UUID, header_signature: str
     ) -> ColumnMapping | None:
-        """The mapping the user last confirmed for this header layout, if any import finished."""
         statement = (
             select(_Import.column_mapping)
             .where(
@@ -84,7 +68,6 @@ class SqlTransactionRepository:
         return _mapping_of(found)
 
     async def list_unmapped_before(self, uploaded_before: datetime) -> Sequence[TransactionImport]:
-        """Uploads nobody mapped in time."""
         statement = select(_Import).where(
             _Import.status == ImportStatus.AWAITING_MAPPING, _Import.uploaded_at < uploaded_before
         )
@@ -93,7 +76,6 @@ class SqlTransactionRepository:
     async def list_with_content_for_user(
         self, user_id: UUID, *, for_update: bool = False
     ) -> Sequence[TransactionImport]:
-        """Imports whose key still exists."""
         statement = select(_Import).where(
             _Import.user_id == user_id, _Import.encrypted_data_key.is_not(None)
         )
@@ -102,22 +84,18 @@ class SqlTransactionRepository:
         return [_to_import(row) for row in (await self._session.execute(statement)).scalars()]
 
     async def add_records(self, records: Sequence[TransactionRecord]) -> None:
-        """One multi-row insert for the whole batch."""
         if records:
             await self._session.execute(insert(_Record), [_record_values(r) for r in records])
 
     async def delete_records_of_import(self, import_id: UUID) -> int:
-        """Remove an import's records."""
         result = await self._session.execute(delete(_Record).where(_Record.import_id == import_id))
         return int(result.rowcount)  # type: ignore[attr-defined]
 
     async def delete_records_for_user(self, user_id: UUID) -> int:
-        """Remove every record of the user."""
         result = await self._session.execute(delete(_Record).where(_Record.user_id == user_id))
         return int(result.rowcount)  # type: ignore[attr-defined]
 
     async def list_records(self, import_ids: Sequence[UUID]) -> Sequence[TransactionRecord]:
-        """Records of the given imports, in file order."""
         if not import_ids:
             return []
         statement = (
@@ -128,19 +106,16 @@ class SqlTransactionRepository:
         return [_to_record(row) for row in (await self._session.execute(statement)).scalars()]
 
     async def count_records(self, import_id: UUID) -> int:
-        """How many records the import holds now."""
         statement = select(func.count()).select_from(_Record).where(_Record.import_id == import_id)
         return int((await self._session.execute(statement)).scalar_one())
 
     async def get_record(
         self, record_id: UUID, *, for_update: bool = False
     ) -> TransactionRecord | None:
-        """One record, optionally locked."""
         row = await self._record_row(record_id, for_update=for_update)
         return _to_record(row) if row is not None else None
 
     async def save_record(self, record: TransactionRecord) -> None:
-        """Persist a corrected record."""
         row = await self._record_row(record.record_id, for_update=False)
         if row is None:
             raise LookupError("record to save does not exist")
@@ -149,7 +124,6 @@ class SqlTransactionRepository:
         await self._session.flush()
 
     async def delete_record(self, record_id: UUID) -> None:
-        """Remove one record."""
         await self._session.execute(delete(_Record).where(_Record.record_id == record_id))
 
     async def _import_row(self, import_id: UUID, *, for_update: bool) -> _Import | None:

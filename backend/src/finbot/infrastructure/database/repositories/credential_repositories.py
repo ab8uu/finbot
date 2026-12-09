@@ -1,5 +1,3 @@
-"""ISessionRepository and IEmailTokenRepository over PostgreSQL."""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -14,14 +12,10 @@ from finbot.infrastructure.database.tables import credentials as tables
 
 
 class SqlSessionRepository:
-    """Refresh tokens."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add(self, session: RefreshSession) -> None:
-        """Store a newly issued refresh token."""
         self._session.add(
             tables.RefreshToken(
                 token_id=session.token_id,
@@ -37,7 +31,6 @@ class SqlSessionRepository:
     async def get_by_hash(
         self, token_hash: str, *, for_update: bool = False
     ) -> RefreshSession | None:
-        """Lock the row when rotating, so two concurrent refreshes cannot both win."""
         statement = select(tables.RefreshToken).where(tables.RefreshToken.token_hash == token_hash)
         if for_update:
             statement = statement.with_for_update()
@@ -54,7 +47,6 @@ class SqlSessionRepository:
         )
 
     async def revoke(self, token_id: UUID, at: datetime) -> None:
-        """End one session; an already-revoked session keeps its original time."""
         await self._session.execute(
             update(tables.RefreshToken)
             .where(
@@ -64,7 +56,6 @@ class SqlSessionRepository:
         )
 
     async def revoke_all_for_user(self, user_id: UUID, at: datetime) -> int:
-        """End every still-active session of the user."""
         result = await self._session.execute(
             update(tables.RefreshToken)
             .where(tables.RefreshToken.user_id == user_id, tables.RefreshToken.revoked_at.is_(None))
@@ -73,7 +64,6 @@ class SqlSessionRepository:
         return int(result.rowcount)  # type: ignore[attr-defined]
 
     async def count_active_for_user(self, user_id: UUID, now: datetime) -> int:
-        """Sessions still usable: not revoked and not yet expired."""
         statement = (
             select(func.count())
             .select_from(tables.RefreshToken)
@@ -87,14 +77,10 @@ class SqlSessionRepository:
 
 
 class SqlEmailTokenRepository:
-    """Confirmation and reset links."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add(self, token: EmailToken) -> None:
-        """Store a newly issued link."""
         self._session.add(
             tables.EmailToken(
                 token_id=token.token_id,
@@ -108,7 +94,6 @@ class SqlEmailTokenRepository:
         await self._session.flush()
 
     async def get_by_hash(self, token_hash: str, *, for_update: bool = False) -> EmailToken | None:
-        """Lock the row when consuming, so a link cannot be used twice concurrently."""
         statement = select(tables.EmailToken).where(tables.EmailToken.token_hash == token_hash)
         if for_update:
             statement = statement.with_for_update()
@@ -125,7 +110,6 @@ class SqlEmailTokenRepository:
         )
 
     async def consume(self, token_id: UUID, at: datetime) -> None:
-        """Mark one link used."""
         await self._session.execute(
             update(tables.EmailToken)
             .where(tables.EmailToken.token_id == token_id, tables.EmailToken.consumed_at.is_(None))
@@ -135,7 +119,6 @@ class SqlEmailTokenRepository:
     async def consume_unused_for_user(
         self, user_id: UUID, purpose: EmailTokenPurpose, at: datetime
     ) -> int:
-        """Retire every outstanding link of one purpose."""
         result = await self._session.execute(
             update(tables.EmailToken)
             .where(

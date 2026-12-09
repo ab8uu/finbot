@@ -1,5 +1,3 @@
-// UC-01 Register Account. The confirmation message is the same whether or not
-// the email already had an account (A1.3): either way an email is on its way.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';

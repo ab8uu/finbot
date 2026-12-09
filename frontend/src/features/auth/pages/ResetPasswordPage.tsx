@@ -1,5 +1,3 @@
-// UC-02 A1.2, second half: choose a new password with the emailed token.
-// Every existing session ends on the server, so the user signs in afresh.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -38,7 +36,6 @@ export function ResetPasswordPage() {
   });
 
   useEffect(() => {
-    // Keep the single-use token out of the address bar and browser history.
     if (location.hash !== '') {
       void navigate({ pathname: location.pathname, hash: '' }, { replace: true });
     }

@@ -1,10 +1,3 @@
-"""UC-02 A1.2: forgotten password - request a time-limited link, then set a new password.
-
-The request always answers the same way whether or not the address exists.
-Completing a reset signs out every session (the old password may have leaked)
-and confirms the email address, because following the link proves control of it.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -24,8 +17,6 @@ from finbot.interfaces.token_service import ITokenService
 
 
 class PasswordResetService:
-    """Issues reset links and applies resets."""
-
     def __init__(
         self,
         *,
@@ -37,7 +28,6 @@ class PasswordResetService:
         clock: IClock,
         link_issuer: EmailLinkIssuer,
     ) -> None:
-        """Everything is injected; this class reads no configuration."""
         self._unit_of_work = unit_of_work
         self._hasher = hasher
         self._password_screen = password_screen
@@ -47,7 +37,6 @@ class PasswordResetService:
         self._link_issuer = link_issuer
 
     async def request_reset(self, email: str) -> None:
-        """Email a reset link if the account exists; answer identically if it does not."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             user = await unit.users.get_by_email(normalize_email(email))
@@ -63,7 +52,6 @@ class PasswordResetService:
         )
 
     async def reset_password(self, raw_token: str, new_password: str) -> None:
-        """Apply a new password from a valid link; every existing session ends."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             token = await unit.email_tokens.get_by_hash(

@@ -1,10 +1,3 @@
-"""The admin overview's detailed pages: accounts, questions, documents, reconciliations.
-
-Each page is a handful of grouped queries. Rows show metadata only - when,
-whose account, what kind, what state - never a question's text, a document's
-values or a bank record.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping, Sequence
@@ -33,7 +26,6 @@ from finbot.interfaces.admin_queries import (
 )
 
 RECENT_ROWS = 50
-# Durations under two minutes read best in seconds.
 MINUTES_FROM_SECONDS = 120
 _ANSWERED = (QueryOutcome.ANSWERED, QueryOutcome.DEGRADED_RETRIEVAL)
 _WORKING = (RunStatus.QUEUED, RunStatus.RUNNING)
@@ -43,7 +35,6 @@ _DOCUMENT_WORKING = (DocumentStatus.UPLOADED, DocumentStatus.MASKED, DocumentSta
 async def build_insight(
     session: AsyncSession, area: InsightArea, *, since: date, now: datetime
 ) -> Insight:
-    """The detailed page for one area."""
     builders: dict[InsightArea, Callable[[_Reader], Awaitable[Insight]]] = {
         InsightArea.ACCOUNTS: _accounts,
         InsightArea.QUESTIONS: _questions,
@@ -54,8 +45,6 @@ async def build_insight(
 
 
 class _Reader:
-    """Small helpers over one session."""
-
     def __init__(self, session: AsyncSession, since: date, now: datetime) -> None:
         self.session = session
         self.since = since

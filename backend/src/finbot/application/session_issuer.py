@@ -1,10 +1,3 @@
-"""Issuing a session: one short-lived access token plus one rotating refresh token.
-
-Shared by login (UC-02) and password change (UC-03 A3.3), which revokes every
-session and immediately issues a fresh one so the person changing their
-password stays signed in while every other device is signed out.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -19,8 +12,6 @@ from finbot.interfaces.token_service import ITokenService
 
 @dataclass(frozen=True, slots=True)
 class SessionTokens:
-    """Everything the gateway needs to answer a successful sign-in."""
-
     user: User
     access_token: str
     access_expires_at: datetime
@@ -36,7 +27,6 @@ async def issue_session(
     now: datetime,
     refresh_ttl: timedelta,
 ) -> SessionTokens:
-    """Store a new refresh session in the caller's transaction and sign an access token."""
     secret = tokens.new_opaque_token()
     refresh_expires_at = now + refresh_ttl
     await unit_of_work.sessions.add(

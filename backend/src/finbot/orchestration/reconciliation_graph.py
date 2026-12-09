@@ -1,15 +1,3 @@
-"""The reconciliation graph: UC-08 steps 4-10 (brief section 2).
-
-                       +-> exact_match ----+
-    load_inputs -------+-> fuzzy_match ----+--> reconcile -> record_results
-                       +-> semantic_match -+
-
-The three matchers are parallel branches, and ``reconcile`` is their join:
-LangGraph runs it once, after all three have written their results. The
-graph sequences and joins; it scores nothing and classifies nothing itself.
-Failures propagate, and the runner decides whether to retry.
-"""
-
 from __future__ import annotations
 
 from typing import Any
@@ -30,7 +18,6 @@ MATCHERS = ("exact_match", "fuzzy_match", "semantic_match")
 
 
 def build_reconciliation_graph(dependencies: ReconciliationDependencies) -> ReconciliationGraph:
-    """Wire the nodes; the result is reusable across runs."""
     graph = StateGraph(ReconciliationState)
     graph.add_node("load_inputs", LoadInputs(dependencies))
     graph.add_node("exact_match", ExactMatch())

@@ -1,13 +1,3 @@
-"""Proposing how a file's columns map onto the record fields (UC-07 step 3).
-
-Each field has the header names Pakistani banks and ledgers commonly use for
-it, in English, Roman Urdu and Urdu. A header is compared with those names
-after folding case and punctuation, so "Amount (PKR)" and "AMOUNT" both read
-as "amount". A field is proposed only when some header is a close match; a
-required field nobody matches stays unmapped and the user must choose it
-(E2.4). The proposal is never applied without the user confirming it.
-"""
-
 from __future__ import annotations
 
 import re
@@ -19,11 +9,9 @@ from finbot.domain.enums import DateFormat, RecordField
 from finbot.domain.models.transaction import ColumnMapping
 from finbot.domain.record_values import detect_date_format
 
-# The Pakistani convention, used when no sample date tells the layouts apart.
 DEFAULT_DATE_FORMAT = DateFormat.DAY_MONTH_YEAR
-# RapidFuzz ratio (0-100) at which a header counts as naming the field.
 MIN_HEADER_SIMILARITY = 85
-EXACT_HEADER_SCORE = 101  # beats any fuzzy ratio
+EXACT_HEADER_SCORE = 101
 DATE_SAMPLE_ROWS = 50
 
 FIELD_HEADERS: Mapping[RecordField, tuple[str, ...]] = {
@@ -51,16 +39,11 @@ _NOT_WORD = re.compile(r"[^\w\s]")
 
 
 def normalise_header(header: str) -> str:
-    """Lower-case, bracketed units such as "(PKR)" removed, punctuation and spacing folded."""
     text = _NOT_WORD.sub(" ", _BRACKETED.sub(" ", header.casefold()))
     return " ".join(text.split())
 
 
 def suggest_mapping(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> ColumnMapping:
-    """The best proposal for each field, each header used at most once.
-
-    The date layout is guessed from the proposed date column's first rows.
-    """
     candidates = sorted(
         (
             (-score, field.value, index, field)

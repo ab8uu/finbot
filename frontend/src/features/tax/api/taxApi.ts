@@ -1,5 +1,3 @@
-// UC-10 and UC-11 calls. Questions and calculations are worked in the background:
-// the client polls each until it completes.
 import { apiClient, toApiError } from '../../../shared/lib/apiClient';
 import type { components } from '../../../shared/lib/apiTypes';
 
@@ -26,7 +24,6 @@ export const CALCULATIONS_QUERY_KEY = ['tax-calculations'] as const;
 export const calculationQueryKey = (calculationId: string) =>
   ['tax-calculations', calculationId] as const;
 
-/** States in which the worker still owns the request; the UI polls until it leaves them. */
 export const WORKING_STATUSES: readonly RunStatus[] = ['QUEUED', 'RUNNING'];
 
 async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
@@ -43,7 +40,6 @@ export interface QuestionChoice {
   conversationId: string | null;
 }
 
-/** UC-10 step 1; a follow-up names its conversation (A3.8). */
 export function askQuestion({
   question,
   taxYear,
@@ -66,7 +62,6 @@ export function listQuestions(): Promise<QuestionSummary[]> {
   return call(() => apiClient.get<QuestionSummary[]>('/tax-questions'));
 }
 
-/** UC-11 steps 1 and 4, pre-filled from a confirmed certificate of that year (A1.5). */
 export function listCalculationTypes(taxYear: number | null): Promise<CalculationType[]> {
   return call(() =>
     apiClient.get<CalculationType[]>('/tax-calculation-types', {
@@ -82,7 +77,6 @@ export interface SalaryTaxInputs {
   taxAlreadyDeducted: string;
 }
 
-/** UC-11 step 5; changing an input requests a new calculation (A2.10). */
 export function requestCalculation(inputs: SalaryTaxInputs): Promise<Calculation> {
   return call(() =>
     apiClient.post<Calculation>('/tax-calculations', {
@@ -106,8 +100,6 @@ export function listCalculations(): Promise<CalculationSummary[]> {
   return call(() => apiClient.get<CalculationSummary[]>('/tax-calculations'));
 }
 
-// The chat's conversations: the history, renaming and deleting, and the
-// documents, imports, runs and calculations shown in each.
 export type ConversationSummaryResponse = Schemas['ConversationSummaryResponse'];
 export type ConversationItem = Schemas['ConversationItemResponse'];
 export type ConversationItemKind = Schemas['ConversationItemKind'];
@@ -120,7 +112,6 @@ export function listConversations(): Promise<ConversationSummaryResponse[]> {
   return call(() => apiClient.get<ConversationSummaryResponse[]>('/conversations'));
 }
 
-/** A chat that begins with an upload or a calculation, before any question. */
 export function startConversation(): Promise<{ conversation_id: string }> {
   return call(() => apiClient.post<{ conversation_id: string }>('/conversations'));
 }
@@ -142,7 +133,6 @@ export function listConversationItems(conversationId: string): Promise<Conversat
   return call(() => apiClient.get<ConversationItem[]>(`/conversations/${conversationId}/items`));
 }
 
-/** Take an item out of a chat; the document or other work stays in the account. */
 export async function unlinkConversationItem(
   conversationId: string,
   itemId: string,

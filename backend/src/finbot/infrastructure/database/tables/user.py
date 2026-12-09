@@ -1,5 +1,3 @@
-"""``users`` table (brief section 7, SRS Fig 4.12)."""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -20,8 +18,6 @@ user_role_enum = Enum(
 
 
 class User(TimestampsMixin, Base):
-    """A registered account. Emails are stored lower-case; a constraint guarantees it."""
-
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint("email = lower(email)", name="email_is_lowercase"),

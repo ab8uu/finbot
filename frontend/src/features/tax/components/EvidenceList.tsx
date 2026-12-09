@@ -1,5 +1,3 @@
-// The provisions an answer cites, or the law FinBot found when it could not answer.
-// Each one opens at its official source (UC-12 post-condition 2).
 import type { Evidence } from '../api/taxApi';
 
 interface EvidenceListProps {

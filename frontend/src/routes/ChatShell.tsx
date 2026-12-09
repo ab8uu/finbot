@@ -1,8 +1,3 @@
-// The signed-in frame, after the Claude and Gemini web apps: a sidebar with a
-// new-chat button and the conversation history, which collapses to an icon
-// rail (or a drawer on a phone); the chat in the middle; and the side panel
-// any feature can open beside it. Everything is done from the one chat box,
-// so there are no tabs per task.
 import { useMutation } from '@tanstack/react-query';
 import { BookCheck, LogOut, Menu, Moon, PanelLeftClose, Plus, Sun } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -40,7 +35,6 @@ function RailButton({
 }
 
 export function ChatShell({ children }: { children?: ReactNode }) {
-  // Pages other than a chat get a back arrow; the chat has its history in the sidebar.
   const { pathname } = useLocation();
   const inChat = children !== undefined || pathname.startsWith('/c/');
   const { account } = useSession();
@@ -48,7 +42,6 @@ export function ChatShell({ children }: { children?: ReactNode }) {
   const { theme, toggle } = useTheme();
   const [expanded, setExpanded] = useState(true);
 
-  // Ctrl/Cmd+B collapses or expands the sidebar, as in many editors and chat apps.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {

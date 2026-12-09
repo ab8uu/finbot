@@ -1,15 +1,3 @@
-"""A confirmed bank statement's rows become transaction records (FR-DOC-01, UC-07).
-
-A scanned or PDF statement is read like any other document: OCR, masking,
-extraction and the user's review (UC-04 to UC-06). Once the user has
-confirmed it, its transaction table is written out as a CSV record file and
-handed to the ordinary import, so the mapping step, row validation, rejected
-rows and reconciliation all work exactly as for a bank's own export.
-
-The CSV is built in memory and goes straight into the import, which keeps it
-encrypted; it is never written to disk in plaintext.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -32,15 +20,11 @@ STATEMENT_HEADERS = ("Date", "Description", "Amount", "Balance")
 
 
 class StatementImportService:
-    """Turns a confirmed statement into an import waiting for its mapping."""
-
     def __init__(self, *, queries: DocumentQueryService, imports: TransactionImportService) -> None:
-        """Reading goes through the owner's own view; storing through the import."""
         self._queries = queries
         self._imports = imports
 
     async def import_statement(self, user_id: UUID, document_id: UUID) -> ImportPreview:
-        """The statement's rows as an import preview (UC-07 step 3)."""
         detail = await self._queries.get_detail(user_id, document_id)
         document = detail.document
         if document.document_type is not DocumentType.BANK_STATEMENT:
@@ -57,7 +41,6 @@ class StatementImportService:
 
 
 def statement_csv(values: Mapping[str, str]) -> bytes:
-    """The statement's rows as a record file: one signed amount, credits positive."""
     table = STATEMENT_TRANSACTIONS
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
@@ -66,7 +49,7 @@ def statement_csv(values: Mapping[str, str]) -> bytes:
         cell = {column: values.get(table.row_field(row, column)) for column in table.columns}
         debit, credit = Decimal(cell["debit"] or 0), Decimal(cell["credit"] or 0)
         if debit == credit == 0:
-            continue  # an opening or carried-forward line moves no money
+            continue
         writer.writerow(
             (
                 cell["date"] or "",

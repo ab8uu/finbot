@@ -1,5 +1,3 @@
-// The admin dashboard's calls. The server refuses every one of them unless the
-// signed-in account is a Platform Admin.
 import { apiClient, toApiError } from '../../../shared/lib/apiClient';
 import type { components } from '../../../shared/lib/apiTypes';
 
@@ -24,7 +22,6 @@ async function call<T>(request: () => Promise<{ data: T }>): Promise<T> {
   }
 }
 
-/** The detailed page behind one of the overview's four tiles. */
 export function fetchInsight(area: InsightArea): Promise<Insight> {
   return call(() => apiClient.get<Insight>(`/admin/insights/${area}`));
 }
@@ -33,7 +30,6 @@ export function fetchOverview(): Promise<Overview> {
   return call(() => apiClient.get<Overview>('/admin/overview'));
 }
 
-/** The user list's search, filters and order; empty values mean "any". */
 export interface UserFilters {
   search: string;
   role: '' | 'CITIZEN' | 'TAX_PROFESSIONAL' | 'PLATFORM_ADMIN';

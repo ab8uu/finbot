@@ -6,7 +6,6 @@ import { StatusBadge } from './StatusBadge';
 
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-/** The user's documents, newest first, each linking to its review page. */
 export function DocumentList({ documents }: { documents: readonly DocumentSummary[] }) {
   if (documents.length === 0) {
     return <p>You have not uploaded any documents yet.</p>;

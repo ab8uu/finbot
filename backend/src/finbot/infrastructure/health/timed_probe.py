@@ -1,10 +1,3 @@
-"""Turns any async reachability check into an ``IHealthProbe`` that never raises.
-
-Timeout handling and failure reporting live here, once, instead of being
-re-implemented in each store check - and this is the part that can be unit
-tested without a single container running.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -24,25 +17,16 @@ _logger = get_logger(__name__)
 
 
 class TimedProbe:
-    """Runs one store check under a deadline and reports UP or DOWN."""
-
     def __init__(self, name: str, check: StoreCheck, timeout_seconds: float) -> None:
-        """Wrap ``check``, which must raise on failure and return None on success."""
         self._name = name
         self._check = check
         self._timeout_seconds = timeout_seconds
 
     @property
     def name(self) -> str:
-        """Identifier of the dependency this probe watches."""
         return self._name
 
     async def check(self) -> ProbeResult:
-        """Run the check; any failure becomes DOWN with a detail that leaks no secrets.
-
-        The exception type is logged for operators, but the response carries only
-        a fixed phrase: driver messages often echo the connection string.
-        """
         started = time.perf_counter()
         try:
             await asyncio.wait_for(self._check(), timeout=self._timeout_seconds)

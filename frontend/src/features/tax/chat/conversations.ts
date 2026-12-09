@@ -1,6 +1,3 @@
-// The user's conversations, most recently active first: each titled by the
-// user's own name for it, or else by its first question (as masked) or the
-// first thing done in it.
 import { useQuery } from '@tanstack/react-query';
 
 import {
@@ -22,7 +19,6 @@ export interface ConversationGroup {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The server's history, as the sidebar lists it. */
 export function summarise(
   conversations: readonly ConversationSummaryResponse[],
 ): ConversationSummary[] {
@@ -33,7 +29,6 @@ export function summarise(
   }));
 }
 
-/** Today, Yesterday, Previous 7 days, Older - as both assistants group them. */
 export function groupByDate(
   conversations: readonly ConversationSummary[],
   now: Date,

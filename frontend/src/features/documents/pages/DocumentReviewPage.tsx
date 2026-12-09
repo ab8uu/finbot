@@ -1,6 +1,3 @@
-// UC-06 Review Extracted Fields. While the worker reads the document the page
-// polls; once processed, the user selects fields, sees each beside its region
-// of the page, corrects what is wrong and confirms the record in one step.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';

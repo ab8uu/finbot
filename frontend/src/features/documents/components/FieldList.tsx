@@ -1,5 +1,3 @@
-// UC-06 step 2: every field with its value and confidence, flagged ones marked.
-// Details are listed; the monthly figures form a table, as on the certificate.
 import type { DocumentField } from '../api/documentsApi';
 import { fieldLabel, monthlyParts, periodLabel } from '../documentWording';
 import { currentValue, displayValue } from '../fieldDisplay';

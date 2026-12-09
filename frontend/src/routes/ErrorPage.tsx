@@ -1,5 +1,3 @@
-// What a visitor sees on an address that does not exist, or if a page fails
-// to draw: a plain explanation and a way back, never a blank screen.
 import { Compass, RotateCcw } from 'lucide-react';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom';
 
@@ -53,7 +51,6 @@ export function NotFoundPage() {
   );
 }
 
-/** The router's error element: a missing page, or an unexpected failure while drawing one. */
 export function ErrorPage() {
   const error = useRouteError();
   if (isRouteErrorResponse(error) && error.status === 404) {

@@ -1,9 +1,3 @@
-"""SMTP delivery with fastapi-mail (brief section 3.1), used only by the worker.
-
-Locally the SMTP host is MailHog, which accepts everything and delivers
-nothing, so no real email ever leaves a development machine.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -19,18 +13,11 @@ from finbot.interfaces.email_outbox import OutboundEmail
 SMTP_TIMEOUT_SECONDS = 30
 
 
-class EmailDeliveryError(Exception):
-    """The mail server could not take the message; worth retrying later.
-
-    The SMTP library's own messages can quote the recipient's address, so the
-    original error is deliberately not chained into this one.
-    """
+class EmailDeliveryError(Exception): ...
 
 
 @dataclass(frozen=True, slots=True)
 class SmtpSettings:
-    """Connection details, decoupled from the application's Settings object."""
-
     host: str
     port: int
     from_address: str
@@ -41,10 +28,7 @@ class SmtpSettings:
 
 
 class SmtpEmailSender:
-    """Renders and sends one message per call."""
-
     def __init__(self, settings: SmtpSettings) -> None:
-        """Credentials are used only when both a username and password are configured."""
         uses_credentials = settings.username is not None and settings.password is not None
         self._mail = FastMail(
             ConnectionConfig(
@@ -63,7 +47,6 @@ class SmtpEmailSender:
         )
 
     async def send(self, message: OutboundEmail) -> None:
-        """Deliver now, or raise ``EmailDeliveryError`` so the job is retried."""
         rendered = render_email(message)
         try:
             await self._mail.send_message(

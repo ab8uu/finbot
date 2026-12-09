@@ -1,15 +1,3 @@
-"""Knowledge-base versions and the evidence retrieved from them (SRS 3.2.4, Fig 4.14).
-
-``knowledge_base_versions`` is the class diagram's KnowledgeBaseVersion; the
-ER diagram has no table for it, and UC-12 needs one to know which version is
-active (pre-condition 1, E4.1). A partial unique index allows one ACTIVE row.
-
-``retrieved_evidence`` keeps each provision version that was returned, with
-its text, so a later audit can read exactly what an answer or calculation
-was grounded in even after a newer knowledge base replaces this one. Rows
-are never deleted while their knowledge-base version exists.
-"""
-
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -49,8 +37,6 @@ knowledge_base_status_enum = Enum(
 
 
 class KnowledgeBaseVersion(TimestampsMixin, Base):
-    """One published snapshot of the corpus."""
-
     __tablename__ = "knowledge_base_versions"
     __table_args__ = (
         CheckConstraint("coverage_start <= coverage_end", name="coverage_in_order"),
@@ -81,8 +67,6 @@ class KnowledgeBaseVersion(TimestampsMixin, Base):
 
 
 class RetrievedEvidence(CreatedAtMixin, Base):
-    """A provision version as returned by UC-12, with the text it held."""
-
     __tablename__ = "retrieved_evidence"
     __table_args__ = (
         UniqueConstraint(
@@ -94,7 +78,6 @@ class RetrievedEvidence(CreatedAtMixin, Base):
 
     evidence_id: Mapped[UUID] = mapped_column(primary_key=True)
     knowledge_base_version_id: Mapped[UUID] = mapped_column(
-        # Named here: the convention's name would pass PostgreSQL's 63-character limit.
         ForeignKey(
             "knowledge_base_versions.version_id",
             ondelete="RESTRICT",

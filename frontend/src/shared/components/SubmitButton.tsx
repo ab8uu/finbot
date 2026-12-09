@@ -5,11 +5,9 @@ interface SubmitButtonProps {
   label: string;
   pendingLabel: string;
   tone?: 'primary' | 'danger';
-  /** Stretch across the form, as on the sign-in pages. */
   block?: boolean;
 }
 
-/** A form's submit button; disabled and relabelled while the request is in flight. */
 export function SubmitButton({
   isPending,
   label,

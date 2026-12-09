@@ -1,16 +1,3 @@
-"""UC-04 Upload Financial Document and UC-06 Review Extracted Fields.
-
-Uploads arrive as the raw file body (``application/pdf``, ``image/jpeg`` or
-``image/png``) with the document type and tax year as query parameters,
-not as a multipart form. Starlette spools a multipart upload over 1 MB to a
-temporary file, which would put the plaintext document on disk; the brief
-forbids that. The raw body is read into memory with the 10 MB limit
-enforced while reading, so an oversized body is never held in full.
-
-Every path is the signed-in user's own: a document that is not theirs
-answers exactly like one that does not exist.
-"""
-
 from __future__ import annotations
 
 from http import HTTPStatus
@@ -77,11 +64,6 @@ async def upload_document(
     document_type: Annotated[DocumentType, Query()],
     tax_year: Annotated[int, Query(ge=MIN_TAX_YEAR, le=MAX_TAX_YEAR)],
 ) -> DocumentResponse:
-    """UC-04 steps 1-3: store the file encrypted and queue it for processing.
-
-    Answers 202: reading the document happens in the background, and the
-    client polls the document until it leaves the processing states.
-    """
     file = await read_limited(request, MAX_UPLOAD_BYTES, FileTooLargeError)
     document = await documents.documents.upload(
         UploadCommand(user.user_id, document_type, tax_year, file)
@@ -91,7 +73,6 @@ async def upload_document(
 
 @router.get("", responses=problem_responses(_UNAUTHORIZED, _UNAVAILABLE))
 async def list_documents(user: CurrentUser, documents: Documents) -> list[DocumentResponse]:
-    """The user's documents, newest first."""
     return [DocumentResponse.of(d) for d in await documents.queries.list_documents(user.user_id)]
 
 
@@ -99,7 +80,6 @@ async def list_documents(user: CurrentUser, documents: Documents) -> list[Docume
 async def get_document(
     document_id: DocumentId, user: CurrentUser, documents: Documents
 ) -> DocumentDetailResponse:
-    """UC-06 step 2: the document and every field, flagged ones marked."""
     detail = await documents.queries.get_detail(user.user_id, document_id)
     return DocumentDetailResponse.of_detail(detail)
 
@@ -120,7 +100,6 @@ async def get_page_image(
     user: CurrentUser,
     documents: Documents,
 ) -> Response:
-    """UC-06 step 4: one page, to show a value beside its source region."""
     png = await documents.queries.page_image(user.user_id, document_id, page)
     return Response(content=png, media_type="image/png", headers={"Cache-Control": "no-store"})
 
@@ -132,7 +111,6 @@ async def get_page_image(
 async def check_field(
     document_id: DocumentId, body: FieldCheckRequest, user: CurrentUser, documents: Documents
 ) -> FieldCheckResponse:
-    """UC-06 step 6: would this value be accepted? Nothing is saved."""
     checked = await documents.review.check_value(
         user.user_id, document_id, body.field_name, body.value
     )
@@ -148,7 +126,6 @@ async def check_field(
 async def confirm_document(
     document_id: DocumentId, body: ConfirmationRequest, user: CurrentUser, documents: Documents
 ) -> DocumentResponse:
-    """UC-06 steps 7-8: apply the corrections and confirm the record, all or nothing."""
     confirmed = await documents.review.confirm(user.user_id, document_id, body.corrections)
     return DocumentResponse.of(confirmed)
 
@@ -162,6 +139,5 @@ async def confirm_document(
 async def discard_document(
     document_id: DocumentId, user: CurrentUser, documents: Documents
 ) -> Response:
-    """UC-04 A3.11: the content is destroyed; the record and its audit trail remain."""
     await documents.documents.discard(user.user_id, document_id)
     return Response(status_code=HTTPStatus.NO_CONTENT)

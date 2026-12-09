@@ -1,18 +1,3 @@
-"""Every kind of document FinBot reads: what it contains and how its parts must agree.
-
-FR-DOC-01 asks for PDF, scanned and structured financial and tax documents.
-Each kind is described once here - its fields, the words that label them in
-English, Roman Urdu and Urdu, an optional table, and its consistency rules -
-and the extractor, the classifier, review and reconciliation all read the
-description rather than knowing the kind. The salary certificate keeps its
-own module (its table is the twelve months of a tax year) and is adapted to
-the same shape here.
-
-A field is ``required`` when a document of the kind always prints it; one
-that is often absent (a buyer's NTN on a retail invoice) is optional, so a
-missing optional field is not an error that blocks confirmation.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
@@ -33,25 +18,17 @@ Checker = Callable[[Mapping[str, str], int], Issues]
 
 @dataclass(frozen=True, slots=True)
 class TableLayout:
-    """A table of rows that repeat: an invoice's items, a statement's transactions."""
-
     prefix: str
-    # Column -> its kind and the header wordings (English, Roman Urdu, Urdu).
     columns: Mapping[str, tuple[ValueKind, tuple[str, ...]]]
     max_rows: int
-    # The row labelled total, if the table has one: column -> the header field it fills.
     totals: Mapping[str, str] = field(default_factory=dict)
     total_labels: tuple[str, ...] = ("total", "grand total", "kul", "کل", "میزان")
-    # Lines that end the table but are the document's own fields, not the table's
-    # (a statement's closing balance).
     end_labels: tuple[str, ...] = ()
 
     def row_field(self, row: int, column: str) -> str:
-        """The field name of one cell, e.g. ``items.03.amount``; rows sort as numbers."""
         return f"{self.prefix}.{row:0{len(str(self.max_rows))}d}.{column}"
 
     def row_specs(self, rows: int) -> tuple[FieldSpec, ...]:
-        """Every cell of the first ``rows`` rows."""
         return tuple(
             FieldSpec(self.row_field(row, column), kind, required=False)
             for row in range(1, rows + 1)
@@ -61,36 +38,26 @@ class TableLayout:
 
 @dataclass(frozen=True, slots=True)
 class DocumentKind:
-    """One kind of document."""
-
     document_type: DocumentType
-    # Words the document uses to call itself what it is.
     title_words: tuple[str, ...]
     header: tuple[FieldSpec, ...]
-    # Field -> label wordings; a field with no label is read another way (letterhead).
     labels: Mapping[str, tuple[str, ...]]
-    # The field the letterhead (first line of words) fills, if any.
     letterhead_field: str | None
     table: TableLayout | None
     checker: Checker
-    # Labels, besides the title, a document must carry to be this kind...
     min_labels_found: int = 2
-    # ...at least one of them from these, which tell it from the other kinds.
     signature_labels: tuple[str, ...] = ()
 
     def field_specs(self, tax_year: int) -> tuple[FieldSpec, ...]:
-        """Every field a document of this kind can have."""
         if self.document_type is DocumentType.SALARY_CERTIFICATE:
             return salary_certificate.field_specs(tax_year)
         rows = self.table.row_specs(self.table.max_rows) if self.table is not None else ()
         return self.header + rows
 
     def spec_for(self, field_name: str, tax_year: int) -> FieldSpec | None:
-        """The spec of one field, or None if the kind has no such field."""
         return next((s for s in self.field_specs(tax_year) if s.name == field_name), None)
 
     def check_consistency(self, values: Mapping[str, str], tax_year: int) -> Issues:
-        """Cross-field rules over the canonical values that parsed; field -> warnings."""
         return self.checker(values, tax_year)
 
 
@@ -117,9 +84,6 @@ def _check_dates(
             _warn(issues, name, "date_outside_tax_year")
 
 
-# --- Salary certificate (UC-04's demo document; its own module) ------------------------
-
-
 def _salary_checks(values: Mapping[str, str], tax_year: int) -> Issues:
     return salary_certificate.check_consistency(values, tax_year=tax_year)
 
@@ -134,8 +98,6 @@ SALARY_CERTIFICATE = DocumentKind(
     checker=_salary_checks,
 )
 
-
-# --- Withholding tax certificate (s.164, other than salary) ------------------------------
 
 WITHHOLDING_LABELS: dict[str, tuple[str, ...]] = {
     "withholding_agent_name": (
@@ -222,8 +184,6 @@ WITHHOLDING_CERTIFICATE = DocumentKind(
     signature_labels=("withholding_agent_name", "nature_of_payment", "section"),
 )
 
-
-# --- Invoice (sales or purchase) -----------------------------------------------------------
 
 INVOICE_LABELS: dict[str, tuple[str, ...]] = {
     "invoice_number": ("invoice no", "invoice number", "bill no", "invoice #", "انوائس نمبر"),
@@ -320,8 +280,6 @@ INVOICE = DocumentKind(
 )
 
 
-# --- Bank statement (scanned or PDF); its rows become transaction records (UC-07) ----------
-
 STATEMENT_LABELS: dict[str, tuple[str, ...]] = {
     "account_title": ("account title", "account name", "account holder", "khata dar", "کھاتہ دار"),
     "account_number": ("account number", "account no", "iban", "a/c no", "اکاؤنٹ نمبر"),
@@ -354,7 +312,6 @@ STATEMENT_TRANSACTIONS = TableLayout(
             ValueKind.DATE,
             ("date", "txn date", "transaction date", "value date", "tareekh", "تاریخ"),
         ),
-        # A narration names people and employers, so it is encrypted like a name.
         "description": (
             ValueKind.NAME,
             ("description", "narration", "particulars", "details", "tafseel", "تفصیل"),
@@ -373,8 +330,7 @@ STATEMENT_TRANSACTIONS = TableLayout(
 
 
 def _statement_checks(values: Mapping[str, str], tax_year: int) -> Issues:
-    """Each balance must follow from the one before it and the row's movement."""
-    del tax_year  # a statement may run across tax years
+    del tax_year
     issues: dict[str, list[ValidationIssue]] = {}
     rows = STATEMENT_TRANSACTIONS
     previous = _money(values, "opening_balance")
@@ -418,5 +374,4 @@ KINDS: Mapping[DocumentType, DocumentKind] = {
 
 
 def kind_of(document_type: DocumentType) -> DocumentKind:
-    """The description of a document type."""
     return KINDS[document_type]

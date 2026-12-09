@@ -1,5 +1,3 @@
-"""Request and response bodies for reconciliation runs and findings (UC-08, UC-09)."""
-
 from __future__ import annotations
 
 import re
@@ -47,19 +45,15 @@ class _Request(BaseModel):
 
 
 class ThresholdsBody(_Request):
-    """What a run decides with (A2.11); checked as a whole when the run is requested."""
-
     match_threshold: float = Field(default=DEFAULTS.match_threshold, gt=0, le=1)
     probable_threshold: float = Field(default=DEFAULTS.probable_threshold, gt=0, le=1)
     amount_tolerance: float = Field(default=DEFAULTS.amount_tolerance, gt=0, le=1)
 
     def to_thresholds(self) -> Thresholds:
-        """The domain thresholds, which refuse combinations that cannot classify."""
         return Thresholds(self.match_threshold, self.probable_threshold, self.amount_tolerance)
 
     @classmethod
     def of(cls, thresholds: Thresholds) -> ThresholdsBody:
-        """Copy domain thresholds."""
         return cls(
             match_threshold=thresholds.match_threshold,
             probable_threshold=thresholds.probable_threshold,
@@ -68,36 +62,26 @@ class ThresholdsBody(_Request):
 
 
 class RunRequest(_Request):
-    """UC-08 step 3: the documents and record sets to compare, and the thresholds."""
-
     document_ids: list[UUID] = Field(min_length=1, max_length=MAX_RUN_SOURCES)
     import_ids: list[UUID] = Field(min_length=1, max_length=MAX_RUN_SOURCES)
     thresholds: ThresholdsBody = Field(default_factory=ThresholdsBody)
 
 
 class RerunRequest(_Request):
-    """A2.11: the same choice as an earlier run, with new thresholds."""
-
     thresholds: ThresholdsBody
 
 
 class AcceptRequest(_Request):
-    """UC-09 step 6: why the difference is expected."""
-
     reason: Reason
 
 
 class ResolveRequest(_Request):
-    """UC-09 step 5: a corrected amount for one record, or removing one duplicate copy."""
-
     record_id: UUID
     amount: Money | None = None
     remove: bool = False
 
 
 class RunResponse(BaseModel):
-    """A run's state and counts; ``semantic_available`` False labels the report (E2.6)."""
-
     run_id: UUID
     status: RunStatus
     thresholds: ThresholdsBody
@@ -116,7 +100,6 @@ class RunResponse(BaseModel):
 
     @classmethod
     def of(cls, run: ReconciliationRun) -> RunResponse:
-        """Project a run onto its public fields."""
         return cls(
             run_id=run.run_id,
             status=run.status,
@@ -137,8 +120,6 @@ class RunResponse(BaseModel):
 
 
 class ComparisonResponse(BaseModel):
-    """One row of the side-by-side view."""
-
     field: str
     document_value: str | None
     record_value: str | None
@@ -146,7 +127,6 @@ class ComparisonResponse(BaseModel):
 
     @classmethod
     def of(cls, row: FieldComparison) -> ComparisonResponse:
-        """Copy a comparison row."""
         return cls(
             field=row.field,
             document_value=row.document_value,
@@ -156,8 +136,6 @@ class ComparisonResponse(BaseModel):
 
 
 class FindingResponse(BaseModel):
-    """A potential discrepancy, its explanation (or the label that it has none) and decision."""
-
     finding_id: UUID
     run_id: UUID
     finding_type: FindingType
@@ -178,11 +156,9 @@ class FindingResponse(BaseModel):
 
     @classmethod
     def of(cls, finding: DiscrepancyFinding) -> FindingResponse:
-        """Copy a finding."""
         period = None
         if finding.left_ref is not None and ":" in finding.left_ref:
             candidate = finding.left_ref.split(":", 1)[1]
-            # A month, "payment <date>" or "invoice <number>"; a field name is no period.
             entry_label = candidate.startswith((PAYMENT_PREFIX, INVOICE_PREFIX))
             period = candidate if _MONTH.match(candidate) or entry_label else None
         return cls(
@@ -207,8 +183,6 @@ class FindingResponse(BaseModel):
 
 
 class RecordResponse(BaseModel):
-    """An imported record as its owner sees it."""
-
     record_id: UUID
     row_number: int
     record_date: date
@@ -219,7 +193,6 @@ class RecordResponse(BaseModel):
 
     @classmethod
     def of(cls, record: CandidateRecord) -> RecordResponse:
-        """Copy an opened record."""
         return cls(
             record_id=record.record_id,
             row_number=record.row_number,
@@ -232,8 +205,6 @@ class RecordResponse(BaseModel):
 
 
 class PairedMonthResponse(BaseModel):
-    """A certified month and the record that paid it."""
-
     document_id: UUID
     period: str
     record_id: UUID
@@ -244,7 +215,6 @@ class PairedMonthResponse(BaseModel):
 
     @classmethod
     def of(cls, paired: PairedMonth) -> PairedMonthResponse:
-        """Copy a paired month; the record is None once it no longer exists."""
         return cls(
             document_id=paired.document_id,
             period=paired.period,
@@ -257,8 +227,6 @@ class PairedMonthResponse(BaseModel):
 
 
 class RunReportResponse(BaseModel):
-    """UC-08 step 11: the run, its findings most severe first, and every paired month."""
-
     run: RunResponse
     findings: list[FindingResponse]
     paired: list[PairedMonthResponse]
@@ -266,7 +234,6 @@ class RunReportResponse(BaseModel):
 
     @classmethod
     def of(cls, report: RunReport) -> RunReportResponse:
-        """A completed run with no findings reports that everything matched (A1.8)."""
         return cls(
             run=RunResponse.of(report.run),
             findings=[FindingResponse.of(finding) for finding in report.findings],
@@ -276,8 +243,6 @@ class RunReportResponse(BaseModel):
 
 
 class CertificateResponse(BaseModel):
-    """The document's side of the comparison: who paid or was paid, and for which year."""
-
     document_id: UUID
     document_type: DocumentType
     tax_year: int
@@ -285,8 +250,6 @@ class CertificateResponse(BaseModel):
 
 
 class FindingDetailResponse(BaseModel):
-    """UC-09 step 3: the finding, the records compared, and the certificate beside them."""
-
     finding: FindingResponse
     records: list[RecordResponse]
     missing_record_ids: list[UUID]
@@ -295,7 +258,6 @@ class FindingDetailResponse(BaseModel):
 
     @classmethod
     def of(cls, detail: FindingDetail) -> FindingDetailResponse:
-        """Copy a finding detail."""
         certificate = detail.certificate
         return cls(
             finding=FindingResponse.of(detail.finding),

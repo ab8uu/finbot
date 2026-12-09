@@ -1,12 +1,3 @@
-"""Runs the reconciliation graph for one job and keeps the ``jobs`` record true.
-
-Each run counts an attempt. An unexpected failure is retried until the third
-attempt, after which the run is FAILED with a stable reason the owner sees.
-A run whose documents or imports became unusable fails at once - retrying
-cannot bring them back - and a run stopped by consent withdrawal simply
-ends the job.
-"""
-
 from __future__ import annotations
 
 from uuid import UUID
@@ -38,17 +29,13 @@ _logger = structlog.get_logger(__name__)
 
 
 class ReconciliationRunner:
-    """One per worker process; safe to call for the same job more than once."""
-
     def __init__(
         self, dependencies: ReconciliationDependencies, graph: ReconciliationGraph
     ) -> None:
-        """The graph is compiled once and reused."""
         self._deps = dependencies
         self._graph = graph
 
     async def run(self, job_id: UUID) -> RunResult:
-        """Run the reconciliation once, if it still needs running."""
         job = await start_job(self._deps.unit_of_work, self._deps.clock, job_id)
         if job is None:
             return RunResult(RunOutcome.SKIPPED)

@@ -1,4 +1,3 @@
-// "/status": whether FinBot's services are up, as most products publish.
 import { Link } from 'react-router-dom';
 
 import { Aurora } from '../shared/components/Aurora';

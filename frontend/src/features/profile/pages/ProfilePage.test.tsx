@@ -35,7 +35,6 @@ function renderProfile(account: Account = anAccount(), tab?: string) {
   return userEvent.setup();
 }
 
-/** A settings card, opening whichever tab holds it first. */
 async function section(name: string) {
   await screen.findByRole('tablist', { name: 'Settings' });
   for (const tab of screen.getAllByRole('tab')) {

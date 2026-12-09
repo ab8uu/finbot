@@ -1,5 +1,3 @@
-"""What the ingestion nodes need, injected once by the composition root."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -17,19 +15,14 @@ from finbot.interfaces.pii_masker import IPiiMasker
 from finbot.interfaces.repositories.unit_of_work import UnitOfWorkFactory
 from finbot.services.document_intelligence.field_protection import FieldProtector
 
-# The pipeline's own states in order. A re-run after a worker crash resumes a
-# document already part-way along, so moving to a stage it has passed is skipped.
 _PIPELINE_ORDER = (DocumentStatus.UPLOADED, DocumentStatus.MASKED, DocumentStatus.EXTRACTING)
 
 
-class DocumentGoneError(Exception):
-    """The document was discarded or deleted while it was being processed."""
+class DocumentGoneError(Exception): ...
 
 
 @dataclass(frozen=True, slots=True)
 class IngestionDependencies:
-    """Stores, models and policy for one worker process."""
-
     unit_of_work: UnitOfWorkFactory
     blob_store: IBlobStore
     cipher: IDocumentCipher
@@ -46,11 +39,6 @@ class IngestionDependencies:
         action: AuditAction,
         **details: AuditDetailValue,
     ) -> FinancialDocument:
-        """Move the document to ``status`` and audit it, in one committed transaction.
-
-        Committing each step lets the owner's status poll show real progress,
-        and a document discarded mid-run refuses the move (Figure 4.20).
-        """
         now = self._now()
         async with self.unit_of_work() as unit:
             document = await unit.documents.get(document_id, for_update=True)

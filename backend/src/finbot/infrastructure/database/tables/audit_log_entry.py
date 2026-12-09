@@ -1,11 +1,3 @@
-"""``audit_log_entries`` (brief section 7). Append-only, enforced by a trigger.
-
-``actor_id`` references users with NO cascade: audit records must outlive the
-account they describe (SRS section 4.9). ``action`` is text rather than a
-database enum because the vocabulary grows every milestone, and an enum would
-turn each new action into a schema migration.
-"""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -22,8 +14,6 @@ ACTION_MAX_LENGTH = 64
 
 
 class AuditLogEntry(CreatedAtMixin, Base):
-    """One recorded event."""
-
     __tablename__ = "audit_log_entries"
     __table_args__ = (
         Index("ix_audit_log_entries_actor_id_timestamp", "actor_id", "timestamp"),

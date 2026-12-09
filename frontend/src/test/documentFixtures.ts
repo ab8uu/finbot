@@ -1,4 +1,3 @@
-// Server-shaped document bodies for MSW handlers.
 import type { components } from '../shared/lib/apiTypes';
 
 type DocumentSummary = components['schemas']['DocumentResponse'];

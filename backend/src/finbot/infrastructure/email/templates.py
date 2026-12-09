@@ -1,10 +1,3 @@
-"""Plain-text bodies for every transactional email.
-
-Plain text rather than HTML: these messages carry security links, and plain
-text renders identically in every client and cannot hide a link's real target.
-Wording never states whether some *other* address has an account.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -19,14 +12,11 @@ _FOOTER = (
 
 @dataclass(frozen=True, slots=True)
 class RenderedEmail:
-    """Subject and body ready to send."""
-
     subject: str
     body: str
 
 
 def render_email(message: OutboundEmail) -> RenderedEmail:
-    """Build the subject and body for one queued message."""
     greeting = f"Hello {message.recipient_name},\n\n"
     link = message.link or ""
     subject, text = _CONTENT[message.kind]

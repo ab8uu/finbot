@@ -1,6 +1,3 @@
-// A small popover menu, as in the Gemini and Claude composers: a trigger, and a
-// list of options that opens above or below it. Escape or a click elsewhere
-// closes it; arrow keys move between options; choosing one closes it.
 import { Check } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
@@ -21,7 +18,6 @@ interface DropdownProps<T extends string> {
   align?: 'start' | 'end';
   heading?: string;
   triggerClassName?: string;
-  /** A small menu of short actions (a chat's Pin, Rename, Delete). */
   compact?: boolean;
 }
 

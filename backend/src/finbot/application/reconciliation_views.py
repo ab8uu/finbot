@@ -1,13 +1,3 @@
-"""UC-08 step 11 and UC-09 steps 1-3: the report, and one finding side by side.
-
-Simple reads (brief section 2: no orchestrator). The report lists the
-findings most severe first and, for every month that was paired, the record
-that paid it and how it was recognised. A finding's detail opens the records
-it concerns - their narration is decrypted for the owner only, here - and
-shows the certificate's side next to them, so the user can judge rather than
-trust (UC-09 Qualities). A record deleted since the run is reported missing.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -22,7 +12,6 @@ from finbot.interfaces.document_cipher import IDocumentCipher
 from finbot.interfaces.repositories.unit_of_work import IUnitOfWork, UnitOfWorkFactory
 from finbot.services.reconciliation.matching import CandidateRecord
 
-# The field naming the other party, for each kind of document reconciled.
 PARTY_FIELDS = {
     DocumentType.SALARY_CERTIFICATE: "employer_name",
     DocumentType.WITHHOLDING_CERTIFICATE: "withholding_agent_name",
@@ -32,8 +21,6 @@ PARTY_FIELDS = {
 
 @dataclass(frozen=True, slots=True)
 class PairedMonth:
-    """An entry a document expects - a month, a payment, an invoice - and its record."""
-
     document_id: UUID
     period: str
     record_id: UUID
@@ -45,8 +32,6 @@ class PairedMonth:
 
 @dataclass(frozen=True, slots=True)
 class RunReport:
-    """The run, its findings in review order, and every paired month."""
-
     run: ReconciliationRun
     findings: tuple[DiscrepancyFinding, ...]
     paired: tuple[PairedMonth, ...]
@@ -54,8 +39,6 @@ class RunReport:
 
 @dataclass(frozen=True, slots=True)
 class CertificateSide:
-    """What the document says, beside the records (UC-09 step 3)."""
-
     document_id: UUID
     document_type: DocumentType
     tax_year: int
@@ -64,8 +47,6 @@ class CertificateSide:
 
 @dataclass(frozen=True, slots=True)
 class FindingDetail:
-    """One finding with the evidence behind it."""
-
     finding: DiscrepancyFinding
     run: ReconciliationRun
     records: tuple[CandidateRecord, ...]
@@ -74,15 +55,11 @@ class FindingDetail:
 
 
 class ReconciliationQueryService:
-    """Reads for the run's owner only."""
-
     def __init__(self, *, unit_of_work: UnitOfWorkFactory, cipher: IDocumentCipher) -> None:
-        """The cipher opens record text for the owner's view."""
         self._unit_of_work = unit_of_work
         self._cipher = cipher
 
     async def report(self, user_id: UUID, run_id: UUID) -> RunReport:
-        """UC-08 step 11; for a run still working, an empty report (the client keeps polling)."""
         async with self._unit_of_work() as unit:
             run = await owned_run(unit, user_id, run_id)
             findings = tuple(await unit.reconciliation.list_findings(run_id))
@@ -105,7 +82,6 @@ class ReconciliationQueryService:
         return RunReport(run, findings, paired)
 
     async def finding(self, user_id: UUID, finding_id: UUID) -> FindingDetail:
-        """UC-09 step 3: the records compared, the method and score, and the explanation."""
         async with self._unit_of_work() as unit:
             finding, run = await owned_finding(unit, user_id, finding_id)
             records = await open_records(unit, self._cipher, user_id, finding.record_ids)
@@ -122,7 +98,6 @@ class ReconciliationQueryService:
 async def owned_finding(
     unit: IUnitOfWork, user_id: UUID, finding_id: UUID, *, for_update: bool = False
 ) -> tuple[DiscrepancyFinding, ReconciliationRun]:
-    """The user's own finding and its run; anyone else's answers like a missing one."""
     finding = await unit.reconciliation.get_finding(finding_id, for_update=for_update)
     if finding is None:
         raise FindingNotFoundError("no such finding for this user")

@@ -1,10 +1,3 @@
-"""The one thing every runner-backed task does: run once, then defer or finish.
-
-Ingestion, import and reconciliation runners each keep the ``jobs`` table
-true themselves and answer with a verdict; turning a RETRY verdict into an
-ARQ deferral is the same for all of them, so it lives here once.
-"""
-
 from __future__ import annotations
 
 import time
@@ -21,15 +14,10 @@ _logger = get_logger(__name__)
 
 
 class RunnerLike(Protocol):
-    """What a task needs from its runner; tests pass a fake."""
-
-    async def run(self, job_id: UUID) -> RunResult:
-        """Run one attempt."""
-        ...
+    async def run(self, job_id: UUID) -> RunResult: ...
 
 
 async def run_once(runner: RunnerLike, job_id: str, event: str) -> str:
-    """Run one attempt and log the outcome; a RETRY verdict defers the job."""
     started = time.perf_counter()
     try:
         result = await runner.run(UUID(job_id))

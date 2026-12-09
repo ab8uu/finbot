@@ -1,5 +1,3 @@
-// UC-06 steps 5-6 for one field: check a value with the server's own rules,
-// then keep it as a correction. Nothing is saved until the record is confirmed.
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 

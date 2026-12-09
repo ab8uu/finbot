@@ -1,6 +1,3 @@
-// UC-09 steps 2-3 and E1.3: one finding with the document and the records
-// side by side, so the user can judge rather than trust. A finding without an
-// explanation still shows its raw comparison, labelled as unexplained.
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 

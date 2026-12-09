@@ -1,10 +1,3 @@
-"""IAdminQueries over PostgreSQL: the admin dashboard's counts and lists.
-
-Each read opens its own short session and only reads. Counts are grouped in
-the database, so the dashboard costs a handful of queries however many rows
-there are.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -42,20 +35,15 @@ from finbot.interfaces.admin_queries import (
     UserSort,
 )
 
-# Questions FinBot did not answer, so a person may need to look at them.
 _UNANSWERED = (QueryOutcome.OUT_OF_SCOPE, QueryOutcome.ESCALATED_UNSUPPORTED)
 _SUMMARY_LENGTH = 160
 
 
 class SqlAdminQueries:
-    """Read-only; one instance serves every request."""
-
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
-        """Sessions come from the composition root's factory."""
         self._sessions = session_factory
 
     async def counts(self) -> PlatformCounts:
-        """Every count the overview shows."""
         users = user.User
         now = datetime.now(UTC)
         async with self._sessions() as session:
@@ -92,7 +80,6 @@ class SqlAdminQueries:
             )
 
     async def daily_activity(self, since: date) -> Sequence[DailyActivity]:
-        """One row per day from ``since`` to today, zero-filled."""
         start = datetime.combine(since, time.min, tzinfo=UTC)
         async with self._sessions() as session:
 
@@ -120,7 +107,6 @@ class SqlAdminQueries:
         ]
 
     async def users(self, query: UserFilter, *, now: datetime, limit: int, offset: int) -> UserPage:
-        """Accounts matching ``query``; ``now`` decides who is locked out."""
         users = user.User
         documents = (
             select(func.count())
@@ -138,7 +124,6 @@ class SqlAdminQueries:
         conditions: list[Any] = []
         needle = query.search.strip()
         if needle:
-            # % and _ typed by the admin are searched for, not treated as wildcards.
             escaped = needle.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
             pattern = f"%{escaped}%"
             conditions.append(
@@ -203,14 +188,12 @@ class SqlAdminQueries:
         return UserPage(found, total)
 
     async def insight(self, area: InsightArea, *, since: date, now: datetime) -> Insight:
-        """The detailed page for one of the overview's tiles."""
         async with self._sessions() as session:
             return await build_insight(session, area, since=since, now=now)
 
     async def audit(
         self, *, action_prefix: str, actor_id: UUID | None, limit: int
     ) -> Sequence[AuditRow]:
-        """The newest audit entries, optionally of one kind or by one actor."""
         entries = audit_log_entry.AuditLogEntry
         statement = (
             select(entries, user.User.email)
@@ -237,7 +220,6 @@ class SqlAdminQueries:
             ]
 
     async def escalations(self, *, limit: int) -> Sequence[EscalationRow]:
-        """Questions FinBot could not answer and findings users escalated, newest first."""
         queries, users = tax.TaxQuery, user.User
         findings, runs = reconciliation.DiscrepancyFinding, reconciliation.ReconciliationRun
         async with self._sessions() as session:

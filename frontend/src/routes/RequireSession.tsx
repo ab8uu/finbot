@@ -1,5 +1,3 @@
-// Guards pages that need a signed-in user. The original destination travels
-// in router state (never the URL), so sign-in can return the user there.
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 import { useSession } from '../shared/session/useSession';

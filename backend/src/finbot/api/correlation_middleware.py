@@ -1,10 +1,3 @@
-"""Generates the correlation id at the gateway and threads it through the request.
-
-Written as pure ASGI rather than ``BaseHTTPMiddleware`` because the latter runs
-the endpoint in a separate task, which breaks context-variable propagation -
-and the correlation id travels in a context variable.
-"""
-
 from __future__ import annotations
 
 import re
@@ -24,8 +17,6 @@ from finbot.infrastructure.logging import (
 from finbot.infrastructure.metrics import HTTP_REQUESTS, HTTP_SECONDS, UNMATCHED_ROUTE
 
 CORRELATION_ID_HEADER = "X-Correlation-ID"
-# A client-supplied id is reused only if it is plainly an identifier; anything
-# else is replaced, so a header can never inject text into the logs.
 _ACCEPTED_CORRELATION_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 _MS_PER_SECOND = 1000.0
 
@@ -33,21 +24,16 @@ _logger = get_logger(__name__)
 
 
 def resolve_correlation_id(supplied: str | None) -> str:
-    """Reuse a well-formed client id so traces join up across services; otherwise mint one."""
     if supplied is not None and _ACCEPTED_CORRELATION_ID.fullmatch(supplied):
         return supplied
     return str(uuid.uuid4())
 
 
 class CorrelationIdMiddleware:
-    """Binds the id to logs and request state, and returns it in a response header."""
-
     def __init__(self, app: ASGIApp) -> None:
-        """Wrap the downstream ASGI application."""
         self._app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        """Resolve the id, run the request in its log context, then clear the context."""
         if scope["type"] != "http":
             await self._app(scope, receive, send)
             return
@@ -70,7 +56,6 @@ class CorrelationIdMiddleware:
             await self._app(scope, receive, send_with_header)
         finally:
             elapsed = time.perf_counter() - started
-            # Method and path only: query strings may carry user data.
             _logger.info(
                 "request_completed",
                 method=scope.get("method"),
@@ -78,8 +63,6 @@ class CorrelationIdMiddleware:
                 status=status_code,
                 duration_ms=round(elapsed * _MS_PER_SECOND, 2),
             )
-            # The route's template ("/api/v1/documents/{document_id}"), never the
-            # path itself, so ids never become metric labels.
             route = route_template(scope)
             method = str(scope.get("method", ""))
             HTTP_REQUESTS.labels(method, route, str(status_code)).inc()
@@ -88,11 +71,6 @@ class CorrelationIdMiddleware:
 
 
 def route_template(scope: Scope) -> str:
-    """The matched route's full template, e.g. ``/api/v1/documents/{document_id}``.
-
-    An included router's route knows only its path below the include prefix;
-    the prefix is static text, so it is the real path's leading segments.
-    """
     template = getattr(scope.get("route"), "path", None)
     if not isinstance(template, str):
         return UNMATCHED_ROUTE

@@ -3,13 +3,10 @@ import { render, type RenderResult } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router-dom';
 
 interface RenderOptions {
-  /** Where the browser starts, e.g. ``/verify-email#token=abc``. */
   at?: string;
-  /** Extra routes, so a test can see where a page navigates to. */
   routes?: RouteObject[];
 }
 
-/** Render a routed page with a fresh query client and an in-memory router. */
 export function renderAtRoute(
   path: string,
   element: React.ReactElement,

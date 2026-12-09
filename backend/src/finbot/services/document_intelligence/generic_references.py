@@ -1,27 +1,9 @@
-"""Words that refer to a person without identifying anyone: "I", "my employer", "salaried person".
-
-GLiNER, asked to find people, also tags references like these. Measured on
-129 tax questions in three languages, 42 had such a span masked as ``[NAME]``
-and none of them named anyone. "What are the slabs for [NAME]?" loses exactly
-the words the question turns on, so retrieval and drafting fail on it
-(docs/decisions.md, M5).
-
-A NAME span is therefore dropped only when EVERY word in it is generic: a
-pronoun, a role, a relation or a determiner, in English, Roman Urdu or Urdu,
-or a misspelling of one ("employr", "salried"). A span with any other word
-in it - "my colleague Asad" - is still masked whole, so this can only ever
-un-mask words that identify nobody. Common surnames that are also ordinary
-words (Malik, Dar, Shaikh, Mirza, Chaudhry) are deliberately absent; Urdu
-مالک ("owner") is present because the surname is spelt ملک.
-"""
-
 from __future__ import annotations
 
 import re
 
 from rapidfuzz import fuzz
 
-# Misspellings of a generic word this close (0-100), five letters or longer, count as it.
 SPELLING_SIMILARITY = 85
 MIN_FUZZY_LENGTH = 5
 
@@ -56,6 +38,5 @@ def _generic(word: str) -> bool:
 
 
 def is_generic_reference(span_text: str) -> bool:
-    """True when the span names nobody: every word in it is generic."""
     words = _TOKEN.findall(span_text.casefold())
     return bool(words) and all(_generic(word) for word in words)

@@ -1,5 +1,3 @@
-"""IKnowledgeBaseRepository over PostgreSQL."""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -15,21 +13,16 @@ from finbot.infrastructure.database.tables import knowledge_base as tables
 
 
 class SqlKnowledgeBaseRepository:
-    """Knowledge-base versions and retrieved evidence."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add_version(self, version: KnowledgeBaseVersion) -> None:
-        """Record a new version."""
         row = tables.KnowledgeBaseVersion(version_id=version.version_id)
         _copy(version, row)
         self._session.add(row)
         await self._session.flush()
 
     async def save_version(self, version: KnowledgeBaseVersion) -> None:
-        """Persist a status change, flushed at once so the one-active index sees it in order."""
         row = await self._session.get(tables.KnowledgeBaseVersion, version.version_id)
         if row is None:
             raise LookupError("knowledge-base version to save does not exist")
@@ -37,12 +30,10 @@ class SqlKnowledgeBaseRepository:
         await self._session.flush()
 
     async def get_version(self, version_id: UUID) -> KnowledgeBaseVersion | None:
-        """One version by id."""
         row = await self._session.get(tables.KnowledgeBaseVersion, version_id)
         return _to_version(row) if row is not None else None
 
     async def active_version(self) -> KnowledgeBaseVersion | None:
-        """The ACTIVE version, if any."""
         statement = select(tables.KnowledgeBaseVersion).where(
             tables.KnowledgeBaseVersion.status == KnowledgeBaseStatus.ACTIVE
         )
@@ -52,7 +43,6 @@ class SqlKnowledgeBaseRepository:
     async def latest_built_from(
         self, corpus_digest: str, embedding_model: str
     ) -> KnowledgeBaseVersion | None:
-        """Newest version built from this corpus file with this embedding model."""
         statement = (
             select(tables.KnowledgeBaseVersion)
             .where(
@@ -66,7 +56,6 @@ class SqlKnowledgeBaseRepository:
         return _to_version(row) if row is not None else None
 
     async def record_evidence(self, records: Sequence[EvidenceRecord]) -> None:
-        """Insert rows not yet stored; an evidence id names one immutable row."""
         if not records:
             return
         statement = (
@@ -91,7 +80,6 @@ class SqlKnowledgeBaseRepository:
         await self._session.execute(statement)
 
     async def get_evidence(self, evidence_ids: Sequence[UUID]) -> Sequence[EvidenceRecord]:
-        """Rows in the order asked."""
         if not evidence_ids:
             return []
         statement = select(tables.RetrievedEvidence).where(

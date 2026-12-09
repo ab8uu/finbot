@@ -1,20 +1,3 @@
-"""Reading an uploaded record file into a header row and text cells (UC-07 steps 1-2).
-
-Banks export CSV in whatever encoding and delimiter their software uses,
-spreadsheets carry typed cells, and other software exports JSON: a list of
-records, or an object holding one. Every key any record uses becomes a
-column, in the order first seen; record N is row N + 1, as if the keys were
-a header row. Both are reduced here to the same shape - a
-header row and rows of stripped strings - so mapping and validation never
-care which kind of file it was. A spreadsheet's date cell becomes an ISO date
-and its number cell a plain decimal string, which the record parsers accept
-whatever layout the user picks.
-
-A file that cannot be read at all fails with the row and column where reading
-stopped (E1.1), and nothing is imported. A cell that merely holds a bad value
-is not a read failure: that row is rejected later and the rest continue (E3.5).
-"""
-
 from __future__ import annotations
 
 import csv
@@ -40,33 +23,26 @@ _ZIP_SIGNATURE = b"PK\x03\x04"
 _UTF8_BOM = b"\xef\xbb\xbf"
 _DELIMITERS = ",;\t|"
 _SNIFF_BYTES = 64 * 1024
-# Tried in order; cp1252 is what Excel on Windows writes for "CSV" by default.
 _ENCODINGS = ("utf-8-sig", "cp1252")
 
 
 @dataclass(frozen=True, slots=True)
 class RecordRow:
-    """One data row: its row number in the file (the header is row 1) and its cells."""
-
     row_number: int
     cells: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
 class RecordTable:
-    """A whole file, read: the header row and every non-empty data row."""
-
     file_format: ImportFileFormat
     headers: tuple[str, ...]
     rows: tuple[RecordRow, ...]
 
     def column(self, header: str) -> int:
-        """The position of ``header`` among the columns."""
         return self.headers.index(header)
 
 
 def detect_file_format(file: bytes) -> ImportFileFormat:
-    """XLSX by its zip signature, JSON by its opening bracket; anything else is CSV text."""
     if file.startswith(_ZIP_SIGNATURE):
         return ImportFileFormat.XLSX
     if file.removeprefix(_UTF8_BOM).lstrip()[:1] in (b"[", b"{"):
@@ -75,7 +51,6 @@ def detect_file_format(file: bytes) -> ImportFileFormat:
 
 
 def read_record_file(file: bytes) -> RecordTable:
-    """Parse the whole file, or raise ``ImportFileError`` / ``TooManyRowsError``."""
     file_format = detect_file_format(file)
     readers = {
         ImportFileFormat.XLSX: _xlsx_rows,
@@ -120,7 +95,6 @@ def _checked_headers(cells: Sequence[str], row_number: int) -> tuple[str, ...]:
 
 
 def _fitted(cells: tuple[str, ...], width: int) -> tuple[str, ...]:
-    """Short rows are padded: many exporters drop trailing empty cells."""
     return cells[:width] + ("",) * (width - len(cells))
 
 
@@ -155,7 +129,6 @@ def _csv_rows(file: bytes) -> Iterator[tuple[int, tuple[str, ...]]]:
 def _xlsx_rows(file: bytes) -> Iterator[tuple[int, tuple[str, ...]]]:
     try:
         with warnings.catch_warnings():
-            # openpyxl warns about styles and extensions it ignores; they do not affect values.
             warnings.simplefilter("ignore", UserWarning)
             workbook = load_workbook(io.BytesIO(file), read_only=True, data_only=True)
     except (InvalidFileException, zipfile.BadZipFile, KeyError, OSError, ValueError) as error:
@@ -194,7 +167,6 @@ def _json_rows(file: bytes) -> Iterator[tuple[int, tuple[str, ...]]]:
 
 
 def _cell_text(value: Any) -> str:  # noqa: ANN401 - openpyxl and JSON cells are untyped
-    """A spreadsheet or JSON value as the text a CSV export of it would contain."""
     if value is None:
         return ""
     if isinstance(value, datetime):
@@ -204,6 +176,5 @@ def _cell_text(value: Any) -> str:  # noqa: ANN401 - openpyxl and JSON cells are
     if isinstance(value, bool):
         return str(value)
     if isinstance(value, int | float | Decimal):
-        # str() of a float is its shortest exact repr; Decimal keeps it from becoming 1e+16.
         return format(Decimal(str(value)), "f")
     return str(value).strip()

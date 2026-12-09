@@ -1,14 +1,3 @@
-"""UC-08 steps 3 and 10, A2.11: requesting a run, and reading runs back.
-
-A run is requested over documents and record sets the user chooses; it is
-checked here, at once, against UC-08's preconditions - at least one confirmed
-certificate and one finished import, all the user's own - so the user learns
-of a bad choice immediately rather than from a failed run. The work itself
-happens in the worker (the reconciliation graph); the owner polls the run.
-Re-running with other thresholds creates a new run over the same choice, so
-every earlier report stays exactly as it was (A2.11).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -42,12 +31,9 @@ _logger = structlog.get_logger(__name__)
 
 
 class ReconciliationService:
-    """Everything is injected; this class reads no configuration."""
-
     def __init__(
         self, *, unit_of_work: UnitOfWorkFactory, job_queue: IJobQueue, clock: IClock
     ) -> None:
-        """Collaborators come from the composition root."""
         self._unit_of_work = unit_of_work
         self._job_queue = job_queue
         self._clock = clock
@@ -59,7 +45,6 @@ class ReconciliationService:
         import_ids: Sequence[UUID],
         thresholds: Thresholds,
     ) -> ReconciliationRun:
-        """UC-08 step 3: check the choice, record the run and queue it."""
         now = self._clock.now()
         run = ReconciliationRun(
             run_id=uuid4(),
@@ -95,17 +80,14 @@ class ReconciliationService:
         return run
 
     async def rerun(self, user_id: UUID, run_id: UUID, thresholds: Thresholds) -> ReconciliationRun:
-        """A2.11: the same documents and record sets, with new thresholds, as a new run."""
         earlier = await self.get_run(user_id, run_id)
         return await self.request_run(user_id, earlier.document_ids, earlier.import_ids, thresholds)
 
     async def list_runs(self, user_id: UUID) -> Sequence[ReconciliationRun]:
-        """The user's runs, newest first."""
         async with self._unit_of_work() as unit:
             return await unit.reconciliation.list_runs_for_user(user_id)
 
     async def get_run(self, user_id: UUID, run_id: UUID) -> ReconciliationRun:
-        """One run, polled until it completes (UC-08 step 10)."""
         async with self._unit_of_work() as unit:
             return await owned_run(unit, user_id, run_id)
 
@@ -119,7 +101,6 @@ class ReconciliationService:
 async def owned_run(
     unit: IUnitOfWork, user_id: UUID, run_id: UUID, *, for_update: bool = False
 ) -> ReconciliationRun:
-    """The user's own run; anyone else's answers exactly like a missing one."""
     run = await unit.reconciliation.get_run(run_id, for_update=for_update)
     if run is None or run.user_id != user_id:
         raise RunNotFoundError("no such run for this user")
@@ -127,7 +108,6 @@ async def owned_run(
 
 
 async def _check_documents(unit: IUnitOfWork, user_id: UUID, document_ids: Sequence[UUID]) -> None:
-    """UC-08 precondition 2: at least one, each a confirmed document of the user's."""
     if not document_ids:
         raise FieldValidationError("document_ids", ["required"])
     for document_id in document_ids:
@@ -136,13 +116,11 @@ async def _check_documents(unit: IUnitOfWork, user_id: UUID, document_ids: Seque
             raise FieldValidationError("document_ids", ["unknown_document"])
         if document.status is not DocumentStatus.EXTRACTED:
             raise FieldValidationError("document_ids", ["document_not_confirmed"])
-        # A statement is reconciled through its imported rows, not as a document.
         if document.document_type is DocumentType.BANK_STATEMENT:
             raise FieldValidationError("document_ids", ["document_not_reconcilable"])
 
 
 async def _check_imports(unit: IUnitOfWork, user_id: UUID, import_ids: Sequence[UUID]) -> None:
-    """UC-08 preconditions 2-3: at least one record set, imported with a confirmed mapping."""
     if not import_ids:
         raise FieldValidationError("import_ids", ["required"])
     for import_id in import_ids:

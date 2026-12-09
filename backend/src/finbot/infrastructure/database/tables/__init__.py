@@ -1,5 +1,3 @@
-"""SQLAlchemy models, one module per table. They never leave the repository layer."""
-
 from __future__ import annotations
 
 import importlib
@@ -18,6 +16,5 @@ _TABLE_MODULES = (
 
 
 def register_all_tables() -> None:
-    """Import every table module so ``Base.metadata`` is complete (Alembic, schema tests)."""
     for module in _TABLE_MODULES:
         importlib.import_module(module)

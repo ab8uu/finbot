@@ -1,16 +1,3 @@
-"""Salary tax, tax year 2027 (1 July 2026 - 30 June 2027), version 1.
-
-Encodes, from the Income Tax Ordinance, 2001 as amended up to 30.06.2026:
-
-* First Schedule, Part I, Division I, clause (2) - the salaried individuals'
-  table as substituted by the Finance Act, 2026
-  (knowledge base: ITO2001-SCH1-P1-DIV1-CL2-TY2027);
-* section 4AB - the Finance Act, 2026 removed the surcharge for an
-  individual with salary income (ITO2001-S4AB-SURCHARGE-TY2027).
-
-Never edit this file to change the law: a new law is a new version in a new file.
-"""
-
 from __future__ import annotations
 
 from datetime import date

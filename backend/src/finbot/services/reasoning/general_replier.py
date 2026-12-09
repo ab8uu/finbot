@@ -1,18 +1,3 @@
-"""Everyday messages: a greeting, thanks, "what can you do?", general knowledge.
-
-FinBot answers Pakistan's income tax law only from the law it holds, and only
-once every claim is verified (R3). A message that finds no law at all is not
-always a tax question, though: "hello" deserves a reply, not an escalation.
-So when retrieval finds nothing, the model first decides what kind of message
-it is. A question about Pakistan's tax law still escalates as before; anything
-else gets a short, friendly general reply, shown to the user as general (never
-as a verified answer).
-
-A general reply must not carry Pakistan tax specifics - rates, amounts,
-sections, deadlines - because nothing verified them. The prompt forbids them,
-and ``_states_new_tax_specifics`` refuses a reply that slips a new one in.
-"""
-
 from __future__ import annotations
 
 import re
@@ -38,7 +23,6 @@ LANGUAGE_NAMES = {
     QueryLanguage.UR: "Urdu (in Urdu script)",
     QueryLanguage.ROMAN_UR: "Roman Urdu",
 }
-# A figure, rate or provision: what only verified law may state.
 _DIGITS = re.compile(r"\d[\d,.]*\d|\d")
 _TAX_SPECIFIC = re.compile(
     r"\d+(?:\.\d+)?\s*%|\bRs\.?\s*\d[\d,]*(?:\.\d+)?|\bsec(?:tion|\.)\s*\d+|\btax year\s+\d{4}",
@@ -47,10 +31,7 @@ _TAX_SPECIFIC = re.compile(
 
 
 class GeneralReplier:
-    """Stateless; one instance serves every request."""
-
     def __init__(self, llm: ILlmService) -> None:
-        """The model is reached only through the interface."""
         self._llm = llm
 
     async def reply(
@@ -60,7 +41,6 @@ class GeneralReplier:
         language: QueryLanguage,
         history: Sequence[Exchange] = (),
     ) -> str | None:
-        """A general reply, or ``None`` when the message asks about tax law (it escalates)."""
         earlier = "\n".join(
             f"<user>{turn.question}</user>\n<finbot>{turn.answer}</finbot>" for turn in history
         )
@@ -114,12 +94,6 @@ class GeneralReplier:
 
 
 def _states_new_tax_specifics(text: str, earlier: str) -> bool:
-    """A rate, amount, section or tax year not already in FinBot's earlier replies.
-
-    Earlier replies in the conversation were verified answers (or general replies
-    that passed this same check), so restating one - "reply in English" - may
-    repeat their figures. Anything new is treated as a tax answer and withheld.
-    """
     known = set(_DIGITS.findall(earlier))
     return any(
         not set(_DIGITS.findall(match.group(0))) <= known for match in _TAX_SPECIFIC.finditer(text)

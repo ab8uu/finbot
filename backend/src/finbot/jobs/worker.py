@@ -1,25 +1,3 @@
-"""ARQ worker entrypoint: ``python -m finbot.jobs.worker``.
-
-The worker runs transactional email (M1), document ingestion (M2),
-transaction imports and reconciliation runs (M3), and tax questions and
-calculations (M5). All but email are recorded in the Postgres ``jobs``
-table, and a sweep each minute re-queues any job whose enqueue was lost or
-whose worker died, and expires stale uploads.
-Email is fire-and-forget with retries, so it has no row there. A heartbeat
-cron gives operators a liveness signal in the logs.
-
-The OCR, PII and embedding models live here, not in the API: each loads on
-first use and stays resident for the life of the process. The PII masker is
-shared by ingestion, reconciliation's semantic matching and tax questions;
-the embedding model by semantic matching and evidence retrieval. The
-language model is reached only through ``ILlmService``. At startup every
-tax rule version's worked cases are run and any blocked version is
-reported (UC-11 E3.3).
-
-Configuration is read in ``main()``, not at import time, so importing this
-module (as the tests do) never requires a configured environment.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
@@ -108,18 +86,14 @@ from finbot.services.reasoning.rule_registry import RuleRegistry
 from finbot.services.retrieval.retriever import EvidenceRetriever
 from finbot.services.verification.verification_service import VerificationService
 
-HEARTBEAT_SECOND = 0  # once a minute, on the minute
-REQUEUE_SECOND = 30  # once a minute, between heartbeats
-# OCR is CPU-bound and serialised per process; more parallel jobs only queue up inside.
+HEARTBEAT_SECOND = 0
+REQUEUE_SECOND = 30
 MAX_CONCURRENT_JOBS = 4
 INGESTION_TIMEOUT_SECONDS = 600
-# A run over 50,000 records must finish well inside this.
 RECONCILIATION_TIMEOUT_SECONDS = 900
 REDIS_CONNECT_TIMEOUT_SECONDS = 10
 REDIS_CONNECT_RETRIES = 10
-# Three model calls, each possibly waiting out a per-minute limit and retrying.
 TAX_TIMEOUT_SECONDS = 300
-# ARQ must never give up before the runner's own attempt limit does.
 INGESTION_MAX_TRIES = MAX_INGESTION_ATTEMPTS + 2
 JOB_MAX_TRIES = MAX_JOB_ATTEMPTS + 2
 
@@ -130,17 +104,11 @@ _logger = get_logger(__name__)
 
 
 class ImportRunnerLike(RunnerLike, Protocol):
-    """The import runner also expires stale uploads during the sweep."""
-
-    async def expire_unmapped(self) -> int:
-        """Expire uploads left unmapped; return how many."""
-        ...
+    async def expire_unmapped(self) -> int: ...
 
 
 @dataclass(frozen=True, slots=True)
 class WorkerRunners:
-    """Everything the recorded jobs run on, built once per worker process."""
-
     ingestion: RunnerLike
     imports: ImportRunnerLike
     reconciliation: RunnerLike
@@ -154,7 +122,6 @@ async def log_worker_heartbeat(
     *_args: Any,  # noqa: ANN401 - ARQ's WorkerCoroutine signature
     **_kwargs: Any,  # noqa: ANN401 - ARQ's WorkerCoroutine signature
 ) -> None:
-    """Emit one structured heartbeat so a silent worker is noticed."""
     _logger.info("worker_heartbeat", job_try=ctx.get("job_try"))
 
 
@@ -166,9 +133,7 @@ def build_worker_settings(
     closers: tuple[Closer, ...] = (),
     starters: tuple[Starter, ...] = (),
 ) -> dict[str, Any]:
-    """Everything ARQ needs; job types are appended here as milestones add them."""
     functions: list[Function] = [
-        # Registered under the names the producers enqueue, so they cannot drift.
         func(send_transactional_email, name=SEND_EMAIL_JOB, max_tries=MAX_ATTEMPTS),
         func(
             run_document_ingestion,
@@ -234,12 +199,6 @@ def build_worker_settings(
 
 
 def worker_redis_settings(redis_url: str) -> RedisSettings:
-    """ARQ's connection settings, patient enough for a worker busy with models.
-
-    ARQ gives up connecting after one second by default, and a poll that cannot
-    connect stops the worker. On a loaded CI runner, just after a document was
-    ingested, one poll timed out that way and stopped the worker mid-suite.
-    """
     redis = RedisSettings.from_dsn(redis_url)
     redis.conn_timeout = REDIS_CONNECT_TIMEOUT_SECONDS
     redis.conn_retries = REDIS_CONNECT_RETRIES
@@ -247,7 +206,6 @@ def worker_redis_settings(redis_url: str) -> RedisSettings:
 
 
 def build_email_sender(settings: Settings) -> SmtpEmailSender:
-    """SMTP sender from configuration; the only place the worker reads SMTP settings."""
     return SmtpEmailSender(
         SmtpSettings(
             host=settings.smtp_host,
@@ -262,7 +220,6 @@ def build_email_sender(settings: Settings) -> SmtpEmailSender:
 
 
 def build_llm(settings: Settings) -> tuple[ILlmService, list[Closer]]:
-    """The language model the settings name; with none configured, an unavailable one."""
     if settings.llm_provider is LlmProvider.RECORDED:
         recording = settings.llm_record
         delegate, closers = (
@@ -314,7 +271,6 @@ def _live_llm(settings: Settings, provider: LlmProvider) -> tuple[ILlmService, l
 def build_runners(
     settings: Settings,
 ) -> tuple[WorkerRunners, list[Closer], list[Starter]]:
-    """Every runner wired to PostgreSQL, the blob volume, the stores and the models."""
     engine = build_engine(settings.database_url.get_secret_value())
     session_factory = build_session_factory(engine)
 
@@ -403,7 +359,6 @@ def build_runners(
 
 
 def main() -> None:
-    """Read configuration, configure logging and run the worker until stopped."""
     settings = load_settings()
     configure_logging(level=settings.log_level.value, renders_json=settings.renders_json_logs)
     _logger.info("worker_starting")

@@ -1,4 +1,3 @@
-// Server-shaped import, run and finding bodies for MSW handlers.
 import type { components } from '../shared/lib/apiTypes';
 
 type Schemas = components['schemas'];

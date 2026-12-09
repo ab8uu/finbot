@@ -1,5 +1,3 @@
-"""``refresh_tokens`` and ``email_tokens`` (brief section 7). Only hashes are stored."""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -21,8 +19,6 @@ email_token_purpose_enum = Enum(
 
 
 class RefreshToken(TimestampsMixin, Base):
-    """One issued refresh token; revoked on rotation, logout or password change."""
-
     __tablename__ = "refresh_tokens"
 
     token_id: Mapped[UUID] = mapped_column(primary_key=True)
@@ -36,8 +32,6 @@ class RefreshToken(TimestampsMixin, Base):
 
 
 class EmailToken(TimestampsMixin, Base):
-    """A single-use confirmation or reset link."""
-
     __tablename__ = "email_tokens"
     __table_args__ = (Index("ix_email_tokens_user_id_purpose", "user_id", "purpose"),)
 

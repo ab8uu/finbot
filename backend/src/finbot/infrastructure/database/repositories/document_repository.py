@@ -1,10 +1,3 @@
-"""IDocumentRepository over PostgreSQL.
-
-The only place that knows how a ``StoredValue`` maps onto the protection
-columns of ``extracted_fields``. The table's CHECK constraints reject any
-mapping that would put readable identifier text into the database.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -31,26 +24,20 @@ from finbot.infrastructure.database.tables import document as tables
 
 
 class SqlDocumentRepository:
-    """Documents and their fields."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add(self, document: FinancialDocument) -> None:
-        """Store a newly uploaded document."""
         row = tables.FinancialDocument(document_id=document.document_id)
         _copy_document(document, row)
         self._session.add(row)
         await self._session.flush()
 
     async def get(self, document_id: UUID, *, for_update: bool = False) -> FinancialDocument | None:
-        """One document, optionally locked."""
         row = await self._row(document_id, for_update=for_update)
         return _to_document(row) if row is not None else None
 
     async def list_for_user(self, user_id: UUID) -> Sequence[FinancialDocument]:
-        """The user's visible documents, newest first."""
         statement = (
             select(tables.FinancialDocument)
             .where(
@@ -65,7 +52,6 @@ class SqlDocumentRepository:
     async def list_undiscarded_for_user(
         self, user_id: UUID, *, for_update: bool = False
     ) -> Sequence[FinancialDocument]:
-        """Everything consent withdrawal must discard."""
         statement = select(tables.FinancialDocument).where(
             tables.FinancialDocument.user_id == user_id,
             tables.FinancialDocument.status != DocumentStatus.DISCARDED,
@@ -75,7 +61,6 @@ class SqlDocumentRepository:
         return [_to_document(row) for row in (await self._session.execute(statement)).scalars()]
 
     async def save(self, document: FinancialDocument) -> None:
-        """Persist the document's new state."""
         row = await self._row(document.document_id, for_update=False)
         if row is None:
             raise LookupError("document to save does not exist")
@@ -83,7 +68,6 @@ class SqlDocumentRepository:
         await self._session.flush()
 
     async def replace_fields(self, document_id: UUID, fields: Sequence[ExtractedField]) -> None:
-        """Drop any previous extraction and store ``fields``."""
         await self.delete_fields(document_id)
         for field in fields:
             row = tables.ExtractedField(field_id=field.field_id)
@@ -92,7 +76,6 @@ class SqlDocumentRepository:
         await self._session.flush()
 
     async def list_fields(self, document_id: UUID) -> Sequence[ExtractedField]:
-        """Fields in the order they were stored."""
         statement = (
             select(tables.ExtractedField)
             .where(tables.ExtractedField.document_id == document_id)
@@ -101,7 +84,6 @@ class SqlDocumentRepository:
         return [_to_field(row) for row in (await self._session.execute(statement)).scalars()]
 
     async def save_field(self, field: ExtractedField) -> None:
-        """Persist a correction or confirmation."""
         row = await self._session.get(tables.ExtractedField, field.field_id)
         if row is None:
             raise LookupError("field to save does not exist")
@@ -109,7 +91,6 @@ class SqlDocumentRepository:
         await self._session.flush()
 
     async def delete_fields(self, document_id: UUID) -> None:
-        """Remove every field of the document."""
         await self._session.execute(
             delete(tables.ExtractedField).where(tables.ExtractedField.document_id == document_id)
         )
@@ -158,8 +139,6 @@ def _to_document(row: tables.FinancialDocument) -> FinancialDocument:
 
 @dataclass(frozen=True, slots=True)
 class _ValueColumns:
-    """One stored value spread across the text, digest and ciphertext columns."""
-
     text: str | None = None
     digest: str | None = None
     last4: str | None = None

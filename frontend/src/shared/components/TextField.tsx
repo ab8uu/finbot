@@ -1,6 +1,3 @@
-// A labelled input wired for accessibility: the error is announced and linked
-// to the input, so screen readers read it when the field is focused. Password
-// fields get a show/hide toggle, as most modern sign-in forms do.
 import { Eye, EyeOff } from 'lucide-react';
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 
@@ -8,7 +5,6 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string | undefined;
   hint?: string | undefined;
-  /** Shown at the right of the label, such as a "Forgot?" link. */
   aside?: ReactNode;
 }
 

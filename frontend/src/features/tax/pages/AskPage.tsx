@@ -1,6 +1,3 @@
-// UC-10: ask a tax question in English, Urdu or Roman Urdu, and follow up in the
-// same conversation (A3.8). The conversation lives in the URL, so a refresh keeps
-// it; it is polled while any question in it is still being worked on.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';

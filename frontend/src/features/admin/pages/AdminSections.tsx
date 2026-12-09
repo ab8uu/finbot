@@ -1,8 +1,3 @@
-// The admin dashboard's sections: what is happening on FinBot and the controls a
-// Platform Admin holds. Each section is its own page inside the admin layout
-// (routes/AdminLayout): Overview, Users, Escalations, Activity log, Law & rules
-// and Model spend. The server enforces the role on every call; these pages only
-// arrange what it returns.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowUpRight,
@@ -58,7 +53,6 @@ function total(counts: Record<string, number>): number {
   return Object.values(counts).reduce((sum, value) => sum + value, 0);
 }
 
-// Codes whose plain reading is not just the words in them.
 const NAMES: Readonly<Record<string, string>> = {
   EN: 'English',
   UR: 'Urdu',
@@ -76,7 +70,6 @@ function words(key: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Audit details can list many ids; the row shows the start and the tooltip the rest. */
 function brief(details: Record<string, unknown>): string {
   const text = JSON.stringify(details);
   return text.length > 180 ? `${text.slice(0, 180)}…` : text;
@@ -98,7 +91,6 @@ function Stat({
   label: string;
   value: string;
   note?: string;
-  /** The tile's own detailed page; the whole tile is the link. */
   to?: string;
 }) {
   const body = (
@@ -170,7 +162,6 @@ const SERIES = [
 
 type SeriesKey = (typeof SERIES)[number]['key'];
 
-/** A round number at or above ``value`` for the top of a chart's scale. */
 function niceMax(value: number): number {
   if (value <= 5) return 5;
   const step = 10 ** Math.floor(Math.log10(value));
@@ -909,14 +900,12 @@ const INSIGHT_ICONS: Record<InsightArea, ReactNode> = {
   reconciliations: <GitCompareArrows size={16} aria-hidden />,
 };
 
-/** ISO times read as dates; enum values read as words. */
 function cell(value: string): string {
   if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return when(value);
   if (/^[A-Z][A-Z_]+$/.test(value) || value in NAMES) return words(value);
   return value;
 }
 
-/** The detailed page behind one of the overview's tiles. */
 function InsightTab({ area }: { area: InsightArea }) {
   const insight = useQuery({
     queryKey: [...ADMIN_QUERY_KEY, 'insight', area],

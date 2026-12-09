@@ -1,21 +1,10 @@
-// A live strength meter and checklist for a new password, using zxcvbn - the
-// same estimator and the same bar as the server: a password must need at least
-// ten billion guesses, however it is made. It loads
-// its dictionaries only when someone starts typing a password, so no other
-// page pays for them. The server has the last word, and also checks known
-// data breaches, which a browser cannot.
 import { Check, Circle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { MIN_PASSWORD_LENGTH } from '../lib/fieldSchemas';
 
-// The server's bar: at least ten billion guesses (log10).
 const MIN_GUESSES_LOG10 = 10;
-// Where each meter label starts, in log10 guesses: Strong is the bar. The
-// steps below it are spread out so the meter moves while someone types an
-// everyday password ("Karachi" is about 4, "Karachi92!" about 7).
 const LEVELS = [0, 4, 7, 10, 12] as const;
-// How many of the four bars fill at each level: Strong and above fill all four.
 const BARS = [1, 2, 3, 4, 4] as const;
 const SCORE_DELAY_MS = 150;
 const LABELS = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'] as const;
@@ -57,7 +46,6 @@ function useScore(password: string, userInputs: readonly string[]): Estimate | n
     if (password === '') {
       return undefined;
     }
-    // Score once typing pauses, not on every keystroke.
     const timer = window.setTimeout(() => {
       void loadEstimator().then((estimate) => {
         if (current) setScore(estimate(password, inputs.split('\u0000').filter(Boolean)));
@@ -81,14 +69,12 @@ function Rule({ met, children }: { met: boolean; children: string }) {
   );
 }
 
-/** Words of the user's name and email that a password must not contain. */
 function personalWords(userInputs: readonly string[]): string[] {
   return userInputs
     .flatMap((value) => value.toLowerCase().split(/[\s@.]+/))
     .filter((word) => word.length >= 4);
 }
 
-/** A plain-language next step for a password that is not strong enough yet. */
 function advice(password: string, warning: string): string {
   if (password.length < MIN_PASSWORD_LENGTH) {
     return `Keep going: at least ${String(MIN_PASSWORD_LENGTH)} characters.`;

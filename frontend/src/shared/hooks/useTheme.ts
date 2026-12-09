@@ -1,11 +1,7 @@
-// Light or dark: the user's choice if they made one, otherwise the system's.
-// The choice is a convenience kept in this browser only; losing it just falls
-// back to the system setting.
 import { useCallback, useEffect, useState } from 'react';
 
 export type Theme = 'light' | 'dark';
 
-/** Dark mode is switched off for now; its styles stay so it can return with this flag. */
 export const DARK_MODE_ENABLED: boolean = false;
 const STORAGE_KEY = 'finbot.theme';
 
@@ -23,7 +19,6 @@ function systemTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-/** Apply the theme before React renders, so the first paint is already right. */
 export function applyInitialTheme(): void {
   document.documentElement.dataset.theme = storedTheme() ?? systemTheme();
 }

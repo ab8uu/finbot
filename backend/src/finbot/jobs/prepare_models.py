@@ -1,15 +1,3 @@
-"""Fetch the local model weights: ``python -m finbot.jobs.prepare_models``.
-
-OCR (PaddleOCR) and PII masking (GLiNER) serve document ingestion; BGE-M3
-(FinBot's fine-tuned copy) serves semantic matching and retrieval.
-
-At run time the worker loads models from the local cache only - the PII
-masker refuses to download - precisely so that masking can never reach the
-network. Downloading is therefore a separate, explicit step: run once by CI
-before the tests, and by docker compose before the worker starts. When the
-cache is already populated this finishes in seconds and downloads nothing.
-"""
-
 from __future__ import annotations
 
 import time
@@ -24,7 +12,6 @@ _logger = get_logger(__name__)
 
 
 def main() -> None:
-    """Load each model once, downloading whatever the cache lacks."""
     settings = ModelSettings()
     configure_logging(
         level=settings.log_level.value,

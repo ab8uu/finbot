@@ -1,12 +1,3 @@
-"""UC-08 Run Reconciliation and UC-09 View & Resolve Discrepancies.
-
-Requesting a run answers 202 at once: the comparison runs in the worker, and
-the client polls the run until it completes, which is the in-app
-notification of UC-08 step 10. A finding decision is a plain call to an
-application service (brief section 2). Every path is the signed-in user's
-own; anyone else's run or finding answers exactly like a missing one.
-"""
-
 from __future__ import annotations
 
 from http import HTTPStatus
@@ -49,7 +40,6 @@ FindingId = Annotated[UUID, Path(description="The finding's id")]
     responses=problem_responses(_MALFORMED, _UNAUTHORIZED, _NO_CONSENT, _INVALID, _UNAVAILABLE),
 )
 async def request_run(body: RunRequest, user: CurrentUser, services: Reconciliation) -> RunResponse:
-    """UC-08 step 3: compare the chosen certificates with the chosen record sets."""
     run = await services.runs.request_run(
         user.user_id, body.document_ids, body.import_ids, body.thresholds.to_thresholds()
     )
@@ -58,7 +48,6 @@ async def request_run(body: RunRequest, user: CurrentUser, services: Reconciliat
 
 @router.get("/reconciliation-runs", responses=problem_responses(_UNAUTHORIZED, _UNAVAILABLE))
 async def list_runs(user: CurrentUser, services: Reconciliation) -> list[RunResponse]:
-    """The user's runs, newest first."""
     return [RunResponse.of(run) for run in await services.runs.list_runs(user.user_id)]
 
 
@@ -69,7 +58,6 @@ async def list_runs(user: CurrentUser, services: Reconciliation) -> list[RunResp
 async def get_report(
     run_id: RunId, user: CurrentUser, services: Reconciliation
 ) -> RunReportResponse:
-    """UC-08 step 11 and UC-09 step 1: the run and its report, findings most severe first."""
     return RunReportResponse.of(await services.queries.report(user.user_id, run_id))
 
 
@@ -83,7 +71,6 @@ async def get_report(
 async def rerun(
     run_id: RunId, body: RerunRequest, user: CurrentUser, services: Reconciliation
 ) -> RunResponse:
-    """A2.11: the same choice with new thresholds, as a new run; the old report stays."""
     run = await services.runs.rerun(user.user_id, run_id, body.thresholds.to_thresholds())
     return RunResponse.of(run)
 
@@ -94,7 +81,6 @@ async def rerun(
 async def get_finding(
     finding_id: FindingId, user: CurrentUser, services: Reconciliation
 ) -> FindingDetailResponse:
-    """UC-09 steps 2-3: the records side by side with the certificate, and why."""
     return FindingDetailResponse.of(await services.queries.finding(user.user_id, finding_id))
 
 
@@ -107,7 +93,6 @@ async def get_finding(
 async def accept_finding(
     finding_id: FindingId, body: AcceptRequest, user: CurrentUser, services: Reconciliation
 ) -> FindingResponse:
-    """UC-09 step 6: the difference is expected, for the reason given."""
     return FindingResponse.of(await services.findings.accept(user.user_id, finding_id, body.reason))
 
 
@@ -118,7 +103,6 @@ async def accept_finding(
 async def escalate_finding(
     finding_id: FindingId, user: CurrentUser, services: Reconciliation
 ) -> FindingResponse:
-    """UC-09 step 7 and E2.7: ESCALATED with its case summary; no case is created."""
     return FindingResponse.of(await services.findings.escalate(user.user_id, finding_id))
 
 
@@ -131,6 +115,5 @@ async def escalate_finding(
 async def resolve_finding(
     finding_id: FindingId, body: ResolveRequest, user: CurrentUser, services: Reconciliation
 ) -> FindingResponse:
-    """UC-09 step 5: correct the record; only this finding is re-checked (A2.5)."""
     correction = RecordCorrection(body.record_id, amount=body.amount, remove=body.remove)
     return FindingResponse.of(await services.findings.resolve(user.user_id, finding_id, correction))

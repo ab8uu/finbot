@@ -1,4 +1,3 @@
-// UC-07: import a record file and see every import's state.
 import { useQuery } from '@tanstack/react-query';
 
 import { FormAlert } from '../../../shared/components/FormAlert';

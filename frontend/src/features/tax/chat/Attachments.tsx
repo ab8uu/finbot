@@ -1,7 +1,3 @@
-// Files added with + wait in the composer, like attachments in Claude or Gemini:
-// a small page-shaped preview with the file's type, its name, and an x to take
-// it out. Nothing is uploaded until the message is sent, so the user can add a
-// question first, or several files, or change their mind.
 import { X } from 'lucide-react';
 
 import type { ConversationItemKind } from '../api/taxApi';
@@ -9,17 +5,12 @@ import type { ConversationItemKind } from '../api/taxApi';
 export interface Attachment {
   id: string;
   name: string;
-  /** What it is, in the user's words: "Salary certificate", "Bank records". */
   label: string;
-  /** PDF, PNG, JPG, CSV, XLSX or JSON. */
   badge: string;
-  /** An object URL for an image, shown as the preview. */
   previewUrl?: string | undefined;
-  /** Upload it for the given tax year; what to link to the chat. */
   upload: (taxYear: number) => Promise<{ kind: ConversationItemKind; subjectId: string }>;
 }
 
-/** The type shown on the preview, from the file's name. */
 export function badgeOf(name: string): string {
   const extension = name.split('.').pop()?.toUpperCase() ?? '';
   return ['PDF', 'PNG', 'JPG', 'JPEG', 'CSV', 'XLSX', 'JSON'].includes(extension)
@@ -28,7 +19,6 @@ export function badgeOf(name: string): string {
 }
 
 function Page() {
-  // A miniature document page: a title line, then text.
   return (
     <div aria-hidden className="absolute inset-2 rounded-md bg-white p-2 shadow-sm">
       <div className="mx-auto mb-1.5 h-1 w-3/5 rounded bg-[#c5cfdc]" />

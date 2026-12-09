@@ -1,11 +1,3 @@
-"""Cron: the minute-by-minute sweep that keeps background work moving.
-
-Stalled jobs of every kind - an enqueue that never reached Redis, a worker
-that died mid-run - are handed back to the queue under the task their type
-names; ARQ ignores ids it already holds, so a healthy job is never doubled.
-Uploads nobody mapped within a day are expired in the same sweep.
-"""
-
 from __future__ import annotations
 
 from typing import Any, Protocol
@@ -36,23 +28,14 @@ _logger = get_logger(__name__)
 
 
 class SweeperLike(Protocol):
-    """What the sweep needs to find stalled work."""
-
-    async def stalled_jobs(self) -> list[Job]:
-        """Jobs to hand to the queue again."""
-        ...
+    async def stalled_jobs(self) -> list[Job]: ...
 
 
 class ExpiringImports(Protocol):
-    """What the sweep needs to expire unmapped uploads."""
-
-    async def expire_unmapped(self) -> int:
-        """Expire stale uploads; return how many."""
-        ...
+    async def expire_unmapped(self) -> int: ...
 
 
 async def sweep_background_work(ctx: dict[Any, Any]) -> int:
-    """Requeue stalled jobs by type and expire stale uploads; returns jobs requeued."""
     sweeper: SweeperLike = ctx[SWEEPER_CONTEXT_KEY]
     stalled = await sweeper.stalled_jobs()
     for job in stalled:

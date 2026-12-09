@@ -1,11 +1,3 @@
-"""Node: UC-08 steps 4-5, gather the run's documents and records and block them.
-
-Only confirmed documents (state Extracted) and finished imports take part;
-one that was discarded or withdrawn since the run was requested ends the run,
-because a report over part of what the user chose would mislead. Record text
-is decrypted in batches of 5,000 (E3.4) into memory for this run only.
-"""
-
 from __future__ import annotations
 
 from itertools import batched
@@ -33,14 +25,10 @@ RUN_BATCH_RECORDS = 5_000
 
 
 class LoadInputs:
-    """Start the run, then load and block everything it compares."""
-
     def __init__(self, dependencies: ReconciliationDependencies) -> None:
-        """Dependencies are shared by every run."""
         self._deps = dependencies
 
     async def __call__(self, state: ReconciliationState) -> ReconciliationState:
-        """Documents, decrypted records and the candidate pairs between them."""
         run = await self._deps.start_run(state["run_id"])
         async with self._deps.unit_of_work() as unit:
             documents = tuple([await _document(unit, run, d) for d in run.document_ids])
@@ -84,7 +72,6 @@ async def _document(
 
 
 async def _import_key(unit: IUnitOfWork, run: ReconciliationRun, import_id: UUID) -> bytes:
-    """The wrapped key of a finished import of the run's owner."""
     found = await unit.transactions.get_import(import_id)
     if (
         found is None

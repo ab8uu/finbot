@@ -1,5 +1,3 @@
-// UC-02 A1.2, first half: ask for a reset link. The confirmation is worded so
-// it is true whether or not the address has an account.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';

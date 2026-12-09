@@ -1,5 +1,3 @@
-// A2.11: the thresholds a run decides with. They are stored with the run, so
-// changing them and running again never alters an earlier report.
 import { useId, useState } from 'react';
 
 import type { Thresholds } from '../api/reconciliationApi';
@@ -30,7 +28,6 @@ export function ThresholdsFields({
   onChange: (next: Thresholds) => void;
 }) {
   const baseId = useId();
-  // The text as typed, so a half-typed "0." is not rewritten to "0" mid-entry.
   const [drafts, setDrafts] = useState<Record<keyof Thresholds, string>>({
     match_threshold: String(value.match_threshold),
     probable_threshold: String(value.probable_threshold),

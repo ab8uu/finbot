@@ -1,5 +1,3 @@
-// UC-04 steps 1-3 and FR-DOC-01: choose the kind of document, the tax year and the file. The type and size are
-// checked here for quick feedback; the server checks them again, properly.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -13,10 +11,9 @@ import { DOCUMENT_TYPE_LABELS } from '../documentWording';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-const TAX_YEAR_START_MONTH = 6; // July, zero-based
+const TAX_YEAR_START_MONTH = 6;
 const YEARS_OFFERED = 4;
 
-/** The tax year that has most recently ended: certificates are issued after year end. */
 export function latestCompletedTaxYear(today: Date): number {
   const currentTaxYear =
     today.getMonth() >= TAX_YEAR_START_MONTH ? today.getFullYear() + 1 : today.getFullYear();

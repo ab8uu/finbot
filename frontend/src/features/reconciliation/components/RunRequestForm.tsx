@@ -1,5 +1,3 @@
-// UC-08 step 3 and FR-REC-01: choose the documents and record sets to compare.
-// Only confirmed documents and finished imports can be chosen (precondition 2).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';

@@ -1,5 +1,3 @@
-"""Node: UC-04 steps 7-9, extract, normalise, validate, score and protect fields."""
-
 from __future__ import annotations
 
 from uuid import UUID, uuid4
@@ -17,14 +15,10 @@ from finbot.services.document_intelligence.page_renderer import PageImage
 
 
 class ExtractFields:
-    """Every field of the document, read from the raw text, stored protected."""
-
     def __init__(self, dependencies: IngestionDependencies) -> None:
-        """Dependencies are shared by every run."""
         self._deps = dependencies
 
     async def __call__(self, state: IngestionState) -> IngestionState:
-        """Move to Extracting, then build the fields; persisting them is the next node's job."""
         await self._deps.record_transition(
             state["document_id"],
             DocumentStatus.EXTRACTING,
@@ -77,7 +71,6 @@ class ExtractFields:
 
 
 def _region(page: PageImage, box: BoundingBox) -> SourceRegion:
-    """The box as fractions of the page, so it scales with the displayed image."""
     return SourceRegion(
         page=page.number,
         x=round(box.left / page.width, 4),

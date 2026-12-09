@@ -1,10 +1,3 @@
-"""UC-01 Register Account and UC-02 Log In.
-
-Every response that could reveal whether an email has an account is the same
-for both cases: registration and reset requests always answer 202 Accepted,
-and a failed sign-in is always the same 401. Throttled per client address.
-"""
-
 from __future__ import annotations
 
 from http import HTTPStatus
@@ -36,7 +29,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE_NAME)]
 
 _UNAVAILABLE = HTTPStatus.SERVICE_UNAVAILABLE
-_MALFORMED = HTTPStatus.BAD_REQUEST  # a body that is not valid UTF-8 JSON at all
+_MALFORMED = HTTPStatus.BAD_REQUEST
 _THROTTLED = HTTPStatus.TOO_MANY_REQUESTS
 _INVALID = HTTPStatus.UNPROCESSABLE_ENTITY
 _UNAUTHORIZED = HTTPStatus.UNAUTHORIZED
@@ -50,11 +43,6 @@ _UNAUTHORIZED = HTTPStatus.UNAUTHORIZED
     responses=problem_responses(_MALFORMED, _INVALID, _THROTTLED, _UNAVAILABLE),
 )
 async def register(body: RegistrationRequest, services: Services, request: Request) -> Response:
-    """UC-01: create an account and email a confirmation link.
-
-    An email that already has an account is refused with a field error on
-    ``email`` (reason ``email_taken``, A1.3).
-    """
     await _human(services, body.captcha_token, request)
     await services.registration.register(
         RegisterCommand(
@@ -72,7 +60,6 @@ async def register(body: RegistrationRequest, services: Services, request: Reque
     responses=problem_responses(_MALFORMED, _INVALID, _THROTTLED, _UNAVAILABLE),
 )
 async def verify_email(body: EmailVerificationRequest, services: Services) -> Response:
-    """UC-01: confirm the address with the token from the emailed link."""
     await services.registration.confirm_email(body.token)
     return Response(status_code=HTTPStatus.NO_CONTENT)
 
@@ -85,7 +72,6 @@ async def verify_email(body: EmailVerificationRequest, services: Services) -> Re
     responses=problem_responses(_UNAUTHORIZED, _THROTTLED, _UNAVAILABLE),
 )
 async def resend_verification_email(user: CurrentUser, services: Services) -> Response:
-    """UC-02 A3.3: send a fresh confirmation link; earlier links stop working."""
     await services.registration.resend_verification(user.user_id)
     return Response(status_code=HTTPStatus.ACCEPTED)
 
@@ -99,7 +85,6 @@ async def resend_verification_email(user: CurrentUser, services: Services) -> Re
 async def log_in(
     body: LoginRequest, services: Services, request: Request, response: Response
 ) -> SessionResponse:
-    """UC-02: sign in. The refresh token is set as an httpOnly cookie, never returned."""
     await _human(services, body.captcha_token, request)
     session = await services.authentication.login(body.email, body.password)
     set_refresh_cookie(response, session.refresh_token, services.refresh_cookie)
@@ -110,7 +95,6 @@ async def log_in(
 async def refresh_session(
     services: Services, response: Response, refresh_token: RefreshCookie = None
 ) -> SessionResponse:
-    """UC-02 A2.1: exchange the refresh cookie for a new access token and a rotated cookie."""
     if refresh_token is None:
         raise InvalidTokenError("missing refresh cookie")
     session = await services.authentication.refresh(refresh_token)
@@ -125,7 +109,6 @@ async def refresh_session(
     responses=problem_responses(_UNAVAILABLE),
 )
 async def log_out(services: Services, refresh_token: RefreshCookie = None) -> Response:
-    """UC-02: end this session. Succeeds even if the session had already ended."""
     await services.authentication.logout(refresh_token)
     response = Response(status_code=HTTPStatus.NO_CONTENT)
     clear_refresh_cookie(response, services.refresh_cookie)
@@ -140,7 +123,6 @@ async def log_out(services: Services, refresh_token: RefreshCookie = None) -> Re
     responses=problem_responses(_MALFORMED, _INVALID, _THROTTLED, _UNAVAILABLE),
 )
 async def request_password_reset(body: PasswordResetRequest, services: Services) -> Response:
-    """UC-02 A1.2: email a reset link. Answers 202 whether or not the account exists."""
     await services.password_reset.request_reset(body.email)
     return Response(status_code=HTTPStatus.ACCEPTED)
 
@@ -153,13 +135,11 @@ async def request_password_reset(body: PasswordResetRequest, services: Services)
     responses=problem_responses(_MALFORMED, _INVALID, _THROTTLED, _UNAVAILABLE),
 )
 async def confirm_password_reset(body: PasswordResetConfirmation, services: Services) -> Response:
-    """UC-02 A1.2: set a new password with the emailed token. Every session ends."""
     await services.password_reset.reset_password(body.token, body.new_password)
     return Response(status_code=HTTPStatus.NO_CONTENT)
 
 
 async def _human(services: AccountServices, token: str | None, request: Request) -> None:
-    """Refuse a sign-up or sign-in whose "I'm not a robot" box was not ticked."""
     client_ip = request.client.host if request.client is not None else None
     if not await services.human_check.passed(token, client_ip):
         raise FieldValidationError("captcha_token", ["captcha_failed"])

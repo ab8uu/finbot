@@ -1,17 +1,3 @@
-"""Salary tax, tax year 2024 (1 July 2023 - 30 June 2024), version 1.
-
-Encodes, from the Income Tax Ordinance, 2001 as amended up to 30.06.2023:
-
-* First Schedule, Part I, Division I, clause (2) - the salaried individuals'
-  table as substituted by the Finance Act, 2023
-  (knowledge base: ITO2001-SCH1-P1-DIV1-CL2-TY2024).
-
-There was no surcharge on individuals in tax year 2024: section 4AB was
-added by the Finance Act, 2024.
-
-Never edit this file to change the law: a new law is a new version in a new file.
-"""
-
 from __future__ import annotations
 
 from datetime import date

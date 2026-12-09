@@ -1,10 +1,3 @@
-"""IUnitOfWork over one SQLAlchemy session and transaction.
-
-Database outages are translated to ``ServiceUnavailableError`` here, once, so
-every use case gets UC-01 E2.4 / UC-02 E2.3 / UC-03 E3.5 behaviour - a clean
-503 and nothing half-written - without catching driver errors itself.
-"""
-
 from __future__ import annotations
 
 from types import TracebackType
@@ -37,70 +30,55 @@ from finbot.infrastructure.database.repositories.user_repository import SqlUserR
 
 
 class SqlAlchemyUnitOfWork:
-    """Create one per use-case invocation; it is not reusable."""
-
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
-        """The session opens on ``__aenter__``."""
         self._session_factory = session_factory
         self._session: AsyncSession | None = None
 
     @property
     def users(self) -> SqlUserRepository:
-        """User aggregate."""
         return SqlUserRepository(self._require_session())
 
     @property
     def sessions(self) -> SqlSessionRepository:
-        """Refresh sessions."""
         return SqlSessionRepository(self._require_session())
 
     @property
     def email_tokens(self) -> SqlEmailTokenRepository:
-        """Email links."""
         return SqlEmailTokenRepository(self._require_session())
 
     @property
     def audit(self) -> SqlAuditRepository:
-        """Audit log."""
         return SqlAuditRepository(self._require_session())
 
     @property
     def documents(self) -> SqlDocumentRepository:
-        """Financial documents and their extracted fields."""
         return SqlDocumentRepository(self._require_session())
 
     @property
     def jobs(self) -> SqlJobRepository:
-        """Background job records."""
         return SqlJobRepository(self._require_session())
 
     @property
     def transactions(self) -> SqlTransactionRepository:
-        """Transaction imports and their records."""
         return SqlTransactionRepository(self._require_session())
 
     @property
     def reconciliation(self) -> SqlReconciliationRepository:
-        """Reconciliation runs, matches and findings."""
         return SqlReconciliationRepository(self._require_session())
 
     @property
     def knowledge_base(self) -> SqlKnowledgeBaseRepository:
-        """Knowledge-base versions and retrieved evidence."""
         return SqlKnowledgeBaseRepository(self._require_session())
 
     @property
     def tax(self) -> SqlTaxRepository:
-        """Tax questions, calculations and verification results."""
         return SqlTaxRepository(self._require_session())
 
     async def __aenter__(self) -> Self:
-        """Open the session; the transaction begins on first use."""
         self._session = self._session_factory()
         return self
 
     async def commit(self) -> None:
-        """Commit, reporting an unreachable database as a service outage."""
         try:
             await self._require_session().commit()
         except (OperationalError, OSError) as error:
@@ -112,7 +90,6 @@ class SqlAlchemyUnitOfWork:
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        """Roll back anything uncommitted and translate connectivity failures."""
         session = self._require_session()
         try:
             await session.rollback()

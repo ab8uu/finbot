@@ -1,5 +1,3 @@
-"""What the reconciliation nodes need, injected once by the composition root."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -15,18 +13,14 @@ from finbot.interfaces.pii_masker import IPiiMasker
 from finbot.interfaces.repositories.unit_of_work import UnitOfWorkFactory
 
 
-class RunGoneError(Exception):
-    """The run finished or was stopped (consent withdrawn) while the worker had it."""
+class RunGoneError(Exception): ...
 
 
-class RunInputsGoneError(Exception):
-    """A document or import the run covers is no longer usable (discarded, withdrawn)."""
+class RunInputsGoneError(Exception): ...
 
 
 @dataclass(frozen=True, slots=True)
 class ReconciliationDependencies:
-    """Stores, keys and models for one worker process."""
-
     unit_of_work: UnitOfWorkFactory
     cipher: IDocumentCipher
     masker: IPiiMasker
@@ -34,7 +28,6 @@ class ReconciliationDependencies:
     clock: IClock
 
     async def start_run(self, run_id: UUID) -> ReconciliationRun:
-        """Move the run to Running and audit it, committed, so the owner's poll shows it."""
         now = self.clock.now()
         async with self.unit_of_work() as unit:
             run = await unit.reconciliation.get_run(run_id, for_update=True)

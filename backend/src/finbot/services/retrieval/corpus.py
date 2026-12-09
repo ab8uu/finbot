@@ -1,20 +1,3 @@
-"""The curated corpus file, read and checked before anything is indexed.
-
-A knowledge-base version is only as trustworthy as the corpus it was built
-from, so every rule the retrieval relies on is checked here, once, and a
-corpus that breaks one is refused rather than published:
-
-* ids are unique, and every topic, citation, source and amendment named exists;
-* the versions of one provision are in date order, never overlap, and a
-  version that supersedes another starts the day after it ends - so exactly
-  one version is in force on any date;
-* every version lies inside the coverage period and is verified in the
-  edition it is cited from.
-
-The digest is the SHA-256 of the file's bytes: the same file always yields
-the same knowledge-base version, and a changed file yields a new one.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -27,14 +10,11 @@ from typing import Any
 from finbot.domain.models.knowledge_base import Amendment, Provision, ProvisionVersion, Topic
 
 
-class CorpusError(ValueError):
-    """The corpus breaks a rule retrieval depends on; it must not be published."""
+class CorpusError(ValueError): ...
 
 
 @dataclass(frozen=True, slots=True)
 class Corpus:
-    """Everything one knowledge-base version is built from."""
-
     corpus_id: str
     label: str
     digest: str
@@ -45,17 +25,15 @@ class Corpus:
 
     @property
     def versions(self) -> tuple[ProvisionVersion, ...]:
-        """Every provision version, in corpus order."""
         return tuple(version for provision in self.provisions for version in provision.versions)
 
 
 def load_corpus(raw: bytes) -> Corpus:
-    """Parse and check the corpus file's bytes."""
     try:
         corpus = _parse(json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest())
     except CorpusError:
         raise
-    except (KeyError, TypeError, ValueError) as error:  # JSON and date errors are ValueErrors
+    except (KeyError, TypeError, ValueError) as error:
         raise CorpusError(f"corpus file is malformed: {error!r}") from error
     _check(corpus)
     return corpus

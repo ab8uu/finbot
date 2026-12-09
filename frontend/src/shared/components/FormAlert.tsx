@@ -1,6 +1,3 @@
-// The outcome of an action: an error read out immediately, or a confirmation
-// announced politely. Either can be dismissed with its close button; a new or
-// different message shows again.
 import { CheckCircle2, TriangleAlert, X } from 'lucide-react';
 import { useState } from 'react';
 
@@ -10,7 +7,6 @@ interface FormAlertProps {
 }
 
 export function FormAlert({ tone, children }: FormAlertProps) {
-  // The message that was dismissed: a different one shows again.
   const [dismissed, setDismissed] = useState<string | null>(null);
 
   if (dismissed === children) {

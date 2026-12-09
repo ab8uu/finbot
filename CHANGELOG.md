@@ -10,6 +10,9 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- Source code carries no comments or docstrings; `docs/project-structure.md`
+  maps each feature to its folders and files, and `docs/code-map.md` gives
+  line numbers. The docstring lint rule is off.
 - While FinBot works on a question it shows one quiet "Thinking…" line, as
   Claude does, instead of four timed steps; the steps can still be opened under
   a finished answer.

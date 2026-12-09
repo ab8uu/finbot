@@ -5,7 +5,6 @@ import { IMPORT_STATUS_TEXT } from '../reconciliationWording';
 
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-/** The user's imports, newest first, each linking to its mapping or result. */
 export function ImportList({ imports }: { imports: readonly TransactionImport[] }) {
   if (imports.length === 0) {
     return <p>You have not imported any records yet.</p>;

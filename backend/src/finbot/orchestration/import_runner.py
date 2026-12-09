@@ -1,16 +1,3 @@
-"""Storing a confirmed import's rows in batches (UC-07 steps 5-8, E3.5, E4.6).
-
-Each batch of at most 5,000 rows is validated, sealed and committed on its
-own, together with the import's progress, so the owner's poll reports
-progress per batch and a worker crash loses one batch, not the import. A
-retried import starts again from the first row: whatever earlier attempts
-stored is removed first, so no row is ever stored twice.
-
-This is a job, not a graph: storing rows neither fans out across services
-nor branches on confidence (brief section 2), so a state graph would add
-ceremony and nothing else. Uploads nobody maps in a day are expired here too.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -60,14 +47,11 @@ PROCESSING_FAILED = "processing_failed"
 _logger = structlog.get_logger(__name__)
 
 
-class ImportGoneError(Exception):
-    """The import was cancelled, or lost its file or key, while it was being stored."""
+class ImportGoneError(Exception): ...
 
 
 @dataclass(frozen=True, slots=True)
 class ImportDependencies:
-    """Stores and keys for one worker process."""
-
     unit_of_work: UnitOfWorkFactory
     blob_store: IBlobStore
     cipher: IDocumentCipher
@@ -75,14 +59,10 @@ class ImportDependencies:
 
 
 class ImportRunner:
-    """One per worker process; safe to call for the same job more than once."""
-
     def __init__(self, dependencies: ImportDependencies) -> None:
-        """Dependencies are shared by every run."""
         self._deps = dependencies
 
     async def run(self, job_id: UUID) -> RunResult:
-        """Store the import's rows once, if it still needs storing."""
         job = await start_job(self._deps.unit_of_work, self._deps.clock, job_id)
         if job is None:
             return RunResult(RunOutcome.SKIPPED)
@@ -100,7 +80,6 @@ class ImportRunner:
         return RunResult(RunOutcome.FINISHED)
 
     async def expire_unmapped(self) -> int:
-        """Delete uploads left unmapped for a day; returns how many."""
         now = self._deps.clock.now()
         async with self._deps.unit_of_work() as unit:
             stale = await unit.transactions.list_unmapped_before(now - UNMAPPED_IMPORT_LIFETIME)

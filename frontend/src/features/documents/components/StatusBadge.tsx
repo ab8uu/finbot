@@ -11,7 +11,6 @@ const TONES: Record<DocumentStatus, string> = {
   DISCARDED: 'bg-raised text-muted',
 };
 
-/** A document's state in words, coloured by whether it needs the user. */
 export function StatusBadge({ status }: { status: DocumentStatus }) {
   return (
     <span className={`rounded px-2 py-0.5 text-sm font-medium ${TONES[status]}`}>

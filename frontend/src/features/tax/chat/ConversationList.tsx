@@ -1,6 +1,3 @@
-// The sidebar's history: a search box, pinned chats first, then the rest by date,
-// the open one marked with a bar. Each chat's menu pins, renames or deletes it.
-// Pins are a convenience kept in this browser; names and deletions are saved.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   MessageSquare,
@@ -219,7 +216,6 @@ export function ConversationList({ onNavigate }: { onNavigate?: () => void }) {
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
 
-  // "/" jumps to the search box, as in many chat apps, unless the user is typing.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const typing =

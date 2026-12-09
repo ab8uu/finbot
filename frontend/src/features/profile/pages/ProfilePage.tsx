@@ -1,6 +1,3 @@
-// UC-03 Manage Profile and Consent: the signed-in user's own account. Who you
-// are sits at the top; the settings below are split into three tabs, each with
-// enough in it to stand on its own: Profile, Security, and Privacy & data.
 import { useQuery } from '@tanstack/react-query';
 import {
   BadgeCheck,
@@ -112,7 +109,6 @@ function IdentityCard({ account }: { account: Account }) {
   );
 }
 
-/** The settings tabs. The open tab lives in the address (?tab=), so it can be linked to. */
 function SettingsTabs({ account }: { account: Account }) {
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');

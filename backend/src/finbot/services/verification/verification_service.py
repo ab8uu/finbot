@@ -1,27 +1,3 @@
-"""UC-10 steps 5-6, UC-11 step 9: Chain-of-Verification over a draft (FR-VER-01, FR-VER-02).
-
-1. Fixed checks first (``claim_checker``): citations exist, no figure comes
-   from nowhere. A draft failing one is escalated without spending a model call.
-2. Execution, factored: the model answers every claim's verification question
-   from the evidence (and, for a calculation, the rule's working) alone - it
-   never sees the draft, so the answers cannot simply agree with it.
-3. Cross-check: each claim is compared with its verified answer and the
-   evidence that answer was read from. Measured on the real model, an answer
-   to a narrow question ("who deducts?") cannot confirm the rest of a fuller
-   claim ("...at the time of payment, at the average rate"), so a correct
-   claim failed; reading the evidence too keeps the check strict without that.
-
-SUPPORTED needs every check to pass, every claim to be consistent with its
-answer, and confidence at or above ``CONFIDENT_THRESHOLD`` (FR-VER-03);
-anything else is ESCALATED. A question (not a calculation) may instead get a
-partial answer: when the fixed checks pass and at least one claim is
-confirmed, the confirmed claims alone are shown, as ``partial_answer``, and
-the rest are dropped. Nothing unconfirmed reaches the user either way. A
-failed draft is never repaired and retried.
-If the model cannot be reached mid-verification the draft is escalated -
-nothing unverified is ever shown (R3).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -46,7 +22,6 @@ MAX_TOKENS = 4096
 NOT_VERIFIED = "claims_not_verified"
 VERIFIER_UNAVAILABLE = "verifier_unavailable"
 LOW_CONFIDENCE = "low_confidence"
-# Retrieval with a store down finds less (UC-12 E2.3, E3.4): a supported answer says so.
 DEGRADED_CONFIDENCE = 0.85
 _UNANSWERED = "The evidence does not say."
 
@@ -91,10 +66,7 @@ _logger = structlog.get_logger(__name__)
 
 
 class VerificationService:
-    """Stateless; one instance serves every request."""
-
     def __init__(self, llm: ILlmService) -> None:
-        """The model is reached only through the interface."""
         self._llm = llm
 
     async def verify(
@@ -107,13 +79,6 @@ class VerificationService:
         degraded: bool = False,
         allow_partial: bool = False,
     ) -> VerificationOutcome:
-        """The verdict on ``draft``.
-
-        ``working`` is a rule's result, line by line, if any. ``stated_by_user``
-        is the question: a figure the user gave ("my salary is 36 lakh") may be
-        repeated back without coming from the evidence; whatever the draft says
-        about it is still checked against the evidence like any other claim.
-        """
         failures, stray = check_draft(draft, evidence, allowed_texts=[*working, *stated_by_user])
         if failures:
             _logger.info("draft_failed_checks", failures=failures, stray_figures=len(stray))
@@ -231,7 +196,6 @@ class VerificationService:
 
 
 def _by_index(data: Mapping[str, Any] | None, key: str, field: str | None) -> dict[int, Any]:
-    """Items of ``data[key]`` by their index; ``field`` picks one value from each."""
     found: dict[int, Any] = {}
     for item in (data or {}).get(key, []) or []:
         if isinstance(item, Mapping) and isinstance(item.get("index"), int):
@@ -245,7 +209,6 @@ def _partial(
     evidence: Sequence[RetrievedEvidence],
     confidence: float,
 ) -> VerificationOutcome:
-    """Only the confirmed claims, as the answer, citing only what they rest on."""
     confirmed = {check.claim_index for check in checks if check.consistent}
     kept = [claim for index, claim in enumerate(draft.claims) if index in confirmed]
     cited = {ref for claim in kept for ref in claim.evidence_refs}

@@ -1,6 +1,3 @@
-// UC-09 steps 4-8: resolve by correcting the record, accept with a reason, or
-// escalate. Escalating creates no case in this version (E2.7); the screen says
-// so before the user chooses it. After a decision the user returns to the run.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

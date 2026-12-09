@@ -1,15 +1,3 @@
-"""TAX_FIELD_MISMATCH: documents that disagree with themselves or each other.
-
-For a withholding certificate or an invoice, every consistency rule it
-breaks that the user confirmed anyway (``document_kinds``) is reported.
-For salary certificates there are two checks, on confirmed certificates only:
-
-* an annual total that is not the sum of its twelve months, which the review
-  screen warned about but the user confirmed anyway (MEDIUM);
-* two confirmed certificates from one employer for one tax year that state
-  different totals - at most one of them can be right (HIGH).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -37,7 +25,6 @@ CONFIRMED_WARNING_CONFIDENCE = 0.95
 def confirmed_warnings(
     run_id: UUID, documents: Sequence[DocumentFigures], new_id: Callable[[], UUID]
 ) -> list[DiscrepancyFinding]:
-    """Each rule a confirmed document breaks, in a fixed order."""
     return [
         DiscrepancyFinding(
             finding_id=new_id(),
@@ -58,7 +45,6 @@ def confirmed_warnings(
 def tax_field_mismatches(
     run_id: UUID, certificates: Sequence[CertificateFigures], new_id: Callable[[], UUID]
 ) -> list[DiscrepancyFinding]:
-    """Both checks over every certificate in the run, in a fixed order."""
     ordered = sorted(certificates, key=lambda c: str(c.document_id))
     found = [f for c in ordered for f in _totals_not_sums(run_id, c, new_id)]
     for first, second in combinations(ordered, 2):

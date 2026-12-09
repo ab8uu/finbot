@@ -1,21 +1,3 @@
-"""UC-09 steps 4-8: resolve, accept or escalate one finding.
-
-A decision touches one finding (and, to resolve, one record), with no
-branching across services, so it is a plain application service (brief
-section 2). Each decision and any record correction commit together with
-their audit entries, or not at all.
-
-* Resolve (step 5): the user corrects the record - its amount, or removes a
-  duplicate copy - and only that finding is re-checked (A2.5). It becomes
-  RESOLVED if the difference is gone, otherwise it stays open with the new
-  evidence. Only findings a record correction can clear are resolvable.
-* Accept (step 6): the difference is expected; the reason is required and
-  kept (Qualities: auditability).
-* Escalate (step 7, E2.7): the finding becomes ESCALATED and its case
-  summary is stored. No case is created and no one is contacted (brief
-  section 1: UC-18 is out of this milestone).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -43,26 +25,20 @@ CASE_DEFERRED = "deferred: professional cases (UC-18) are outside the 40% milest
 
 @dataclass(frozen=True, slots=True)
 class RecordCorrection:
-    """UC-09 step 5: a corrected amount for one record, or removing one duplicate copy."""
-
     record_id: UUID
     amount: Decimal | None = None
     remove: bool = False
 
 
 class FindingService:
-    """Everything is injected; this class reads no configuration."""
-
     def __init__(
         self, *, unit_of_work: UnitOfWorkFactory, cipher: IDocumentCipher, clock: IClock
     ) -> None:
-        """The cipher opens records for the re-check."""
         self._unit_of_work = unit_of_work
         self._cipher = cipher
         self._clock = clock
 
     async def accept(self, user_id: UUID, finding_id: UUID, reason: str) -> DiscrepancyFinding:
-        """UC-09 step 6."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             finding, run = await owned_finding(unit, user_id, finding_id, for_update=True)
@@ -73,7 +49,6 @@ class FindingService:
         return accepted
 
     async def escalate(self, user_id: UUID, finding_id: UUID) -> DiscrepancyFinding:
-        """UC-09 step 7 and E2.7: ESCALATED, with its case summary stored."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             finding, run = await owned_finding(unit, user_id, finding_id, for_update=True)
@@ -88,7 +63,6 @@ class FindingService:
     async def resolve(
         self, user_id: UUID, finding_id: UUID, correction: RecordCorrection
     ) -> DiscrepancyFinding:
-        """UC-09 step 5 and A2.5: correct the record, then re-check this finding only."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             finding, run = await owned_finding(unit, user_id, finding_id, for_update=True)
@@ -159,7 +133,6 @@ def case_summary(
     records: Sequence[CandidateRecord],
     escalated_at: str,
 ) -> dict[str, Any]:
-    """Brief section 1: the finding, its evidence and confidence, ready for a future case."""
     return {
         "finding_id": str(finding.finding_id),
         "run_id": str(run.run_id),

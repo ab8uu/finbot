@@ -1,13 +1,3 @@
-"""UC-01 Register Account, plus email confirmation (UC-01 step 6, UC-02 A3.3).
-
-UC-01 A1.3: registering an address that already has an account is refused
-with a field error on ``email`` (reason ``email_taken``), so the person is told
-to sign in or reset their password instead. This was a deliberate product
-decision: it trades away hiding which addresses have accounts for a clearer
-sign-up. reCAPTCHA and the registration rate limit slow anyone who would use
-the form to check addresses, and each attempt is audited.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -42,8 +32,6 @@ EMAIL_TAKEN = "email_taken"
 
 @dataclass(frozen=True, slots=True)
 class RegisterCommand:
-    """UC-01 step 2 input."""
-
     full_name: str
     email: str
     password: str
@@ -51,8 +39,6 @@ class RegisterCommand:
 
 
 class RegistrationService:
-    """Creates accounts and confirms their email addresses."""
-
     def __init__(
         self,
         *,
@@ -64,7 +50,6 @@ class RegistrationService:
         clock: IClock,
         link_issuer: EmailLinkIssuer,
     ) -> None:
-        """Everything is injected; this class reads no configuration."""
         self._unit_of_work = unit_of_work
         self._hasher = hasher
         self._password_screen = password_screen
@@ -74,7 +59,6 @@ class RegistrationService:
         self._link_issuer = link_issuer
 
     async def register(self, command: RegisterCommand) -> None:
-        """UC-01 main scenario and A1.3. Returns nothing either way, by design."""
         email = normalize_email(command.email)
         command = replace(command, full_name=normalize_full_name(command.full_name))
         if name_problems := find_name_violations(command.full_name):
@@ -93,12 +77,10 @@ class RegistrationService:
         try:
             message = await self._register(command, email, password_hash)
         except DuplicateEmailError:
-            # Lost a race with a concurrent registration of the same address.
             raise FieldValidationError("email", [EMAIL_TAKEN]) from None
         await self._outbox.enqueue(message)
 
     async def confirm_email(self, raw_token: str) -> None:
-        """Follow the emailed link: the address is now confirmed (UC-01 result)."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             token = await unit.email_tokens.get_by_hash(
@@ -117,7 +99,6 @@ class RegistrationService:
             await unit.commit()
 
     async def resend_verification(self, user_id: UUID) -> None:
-        """UC-02 A3.3: offer a new confirmation link; earlier links stop working."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             user = await unit.users.get(user_id)
@@ -139,7 +120,6 @@ class RegistrationService:
         async with self._unit_of_work() as unit:
             existing = await unit.users.get_by_email(email)
             if existing is not None:
-                # A1.3: refuse, and keep a record of the attempt.
                 await unit.audit.record(
                     AuditEntry(AuditAction.REGISTRATION_EXISTING_EMAIL, now, existing.user_id)
                 )

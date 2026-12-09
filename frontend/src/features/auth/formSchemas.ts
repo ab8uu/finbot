@@ -1,6 +1,3 @@
-// Client-side checks give instant feedback only; the server re-checks every
-// rule and its answer is final. Each schema's output is checked at compile time
-// against the request type generated from the backend's OpenAPI schema.
 import { z } from 'zod';
 
 import type { components } from '../../shared/lib/apiTypes';
@@ -43,7 +40,6 @@ export type LoginValues = z.infer<typeof loginSchema>;
 export type ResetRequestValues = z.infer<typeof resetRequestSchema>;
 export type NewPasswordValues = z.infer<typeof newPasswordSchema>;
 
-/** The registration request, minus the confirmation field only the form needs. */
 export function toRegistrationRequest(values: RegistrationValues): Schemas['RegistrationRequest'] {
   return {
     full_name: values.full_name,

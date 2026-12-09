@@ -1,16 +1,3 @@
-"""ILlmService on any server that speaks OpenAI's chat-completions protocol.
-
-vLLM, OpenAI, Groq, Cerebras, OpenRouter and Alibaba's Qwen (Model Studio)
-all accept the same request with small differences, which ``EndpointOptions``
-names instead of hiding: whether the server enforces a JSON schema or only
-JSON, how output length and temperature are sent, and any provider-specific
-fields (such as switching a model's thinking off).
-
-A rate limit (429) or a busy server (5xx) is retried, waiting as long as the
-server asks within reason; anything else, or running out of attempts, is
-``LlmUnavailableError`` and the caller shows evidence only (UC-10 E2.4).
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -36,32 +23,20 @@ Sleep = Callable[[float], Awaitable[None]]
 
 
 class JsonMode(StrEnum):
-    """How a reply's shape is asked for."""
-
-    # The server constrains decoding to the schema (vLLM, OpenAI, Groq, Cerebras).
     SCHEMA = "schema"
-    # The server only guarantees JSON; the schema goes into the prompt.
     OBJECT = "object"
 
 
 @dataclass(frozen=True, slots=True)
 class EndpointOptions:
-    """What differs between OpenAI-compatible servers."""
-
     json_mode: JsonMode = JsonMode.SCHEMA
-    # OpenAI's newer models take ``max_completion_tokens``; most others ``max_tokens``.
     max_tokens_field: str = "max_tokens"
-    # OpenAI's reasoning models accept only their default temperature.
     send_temperature: bool = True
-    # Some servers (Anthropic's) require a strict schema: closed objects, all fields required.
     strict_schema: bool = False
-    # Provider-specific fields merged into every request body.
     extra_body: Mapping[str, Any] = field(default_factory=dict)
 
 
 class OpenAiCompatibleLlmService:
-    """One client per process."""
-
     def __init__(
         self,
         base_url: str,
@@ -72,7 +47,6 @@ class OpenAiCompatibleLlmService:
         client: httpx.AsyncClient | None = None,
         sleep: Sleep = asyncio.sleep,
     ) -> None:
-        """``base_url`` ends in ``/v1`` (or the provider's equivalent)."""
         self._model = model
         self._options = options or EndpointOptions()
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
@@ -82,7 +56,6 @@ class OpenAiCompatibleLlmService:
         self._sleep = sleep
 
     async def close(self) -> None:
-        """Release the connection pool."""
         await self._client.aclose()
 
     async def complete(
@@ -93,7 +66,6 @@ class OpenAiCompatibleLlmService:
         temperature: float,
         response_schema: Mapping[str, Any] | None = None,
     ) -> LlmResponse:
-        """One chat completion, retried on rate limits and busy servers."""
         body = self._body(prompt, max_tokens, temperature, response_schema)
         for attempt in range(1, MAX_ATTEMPTS + 1):
             try:
@@ -152,7 +124,6 @@ class OpenAiCompatibleLlmService:
 
     def _reply(self, response: httpx.Response, *, parse: bool) -> LlmResponse:
         if response.is_error:
-            # The server's own error message: it holds no prompt text, and says what to fix.
             _logger.warning(
                 "llm_request_refused",
                 model=self._model,
@@ -188,7 +159,6 @@ def _retry_after(response: httpx.Response, attempt: int) -> float:
 
 
 def strict_schema(schema: Mapping[str, Any]) -> dict[str, Any]:
-    """The schema with every object closed and every property required, recursively."""
     strict: dict[str, Any] = dict(schema)
     if strict.get("type") == "object":
         properties = {k: strict_schema(v) for k, v in strict.get("properties", {}).items()}

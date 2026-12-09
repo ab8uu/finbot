@@ -1,6 +1,3 @@
-// UC-07 steps 2-4 and E2.4: the first rows beside the proposed mapping. The
-// user confirms or adjusts it; it cannot be confirmed while a required field
-// is unmapped or a column is used twice, and nothing is imported before then.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 
@@ -24,7 +21,6 @@ import {
 
 const NOT_IN_FILE = '';
 
-/** What stops this mapping being confirmed, or null when it is complete. */
 export function mappingProblem(columns: Partial<Record<RecordField, string>>): string | null {
   const missing = REQUIRED_FIELDS.filter((field) => !columns[field]);
   if (missing.length > 0) {

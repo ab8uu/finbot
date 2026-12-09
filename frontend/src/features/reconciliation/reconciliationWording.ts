@@ -1,6 +1,3 @@
-// User-facing wording for imports, runs and findings. The server sends stable
-// codes only; the sentences live here. Findings are always "potential" and
-// "require review" (NFR-REL-06): FinBot never states a determination.
 import type { DateFormat, ImportStatus, RecordField } from './api/importsApi';
 import type {
   FindingType,
@@ -124,7 +121,6 @@ export { formatMoney } from '../../shared/lib/money';
 const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const DAY = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 
-/** What kind of document a reconciled document is. */
 export const DOCUMENT_KIND_TEXT: Readonly<Record<string, string>> = {
   SALARY_CERTIFICATE: 'Salary certificate',
   WITHHOLDING_CERTIFICATE: 'Withholding tax certificate',
@@ -132,17 +128,12 @@ export const DOCUMENT_KIND_TEXT: Readonly<Record<string, string>> = {
   BANK_STATEMENT: 'Bank statement',
 };
 
-/** Who the document says paid or was paid. */
 export const PARTY_TEXT: Readonly<Record<string, string>> = {
   SALARY_CERTIFICATE: 'Employer',
   WITHHOLDING_CERTIFICATE: 'Withholding agent',
   INVOICE: 'Seller',
 };
 
-/**
- * An expected entry's label: ``2025-11`` as ``November 2025``, ``payment 2025-12-15``
- * as ``Payment of 15 Dec 2025``, ``invoice ROS-1`` as ``Invoice ROS-1``.
- */
 export function formatPeriod(period: string): string {
   if (/^\d{4}-\d{2}$/.test(period)) {
     return MONTH.format(new Date(`${period}-01T00:00:00Z`));
@@ -157,12 +148,10 @@ export function formatPeriod(period: string): string {
   return period === 'payment' ? 'Payment in the tax year' : period;
 }
 
-/** An ISO date as ``28 Mar 2026``. */
 export function formatDay(isoDate: string): string {
   return DAY.format(new Date(`${isoDate}T00:00:00Z`));
 }
 
-/** A score or confidence between 0 and 1 as a percentage. */
 export function formatScore(score: number): string {
   return `${String(Math.round(score * 100))}%`;
 }

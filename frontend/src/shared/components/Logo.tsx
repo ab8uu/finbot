@@ -1,10 +1,3 @@
-// FinBot's logo: the "Fb" monogram, two blocky navy letters whose cut-outs
-// meet like a ledger's columns. ``Logo`` is the monogram alone (the landing
-// page spells out the name); ``withWordmark`` adds "finbot" beside it.
-// ``LogoMark`` puts it, in white, on a navy rounded tile for square places
-// (the chat avatar, the loader, the favicon).
-// ``thinking`` makes the tile breathe while FinBot works. public/favicon.svg is
-// the same tile.
 interface LogoProps {
   size?: number;
   withWordmark?: boolean;
@@ -13,7 +6,6 @@ interface LogoProps {
 }
 
 export const BRAND_NAVY = '#112a4b';
-// The monogram, drawn on a 1584 x 773 grid.
 const MONOGRAM_WIDTH = 1584;
 const MONOGRAM_HEIGHT = 773;
 const MONOGRAM = [
@@ -21,7 +13,6 @@ const MONOGRAM = [
   'M811 0H1101L1130 271L1293 638L1207 271H1293A291 253 0 0 1 1584 524V715A58 58 0 0 1 1526 773H811Z',
 ].join('');
 
-/** The bare monogram, ``height`` pixels tall. */
 export function Monogram({
   height = 24,
   color = 'var(--color-brand)',
@@ -42,7 +33,6 @@ export function Monogram({
   );
 }
 
-/** The monogram in white on a navy tile, ``size`` pixels square. */
 export function LogoMark({ size = 28, thinking = false }: { size?: number; thinking?: boolean }) {
   return (
     <svg

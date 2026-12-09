@@ -1,11 +1,3 @@
-"""IReconciliationRepository over PostgreSQL.
-
-A run's coverage (its documents and imports) is written once, with the run,
-and never rewritten: a re-run is a new run (UC-08 A2.11). Results are
-replaced wholesale, so a retried run cannot leave the matches of an earlier
-attempt mixed in with its own.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -37,14 +29,10 @@ _SEVERITY_ORDER = case(
 
 
 class SqlReconciliationRepository:
-    """Runs, matches and findings."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add_run(self, run: ReconciliationRun) -> None:
-        """Store the run and exactly what it covers."""
         row = _Run(run_id=run.run_id)
         _copy_run(run, row)
         self._session.add(row)
@@ -60,12 +48,10 @@ class SqlReconciliationRepository:
             )
 
     async def get_run(self, run_id: UUID, *, for_update: bool = False) -> ReconciliationRun | None:
-        """One run with its coverage, optionally locked."""
         row = await self._run_row(run_id, for_update=for_update)
         return await self._to_run(row) if row is not None else None
 
     async def save_run(self, run: ReconciliationRun) -> None:
-        """Persist the run's state; its coverage is left as stored."""
         row = await self._run_row(run.run_id, for_update=False)
         if row is None:
             raise LookupError("run to save does not exist")
@@ -73,7 +59,6 @@ class SqlReconciliationRepository:
         await self._session.flush()
 
     async def list_runs_for_user(self, user_id: UUID) -> Sequence[ReconciliationRun]:
-        """Newest first."""
         statement = select(_Run).where(_Run.user_id == user_id).order_by(_Run.requested_at.desc())
         rows = (await self._session.execute(statement)).scalars().all()
         return [await self._to_run(row) for row in rows]
@@ -81,7 +66,6 @@ class SqlReconciliationRepository:
     async def list_unfinished_runs_for_user(
         self, user_id: UUID, *, for_update: bool = False
     ) -> Sequence[ReconciliationRun]:
-        """Queued or running."""
         statement = select(_Run).where(
             _Run.user_id == user_id, _Run.status.in_((RunStatus.QUEUED, RunStatus.RUNNING))
         )
@@ -96,7 +80,6 @@ class SqlReconciliationRepository:
         matches: Sequence[MatchResult],
         findings: Sequence[DiscrepancyFinding],
     ) -> None:
-        """Drop any earlier attempt's results and store these."""
         await self._session.execute(delete(_Match).where(_Match.run_id == run_id))
         await self._session.execute(delete(_Finding).where(_Finding.run_id == run_id))
         if matches:
@@ -105,7 +88,6 @@ class SqlReconciliationRepository:
             await self._session.execute(insert(_Finding), [_finding_values(f) for f in findings])
 
     async def list_matches(self, run_id: UUID) -> Sequence[MatchResult]:
-        """Pairs in a stable order."""
         statement = (
             select(_Match)
             .where(_Match.run_id == run_id)
@@ -114,7 +96,6 @@ class SqlReconciliationRepository:
         return [_to_match(row) for row in (await self._session.execute(statement)).scalars()]
 
     async def list_findings(self, run_id: UUID) -> Sequence[DiscrepancyFinding]:
-        """Most severe first, then most confident."""
         statement = (
             select(_Finding)
             .where(_Finding.run_id == run_id)
@@ -125,12 +106,10 @@ class SqlReconciliationRepository:
     async def get_finding(
         self, finding_id: UUID, *, for_update: bool = False
     ) -> DiscrepancyFinding | None:
-        """One finding, optionally locked."""
         row = await self._finding_row(finding_id, for_update=for_update)
         return _to_finding(row) if row is not None else None
 
     async def save_finding(self, finding: DiscrepancyFinding) -> None:
-        """Persist a decision or re-check."""
         row = await self._finding_row(finding.finding_id, for_update=False)
         if row is None:
             raise LookupError("finding to save does not exist")
@@ -139,7 +118,6 @@ class SqlReconciliationRepository:
         await self._session.flush()
 
     async def clear_content_for_user(self, user_id: UUID) -> int:
-        """One statement over every finding of the user's runs."""
         user_runs = select(_Run.run_id).where(_Run.user_id == user_id)
         result = await self._session.execute(
             update(_Finding)

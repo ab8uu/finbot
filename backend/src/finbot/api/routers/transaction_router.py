@@ -1,13 +1,3 @@
-"""UC-07 Import Transaction Records.
-
-Like documents, a record file arrives as the raw request body (CSV or XLSX),
-with its name as a query parameter, so the plaintext is never spooled to a
-temporary file; the 20 MB limit is enforced while reading. The import is
-two-step: the upload answers with a preview and a proposed mapping, and
-confirming the mapping starts the import. Every path is the signed-in
-user's own; anyone else's import answers exactly like a missing one.
-"""
-
 from __future__ import annotations
 
 from http import HTTPStatus
@@ -66,7 +56,6 @@ async def upload_records(
     services: Reconciliation,
     filename: Annotated[str, Query(min_length=1, max_length=MAX_SOURCE_FILENAME_LENGTH)],
 ) -> ImportPreviewResponse:
-    """UC-07 steps 1-3: read the file, keep it encrypted, propose a mapping."""
     file = await read_limited(request, MAX_IMPORT_BYTES, ImportFileTooLargeError)
     preview = await services.imports.upload(ImportUpload(user.user_id, filename, file))
     return ImportPreviewResponse.of(preview)
@@ -85,7 +74,6 @@ async def import_statement(
     services: Reconciliation,
     document_id: Annotated[UUID, Path(description="A confirmed bank statement's id")],
 ) -> ImportPreviewResponse:
-    """FR-DOC-01: a confirmed scanned statement's rows, offered for mapping like a CSV."""
     return ImportPreviewResponse.of(
         await services.statements.import_statement(user.user_id, document_id)
     )
@@ -93,7 +81,6 @@ async def import_statement(
 
 @router.get("", responses=problem_responses(_UNAUTHORIZED, _UNAVAILABLE))
 async def list_imports(user: CurrentUser, services: Reconciliation) -> list[ImportResponse]:
-    """The user's imports, newest first."""
     return [ImportResponse.of(i) for i in await services.imports.list_imports(user.user_id)]
 
 
@@ -101,7 +88,6 @@ async def list_imports(user: CurrentUser, services: Reconciliation) -> list[Impo
 async def get_import(
     import_id: ImportId, user: CurrentUser, services: Reconciliation
 ) -> ImportResponse:
-    """One import; polled for progress while its rows are stored (E4.6)."""
     return ImportResponse.of(await services.imports.get_import(user.user_id, import_id))
 
 
@@ -112,7 +98,6 @@ async def get_import(
 async def get_preview(
     import_id: ImportId, user: CurrentUser, services: Reconciliation
 ) -> ImportPreviewResponse:
-    """The preview again, while the upload waits for its mapping."""
     return ImportPreviewResponse.of(await services.imports.preview(user.user_id, import_id))
 
 
@@ -126,7 +111,6 @@ async def get_preview(
 async def confirm_mapping(
     import_id: ImportId, body: MappingBody, user: CurrentUser, services: Reconciliation
 ) -> ImportResponse:
-    """UC-07 step 4 and E2.4: a complete mapping starts the import in the background."""
     importing = await services.imports.confirm_mapping(user.user_id, import_id, body.to_mapping())
     return ImportResponse.of(importing)
 
@@ -142,7 +126,6 @@ async def confirm_mapping(
 async def download_rejected_rows(
     import_id: ImportId, user: CurrentUser, services: Reconciliation
 ) -> Response:
-    """A2.7: the rejected rows with the reason on each, to correct and re-import."""
     content = await services.imports.rejected_rows_file(user.user_id, import_id)
     return Response(
         content=content,

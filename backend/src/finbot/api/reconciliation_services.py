@@ -1,5 +1,3 @@
-"""What the M3 routers need (UC-07 to UC-09), built once by the composition root."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -15,8 +13,6 @@ from finbot.interfaces.rate_limiter import IRateLimiter
 
 @dataclass(frozen=True, slots=True)
 class ReconciliationServices:
-    """Application services for UC-07 to UC-09, and the import throttle."""
-
     imports: TransactionImportService
     runs: ReconciliationService
     queries: ReconciliationQueryService

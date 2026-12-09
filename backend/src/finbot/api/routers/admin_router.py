@@ -1,10 +1,3 @@
-"""The admin dashboard's API: Platform Admins only.
-
-Every operation requires a signed-in PLATFORM_ADMIN; anyone else gets 403.
-Reads are platform-wide; the few controls act on accounts, never on a user's
-documents, records or questions, and each is audited with the admin as actor.
-"""
-
 from __future__ import annotations
 
 from http import HTTPStatus
@@ -48,7 +41,6 @@ UserId = Annotated[UUID, Path(description="The account's id")]
 
 @router.get("/overview", responses=_READ)
 async def overview(user: CurrentUser, services: Admin) -> OverviewResponse:
-    """Counts, the last 30 days, the law library, the tax rules and the model's spend."""
     return OverviewResponse.of(await services.admin.overview(user))
 
 
@@ -58,7 +50,6 @@ async def insight(
     user: CurrentUser,
     services: Admin,
 ) -> InsightResponse:
-    """The detailed page behind one of the overview's four tiles."""
     return InsightResponse.of(area, await services.admin.insight(user, area))
 
 
@@ -74,7 +65,6 @@ async def users(
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> UserPageResponse:
-    """Accounts matching ``search`` in the name or email, a role and a state."""
     query = UserFilter(search=search, role=role, state=state, sort=sort)
     page = await services.admin.users(user, query, limit=limit, offset=offset)
     return UserPageResponse(
@@ -84,25 +74,21 @@ async def users(
 
 @router.post("/users/{user_id}/suspend", responses=_ACT)
 async def suspend(user_id: UserId, user: CurrentUser, services: Admin) -> UserStateResponse:
-    """Suspend an account and end its sessions."""
     return UserStateResponse.of(await services.admin.suspend(user, user_id))
 
 
 @router.post("/users/{user_id}/reinstate", responses=_ACT)
 async def reinstate(user_id: UserId, user: CurrentUser, services: Admin) -> UserStateResponse:
-    """Lift a suspension."""
     return UserStateResponse.of(await services.admin.reinstate(user, user_id))
 
 
 @router.post("/users/{user_id}/unlock", responses=_ACT)
 async def unlock(user_id: UserId, user: CurrentUser, services: Admin) -> UserStateResponse:
-    """Lift a lockout from failed sign-ins early."""
     return UserStateResponse.of(await services.admin.unlock(user, user_id))
 
 
 @router.post("/users/{user_id}/sign-out", responses=_ACT)
 async def sign_out(user_id: UserId, user: CurrentUser, services: Admin) -> SignOutResponse:
-    """End every session of an account."""
     return SignOutResponse(sessions_ended=await services.admin.sign_out(user, user_id))
 
 
@@ -110,7 +96,6 @@ async def sign_out(user_id: UserId, user: CurrentUser, services: Admin) -> SignO
 async def set_role(
     user_id: UserId, body: RoleRequest, user: CurrentUser, services: Admin
 ) -> UserStateResponse:
-    """Change what an account may do."""
     return UserStateResponse.of(await services.admin.set_role(user, user_id, body.role))
 
 
@@ -122,7 +107,6 @@ async def audit(
     actor_id: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> list[AuditEntryResponse]:
-    """The newest audit entries."""
     rows = await services.admin.audit(user, action_prefix=action, actor_id=actor_id, limit=limit)
     return [AuditEntryResponse.of(row) for row in rows]
 
@@ -131,6 +115,5 @@ async def audit(
 async def escalations(
     user: CurrentUser, services: Admin, limit: Annotated[int, Query(ge=1, le=100)] = 50
 ) -> list[EscalationResponse]:
-    """Questions FinBot could not answer and findings users escalated."""
     rows = await services.admin.escalations(user, limit=limit)
     return [EscalationResponse.of(row) for row in rows]

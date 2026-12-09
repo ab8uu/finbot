@@ -1,6 +1,3 @@
-// UC-11 step 10, A2.10 and E1.3: follow a calculation until it completes, then show
-// the result, every step, the rule version and the provisions it applies. The
-// explanation appears only when verification supported it.
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 

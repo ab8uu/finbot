@@ -1,12 +1,3 @@
-"""Reconciliation runs, what they covered, their matches and findings (SRS Fig 4.13).
-
-``reconciliation_run_documents`` and ``reconciliation_run_imports`` record
-exactly which documents and record sets a run compared, so a re-run with new
-thresholds (UC-08 A2.11) never changes what an earlier run says it looked at.
-A finding that is decided always records when, and an escalated one always
-carries its case summary (brief section 1).
-"""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -56,8 +47,6 @@ resolution_status_enum = _values_enum(ResolutionStatus, "resolution_status")
 
 
 class ReconciliationRun(TimestampsMixin, Base):
-    """One run; ``thresholds`` is what it decided with, not the current settings."""
-
     __tablename__ = "reconciliation_runs"
     __table_args__ = (
         CheckConstraint(
@@ -94,8 +83,6 @@ class ReconciliationRun(TimestampsMixin, Base):
 
 
 class ReconciliationRunDocument(CreatedAtMixin, Base):
-    """A document the run compared (brief section 7)."""
-
     __tablename__ = "reconciliation_run_documents"
 
     run_id: Mapped[UUID] = mapped_column(
@@ -107,8 +94,6 @@ class ReconciliationRunDocument(CreatedAtMixin, Base):
 
 
 class ReconciliationRunImport(CreatedAtMixin, Base):
-    """A record set the run compared; without it a run could not say what it covered."""
-
     __tablename__ = "reconciliation_run_imports"
 
     run_id: Mapped[UUID] = mapped_column(
@@ -120,8 +105,6 @@ class ReconciliationRunImport(CreatedAtMixin, Base):
 
 
 class MatchResult(CreatedAtMixin, Base):
-    """One compared pair, its method and score (UC-08 post-condition 1)."""
-
     __tablename__ = "match_results"
     __table_args__ = (
         CheckConstraint("score BETWEEN 0 AND 1", name="score_in_range"),
@@ -145,8 +128,6 @@ class MatchResult(CreatedAtMixin, Base):
 
 
 class DiscrepancyFinding(TimestampsMixin, Base):
-    """A potential discrepancy and the user's decision about it (UC-09)."""
-
     __tablename__ = "discrepancy_findings"
     __table_args__ = (
         CheckConstraint("confidence BETWEEN 0 AND 1", name="confidence_in_range"),

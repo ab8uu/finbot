@@ -1,6 +1,3 @@
-// Calculate mode reads the income from what was typed, the way people say it in
-// Pakistan: "36 lakh", "1.5 crore", "150k a month", "Rs 2,400,000". Amounts
-// stay strings of whole rupees, so none passes through a float's rounding.
 const UNITS: Readonly<Record<string, bigint>> = {
   k: 1_000n,
   thousand: 1_000n,
@@ -20,7 +17,6 @@ const MONTHLY =
   /\b(a|per|every|each)\s+month\b|\bmonthly\b|\/\s*m(?:onth)?\b|\bmahana\b|\bmahina\b|ماہانہ/i;
 
 export interface Income {
-  /** Yearly income in whole rupees, as a decimal string. */
   yearly: string;
   monthly: boolean;
 }
@@ -32,9 +28,7 @@ function scaled(number: string, unit: bigint): bigint {
   return (BigInt(whole + fraction) * unit) / scale;
 }
 
-/** The income in a sentence, or null when there is none to read. */
 export function readIncome(text: string): Income | null {
-  // An amount with a unit wins; a bare 2026 is a tax year, not an income.
   const matches = [...text.matchAll(AMOUNT)].filter(
     (m) => m[2] !== undefined || !YEAR.test((m[1] ?? '').replace(/,+$/, '')),
   );
@@ -47,7 +41,6 @@ export function readIncome(text: string): Income | null {
   return { yearly: String(monthly ? amount * 12n : amount), monthly };
 }
 
-/** Pakistan's tax year runs July to June and is named for the June it ends in. */
 export function currentTaxYear(today: Date = new Date()): number {
   return today.getMonth() >= 6 ? today.getFullYear() + 1 : today.getFullYear();
 }

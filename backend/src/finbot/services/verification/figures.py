@@ -1,13 +1,3 @@
-"""The figures in a text, so a draft can be checked never to state one the evidence lacks (R2).
-
-A number counts as "in the evidence" when the evidence writes it in digits
-or in words: the Ordinance says "seventy-five per cent" and "rupees ten
-million", which a draft may fairly write as 75% and 10 million. Urdu and
-Arabic-Indic digits are read as digits, and thousands separators ignored.
-Measured on the model comparison, checking digits only rejected correct
-answers that wrote "75%" or "Ordinance, 2001" (docs/decisions.md, M5).
-"""
-
 from __future__ import annotations
 
 import re
@@ -85,12 +75,6 @@ _SCALES = {
 
 
 def figures(text: str) -> set[str]:
-    """Every number written in digits, normalised ("4,100,000/-" and "4100000" are one).
-
-    A number with a magnitude after it is read as the amount it names:
-    "3.6 million", "36 lakh", "1.5 crore" and "۳۶ لاکھ" are all 3600000 or
-    15000000, as users and drafts write them, not 3.6, 36 or 1.5.
-    """
     found: set[str] = set()
     for match in _NUMBER_WITH_MAGNITUDE.finditer(text.translate(_LOCAL_DIGITS)):
         raw, magnitude = match.group(1), match.group(2)
@@ -110,7 +94,6 @@ def _normalised(value: str) -> str:
 
 
 def figures_in_words(text: str) -> set[str]:
-    """Every number written in English words, and each part of it ("ten" of "ten million")."""
     found: set[str] = set()
     tokens = re.findall(r"[a-z]+|[^a-z\s]", text.lower().replace("-", " "))
     total = current = 0
@@ -136,6 +119,5 @@ def figures_in_words(text: str) -> set[str]:
 
 
 def known_figures(*texts: str) -> set[str]:
-    """Every figure the given texts state, in digits or in words."""
     joined = "\n".join(texts)
     return figures(joined) | figures_in_words(joined)

@@ -1,10 +1,7 @@
-// User-facing wording for the backend's stable error and reason codes. The
-// server never sends prose to display, so every message lives here, once.
 import { ApiError, type FieldProblem } from './http';
 import { NAME_DIGITS, NAME_SYMBOLS, NAME_TOO_SHORT } from './fieldSchemas';
 
 const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
-  // UC-02 E1.3: a wrong password, an unknown email and a locked account read the same.
   'auth.invalid_credentials': 'The email or password is incorrect.',
   'auth.invalid_link': 'This link is invalid, already used or expired. Please request a new one.',
   'auth.invalid_token': 'Your session has ended. Please sign in again.',
@@ -30,7 +27,8 @@ const MESSAGES_BY_CODE: Readonly<Record<string, string>> = {
 
 const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
   captcha_failed: 'The “I’m not a robot” check did not pass. Tick the box again.',
-  email_taken: 'An account already exists with this email. Sign in, or reset your password if you forgot it.',
+  email_taken:
+    'An account already exists with this email. Sign in, or reset your password if you forgot it.',
   name_has_digits: NAME_DIGITS,
   name_has_symbols: NAME_SYMBOLS,
   name_too_few_letters: NAME_TOO_SHORT,
@@ -67,7 +65,6 @@ const MESSAGES_BY_REASON: Readonly<Record<string, string>> = {
 
 const FALLBACK_REASON = 'This value was not accepted.';
 
-// The same reason code means different things on different fields.
 const MESSAGES_BY_FIELD_REASON: Readonly<Record<string, string>> = {
   'question.too_long': 'This question is too long. Ask it in under 1,000 characters.',
   'question.required': 'Type a question first.',
@@ -77,8 +74,6 @@ const MESSAGES_BY_FIELD_REASON: Readonly<Record<string, string>> = {
   'taxable_income.too_long': 'That amount is too large.',
 };
 
-/** One sentence describing why a request failed, with a support reference when unexpected. */
-/** A refusal the browser itself explains, before anything reaches the server. */
 export class UserFacingError extends Error {
   override name = 'UserFacingError';
 }
@@ -88,7 +83,6 @@ export function describeError(error: unknown, { inline = false } = {}): string {
     return error.message;
   }
   const apiError = error instanceof ApiError ? error : null;
-  // Where no form shows the field (the chat), say what was wrong with it.
   if (inline && apiError !== null && apiError.fieldProblems.length > 0) {
     return [...new Set(apiError.fieldProblems.map(describeFieldProblem))].join(' ');
   }
@@ -102,7 +96,6 @@ export function describeError(error: unknown, { inline = false } = {}): string {
     : `Something went wrong. Please try again. (Reference: ${reference})`;
 }
 
-/** The message for one refused field. */
 export function describeFieldProblem(problem: FieldProblem): string {
   return (
     MESSAGES_BY_FIELD_REASON[`${problem.field}.${problem.reason}`] ??

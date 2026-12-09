@@ -1,24 +1,3 @@
-"""Reading salary-certificate fields out of OCR lines (UC-04 step 7, FR-DOC-03).
-
-Extraction works on the RAW, unmasked text, in-process: reconciliation must
-later compare real identifiers and names (brief section 8, pipeline order).
-
-The layout is read the way a person reads it, in two parts:
-
-* Details are label/value pairs. A line is recognised as a label by fuzzy
-  comparison with known wordings in English, Roman Urdu and Urdu. Its value
-  is either on the same line after a colon ("Employer NTN: 0912345-7") or the
-  nearest other line on the same row. Nearest-on-the-row works in both
-  directions, so right-to-left Urdu needs no special case.
-* The monthly table is anchored on its column headers. Each number is
-  assigned to the header column nearest to it horizontally, so the column
-  order may differ between languages. Data rows are taken top to bottom as
-  the months of the tax year, and the row labelled Total holds the totals.
-
-A field that cannot be found is still returned, with no value and zero
-confidence, so a person is asked for it rather than it silently vanishing.
-"""
-
 from __future__ import annotations
 
 import re
@@ -49,15 +28,11 @@ from finbot.services.document_intelligence.text_matching import (
 )
 
 LABEL_MATCH_THRESHOLD = 0.7
-# A value tied to its label by layout alone is slightly less certain than one on the same line.
 SAME_ROW_LOCATION = 0.95
 EMPLOYER_NAME_LOCATION = 0.9
 MIN_LETTERHEAD_CHARS = 3
-# A full table row maps onto the columns by order alone, whatever the header OCR made of
-# the headings; a partial row is placed by alignment, which leans on the header reading.
 FULL_ROW_LOCATION = 0.98
 
-# Known wordings of each detail label: English, Roman Urdu, Urdu.
 DETAIL_LABELS: dict[str, tuple[str, ...]] = {
     "employer_ntn": ("employer ntn", "ntn of employer", "aajir ka ntn", "آجر کا این ٹی این"),
     "employee_name": ("employee name", "name of employee", "mulazim ka naam", "ملازم کا نام"),
@@ -106,12 +81,6 @@ _DATE = re.compile(r"\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{4}-\d{2}-\d{2}")
 
 @dataclass(frozen=True, slots=True)
 class RawField:
-    """One field as found on the page, before normalisation and validation.
-
-    ``recognition`` is the OCR score of the text; ``location`` is how surely
-    that text was tied to this field. Both are 0 when nothing was found.
-    """
-
     spec: FieldSpec
     raw_text: str | None
     recognition: float
@@ -121,12 +90,10 @@ class RawField:
 
     @property
     def found(self) -> bool:
-        """Whether any text was found for this field."""
         return self.raw_text is not None
 
 
 def extract_salary_certificate(ocr: OcrResult, tax_year: int) -> tuple[RawField, ...]:
-    """Every field of a salary certificate for ``tax_year``; missing ones carry no value."""
     found: dict[str, RawField] = {}
     for page in ocr.pages:
         for name, field in _details(page, tax_year).items():
@@ -146,9 +113,6 @@ def _missing(spec: FieldSpec) -> RawField:
 
 def _specs_by_name(tax_year: int) -> dict[str, FieldSpec]:
     return {spec.name: spec for spec in field_specs(tax_year)}
-
-
-# --- Details -----------------------------------------------------------------------
 
 
 def _details(page: OcrPage, tax_year: int) -> dict[str, RawField]:
@@ -182,7 +146,6 @@ def _details(page: OcrPage, tax_year: int) -> dict[str, RawField]:
 def _label_lines(
     page: OcrPage, labels: Mapping[str, tuple[str, ...]] = DETAIL_LABELS
 ) -> dict[str, tuple[int, float]]:
-    """Each detail field's best label line on the page: field -> (line index, similarity)."""
     best: dict[str, tuple[int, float]] = {}
     if not labels:
         return best
@@ -194,8 +157,6 @@ def _label_lines(
         if score < LABEL_MATCH_THRESHOLD:
             continue
         previous = best.get(name)
-        # "Sales tax" begins "Sales tax registration no" just as well: on a tie, the
-        # line that is the label and nothing more wins.
         if (
             previous is None
             or score > previous[1]
@@ -210,7 +171,6 @@ def _label_lines(
 
 
 def _inline_value(name: str, text: str) -> str | None:
-    """The value written after the label on the same line, if any."""
     if ":" in text:
         return _value_in(name, text.split(":", 1)[1])
     if name == "tax_year":
@@ -219,7 +179,6 @@ def _inline_value(name: str, text: str) -> str | None:
 
 
 def _value_in(name: str, text: str) -> str | None:
-    """The part of ``text`` that can be this field's value."""
     text = text.strip()
     if not text:
         return None
@@ -254,7 +213,6 @@ def _nearest_on_row(lines: Sequence[OcrLine], index: int, *, exclude: set[int]) 
 
 
 def _employer_name(page: OcrPage) -> RawField | None:
-    """The letterhead: the first line of the page that is words rather than numbers."""
     for line in page.lines:
         if len(fold(line.text)) > MIN_LETTERHEAD_CHARS and not any(
             character.isdigit() for character in line.text
@@ -264,9 +222,6 @@ def _employer_name(page: OcrPage) -> RawField | None:
                 spec, line.text, line.confidence, EMPLOYER_NAME_LOCATION, page.number, line.box
             )
     return None
-
-
-# --- Monthly table -----------------------------------------------------------------
 
 
 @dataclass(frozen=True, slots=True)
@@ -315,13 +270,10 @@ def _columns(page: OcrPage) -> list[_Column]:
 
 
 def _rows(lines: Sequence[OcrLine]) -> list[list[OcrLine]]:
-    """Group lines into rows, top to bottom."""
     rows: list[list[OcrLine]] = []
     for line in sorted(lines, key=lambda candidate: candidate.box.center_y):
         if rows and (
             _same_row(rows[-1][0].box, line.box)
-            # A skewed scan tilts a wide row: its far cell sits lower than its first,
-            # yet still inside the band the row's cells cover together.
             or line.box.center_y < max(cell.box.bottom for cell in rows[-1])
         ):
             rows[-1].append(line)
@@ -337,13 +289,6 @@ def _cells(
     specs: dict[str, FieldSpec],
     page_number: int,
 ) -> dict[str, RawField]:
-    """Put each amount under its column.
-
-    With one amount per column the left-to-right order decides, whatever the
-    language. Otherwise each amount goes to the column whose header ends
-    nearest to where the amount ends: figures are right-aligned under their
-    headings in either direction of writing.
-    """
     placed: list[tuple[OcrLine, _Column, float]]
     if len(amounts) == len(columns):
         placed = [
@@ -369,18 +314,10 @@ def _cells(
     return cells
 
 
-# --- Any other kind of document (domain.document_kinds) --------------------------------
-
 _MONEY_IN = re.compile(r"\d[\d,]*(?:\.\d{1,2})?")
 
 
 def extract_document(kind: DocumentKind, ocr: OcrResult, tax_year: int) -> tuple[RawField, ...]:
-    """Every field of a document of ``kind``; missing header fields carry no value.
-
-    Table rows are returned only as far as the page has them: a missing row is
-    not a missing field, so an invoice with three items has three rows. A table
-    that runs on to the next page carries on numbering its rows there.
-    """
     if kind.document_type is DocumentType.SALARY_CERTIFICATE:
         return extract_salary_certificate(ocr, tax_year)
     specs = {spec.name: spec for spec in kind.field_specs(tax_year)}
@@ -392,7 +329,6 @@ def extract_document(kind: DocumentKind, ocr: OcrResult, tax_year: int) -> tuple
             cells, table_lines, rows_so_far = _kind_table(kind.table, page, specs, rows_so_far)
             for name, raw in cells.items():
                 found.setdefault(name, raw)
-            # A table's own total row is not the document's total.
             outside = replace(
                 page, lines=tuple(line for line in page.lines if line not in table_lines)
             )
@@ -414,8 +350,6 @@ def _kind_details(
     label_indexes = {index for index, _ in labels.values()}
     fields: dict[str, RawField] = {}
     for name, best in labels.items():
-        # The best-matching line may be no label at all (a title that begins with
-        # the same words): then the next line that matches and holds a value wins.
         for index, score in (best, *_other_label_lines(page, kind.labels[name], best[0])):
             raw = _labelled_value(page, index, score, specs[name], label_indexes)
             if raw is not None:
@@ -458,7 +392,6 @@ def _labelled_value(
 
 
 def _typed_value(spec: FieldSpec, text: str) -> str | None:
-    """The part of ``text`` that can hold a value of this field's kind."""
     text = text.strip()
     if not text:
         return None
@@ -485,7 +418,6 @@ def _letterhead(page: OcrPage, spec: FieldSpec) -> RawField | None:
 def _kind_table(
     table: TableLayout, page: OcrPage, specs: Mapping[str, FieldSpec], rows_before: int = 0
 ) -> tuple[dict[str, RawField], set[OcrLine], int]:
-    """The table's cells, every line from its header row to its total row, and rows so far."""
     best: dict[str, _Column] = {}
     for line in page.lines:
         for name, (_, wordings) in table.columns.items():
@@ -541,15 +473,6 @@ def _header_top(page: OcrPage, column: _Column) -> float:
 
 
 def _row_cells(row: Sequence[OcrLine], columns: Sequence[_Column]) -> dict[_Column, OcrLine]:
-    """Each line of a row under its own column, overlapping lines first.
-
-    The lines that overlap a header take that column; the rest each go to the
-    nearest column still free.
-
-    Placing overlaps first matters when text is aligned away from its header:
-    an Urdu narration sits flush right under a centred heading, nearer the date
-    column's edge than its own, and must not take the date's place.
-    """
 
     def overlap(column: _Column, line: OcrLine) -> float:
         return min(column.right, line.box.right) - max(column.left, line.box.left)
@@ -572,5 +495,4 @@ def _row_cells(row: Sequence[OcrLine], columns: Sequence[_Column]) -> dict[_Colu
 
 
 def labels_found(ocr: OcrResult, labels: Mapping[str, tuple[str, ...]]) -> set[str]:
-    """The fields whose labels appear anywhere in the document."""
     return {name for page in ocr.pages for name in _label_lines(page, labels)}

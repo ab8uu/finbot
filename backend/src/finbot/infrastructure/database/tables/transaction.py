@@ -1,12 +1,3 @@
-"""``transaction_imports`` and ``transaction_records`` (brief section 7, SRS Fig 4.13).
-
-A record's narration, counterparty and reference can name people and
-accounts, so they are stored only as ciphertext under the import's data key:
-the table has no column that could hold them readable. The CHECK constraints
-keep an import's lifecycle honest - a finished import holds no uploaded file,
-and an import whose key is gone holds no rejected values either.
-"""
-
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -51,8 +42,6 @@ mapping_source_enum = _values_enum(MappingSource, "mapping_source")
 
 
 class TransactionImport(TimestampsMixin, Base):
-    """One uploaded record file. The row outlives its records (UC-03 A2.3)."""
-
     __tablename__ = "transaction_imports"
     __table_args__ = (
         CheckConstraint(
@@ -104,8 +93,6 @@ class TransactionImport(TimestampsMixin, Base):
 
 
 class TransactionRecord(TimestampsMixin, Base):
-    """One accepted row; its free text is ciphertext only."""
-
     __tablename__ = "transaction_records"
     __table_args__ = (
         UniqueConstraint("import_id", "row_number", name="uq_transaction_records_import_row"),

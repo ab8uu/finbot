@@ -1,7 +1,3 @@
-// The chat, composed with the work other features own. The composer's + menu
-// adds a document or bank records to the message (uploaded when it is sent), or adds one
-// already uploaded; reconcile mode starts a run over the user's records. Each
-// is linked to the conversation and shown in the thread as a card.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, FileUp, ReceiptText } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -76,7 +72,6 @@ function PlusMenu({ actions }: { actions: ChatActions }) {
   const documents = useQuery({ queryKey: DOCUMENTS_QUERY_KEY, queryFn: listDocuments });
   const imports = useQuery({ queryKey: IMPORTS_QUERY_KEY, queryFn: listImports });
 
-  // A chosen file waits in the composer; it is uploaded when the message is sent.
   const stage = (file: File, chosen: UploadChoice) => {
     const isImage = file.type.startsWith('image/');
     actions.stage({
@@ -153,7 +148,6 @@ function PlusMenu({ actions }: { actions: ChatActions }) {
             return;
           }
           setChoice(value as UploadChoice);
-          // Let the accept list update before the picker opens.
           window.setTimeout(() => input.current?.click(), 0);
         }}
         triggerClassName="text-muted hover:bg-raised hover:text-ink flex h-9 w-9 items-center justify-center rounded-full transition-colors"
@@ -163,7 +157,6 @@ function PlusMenu({ actions }: { actions: ChatActions }) {
   );
 }
 
-/** Reconcile mode: every confirmed certificate and invoice against every imported record set. */
 async function reconcile(actions: ChatActions): Promise<void> {
   const [documents, imports] = await Promise.all([listReconcilableDocuments(), listImports()]);
   const importIds = imports.filter((found) => found.status === 'IMPORTED').map((f) => f.import_id);

@@ -1,7 +1,3 @@
-// The admin dashboard's own frame, apart from the chat: a dark navigation rail
-// with the dashboard's sections, a plain light work area built for reading
-// numbers and tables, and a header with the section's name and the admin. It has
-// no chat: administrators sign in straight to it. Only Platform Admins reach it (RequireAdmin).
 import {
   Activity,
   BookOpen,
@@ -83,7 +79,6 @@ export function AdminLayout() {
     .map((match) => match.handle as { title?: string; parent?: string } | undefined)
     .find((value) => value?.title !== undefined);
   const title = handle?.title;
-  // A detailed page (opened from an overview tile) leads back to its parent.
   const parent = handle?.parent;
   const initials = (account?.full_name ?? 'A')
     .split(/\s+/)

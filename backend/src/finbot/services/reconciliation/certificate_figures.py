@@ -1,12 +1,3 @@
-"""What a confirmed salary certificate says, as the figures reconciliation compares.
-
-The orchestrator hands over the certificate's current field values (the
-user's correction where there is one) as plain text; identifiers never take
-part, and the employer's name is plain text on a certificate. A value that
-is missing or unreadable is simply absent, and the checks that need it are
-skipped rather than guessed.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -42,8 +33,6 @@ FIELD_LABELS = {
 
 @dataclass(frozen=True, slots=True)
 class CertificateFigures:
-    """One certificate's employer, annual totals and monthly table."""
-
     document_id: UUID
     tax_year: int
     employer: str
@@ -51,7 +40,6 @@ class CertificateFigures:
     monthly: Mapping[str, Mapping[str, Decimal | None]]
 
     def entries(self) -> tuple[ExpectedEntry, ...]:
-        """One expected credit per month of the tax year: the month's net pay."""
         return tuple(
             ExpectedEntry(
                 ref=entry_ref(self.document_id, period),
@@ -67,7 +55,6 @@ class CertificateFigures:
 def certificate_figures(
     document_id: UUID, tax_year: int, values: Mapping[str, str]
 ) -> CertificateFigures:
-    """Read the figures out of the certificate's current plain-text field values."""
 
     def amount(field_name: str) -> Decimal | None:
         text = values.get(field_name)

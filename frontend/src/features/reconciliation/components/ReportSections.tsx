@@ -1,5 +1,3 @@
-// The parts of a run's report: the findings to review, most severe first
-// (UC-09 step 1), and which record paid each certified month (UC-08 Result).
 import { Link } from 'react-router-dom';
 
 import type { Finding, PairedMonth } from '../api/reconciliationApi';

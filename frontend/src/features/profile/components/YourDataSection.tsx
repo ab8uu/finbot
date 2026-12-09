@@ -1,6 +1,3 @@
-// Your data: take a copy of everything FinBot holds, or delete the account for
-// good. Deleting asks for the password and an explicit "I understand", because
-// it cannot be undone; administrators are removed by another administrator.
 import { useMutation } from '@tanstack/react-query';
 import { Download, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';

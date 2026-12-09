@@ -1,23 +1,3 @@
-"""The admin dashboard: what a Platform Admin sees and the controls they hold.
-
-Only a PLATFORM_ADMIN reaches this service (the router checks the role on every
-request, and this service checks it again). The admin sees platform-wide counts,
-the user list, the audit log, escalated work, the law library and the model's
-spend. The controls are deliberately few and reversible, and each is audited
-with the admin as the actor:
-
-* suspend or reinstate an account (a suspension also ends its sessions);
-* lift a lockout from failed sign-ins early;
-* sign an account out everywhere;
-* change an account's role.
-
-An admin cannot suspend, sign out or change the role of their own account, so
-the platform can never be left without an administrator by mistake. No control
-reads or changes a user's documents, records or questions: the dashboard shows
-counts and escalation summaries, never content beyond what escalation already
-records.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -53,8 +33,6 @@ SELF = "self"
 
 @dataclass(frozen=True, slots=True)
 class RuleStatus:
-    """One tax rule version and whether it passed its own worked cases."""
-
     rule_id: str
     version: str
     tax_year: int
@@ -64,8 +42,6 @@ class RuleStatus:
 
 @dataclass(frozen=True, slots=True)
 class Spend:
-    """The language model's cost, as the worker's ledger records it."""
-
     spent_usd: float
     budget_usd: float
     by_purpose: Mapping[str, float]
@@ -74,8 +50,6 @@ class Spend:
 
 @dataclass(frozen=True, slots=True)
 class Overview:
-    """Everything the dashboard's first page shows."""
-
     counts: PlatformCounts
     activity: Sequence[DailyActivity]
     knowledge_base: KnowledgeBaseVersion | None
@@ -84,8 +58,6 @@ class Overview:
 
 
 class AdminService:
-    """Everything is injected; this class reads no configuration."""
-
     def __init__(
         self,
         *,
@@ -95,7 +67,6 @@ class AdminService:
         rules: RuleRegistry,
         clock: IClock,
     ) -> None:
-        """Collaborators come from the composition root."""
         self._unit_of_work = unit_of_work
         self._queries = queries
         self._spend = spend
@@ -103,7 +74,6 @@ class AdminService:
         self._clock = clock
 
     async def overview(self, admin: User) -> Overview:
-        """Counts, the last 30 days, the law library, the rules and the spend."""
         _require_admin(admin)
         since = self._clock.now().date() - timedelta(days=ACTIVITY_DAYS - 1)
         async with self._unit_of_work() as unit:
@@ -118,7 +88,6 @@ class AdminService:
         )
 
     async def users(self, admin: User, query: UserFilter, *, limit: int, offset: int) -> UserPage:
-        """A page of accounts matching the admin's search and filters."""
         _require_admin(admin)
         return await self._queries.users(
             query,
@@ -130,26 +99,22 @@ class AdminService:
     async def audit(
         self, admin: User, *, action_prefix: str, actor_id: UUID | None, limit: int
     ) -> Sequence[AuditRow]:
-        """The newest audit entries."""
         _require_admin(admin)
         return await self._queries.audit(
             action_prefix=action_prefix, actor_id=actor_id, limit=min(max(limit, 1), MAX_PAGE)
         )
 
     async def insight(self, admin: User, area: InsightArea) -> Insight:
-        """One overview tile's detailed page, over the last 30 days where it shows a trend."""
         _require_admin(admin)
         now = self._clock.now()
         since = now.date() - timedelta(days=ACTIVITY_DAYS - 1)
         return await self._queries.insight(area, since=since, now=now)
 
     async def escalations(self, admin: User, *, limit: int) -> Sequence[EscalationRow]:
-        """Work FinBot handed to a human."""
         _require_admin(admin)
         return await self._queries.escalations(limit=min(max(limit, 1), MAX_PAGE))
 
     async def suspend(self, admin: User, user_id: UUID) -> User:
-        """Suspend an account and end its sessions; it cannot sign in until reinstated."""
         _require_admin(admin)
         _not_self(admin, user_id)
         now = self._clock.now()
@@ -165,7 +130,6 @@ class AdminService:
         return updated
 
     async def reinstate(self, admin: User, user_id: UUID) -> User:
-        """Lift a suspension."""
         _require_admin(admin)
         async with self._unit_of_work() as unit:
             target = await _target(unit, user_id)
@@ -178,7 +142,6 @@ class AdminService:
         return updated
 
     async def unlock(self, admin: User, user_id: UUID) -> User:
-        """Lift a lockout from failed sign-ins before it runs out."""
         _require_admin(admin)
         async with self._unit_of_work() as unit:
             target = await _target(unit, user_id)
@@ -189,7 +152,6 @@ class AdminService:
         return updated
 
     async def sign_out(self, admin: User, user_id: UUID) -> int:
-        """End every session of an account; returns how many were ended."""
         _require_admin(admin)
         _not_self(admin, user_id)
         now = self._clock.now()
@@ -201,7 +163,6 @@ class AdminService:
         return ended
 
     async def set_role(self, admin: User, user_id: UUID, role: UserRole) -> User:
-        """Change what an account may do. An admin cannot change their own role."""
         _require_admin(admin)
         _not_self(admin, user_id)
         async with self._unit_of_work() as unit:

@@ -1,6 +1,3 @@
-// Shows whether the backend and each store it depends on are reachable.
-// Covers all four states the definition of done requires: loading, empty,
-// error and success.
 import { useReadiness } from '../hooks/useReadiness';
 
 export function SystemStatus() {

@@ -1,12 +1,4 @@
 # ruff: noqa: RUF001 - Urdu replies end sentences with the Urdu full stop.
-"""Greetings, thanks and "what can you do?": answered at once, by fixed rules.
-
-A message that is only small talk needs no law, no model and no worker: it is
-answered when it is asked, free and instantly, in the language it was written
-in. Only short messages made entirely of known phrases count, so a real
-question that happens to start with "hi" still goes to the full pipeline. The
-text is a fixed phrase, so it holds nothing personal to mask.
-"""
 
 from __future__ import annotations
 
@@ -20,8 +12,6 @@ MAX_SMALL_TALK_CHARS = 60
 
 
 class SmallTalk(StrEnum):
-    """Which kind of small talk a message is."""
-
     GREETING = "greeting"
     THANKS = "thanks"
     HELP = "help"
@@ -115,9 +105,7 @@ _PHRASES: dict[SmallTalk, tuple[str, ...]] = {
 }
 
 _LOOKUP = {phrase: kind for kind, phrases in _PHRASES.items() for phrase in phrases}
-# Punctuation, emoji and other symbols between and around the words.
 _NOISE = re.compile(r"[^\w\s]+")
-# "hiii", "hellooo", "thanksss": a letter typed three times or more counts once.
 _STRETCHED = re.compile(r"(\w)\1{2,}")
 _SEPARATORS = re.compile(r"\s*(?:\band\b|&|,|\.|!|\n|اور)\s*")
 
@@ -221,14 +209,12 @@ def _normal(text: str) -> str:
 
 
 def small_talk(text: str) -> SmallTalk | None:
-    """The kind of small talk ``text`` is, or None if it is anything more."""
     if len(text) > MAX_SMALL_TALK_CHARS:
         return None
     parts = [" ".join(_NOISE.sub(" ", part).split()) for part in _SEPARATORS.split(_normal(text))]
     kinds = [_LOOKUP.get(part) for part in parts if part]
     if not kinds or any(kind is None for kind in kinds):
         return None
-    # "Hi, what can you do?" is a help request; "thanks, bye" is a goodbye.
     for kind in (SmallTalk.HELP, SmallTalk.BYE, SmallTalk.THANKS, SmallTalk.GREETING):
         if kind in kinds:
             return kind
@@ -236,7 +222,6 @@ def small_talk(text: str) -> SmallTalk | None:
 
 
 def small_talk_language(text: str) -> QueryLanguage:
-    """Urdu script, Roman Urdu phrases, or English."""
     normal = _normal(text)
     if any(phrase in normal for phrase in _URDU_PHRASES) or any("؀" <= ch <= "ۿ" for ch in normal):
         return QueryLanguage.UR
@@ -245,5 +230,4 @@ def small_talk_language(text: str) -> QueryLanguage:
 
 
 def small_talk_reply(kind: SmallTalk, language: QueryLanguage) -> str:
-    """FinBot's fixed reply to ``kind``, in ``language``."""
     return _REPLIES[kind][language]

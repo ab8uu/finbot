@@ -1,9 +1,3 @@
-"""IJobQueue on ARQ. The ARQ job id is our job id, which makes enqueuing idempotent.
-
-ARQ refuses a second job with an id it already holds, so re-enqueuing every
-unfinished job after a restart cannot run one twice.
-"""
-
 from __future__ import annotations
 
 from typing import Protocol
@@ -30,31 +24,23 @@ class _Queue(Protocol):
 
 
 class ArqJobQueue:
-    """Opens its Redis pool on first use; closed by the composition root."""
-
     def __init__(self, redis_settings: RedisSettings) -> None:
-        """Connection settings come from the composition root."""
         self._redis_settings = redis_settings
         self._queue: _Queue | None = None
 
     async def enqueue_document_ingestion(self, job_id: UUID) -> None:
-        """Schedule ingestion; a duplicate of an already-queued job is ignored by ARQ."""
         await self._enqueue(DOCUMENT_INGESTION_TASK, job_id)
 
     async def enqueue_transaction_import(self, job_id: UUID) -> None:
-        """Schedule storing an import's rows."""
         await self._enqueue(TRANSACTION_IMPORT_TASK, job_id)
 
     async def enqueue_reconciliation(self, job_id: UUID) -> None:
-        """Schedule a reconciliation run."""
         await self._enqueue(RECONCILIATION_TASK, job_id)
 
     async def enqueue_tax_question(self, job_id: UUID) -> None:
-        """Schedule answering a tax question."""
         await self._enqueue(TAX_QUESTION_TASK, job_id)
 
     async def enqueue_tax_calculation(self, job_id: UUID) -> None:
-        """Schedule a tax calculation."""
         await self._enqueue(TAX_CALCULATION_TASK, job_id)
 
     async def _enqueue(self, task: str, job_id: UUID) -> None:
@@ -66,7 +52,6 @@ class ArqJobQueue:
             raise ServiceUnavailableError("job queue unavailable") from error
 
     async def close(self) -> None:
-        """Release the Redis connection at shutdown."""
         if self._queue is not None:
             await self._queue.aclose()
             self._queue = None

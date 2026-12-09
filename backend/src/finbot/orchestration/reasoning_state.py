@@ -1,12 +1,3 @@
-"""The typed states the question and calculation graphs pass from node to node.
-
-A node that settles what the user receives writes ``result``; the graph's
-conditional edges send any state holding a result straight to the node that
-records it, so every exit - out of scope, model unavailable, escalated,
-answered - is recorded the same way. The raw question never enters a state:
-it is unsealed and masked inside one node and only the masked text leaves it.
-"""
-
 from __future__ import annotations
 
 from typing import TypedDict
@@ -21,13 +12,10 @@ from finbot.services.reasoning.rules.base import RuleResult, SalaryTaxInputs, Sa
 
 
 class QuestionState(TypedDict, total=False):
-    """One question's journey through UC-10 steps 2-7."""
-
     query_id: UUID
     query: TaxQuery
     history: tuple[Exchange, ...]
     route: Route
-    # The masked question in English: what retrieval, drafting and verification read.
     english: str
     retrieval: RetrievalOutcome
     draft: Draft
@@ -36,8 +24,6 @@ class QuestionState(TypedDict, total=False):
 
 
 class CalculationState(TypedDict, total=False):
-    """One calculation's journey through UC-11 steps 2-9."""
-
     calculation_id: UUID
     calculation: TaxCalculation
     inputs: SalaryTaxInputs

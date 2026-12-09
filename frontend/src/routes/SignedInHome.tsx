@@ -1,4 +1,3 @@
-// The signed-in home: a new chat in the chat shell. Its own chunk (HomeRoute).
 import { ChatRoute } from './ChatRoute';
 import { ChatShell } from './ChatShell';
 

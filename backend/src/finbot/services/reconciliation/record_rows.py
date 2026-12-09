@@ -1,13 +1,3 @@
-"""Validating every row against the confirmed mapping (UC-07 steps 5-7, E3.5, A2.7).
-
-A row with an unreadable date, a non-numeric amount, a missing required value
-or an over-long text is rejected on its own; the rest of the import continues,
-so a single bad row never fails the whole file. Each rejection records the
-row number, the field and a stable reason code - never the cell's value,
-which may be personal data. The raw cells of rejected rows are kept apart, so
-the user can download exactly those rows with the reason on each (A2.7).
-"""
-
 from __future__ import annotations
 
 import csv
@@ -42,8 +32,6 @@ _TEXT_LIMITS = {
 
 @dataclass(frozen=True, slots=True)
 class ParsedRecord:
-    """A row that passed every check, as plain values; encrypting it is the caller's job."""
-
     row_number: int
     record_date: date
     amount: Decimal
@@ -55,16 +43,12 @@ class ParsedRecord:
 
 @dataclass(frozen=True, slots=True)
 class RowRejection:
-    """A refused row: the reportable reason, and the raw cells for the A2.7 download."""
-
     rejected: RejectedRow
     cells: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
 class RowVerdicts:
-    """One batch, split into what is stored and what is reported."""
-
     accepted: tuple[ParsedRecord, ...]
     rejected: tuple[RowRejection, ...]
 
@@ -79,7 +63,6 @@ class _RowRejectedError(Exception):
 def validate_rows(
     headers: Sequence[str], rows: Sequence[RecordRow], mapping: ColumnMapping
 ) -> RowVerdicts:
-    """Check each row on its own (E3.5)."""
     columns = {field: headers.index(header) for field, header in mapping.columns.items()}
     accepted: list[ParsedRecord] = []
     rejected: list[RowRejection] = []
@@ -94,7 +77,6 @@ def validate_rows(
 
 
 def rejected_rows_file(headers: Sequence[str], rejections: Sequence[RowRejection]) -> bytes:
-    """A2.7: just the rejected rows, as CSV, with the original row and the reason on each."""
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer)
     writer.writerow([*headers, ROW_HEADER, REASON_HEADER])
@@ -102,7 +84,6 @@ def rejected_rows_file(headers: Sequence[str], rejections: Sequence[RowRejection
         found = rejection.rejected
         reason = f"{found.field.value}: {found.reason}" if found.field else found.reason
         writer.writerow([*rejection.cells, found.row_number, reason])
-    # A byte-order mark makes Excel open the file as UTF-8, so Urdu text survives.
     return buffer.getvalue().encode("utf-8-sig")
 
 

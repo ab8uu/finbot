@@ -1,16 +1,3 @@
-"""UC-07 Import Transaction Records: upload and preview, confirm the mapping, report.
-
-Upload reads the whole file at once, because every way it can fail to parse
-(E1.1) and the row limit (E4.6) must be known before anything is stored. The
-file is then kept encrypted under a fresh data key while the user checks the
-proposed mapping against real rows (step 4, Qualities). Confirming the
-mapping hands the import to the worker, which stores the rows in batches;
-nothing is imported until the user has confirmed (E2.4).
-
-A previous import with the same header layout proposes its confirmed mapping
-(A1.3); otherwise the mapping is suggested from the header names.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -57,8 +44,6 @@ _logger = structlog.get_logger(__name__)
 
 @dataclass(frozen=True, slots=True)
 class ImportUpload:
-    """UC-07 step 1: the user's file and what it was called."""
-
     user_id: UUID
     filename: str
     file: bytes
@@ -66,8 +51,6 @@ class ImportUpload:
 
 @dataclass(frozen=True, slots=True)
 class ImportPreview:
-    """UC-07 steps 2-3: the import, its first rows and the proposed mapping."""
-
     transaction_import: TransactionImport
     rows: tuple[tuple[str, ...], ...]
     proposal: ColumnMapping
@@ -75,8 +58,6 @@ class ImportPreview:
 
 
 class TransactionImportService:
-    """Everything is injected; this class reads no configuration."""
-
     def __init__(
         self,
         *,
@@ -86,7 +67,6 @@ class TransactionImportService:
         job_queue: IJobQueue,
         clock: IClock,
     ) -> None:
-        """Collaborators come from the composition root."""
         self._unit_of_work = unit_of_work
         self._blobs = blob_store
         self._cipher = cipher
@@ -94,7 +74,6 @@ class TransactionImportService:
         self._clock = clock
 
     async def upload(self, command: ImportUpload) -> ImportPreview:
-        """Parse, encrypt and keep the file; propose a mapping. Nothing is imported yet."""
         if len(command.file) > MAX_IMPORT_BYTES:
             raise ImportFileTooLargeError("record file exceeds 20 MB")
         filename = clean_filename(command.filename)
@@ -130,7 +109,6 @@ class TransactionImportService:
             raise
 
     async def preview(self, user_id: UUID, import_id: UUID) -> ImportPreview:
-        """The preview again, for an upload still waiting for its mapping."""
         async with self._unit_of_work() as unit:
             found = await owned_import(unit, user_id, import_id)
             if found.status is not ImportStatus.AWAITING_MAPPING:
@@ -142,7 +120,6 @@ class TransactionImportService:
     async def confirm_mapping(
         self, user_id: UUID, import_id: UUID, mapping: ColumnMapping
     ) -> TransactionImport:
-        """UC-07 step 4 and E2.4: a complete mapping starts the import; nothing else does."""
         now = self._clock.now()
         job = Job(uuid4(), JobType.TRANSACTION_IMPORT, import_id, user_id, JobStatus.QUEUED, now)
         async with self._unit_of_work() as unit:
@@ -168,17 +145,14 @@ class TransactionImportService:
         return importing
 
     async def list_imports(self, user_id: UUID) -> Sequence[TransactionImport]:
-        """The user's imports, newest first."""
         async with self._unit_of_work() as unit:
             return await unit.transactions.list_imports_for_user(user_id)
 
     async def get_import(self, user_id: UUID, import_id: UUID) -> TransactionImport:
-        """One import, polled for progress while it is being stored (E4.6)."""
         async with self._unit_of_work() as unit:
             return await owned_import(unit, user_id, import_id)
 
     async def rejected_rows_file(self, user_id: UUID, import_id: UUID) -> bytes:
-        """A2.7: just the rejected rows, with the reason on each, to correct and re-import."""
         async with self._unit_of_work() as unit:
             found = await owned_import(unit, user_id, import_id)
         if found.rejected_values is None or found.wrapped_data_key is None:
@@ -223,7 +197,6 @@ class TransactionImportService:
         return await asyncio.to_thread(read_record_file, file)
 
     async def _schedule(self, job: Job) -> None:
-        """Queue the job; if the queue is down, the worker's sweep picks it up later."""
         try:
             await self._job_queue.enqueue_transaction_import(job.job_id)
         except ServiceUnavailableError:
@@ -233,7 +206,6 @@ class TransactionImportService:
 async def owned_import(
     unit: IUnitOfWork, user_id: UUID, import_id: UUID, *, for_update: bool = False
 ) -> TransactionImport:
-    """The user's own import; anyone else's answers exactly like a missing one."""
     found = await unit.transactions.get_import(import_id, for_update=for_update)
     if found is None or found.user_id != user_id:
         raise ImportNotFoundError("no such import for this user")
@@ -241,7 +213,6 @@ async def owned_import(
 
 
 def clean_filename(filename: str) -> str:
-    """Just the file's own name: no directories, no control characters, bounded length."""
     name = PureWindowsPath(PurePosixPath(filename).name).name
     name = "".join(character for character in name if character.isprintable()).strip()
     if not name:
@@ -259,7 +230,6 @@ async def _proposal(
 
 
 def _fits(mapping: ColumnMapping, headers: Sequence[str]) -> bool:
-    """A layout that matches only after case folding must still name real columns."""
     try:
         mapping.check_against(headers)
     except FieldValidationError:

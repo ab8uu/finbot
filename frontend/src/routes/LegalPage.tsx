@@ -1,7 +1,3 @@
-// The privacy policy and terms of use, in plain language. They describe what
-// FinBot actually does (masking, encryption, consent, deletion) so a visitor can
-// check it before signing up. Have them reviewed by a lawyer before a public
-// launch: they are the project's own wording, not legal advice.
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 

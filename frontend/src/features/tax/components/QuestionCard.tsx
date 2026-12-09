@@ -1,7 +1,3 @@
-// UC-10 step 8 for one question: the verified answer with its citations, confidence
-// and the date the law was read at - or, when there is no verified answer, the law
-// found and a case summary. A generated answer is shown only when the server marks
-// it SUPPORTED; this component has no way to show anything else.
 import { Link } from 'react-router-dom';
 
 import { FormAlert } from '../../../shared/components/FormAlert';

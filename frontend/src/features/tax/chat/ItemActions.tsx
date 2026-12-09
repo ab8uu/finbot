@@ -1,7 +1,3 @@
-// The "…" menu on a document, import, run or calculation shown in a chat:
-// "Remove from chat" takes the card out of this conversation and keeps the work
-// in the account; "Delete permanently…" (documents only) asks first, then erases
-// the file and the values read from it.
 import { MoreHorizontal } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
@@ -20,7 +16,6 @@ export function ItemActions({
   item: ConversationItem;
   children: ReactNode;
   onRemove: () => void;
-  /** Present only for work that can be erased from the account. */
   onDelete?: (() => void) | undefined;
   busy: boolean;
 }) {

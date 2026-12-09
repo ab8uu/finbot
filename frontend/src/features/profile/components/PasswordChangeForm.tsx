@@ -1,5 +1,3 @@
-// UC-03 A3.3: change the password while signed in. Other devices are signed
-// out; this one carries on with the fresh session the server returns.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';

@@ -17,7 +17,6 @@ describe('detectIntent', () => {
     ['Compare my salary certificate with my bank statement', 'reconcile', null],
     ['Find discrepancies for 2025-26', 'reconcile', 2026],
     ['What is tax year 2019?', 'ask', null],
-    // The demo script (demo/README.md).
     ['3 lakh mahana salary pe 2026 ka tax calculate karo', 'calculate', 2026],
     ['3600000 تنخواہ پر 2026 کا ٹیکس calculate کریں', 'calculate', 2026],
     ['Calculate tax on 36 lakh salary for 2027', 'calculate', 2027],

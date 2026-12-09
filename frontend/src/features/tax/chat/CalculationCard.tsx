@@ -1,6 +1,3 @@
-// A tax calculation started from the chat (UC-11): followed until it completes,
-// then the tax, the balance after tax already deducted, and every step. The
-// explanation shows only when verification supported it, as on its own page.
 import { useQuery } from '@tanstack/react-query';
 import { BadgeCheck, Calculator } from 'lucide-react';
 

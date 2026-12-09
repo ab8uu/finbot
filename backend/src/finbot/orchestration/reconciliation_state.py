@@ -1,10 +1,3 @@
-"""The typed state the reconciliation graph passes from node to node.
-
-Decrypted narrations and counterparties live only here, in the worker's
-memory, for one run. The three matcher branches each write their own key,
-so they can run in parallel without one overwriting another's results.
-"""
-
 from __future__ import annotations
 
 from typing import TypedDict
@@ -18,8 +11,6 @@ from finbot.services.reconciliation.matching import CandidatePair, CandidateReco
 
 
 class ReconciliationState(TypedDict, total=False):
-    """One run's journey through UC-08 steps 4-9."""
-
     run_id: UUID
     user_id: UUID
     thresholds: Thresholds

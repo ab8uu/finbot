@@ -1,5 +1,3 @@
-"""``jobs`` (brief section 7): the durable record of background work."""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -16,8 +14,6 @@ job_status_enum = Enum(JobStatus, name="job_status", values_callable=lambda m: [
 
 
 class Job(TimestampsMixin, Base):
-    """One job; ``subject_id`` is the document (or, later, the run) it works on."""
-
     __tablename__ = "jobs"
     __table_args__ = (
         CheckConstraint("attempt_count >= 0", name="attempt_count_non_negative"),

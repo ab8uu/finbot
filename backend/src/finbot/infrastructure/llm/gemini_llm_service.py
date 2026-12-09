@@ -1,32 +1,3 @@
-"""ILlmService on Google's Gemini API, through the official ``google-genai`` SDK.
-
-FinBot runs on the free tier (docs/decisions.md, M5), whose limits shape this
-adapter:
-
-* **Pacing.** Each model allows a fixed number of requests a minute, so no
-  more than ``requests_per_minute`` calls to one model start in any sixty
-  seconds. A question's three or four calls go out at once; only a burst
-  beyond the limit waits. (Spacing every call evenly, as first built, made
-  a question wait up to 4 s before each call after its first.)
-* **A chain of models.** Each model has its own daily quota. The first model
-  is used until it runs out for the day, then the next; a model that is out
-  of quota is skipped until the quota resets (midnight Pacific time).
-* **Retries.** A per-minute limit waits as long as the API asks, a busy model
-  (500/503) is retried with back-off, and only then is the next model tried.
-* **Hedging.** Measured on the free tier, the same model answered a one-word
-  prompt in 1.5 s one minute and 33 s the next, so the wait is the service's
-  queue, not FinBot's prompt. If the first model has not answered within
-  ``hedge_after_seconds``, the same request also goes to the next model, and
-  whichever answers first is used. That spends a request from the second
-  model's quota each time it happens, so ``None`` turns it off.
-* **Concurrency.** Only the pacing bookkeeping is serialised; calls from
-  different questions to one model run side by side.
-
-When every model has failed, ``LlmUnavailableError`` is raised and the caller
-shows evidence only (UC-10 E2.4). Prompts are logged by length, never by
-content.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -47,12 +18,9 @@ from finbot.interfaces.llm_service import LlmResponse, LlmUnavailableError
 DEFAULT_REQUESTS_PER_MINUTE = 15
 REQUEST_TIMEOUT_MS = 60_000
 MAX_ATTEMPTS_PER_MODEL = 3
-# A free-tier call slower than this is also sent to the next model.
 DEFAULT_HEDGE_AFTER_SECONDS = 8.0
 WINDOW_SECONDS = 60.0
-# The longest a per-minute limit may make one call wait before the next model is tried.
 MAX_RATE_WAIT_SECONDS = 30.0
-# Free-tier daily quotas reset at midnight Pacific time; 08:00 UTC is midnight PST.
 QUOTA_RESET_HOUR_UTC = 8
 
 _logger = structlog.get_logger(__name__)
@@ -63,14 +31,11 @@ Sleep = Callable[[float], Awaitable[None]]
 class _ModelState:
     name: str
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    # When each call of the last minute started, oldest first.
     recent: deque[float] = field(default_factory=deque)
     exhausted_until: datetime | None = None
 
 
 class GeminiLlmService:
-    """One instance per process; calls to each model are paced, and run concurrently."""
-
     def __init__(
         self,
         api_key: str,
@@ -83,7 +48,6 @@ class GeminiLlmService:
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
-        """``models`` in order of preference; the first is used until its quota runs out."""
         if not models:
             raise ValueError("at least one Gemini model is needed")
         self._client = client or genai.Client(
@@ -105,7 +69,6 @@ class GeminiLlmService:
         temperature: float,
         response_schema: Mapping[str, Any] | None = None,
     ) -> LlmResponse:
-        """Try the models in turn, hedging a slow one; ``LlmUnavailableError`` if none answers."""
         config = types.GenerateContentConfig(
             temperature=temperature,
             max_output_tokens=max_tokens,
@@ -144,7 +107,6 @@ class GeminiLlmService:
         *,
         parse: bool,
     ) -> LlmResponse | None:
-        """The first model's reply, or - if it is slow - whichever of the two answers first."""
         done, _ = await asyncio.wait({first}, timeout=self._hedge_after)
         if done:
             response = first.result()
@@ -165,11 +127,9 @@ class GeminiLlmService:
         finally:
             for task in pending:
                 task.cancel()
-            # Wait for the loser to stop, so no call outlives the question it was for.
             await asyncio.gather(*pending, return_exceptions=True)
 
     async def _pace(self, state: _ModelState) -> None:
-        """Wait, if need be, until a call fits inside the per-minute limit; then count it."""
         while state.recent and state.recent[0] <= self._monotonic() - WINDOW_SECONDS:
             state.recent.popleft()
         if len(state.recent) >= self._per_minute:
@@ -212,7 +172,6 @@ class GeminiLlmService:
         return None
 
     def _handle(self, state: _ModelState, error: errors.APIError, attempt: int) -> float | None:
-        """Seconds to wait before retrying this model, or None to move to the next one."""
         quotas = _quota_ids(error.details)
         _logger.warning("llm_call_failed", model=state.name, code=error.code, quotas=quotas)
         if error.code == 429:  # noqa: PLR2004 - HTTP Too Many Requests

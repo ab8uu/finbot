@@ -1,7 +1,3 @@
-// One turn of the conversation: the user's question, then FinBot's reply.
-// While FinBot works, a single "Thinking…" line shows it is busy, as Claude's
-// chat does; the stages it went through can be opened once it has answered. A generated answer is shown only when
-// the server marks it SUPPORTED; anything else shows the law found instead.
 import {
   BookOpen,
   Calculator,
@@ -30,7 +26,6 @@ import {
 } from '../taxWording';
 import { isUrduScript } from './language';
 
-// The stages every question goes through, in order, listed under a finished answer.
 export const STAGES = [
   'Understanding your question',
   'Finding the law that applies',
@@ -52,7 +47,6 @@ export function UserMessage({ text }: { text: string }) {
   );
 }
 
-/** FinBot is busy: one quiet line, like Claude's. */
 export function WorkingIndicator() {
   return (
     <div role="status" className="flex items-center gap-2.5">
@@ -70,7 +64,6 @@ function Thinking({ question }: { question: Question }) {
   if (working) {
     return <WorkingIndicator />;
   }
-  // A general reply ("hello") was not checked against the law; there is nothing to show.
   if (question.status !== 'COMPLETED' || question.outcome === 'GENERAL_REPLY') {
     return null;
   }
@@ -238,7 +231,6 @@ function Answer({ question }: { question: Question }) {
   );
 }
 
-/** A reply to a message that is not about tax law: plain conversation, labelled as such. */
 function GeneralReply({ question }: { question: Question }) {
   const text = question.answer ?? '';
   const urdu = isUrduScript(text);

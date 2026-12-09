@@ -1,16 +1,3 @@
-"""The question and calculation graphs: UC-10 and UC-11 (brief section 2).
-
-Question (UC-10):        prepare -> route -> translate -> retrieve -> draft -> verify
-                               -> record
-Calculation (UC-11):     start -> retrieve -> select_rule -> execute -> cross_check
-                               -> explain -> verify -> record
-
-Every node after the first may settle what the user receives (out of scope,
-declined, model unavailable); a conditional edge then sends the state
-straight to ``record``. The graphs sequence and route; the rules, the
-drafter and verification decide.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -48,7 +35,6 @@ RECORD = "record"
 
 
 def _settled_or(next_node: str) -> Callable[[QuestionState | CalculationState], str]:
-    """Route to ``record`` once a node has settled the result, else onward."""
 
     def choose(state: QuestionState | CalculationState) -> str:
         return RECORD if "result" in state else next_node
@@ -57,7 +43,6 @@ def _settled_or(next_node: str) -> Callable[[QuestionState | CalculationState], 
 
 
 def _chain(graph: StateGraph[Any, Any, Any, Any], nodes: list[str]) -> None:
-    """Each node leads to the next unless it settled the result."""
     for current, following in pairwise(nodes):
         graph.add_conditional_edges(current, _settled_or(following), [following, RECORD])
     graph.add_edge(nodes[-1], RECORD)
@@ -65,7 +50,6 @@ def _chain(graph: StateGraph[Any, Any, Any, Any], nodes: list[str]) -> None:
 
 
 def build_question_graph(dependencies: ReasoningDependencies) -> QuestionGraph:
-    """Wire the UC-10 nodes; the result is reusable across questions."""
     graph = StateGraph(QuestionState)
     graph.add_node("prepare", PrepareQuestion(dependencies))
     graph.add_node("route", RouteQuestion())
@@ -82,7 +66,6 @@ def build_question_graph(dependencies: ReasoningDependencies) -> QuestionGraph:
 
 
 def build_calculation_graph(dependencies: ReasoningDependencies) -> CalculationGraph:
-    """Wire the UC-11 nodes; the result is reusable across calculations."""
     graph = StateGraph(CalculationState)
     graph.add_node("start", StartCalculation(dependencies))
     graph.add_node("retrieve", RetrieveForCalculation(dependencies))

@@ -1,21 +1,3 @@
-"""What every tax rule is: a versioned, deterministic calculation that carries its own proof.
-
-Brief rule 8 and R2: a tax figure comes only from a rule like these - Python
-and ``Decimal``, never the language model. Each version lives in its own file
-named for the tax year it applies to, and adding a year adds a file; an
-existing year's file is never edited, so a past calculation can always be
-reproduced exactly.
-
-Every version carries a table of worked cases next to its code. A version
-without cases cannot be constructed, and the registry runs every version's
-cases before it may be used (UC-11 E3.3).
-
-The salary rule covers one scenario: an individual whose salary is more than
-75% of taxable income, who is therefore taxed on the salaried table (First
-Schedule, Part I, Division I, clause (2)) plus any salaried surcharge
-(section 4AB). Anything else is declined, never estimated (FR-TAX-04).
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -24,28 +6,21 @@ from decimal import ROUND_HALF_UP, Decimal
 
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
-# Ten trillion rupees: beyond any real salary, so a larger figure is a typing error.
 MAX_TAXABLE_INCOME = Decimal("10000000000000")
 
 
 class RuleInputError(ValueError):
-    """An input the rule cannot accept; ``field`` names it for the form (UC-11 E2.6)."""
-
     def __init__(self, field_name: str, code: str) -> None:
-        """Keep the field so the client can show the error next to it, and a stable code."""
         super().__init__(f"{field_name}: {code}")
         self.field = field_name
         self.code = code
 
 
-class UnsupportedScenarioError(ValueError):
-    """The rule does not cover this case; the calculation must be declined (UC-11 E1.3)."""
+class UnsupportedScenarioError(ValueError): ...
 
 
 @dataclass(frozen=True, slots=True)
 class Slab:
-    """One row of a rate table: above ``lower``, up to ``upper``, ``base`` plus ``rate``."""
-
     lower: Decimal
     upper: Decimal | None
     base: Decimal
@@ -54,8 +29,6 @@ class Slab:
 
 @dataclass(frozen=True, slots=True)
 class SalaryTaxInputs:
-    """What the user provides (UC-11 step 5); figures in rupees."""
-
     taxable_income: Decimal
     salary_exceeds_75_percent: bool
     tax_already_deducted: Decimal | None = None
@@ -63,16 +36,12 @@ class SalaryTaxInputs:
 
 @dataclass(frozen=True, slots=True)
 class Step:
-    """One line of working shown with the result (UC-11 step 7)."""
-
     description: str
     amount: Decimal
 
 
 @dataclass(frozen=True, slots=True)
 class RuleResult:
-    """The liability, the working, and what remains once deductions are credited."""
-
     tax: Decimal
     steps: tuple[Step, ...]
     balance: Decimal | None = None
@@ -80,8 +49,6 @@ class RuleResult:
 
 @dataclass(frozen=True, slots=True)
 class WorkedCase:
-    """An input and the figure the law gives for it, worked out by hand."""
-
     taxable_income: Decimal
     expected_tax: Decimal
     working: str
@@ -89,14 +56,11 @@ class WorkedCase:
 
 @dataclass(frozen=True, slots=True)
 class SalaryTaxRule:
-    """One tax year's version of the salary rule."""
-
     rule_id: str
     version: str
     tax_year: int
     effective_from: date
     effective_to: date
-    # Knowledge-base provision versions this rule encodes; checked against retrieval.
     provisions: tuple[str, ...]
     slabs: tuple[Slab, ...]
     cases: tuple[WorkedCase, ...]
@@ -105,7 +69,6 @@ class SalaryTaxRule:
     source: str = field(default="")
 
     def __post_init__(self) -> None:
-        """A version without worked cases, or with a gapped table, does not load."""
         if not self.cases:
             raise ValueError(f"{self.rule_id} {self.version} has no worked cases")
         if self.slabs[0].lower != ZERO or self.slabs[-1].upper is not None:
@@ -117,18 +80,14 @@ class SalaryTaxRule:
                 raise ValueError(f"{self.rule_id} {self.version}: the table has a gap")
 
     def in_force_on(self, day: date) -> bool:
-        """True when ``day`` lies in the tax year this version applies to."""
         return self.effective_from <= day <= self.effective_to
 
     def compute(self, inputs: SalaryTaxInputs) -> RuleResult:
-        """The tax on ``inputs`` with every step shown; the same inputs give the same result."""
         income = checked_amount("taxable_income", inputs.taxable_income)
         if not inputs.salary_exceeds_75_percent:
             raise UnsupportedScenarioError(
                 "the salaried table applies only when salary exceeds 75% of taxable income"
             )
-        # The first row whose upper bound the income does not exceed: "exceeds X but does
-        # not exceed Y" puts an income of exactly Y in the lower row.
         slab = next(s for s in self.slabs if s.upper is None or income <= s.upper)
         excess = max(income - slab.lower, ZERO)
         tax = _cents(slab.base + excess * slab.rate)
@@ -159,7 +118,6 @@ class SalaryTaxRule:
         return RuleResult(tax=tax, steps=tuple(steps), balance=balance)
 
     def failing_cases(self) -> list[tuple[WorkedCase, Decimal | str]]:
-        """Every worked case whose result differs from what it expects, with what came out."""
         failures: list[tuple[WorkedCase, Decimal | str]] = []
         for case in self.cases:
             try:
@@ -174,7 +132,6 @@ class SalaryTaxRule:
 
 
 def checked_amount(field_name: str, value: Decimal) -> Decimal:
-    """A rupee amount the rules accept: finite, not negative, believable, whole paisa."""
     if not value.is_finite():
         raise RuleInputError(field_name, "not_a_number")
     if value < ZERO:

@@ -1,13 +1,3 @@
-"""UC-11 E3.3: report every rule version blocked by its own worked cases, at worker start.
-
-The registry has already run every version's cases and kept the failing ones
-out of selection; this makes the failure visible. Each blocked version gets
-one ERROR-level log entry, one audit entry naming the rule, the version and
-the failing case, and one email to the platform administrator configured for
-the deployment. A deployment with no administrator address still logs and
-audits, and says that nobody could be emailed.
-"""
-
 from __future__ import annotations
 
 import structlog
@@ -26,7 +16,6 @@ _logger = structlog.get_logger(__name__)
 
 
 def alert_text(blocked: BlockedRule) -> str:
-    """What the administrator is told: the rule, the version and the case it fails."""
     rule, case = blocked.rule, blocked.case
     return (
         f"Rule: {rule.rule_id}\n"
@@ -45,7 +34,6 @@ async def report_blocked_rules(
     clock: IClock,
     admin_email: str | None,
 ) -> int:
-    """Log, audit and email each blocked version; returns how many were blocked."""
     blocked = registry.blocked
     if not blocked:
         return 0

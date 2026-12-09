@@ -1,5 +1,3 @@
-// "/": the chat for a signed-in user; for a visitor, the landing page. The chat
-// is loaded only for a signed-in user, so visitors download the landing page alone.
 import { lazy, Suspense } from 'react';
 
 import { PageLoader } from '../shared/components/Loading';

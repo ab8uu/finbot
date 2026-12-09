@@ -1,16 +1,3 @@
-"""Tax questions, calculations, their citations and verification results (SRS Fig 4.14).
-
-``question_text`` holds the masked question only. Until the worker has
-masked it, the question exists only sealed (encrypted under its own wrapped
-data key), and the CHECKs below guarantee the sealed copy never survives
-masking or the end of processing. The two citation tables
-record exactly which retrieved provisions an answer or a calculation relied
-on (SRS 3.2.4, FR-TAX-05), in the order they were cited, and they cannot
-point at evidence that was never stored. ``verification_results`` has two
-nullable foreign keys and a CHECK that exactly one is set, so the database
-itself guarantees every verdict belongs to one real subject (brief section 7).
-"""
-
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -68,8 +55,6 @@ calculation_outcome_enum = _values_enum(CalculationOutcome, "calculation_outcome
 
 
 class TaxQuery(TimestampsMixin, Base):
-    """One question (UC-10)."""
-
     __tablename__ = "tax_queries"
     __table_args__ = (
         CheckConstraint(
@@ -135,8 +120,6 @@ class TaxQuery(TimestampsMixin, Base):
 
 
 class TaxCalculation(TimestampsMixin, Base):
-    """One rule execution request (UC-11). ``rule_version`` and inputs make it reproducible."""
-
     __tablename__ = "tax_calculations"
     __table_args__ = (
         CheckConstraint(
@@ -178,8 +161,6 @@ class TaxCalculation(TimestampsMixin, Base):
 
 
 class QueryCitation(Base):
-    """A provision an answer relied on (FR-TAX-05)."""
-
     __tablename__ = "query_citations"
 
     query_id: Mapped[UUID] = mapped_column(
@@ -192,8 +173,6 @@ class QueryCitation(Base):
 
 
 class CalculationCitation(Base):
-    """A provision a calculation relied on (FR-TAX-05)."""
-
     __tablename__ = "calculation_citations"
 
     calculation_id: Mapped[UUID] = mapped_column(
@@ -206,8 +185,6 @@ class CalculationCitation(Base):
 
 
 class VerificationResult(CreatedAtMixin, Base):
-    """One verdict, on exactly one question or one calculation."""
-
     __tablename__ = "verification_results"
     __table_args__ = (
         CheckConstraint("num_nonnulls(query_id, calculation_id) = 1", name="exactly_one_subject"),
@@ -229,8 +206,6 @@ conversation_item_kind_enum = _values_enum(ConversationItemKind, "conversation_i
 
 
 class Conversation(Base):
-    """A chat: its questions point here, and so do the items its chat box started."""
-
     __tablename__ = "conversations"
     __table_args__ = (
         Index("ix_conversations_user_id_last_activity_at", "user_id", "last_activity_at"),
@@ -246,12 +221,6 @@ class Conversation(Base):
 
 
 class ConversationItem(Base):
-    """A document, import, run or calculation shown in a chat.
-
-    The subject is referenced by id only: it lives in its own table, and once
-    it is discarded or withdrawn the chat shows it as gone.
-    """
-
     __tablename__ = "conversation_items"
     __table_args__ = (
         UniqueConstraint("conversation_id", "kind", "subject_id", name="one_link_per_subject"),

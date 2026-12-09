@@ -1,11 +1,3 @@
-"""Shared checks and reads for the M3 application services.
-
-Consent is checked the same way before any new processing, and a record is
-opened (its text decrypted) the same way for its owner's view and for a
-re-check. A record whose import key is gone - consent was withdrawn - is
-simply absent: its content is unrecoverable by design.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -19,7 +11,6 @@ from finbot.services.reconciliation.record_crypto import RecordSealer
 
 
 async def require_consent(unit: IUnitOfWork, user_id: UUID) -> None:
-    """UC-04/UC-07 precondition: processing consent is on record."""
     user = await unit.users.get(user_id)
     if user is None or not user.has_consent:
         raise ConsentRequiredError("processing consent is not on record")
@@ -28,7 +19,6 @@ async def require_consent(unit: IUnitOfWork, user_id: UUID) -> None:
 async def open_records(
     unit: IUnitOfWork, cipher: IDocumentCipher, user_id: UUID, record_ids: Iterable[UUID]
 ) -> dict[UUID, CandidateRecord]:
-    """The user's records that still exist, readable; missing ones are left out."""
     sealers: dict[UUID, RecordSealer | None] = {}
     opened: dict[UUID, CandidateRecord] = {}
     for record_id in record_ids:

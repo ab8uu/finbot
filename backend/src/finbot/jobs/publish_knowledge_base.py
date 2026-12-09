@@ -1,15 +1,3 @@
-"""Publish the curated corpus: ``python -m finbot.jobs.publish_knowledge_base``.
-
-Reads the corpus file, checks it, and makes it the active knowledge-base
-version in PostgreSQL, Qdrant and Neo4j (UC-12 pre-condition 1). Docker
-compose runs it once after migrations and model preparation; when the
-active version was built from the same file and both stores still hold it,
-it finishes without writing anything.
-
-Embedding uses the local BGE-M3 from the cache prepared by
-``prepare_models``; nothing is downloaded here.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -32,7 +20,6 @@ _logger = get_logger(__name__)
 
 
 async def publish(settings: KnowledgeBaseSettings) -> PublishResult:
-    """Wire the stores, publish, and close every connection."""
     corpus = load_corpus(settings.knowledge_base_corpus.read_bytes())
     engine = build_engine(settings.database_url.get_secret_value())
     vectors = QdrantVectorIndex(settings.qdrant_url)
@@ -58,8 +45,7 @@ async def publish(settings: KnowledgeBaseSettings) -> PublishResult:
 
 
 def main() -> None:
-    """Publish the configured corpus and log what happened."""
-    settings = KnowledgeBaseSettings()  # values come from the environment
+    settings = KnowledgeBaseSettings()
     configure_logging(
         level=settings.log_level.value,
         renders_json=settings.environment is not Environment.DEVELOPMENT,

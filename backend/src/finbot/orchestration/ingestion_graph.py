@@ -1,19 +1,3 @@
-"""The document ingestion graph: UC-04 steps 4-10 and UC-05 (brief section 2).
-
-    load_document -> check_quality -[rejected]-> reject_document
-                                   -[accepted]-> recognize_text -> mask_pii
-        -> classify_document -[rejected]-> reject_document
-                             -[accepted]-> extract_fields
-        -[every field confident and valid]-> mark_extracted
-        -[anything flagged]---------------->  mark_needs_review
-
-The graph sequences calls and routes on outcomes; it holds no domain logic.
-The routes are conditional edges so that "what decides Extracted versus
-NeedsReview" is one inspectable function rather than an if-statement buried
-in a node. OCR and masking failures are not handled here: they propagate,
-and the job runner decides whether to retry (UC-04 E3.4, UC-05 E1.2).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -37,7 +21,6 @@ IngestionGraph = CompiledStateGraph[IngestionState, Any, IngestionState, Ingesti
 
 
 def accepted_or_rejected(state: IngestionState) -> Literal["accepted", "rejected"]:
-    """Route away as soon as a node has found a reason to refuse the document."""
     return "rejected" if "rejection" in state else "accepted"
 
 
@@ -45,7 +28,6 @@ ConfidenceRoute = Literal["extracted", "needs_review"]
 
 
 def route_on_confidence(threshold: float) -> Callable[[IngestionState], ConfidenceRoute]:
-    """Extracted only when no field needs a person (UC-06 trigger, FR-DOC-05)."""
 
     def route(state: IngestionState) -> ConfidenceRoute:
         flagged = any(field.is_flagged(threshold) for field in state["fields"])
@@ -55,7 +37,6 @@ def route_on_confidence(threshold: float) -> Callable[[IngestionState], Confiden
 
 
 def build_ingestion_graph(dependencies: IngestionDependencies) -> IngestionGraph:
-    """Wire the nodes; the result is reusable across runs."""
     graph = StateGraph(IngestionState)
     graph.add_node("load_document", LoadDocument(dependencies))
     graph.add_node("check_quality", CheckQuality())

@@ -1,5 +1,3 @@
-"""Response bodies for the admin dashboard (Platform Admins only)."""
-
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -22,8 +20,6 @@ from finbot.interfaces.admin_queries import (
 
 
 class CountsResponse(BaseModel):
-    """How much of everything there is, by state."""
-
     users_by_role: dict[str, int]
     users_verified: int
     users_consented: int
@@ -40,8 +36,6 @@ class CountsResponse(BaseModel):
 
 
 class ActivityResponse(BaseModel):
-    """One day of activity."""
-
     day: date
     registrations: int
     documents: int
@@ -50,7 +44,6 @@ class ActivityResponse(BaseModel):
 
     @classmethod
     def of(cls, row: DailyActivity) -> ActivityResponse:
-        """Copy one day."""
         return cls(
             day=row.day,
             registrations=row.registrations,
@@ -61,8 +54,6 @@ class ActivityResponse(BaseModel):
 
 
 class KnowledgeBaseResponse(BaseModel):
-    """The law library retrieval reads."""
-
     label: str
     coverage_start: date
     coverage_end: date
@@ -72,8 +63,6 @@ class KnowledgeBaseResponse(BaseModel):
 
 
 class RuleResponse(BaseModel):
-    """One tax rule version."""
-
     rule_id: str
     version: str
     tax_year: int
@@ -82,7 +71,6 @@ class RuleResponse(BaseModel):
 
     @classmethod
     def of(cls, rule: RuleStatus) -> RuleResponse:
-        """Copy one rule's status."""
         return cls(
             rule_id=rule.rule_id,
             version=rule.version,
@@ -93,8 +81,6 @@ class RuleResponse(BaseModel):
 
 
 class SpendResponse(BaseModel):
-    """The language model's cost."""
-
     spent_usd: float
     budget_usd: float
     by_purpose: dict[str, float]
@@ -102,8 +88,6 @@ class SpendResponse(BaseModel):
 
 
 class OverviewResponse(BaseModel):
-    """The dashboard's first page."""
-
     counts: CountsResponse
     activity: list[ActivityResponse]
     knowledge_base: KnowledgeBaseResponse | None
@@ -112,7 +96,6 @@ class OverviewResponse(BaseModel):
 
     @classmethod
     def of(cls, overview: Overview) -> OverviewResponse:
-        """Copy the overview."""
         counts = overview.counts
         kb = overview.knowledge_base
         return cls(
@@ -153,8 +136,6 @@ class OverviewResponse(BaseModel):
 
 
 class AdminUserResponse(BaseModel):
-    """One account in the user list."""
-
     user_id: UUID
     full_name: str
     email: str
@@ -170,7 +151,6 @@ class AdminUserResponse(BaseModel):
 
     @classmethod
     def of(cls, row: UserRow) -> AdminUserResponse:
-        """Copy one row."""
         return cls(
             user_id=row.user_id,
             full_name=row.full_name,
@@ -188,15 +168,11 @@ class AdminUserResponse(BaseModel):
 
 
 class UserPageResponse(BaseModel):
-    """A page of accounts."""
-
     users: list[AdminUserResponse]
     total: int
 
 
 class UserStateResponse(BaseModel):
-    """An account after an admin action."""
-
     user_id: UUID
     role: UserRole
     locked_until: datetime | None
@@ -204,7 +180,6 @@ class UserStateResponse(BaseModel):
 
     @classmethod
     def of(cls, user: User) -> UserStateResponse:
-        """Copy the parts an action changes."""
         return cls(
             user_id=user.user_id,
             role=user.role,
@@ -214,22 +189,16 @@ class UserStateResponse(BaseModel):
 
 
 class SignOutResponse(BaseModel):
-    """How many sessions an admin ended."""
-
     sessions_ended: int
 
 
 class RoleRequest(BaseModel):
-    """The role to give an account."""
-
     model_config = ConfigDict(extra="forbid")
 
     role: UserRole
 
 
 class AuditEntryResponse(BaseModel):
-    """One audit entry."""
-
     entry_id: UUID
     occurred_at: datetime
     action: str
@@ -239,7 +208,6 @@ class AuditEntryResponse(BaseModel):
 
     @classmethod
     def of(cls, row: AuditRow) -> AuditEntryResponse:
-        """Copy one entry."""
         return cls(
             entry_id=row.entry_id,
             occurred_at=row.occurred_at,
@@ -251,8 +219,6 @@ class AuditEntryResponse(BaseModel):
 
 
 class EscalationResponse(BaseModel):
-    """Work FinBot handed to a human."""
-
     kind: str
     subject_id: UUID
     user_id: UUID
@@ -263,7 +229,6 @@ class EscalationResponse(BaseModel):
 
     @classmethod
     def of(cls, row: EscalationRow) -> EscalationResponse:
-        """Copy one escalation."""
         return cls(
             kind=row.kind,
             subject_id=row.subject_id,
@@ -276,30 +241,22 @@ class EscalationResponse(BaseModel):
 
 
 class InsightTileResponse(BaseModel):
-    """One headline number on a detailed page."""
-
     label: str
     value: str
     note: str
 
 
 class InsightBreakdownResponse(BaseModel):
-    """Counts by one property, largest first."""
-
     title: str
     counts: dict[str, int]
 
 
 class InsightDayResponse(BaseModel):
-    """One day of the page's trend."""
-
     day: date
     count: int
 
 
 class InsightResponse(BaseModel):
-    """A detailed page behind one of the overview's tiles; rows are metadata only."""
-
     area: InsightArea
     tiles: list[InsightTileResponse]
     breakdowns: list[InsightBreakdownResponse]
@@ -310,7 +267,6 @@ class InsightResponse(BaseModel):
 
     @classmethod
     def of(cls, area: InsightArea, insight: Insight) -> InsightResponse:
-        """Copy the read model."""
         return cls(
             area=area,
             tiles=[

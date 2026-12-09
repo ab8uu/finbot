@@ -1,15 +1,3 @@
-"""UC-04 step 6: is this document what the user said it is?
-
-The user chooses the kind when uploading, and the document must confirm it:
-it has to call itself one (in English, Roman Urdu or Urdu) AND carry the
-labels a document of that kind carries, at least one of them a label the
-other kinds lack. The title alone would accept any certificate; the labels
-alone would accept a document that merely mentions an NTN.
-
-The salary certificate keeps its own rule: the word, and at least two of the
-gross / tax / net columns of its monthly table, which a payslip lacks.
-"""
-
 from __future__ import annotations
 
 from finbot.domain.document_kinds import DocumentKind, kind_of
@@ -27,7 +15,6 @@ MIN_TABLE_COLUMNS = 2
 
 
 def classify(ocr: OcrResult) -> DocumentType | None:
-    """Whether the document is a salary certificate (the M2 rule), else None."""
     lines = [line.text for page in ocr.pages for line in page.lines]
     columns: set[str] = set()
     other_lines = []
@@ -51,7 +38,6 @@ def classify(ocr: OcrResult) -> DocumentType | None:
 
 
 def is_kind(document_type: DocumentType, ocr: OcrResult) -> bool:
-    """Whether the document is of the kind the user chose."""
     if document_type is DocumentType.SALARY_CERTIFICATE:
         return classify(ocr) is DocumentType.SALARY_CERTIFICATE
     return _matches(kind_of(document_type), ocr)

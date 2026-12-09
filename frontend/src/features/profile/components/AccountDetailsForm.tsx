@@ -1,5 +1,3 @@
-// UC-03 A3: name and email. Only changed fields are sent, and a new email
-// address must be confirmed again before it counts as verified.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';

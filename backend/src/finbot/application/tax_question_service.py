@@ -1,13 +1,3 @@
-"""UC-10 steps 1 and 8, A3.8: asking a tax question, and reading answers back.
-
-The question is checked here, at once, then sealed - encrypted under its own
-data key - and queued; the worker masks it before anything else reads it
-(UC-10 step 2), so the API never stores a question readable. A follow-up
-names its conversation and the drafter sees the earlier turns (A3.8). The
-owner polls the question until it completes; anyone else's question or
-conversation answers exactly like a missing one.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -34,7 +24,6 @@ from finbot.interfaces.document_cipher import IDocumentCipher
 from finbot.interfaces.job_queue import IJobQueue
 from finbot.interfaces.repositories.unit_of_work import IUnitOfWork, UnitOfWorkFactory
 
-# A conversation shows at most this many turns; the drafter uses only the last three.
 CONVERSATION_TURNS = 50
 
 _logger = structlog.get_logger(__name__)
@@ -42,22 +31,17 @@ _logger = structlog.get_logger(__name__)
 
 @dataclass(frozen=True, slots=True)
 class QueryView:
-    """A question with the evidence it shows, resolved to citable records, in order."""
-
     query: TaxQuery
     evidence: tuple[EvidenceRecord, ...]
 
 
 def checked_tax_year(tax_year: int | None) -> int | None:
-    """A tax year the Ordinance has, or none selected."""
     if tax_year is not None and not FIRST_TAX_YEAR <= tax_year <= LAST_TAX_YEAR:
         raise FieldValidationError("tax_year", ["unsupported_tax_year"])
     return tax_year
 
 
 class TaxQuestionService:
-    """Everything is injected; this class reads no configuration."""
-
     def __init__(
         self,
         *,
@@ -66,7 +50,6 @@ class TaxQuestionService:
         job_queue: IJobQueue,
         clock: IClock,
     ) -> None:
-        """Collaborators come from the composition root."""
         self._unit_of_work = unit_of_work
         self._cipher = cipher
         self._job_queue = job_queue
@@ -80,7 +63,6 @@ class TaxQuestionService:
         tax_year: int | None = None,
         conversation_id: UUID | None = None,
     ) -> TaxQuery:
-        """UC-10 step 1: check, seal and queue the question."""
         text = checked_question(question)
         selected = checked_tax_year(tax_year)
         now = self._clock.now()
@@ -134,7 +116,6 @@ class TaxQuestionService:
         conversation_id: UUID | None,
         now: datetime,
     ) -> TaxQuery:
-        """A greeting, thanks or "what can you do?": answered now, with no model or job."""
         language = small_talk_language(text)
         async with self._unit_of_work() as unit:
             conversation = await _conversation_for(unit, user_id, conversation_id, now)
@@ -142,7 +123,6 @@ class TaxQuestionService:
                 query_id=uuid4(),
                 user_id=user_id,
                 conversation_id=conversation.conversation_id,
-                # A fixed phrase: nothing personal to mask or seal.
                 question_text=text,
                 status=RunStatus.COMPLETED,
                 asked_at=now,
@@ -169,7 +149,6 @@ class TaxQuestionService:
         return query
 
     async def get(self, user_id: UUID, query_id: UUID) -> QueryView:
-        """One question, polled until it completes (UC-10 step 8)."""
         async with self._unit_of_work() as unit:
             query = await unit.tax.get_query(query_id)
             if query is None or query.user_id != user_id:
@@ -177,7 +156,6 @@ class TaxQuestionService:
             return QueryView(query, await _evidence(unit, query.citations))
 
     async def conversation(self, user_id: UUID, conversation_id: UUID) -> Sequence[QueryView]:
-        """A conversation's questions, oldest first (A3.8); none yet in a chat begun otherwise."""
         async with self._unit_of_work() as unit:
             found = await unit.tax.get_conversation(conversation_id)
             if found is None or found.user_id != user_id:
@@ -188,7 +166,6 @@ class TaxQuestionService:
             return [QueryView(q, await _evidence(unit, q.citations)) for q in reversed(queries)]
 
     async def recent(self, user_id: UUID) -> Sequence[TaxQuery]:
-        """The user's questions, newest first."""
         async with self._unit_of_work() as unit:
             return await unit.tax.list_queries(user_id)
 
@@ -196,7 +173,6 @@ class TaxQuestionService:
 async def _conversation_for(
     unit: IUnitOfWork, user_id: UUID, conversation_id: UUID | None, now: datetime
 ) -> Conversation:
-    """A new conversation, or the user's named one, marked active now."""
     if conversation_id is None:
         conversation = Conversation(uuid4(), user_id, now, now)
         await unit.tax.add_conversation(conversation)
@@ -210,7 +186,6 @@ async def _conversation_for(
 
 
 async def _evidence(unit: IUnitOfWork, evidence_ids: Sequence[UUID]) -> tuple[EvidenceRecord, ...]:
-    """The records in the order given; the knowledge base never deletes one that is cited."""
     if not evidence_ids:
         return ()
     found = {r.evidence_id: r for r in await unit.knowledge_base.get_evidence(evidence_ids)}

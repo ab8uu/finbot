@@ -1,15 +1,3 @@
-"""Conversations for the chat-first interface: start one, list them, link work to them.
-
-Everything is done from one chat box: a chat may begin with an uploaded
-document rather than a question, and the documents, imports, reconciliation
-runs and calculations started there are shown in it again when it is
-reopened, on any device. A subject is linked only if it is the user's own;
-a chat never shows anyone else's work.
-
-A conversation is titled by its first question, as masked (the unmasked
-text never leaves its sealed form), or by the first thing done in it.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -36,23 +24,17 @@ ITEM_TITLES = {
 
 @dataclass(frozen=True, slots=True)
 class ConversationSummary:
-    """One line of the history."""
-
     conversation_id: UUID
     title: str
     last_activity_at: datetime
 
 
 class ConversationService:
-    """Everything is injected; this class reads no configuration."""
-
     def __init__(self, *, unit_of_work: UnitOfWorkFactory, clock: IClock) -> None:
-        """Collaborators come from the composition root."""
         self._unit_of_work = unit_of_work
         self._clock = clock
 
     async def start(self, user_id: UUID) -> Conversation:
-        """A new, empty conversation: a chat that begins with an upload, not a question."""
         now = self._clock.now()
         conversation = Conversation(uuid4(), user_id, now, now)
         async with self._unit_of_work() as unit:
@@ -61,7 +43,6 @@ class ConversationService:
         return conversation
 
     async def history(self, user_id: UUID) -> Sequence[ConversationSummary]:
-        """The user's conversations, most recently active first, each with its title."""
         async with self._unit_of_work() as unit:
             conversations = await unit.tax.list_conversations(user_id)
             questions = await unit.tax.list_queries(user_id, limit=500)
@@ -87,7 +68,6 @@ class ConversationService:
         ]
 
     async def rename(self, user_id: UUID, conversation_id: UUID, title: str) -> ConversationSummary:
-        """Give a chat the user's own title; blank or overlong titles are refused."""
         cleaned = " ".join(title.split())
         if not cleaned:
             raise FieldValidationError("title", ["blank"])
@@ -101,14 +81,12 @@ class ConversationService:
         return ConversationSummary(conversation_id, cleaned, renamed.last_activity_at)
 
     async def delete(self, user_id: UUID, conversation_id: UUID) -> None:
-        """Delete a chat and its questions; documents and other work linked to it stay."""
         async with self._unit_of_work() as unit:
             await _owned(unit, user_id, conversation_id, for_update=True)
             await unit.tax.delete_conversation(conversation_id)
             await unit.commit()
 
     async def items(self, user_id: UUID, conversation_id: UUID) -> Sequence[ConversationItem]:
-        """What was done in a conversation, oldest first."""
         async with self._unit_of_work() as unit:
             await _owned(unit, user_id, conversation_id)
             return await unit.tax.list_items(conversation_id)
@@ -116,7 +94,6 @@ class ConversationService:
     async def link(
         self, user_id: UUID, conversation_id: UUID, kind: ConversationItemKind, subject_id: UUID
     ) -> ConversationItem:
-        """Show the user's own document, import, run or calculation in a conversation."""
         now = self._clock.now()
         item = ConversationItem(uuid4(), conversation_id, kind, subject_id, now)
         async with self._unit_of_work() as unit:
@@ -129,7 +106,6 @@ class ConversationService:
         return item
 
     async def unlink(self, user_id: UUID, conversation_id: UUID, item_id: UUID) -> None:
-        """Take an item out of a chat; the document or other work stays in the account."""
         async with self._unit_of_work() as unit:
             await _owned(unit, user_id, conversation_id, for_update=True)
             if not await unit.tax.remove_item(conversation_id, item_id):

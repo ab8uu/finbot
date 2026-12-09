@@ -1,17 +1,3 @@
-"""Findings about the records: missing, inconsistent, duplicate, unusual (FR-REC-03).
-
-* MISSING             a certified month (or payment, or invoice) that no record pays
-* INCONSISTENT_AMOUNT a month paid, but not with the certified net pay
-* TAX_FIELD_MISMATCH  a record showing the document's amount before tax instead
-                      of the amount after it: tax stated but not taken
-* DUPLICATE           the same record (date, amount, narration, reference) twice
-* UNUSUAL_PATTERN     a credit from the employer that no month accounts for, or
-                      a paired credit that is a robust outlier among the employer's
-
-Each finding carries a confidence (FR-REC-04), the compared values side by
-side and, where the facts allow, a templated explanation (FR-REC-05).
-"""
-
 from __future__ import annotations
 
 import statistics
@@ -34,7 +20,6 @@ DUPLICATE_SAME_REFERENCE_CONFIDENCE = 0.95
 DUPLICATE_CONFIDENCE = 0.85
 HIGH_DIFFERENCE = Decimal("0.10")
 MEDIUM_DIFFERENCE = Decimal("0.01")
-# Robust z-score (median and MAD) above which a credit is an outlier (Iglewicz and Hoaglin).
 OUTLIER_Z = 3.5
 _MAD_SCALE = 0.6745
 OUTLIER_CONFIDENCE = 0.7
@@ -42,8 +27,6 @@ OUTLIER_CONFIDENCE = 0.7
 
 @dataclass(frozen=True, slots=True)
 class RecordEvidence:
-    """Everything the record findings are decided from, for one run."""
-
     run_id: UUID
     entries: Sequence[ExpectedEntry]
     records: Sequence[CandidateRecord]
@@ -64,10 +47,6 @@ class RecordEvidence:
         record_ids: tuple[UUID, ...] = (),
         method: MethodScore | None = None,
     ) -> DiscrepancyFinding:
-        """A new open finding of this run; unexplained when there is no description.
-
-        ``method`` is the score that paired (or most nearly paired) the records.
-        """
         return DiscrepancyFinding(
             finding_id=self.new_id(),
             run_id=self.run_id,
@@ -85,7 +64,6 @@ class RecordEvidence:
 
 
 def missing(evidence: RecordEvidence) -> list[DiscrepancyFinding]:
-    """Months with a certified amount that no record was paired with."""
     paid = {assignment.entry.ref for assignment in evidence.assignments}
     found = []
     for entry in sorted(evidence.entries, key=lambda e: e.ref):
@@ -121,7 +99,6 @@ def missing(evidence: RecordEvidence) -> list[DiscrepancyFinding]:
 
 
 def inconsistent_amounts(evidence: RecordEvidence) -> list[DiscrepancyFinding]:
-    """Paired entries whose record differs from the certified amount."""
     found = []
     for assignment in evidence.assignments:
         expected, record = assignment.entry.expected_amount, assignment.record
@@ -165,7 +142,6 @@ def inconsistent_amounts(evidence: RecordEvidence) -> list[DiscrepancyFinding]:
 
 
 def _alternate_shown(assignment: Assignment) -> tuple[str, Decimal] | None:
-    """The document's other amount that the record shows exactly, if any."""
     size = abs(assignment.record.amount)
     return next(
         ((name, amount) for name, amount in assignment.entry.alternates.items() if amount == size),
@@ -200,7 +176,6 @@ def _alternate_finding(
 
 
 def duplicates(evidence: RecordEvidence) -> tuple[list[DiscrepancyFinding], set[UUID]]:
-    """Records repeated exactly; also returns the extra copies, which pay nothing."""
     by_record = {a.record.record_id: a for a in evidence.assignments}
     groups: dict[tuple[object, ...], list[CandidateRecord]] = {}
     for record in sorted(evidence.records, key=lambda r: r.sort_key):
@@ -235,7 +210,6 @@ def duplicates(evidence: RecordEvidence) -> tuple[list[DiscrepancyFinding], set[
 def unusual_patterns(
     evidence: RecordEvidence, explained_elsewhere: set[UUID]
 ) -> list[DiscrepancyFinding]:
-    """Employer credits no month accounts for, and paired credits far from the usual."""
     accounted = {a.record.record_id for a in evidence.assignments} | explained_elsewhere
     employers = sorted(
         {e.party for e in evidence.entries if e.party and e.kind is DocumentType.SALARY_CERTIFICATE}
@@ -294,7 +268,6 @@ def _outliers(evidence: RecordEvidence, explained_elsewhere: set[UUID]) -> list[
 
 
 def severity_for(relative: Decimal) -> Severity:
-    """How much a relative amount difference matters."""
     if relative >= HIGH_DIFFERENCE:
         return Severity.HIGH
     if relative >= MEDIUM_DIFFERENCE:

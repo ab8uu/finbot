@@ -1,10 +1,3 @@
-"""One transaction spanning every repository a use case touches.
-
-A use case either commits all of its writes - the record, its audit entry,
-its tokens - or none of them. That is how "no partial account is stored"
-(UC-01 E2.4) and "the change is rejected in full" (UC-03 E3.5) are guaranteed.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -24,74 +17,46 @@ from finbot.interfaces.repositories.user_repository import IUserRepository
 
 
 class IUnitOfWork(Protocol):
-    """Repositories sharing one transaction. Leaving without ``commit`` rolls back."""
+    @property
+    def users(self) -> IUserRepository: ...
 
     @property
-    def users(self) -> IUserRepository:
-        """User aggregate."""
-        ...
+    def sessions(self) -> ISessionRepository: ...
 
     @property
-    def sessions(self) -> ISessionRepository:
-        """Refresh sessions."""
-        ...
+    def email_tokens(self) -> IEmailTokenRepository: ...
 
     @property
-    def email_tokens(self) -> IEmailTokenRepository:
-        """Email links."""
-        ...
+    def audit(self) -> IAuditRepository: ...
 
     @property
-    def audit(self) -> IAuditRepository:
-        """Audit log."""
-        ...
+    def documents(self) -> IDocumentRepository: ...
 
     @property
-    def documents(self) -> IDocumentRepository:
-        """Financial documents and their extracted fields."""
-        ...
+    def jobs(self) -> IJobRepository: ...
 
     @property
-    def jobs(self) -> IJobRepository:
-        """Background job records."""
-        ...
+    def transactions(self) -> ITransactionRepository: ...
 
     @property
-    def transactions(self) -> ITransactionRepository:
-        """Transaction imports and their records."""
-        ...
+    def reconciliation(self) -> IReconciliationRepository: ...
 
     @property
-    def reconciliation(self) -> IReconciliationRepository:
-        """Reconciliation runs, matches and findings."""
-        ...
+    def knowledge_base(self) -> IKnowledgeBaseRepository: ...
 
     @property
-    def knowledge_base(self) -> IKnowledgeBaseRepository:
-        """Knowledge-base versions and retrieved evidence."""
-        ...
+    def tax(self) -> ITaxRepository: ...
 
-    @property
-    def tax(self) -> ITaxRepository:
-        """Tax questions, calculations and verification results."""
-        ...
+    async def commit(self) -> None: ...
 
-    async def commit(self) -> None:
-        """Make every write in this unit durable."""
-        ...
-
-    async def __aenter__(self) -> Self:
-        """Begin the transaction."""
-        ...
+    async def __aenter__(self) -> Self: ...
 
     async def __aexit__(
         self,
         exc_type: type[BaseException] | None,
         exc: BaseException | None,
         traceback: TracebackType | None,
-    ) -> None:
-        """Roll back anything not committed."""
-        ...
+    ) -> None: ...
 
 
 UnitOfWorkFactory = Callable[[], IUnitOfWork]

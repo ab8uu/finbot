@@ -1,10 +1,3 @@
-"""Background job: deliver one transactional email, retrying on failure.
-
-A failed delivery is retried with growing back-off up to ``MAX_ATTEMPTS``, so
-a mail server outage delays an email rather than losing it. Logs carry the
-message kind and attempt only - never the recipient's address.
-"""
-
 from __future__ import annotations
 
 from typing import Any, Protocol
@@ -23,20 +16,14 @@ _logger = get_logger(__name__)
 
 
 class EmailSender(Protocol):
-    """What the job needs from the SMTP layer; tests pass a fake."""
-
-    async def send(self, message: OutboundEmail) -> None:
-        """Deliver one message or raise ``EmailDeliveryError``."""
-        ...
+    async def send(self, message: OutboundEmail) -> None: ...
 
 
 def retry_delay_seconds(attempt: int) -> int:
-    """Linear back-off: 10s, 20s, 30s, 40s between the five attempts."""
     return RETRY_BASE_SECONDS * attempt
 
 
 async def send_transactional_email(ctx: dict[Any, Any], payload: dict[str, Any]) -> None:
-    """ARQ entry point. ``payload`` is an ``OutboundEmail`` as plain data."""
     message = OutboundEmail(
         kind=EmailKind(payload["kind"]),
         recipient=str(payload["recipient"]),

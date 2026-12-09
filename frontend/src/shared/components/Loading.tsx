@@ -1,7 +1,3 @@
-// FinBot's loading states, one look everywhere:
-// - ``PageLoader``: the whole screen, while the app starts or a page's code loads;
-// - ``Loading``: inside a page, while its data arrives (a spinner and a sentence);
-// - ``RouteProgress``: a thin bar along the top while the next page is fetched.
 import type { ReactNode } from 'react';
 import { useNavigation } from 'react-router-dom';
 
@@ -35,7 +31,6 @@ export function Loading({ children, className = '' }: { children: ReactNode; cla
   );
 }
 
-/** Shown while a lazily loaded page (or its data) is on its way. */
 export function RouteProgress() {
   const navigation = useNavigation();
   if (navigation.state === 'idle') return null;

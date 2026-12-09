@@ -1,5 +1,3 @@
-// UC-08 steps 10-11, A1.8, A2.11 and E2.6: follow a run until its report is
-// ready, then review it. Polling the run is the in-app notification.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';

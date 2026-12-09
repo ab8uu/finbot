@@ -1,17 +1,3 @@
-"""UC-06 Review Extracted Fields: check corrections, then confirm the record.
-
-Corrections are not stored one by one. A person may check any value against
-the rules as often as they like (step 6), but nothing is saved until they
-confirm the record (steps 7-8), and then every correction and the
-confirmation are saved together. That is how A3.7 holds: leaving without
-confirming stores nothing partial.
-
-On confirmation every field counts as checked by a person. A value that is
-missing or malformed blocks it (E1.6); a consistency warning does not,
-because the person has now seen it and vouched for the record. The value
-read from the document is never overwritten - corrections sit beside it.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -50,16 +36,12 @@ UNKNOWN_FIELD = "unknown_field"
 
 @dataclass(frozen=True, slots=True)
 class CheckedValue:
-    """A candidate value after the rules: its canonical form, or why it is refused."""
-
     field_name: str
     canonical: str | None
     issues: tuple[ValidationIssue, ...]
 
 
 class DocumentReviewService:
-    """Checks and confirms; the only writer of corrections."""
-
     def __init__(
         self,
         *,
@@ -68,7 +50,6 @@ class DocumentReviewService:
         field_protector: FieldProtector,
         clock: IClock,
     ) -> None:
-        """Everything is injected; this class reads no configuration."""
         self._unit_of_work = unit_of_work
         self._cipher = cipher
         self._protector = field_protector
@@ -77,7 +58,6 @@ class DocumentReviewService:
     async def check_value(
         self, user_id: UUID, document_id: UUID, field_name: str, value: str
     ) -> CheckedValue:
-        """UC-06 step 6 without saving: would this value be accepted?"""
         async with self._unit_of_work() as unit:
             document = await owned_document(unit, user_id, document_id)
         canonical, issues = normalize_value(_spec(document, field_name), value)
@@ -86,7 +66,6 @@ class DocumentReviewService:
     async def confirm(
         self, user_id: UUID, document_id: UUID, corrections: Mapping[str, str]
     ) -> FinancialDocument:
-        """UC-06 steps 7-8: apply every correction, confirm every field, move to Extracted."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             document = await owned_document(unit, user_id, document_id, for_update=True)
@@ -133,7 +112,6 @@ class DocumentReviewService:
         fields: Sequence[ExtractedField],
         corrections: Mapping[str, str],
     ) -> list[ExtractedField]:
-        """Each field corrected (or kept) and confirmed, with warnings recomputed."""
         by_name = {field.field_name: field for field in fields}
         unknown = sorted(set(corrections) - set(by_name))
         if unknown:
@@ -180,7 +158,6 @@ def _spec(document: FinancialDocument, field_name: str) -> FieldSpec:
 def _with_issues(
     field: ExtractedField, warnings: tuple[ValidationIssue, ...], *, corrected: bool
 ) -> ExtractedField:
-    """Recomputed warnings, plus any error an uncorrected field still carries."""
     kept_errors = (
         ()
         if corrected

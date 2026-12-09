@@ -1,5 +1,3 @@
-"""Request and response bodies for documents (UC-04, UC-06)."""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -26,45 +24,33 @@ class _Request(BaseModel):
 
 
 class FieldCheckRequest(_Request):
-    """UC-06 step 6: a value to check, which is not saved."""
-
     field_name: FieldName
     value: FieldValue
 
 
 class ConfirmationRequest(_Request):
-    """UC-06 steps 7-8: corrections to apply, keyed by field name, and the confirmation."""
-
     corrections: dict[FieldName, FieldValue] = Field(default_factory=dict, max_length=100)
 
 
 class IssueResponse(BaseModel):
-    """A stable reason code; ERROR blocks confirmation, WARNING only flags."""
-
     code: str
     severity: IssueSeverity
 
     @classmethod
     def of(cls, issue: ValidationIssue) -> IssueResponse:
-        """Copy a domain issue."""
         return cls(code=issue.code, severity=issue.severity)
 
 
 class ShownValueResponse(BaseModel):
-    """Readable text, or for an identifier only its last four characters."""
-
     text: str | None
     last_four: str | None
 
     @classmethod
     def of(cls, value: ShownValue | None) -> ShownValueResponse | None:
-        """Copy a shown value."""
         return None if value is None else cls(text=value.text, last_four=value.last_four)
 
 
 class SourceRegionResponse(BaseModel):
-    """Where on which page the value was read, as fractions of the page."""
-
     page: int
     x: float
     y: float
@@ -73,7 +59,6 @@ class SourceRegionResponse(BaseModel):
 
     @classmethod
     def of(cls, region: SourceRegion | None) -> SourceRegionResponse | None:
-        """Copy a region; None when layout data is missing (UC-06 E2.4)."""
         if region is None:
             return None
         return cls(
@@ -82,8 +67,6 @@ class SourceRegionResponse(BaseModel):
 
 
 class FieldResponse(BaseModel):
-    """One field on the review screen."""
-
     name: str
     protection: FieldProtection
     original: ShownValueResponse | None
@@ -96,7 +79,6 @@ class FieldResponse(BaseModel):
 
     @classmethod
     def of(cls, field: FieldView) -> FieldResponse:
-        """Copy a field view."""
         return cls(
             name=field.name,
             protection=field.protection,
@@ -111,8 +93,6 @@ class FieldResponse(BaseModel):
 
 
 class DocumentResponse(BaseModel):
-    """A document's state, without its content."""
-
     document_id: UUID
     document_type: DocumentType
     tax_year: int
@@ -124,7 +104,6 @@ class DocumentResponse(BaseModel):
 
     @classmethod
     def of(cls, document: FinancialDocument) -> DocumentResponse:
-        """Project the domain document onto the public fields."""
         return cls(
             document_id=document.document_id,
             document_type=document.document_type,
@@ -138,13 +117,10 @@ class DocumentResponse(BaseModel):
 
 
 class DocumentDetailResponse(DocumentResponse):
-    """A document and its fields."""
-
     fields: list[FieldResponse]
 
     @classmethod
     def of_detail(cls, detail: DocumentDetail) -> DocumentDetailResponse:
-        """Copy a document detail."""
         return cls(
             **DocumentResponse.of(detail.document).model_dump(),
             fields=[FieldResponse.of(field) for field in detail.fields],
@@ -152,15 +128,12 @@ class DocumentDetailResponse(DocumentResponse):
 
 
 class FieldCheckResponse(BaseModel):
-    """The verdict on a checked value: its canonical form, or why it is refused."""
-
     field_name: str
     canonical: str | None
     issues: list[IssueResponse]
 
     @classmethod
     def of(cls, checked: CheckedValue) -> FieldCheckResponse:
-        """Copy a checked value."""
         return cls(
             field_name=checked.field_name,
             canonical=checked.canonical,

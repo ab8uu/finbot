@@ -1,7 +1,3 @@
-// The living background: soft colour fields drifting behind a dot grid, a slow
-// sheen sweeping across them and small lights rising like bubbles. Purely
-// decorative, so hidden from assistive technology; it holds still for anyone
-// who asks for reduced motion.
 const PARTICLES = [
   { left: '8%', size: 5, duration: 19, delay: 0, colour: 'var(--color-glow-1)' },
   { left: '19%', size: 3, duration: 26, delay: 6, colour: 'var(--color-glow-2)' },

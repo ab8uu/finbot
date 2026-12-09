@@ -1,10 +1,3 @@
-"""Composition root: the one place that reads configuration and wires implementations.
-
-Run with ``uvicorn finbot.main:create_app --factory``. The factory form means
-importing this module has no side effects, so tests build an app with fakes
-and never need a real environment.
-"""
-
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
@@ -109,14 +102,12 @@ from finbot.services.reasoning.rule_registry import RuleRegistry
 
 API_PREFIX = "/api/v1"
 APP_TITLE = "FinBot API"
-# The version in pyproject.toml, bumped with each release (CHANGELOG.md).
 APP_VERSION = version("finbot")
 
 Closer = Callable[[], Awaitable[Any]]
 
 
 def build_health_probes(settings: Settings) -> list[IHealthProbe]:
-    """One probe per store the twelve use cases depend on."""
     timeout = settings.health_probe_timeout_seconds
     return [
         TimedProbe(
@@ -136,8 +127,6 @@ def build_health_probes(settings: Settings) -> list[IHealthProbe]:
 
 @dataclass(frozen=True, slots=True)
 class Services:
-    """Every application service the API serves, wired to shared stores."""
-
     accounts: AccountServices
     documents: DocumentServices
     reconciliation: ReconciliationServices
@@ -146,12 +135,11 @@ class Services:
 
 
 def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
-    """Wire UC-01 to UC-11 to PostgreSQL, Redis, the blob volume and the queues.
-
-    Nothing connects here - pools open on first use - so building is cheap and
-    cannot fail on an unavailable store. The returned closers release them.
-    """
-    engine = build_engine(settings.database_url.get_secret_value())
+    engine = build_engine(
+        settings.database_url.get_secret_value(),
+        pool_size=settings.db_pool_size,
+        max_overflow=settings.db_pool_max_overflow,
+    )
     session_factory = build_session_factory(engine)
 
     def unit_of_work() -> SqlAlchemyUnitOfWork:
@@ -193,7 +181,6 @@ def build_services(settings: Settings) -> tuple[Services, list[Closer]]:
         if settings.recaptcha_secret_key is None
         else RecaptchaHumanCheck(settings.recaptcha_secret_key.get_secret_value())
     )
-    # Everyone who holds a user's data, for consent withdrawal and account deletion alike.
     data_owners: list[IConsentWithdrawalParticipant] = [
         DocumentConsentParticipant(blobs),
         TransactionConsentParticipant(blobs),
@@ -340,7 +327,6 @@ def create_app(
     tax_services: TaxServices | None = None,
     admin_services: AdminServices | None = None,
 ) -> FastAPI:
-    """Build the API. Arguments exist so tests can inject settings and fakes."""
     resolved = settings if settings is not None else load_settings()
     configure_logging(level=resolved.log_level.value, renders_json=resolved.renders_json_logs)
     closers: list[Closer] = []
@@ -397,14 +383,12 @@ def create_app(
 
     @app.get("/metrics", include_in_schema=False)
     async def metrics() -> Response:
-        # Outside /api: Caddy never routes it, so only the compose network reaches it.
         body, content_type = exposition()
         return Response(body, media_type=content_type)
 
     generate_openapi = app.openapi
     app.openapi = lambda: use_problem_media_type(generate_openapi())  # type: ignore[method-assign]
 
-    # Starlette wraps in reverse order: the last middleware added runs first.
     app.add_middleware(UnhandledErrorMiddleware)
     app.add_middleware(
         CORSMiddleware,

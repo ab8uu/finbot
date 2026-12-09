@@ -1,5 +1,3 @@
-"""IJobRepository over PostgreSQL."""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -15,26 +13,20 @@ from finbot.infrastructure.database.tables import job as tables
 
 
 class SqlJobRepository:
-    """Background job records."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add(self, job: Job) -> None:
-        """Record a newly queued job."""
         row = tables.Job(job_id=job.job_id)
         _copy(job, row)
         self._session.add(row)
         await self._session.flush()
 
     async def get(self, job_id: UUID, *, for_update: bool = False) -> Job | None:
-        """One job, optionally locked so two workers cannot both run it."""
         row = await self._row(job_id, for_update=for_update)
         return _to_job(row) if row is not None else None
 
     async def save(self, job: Job) -> None:
-        """Persist the job's new status."""
         row = await self._row(job.job_id, for_update=False)
         if row is None:
             raise LookupError("job to save does not exist")
@@ -42,7 +34,6 @@ class SqlJobRepository:
         await self._session.flush()
 
     async def list_unfinished_for_user(self, user_id: UUID) -> Sequence[Job]:
-        """Queued or running jobs of the user."""
         statement = select(tables.Job).where(
             tables.Job.user_id == user_id,
             tables.Job.status.in_((JobStatus.QUEUED, JobStatus.RUNNING)),
@@ -52,7 +43,6 @@ class SqlJobRepository:
     async def list_stalled(
         self, *, queued_before: datetime, started_before: datetime
     ) -> Sequence[Job]:
-        """Queued too long, or running too long."""
         statement = select(tables.Job).where(
             or_(
                 and_(tables.Job.status == JobStatus.QUEUED, tables.Job.queued_at < queued_before),

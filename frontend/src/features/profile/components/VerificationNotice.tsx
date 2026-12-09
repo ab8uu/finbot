@@ -1,5 +1,3 @@
-// UC-02 A3.3: an unconfirmed account is told what it cannot do yet and can ask
-// for a new confirmation link.
 import { useMutation } from '@tanstack/react-query';
 
 import { FormAlert } from '../../../shared/components/FormAlert';

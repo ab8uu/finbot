@@ -1,5 +1,3 @@
-"""What the M5 router needs (UC-10, UC-11), built once by the composition root."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,8 +11,6 @@ from finbot.interfaces.rate_limiter import IRateLimiter
 
 @dataclass(frozen=True, slots=True)
 class TaxServices:
-    """Application services for UC-10 and UC-11, and the question throttle."""
-
     questions: TaxQuestionService
     conversations: ConversationService
     calculations: TaxCalculationService

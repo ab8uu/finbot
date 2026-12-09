@@ -1,8 +1,3 @@
-// The message box, after the Gemini and Claude composers: a + menu for adding
-// things and send. What a message is for, and its tax year, are read from its
-// words (see intent.ts), so there is nothing to pick.
-// It grows with what is typed, sends on Enter (Shift+Enter for a new line) and
-// writes right to left as soon as Urdu script appears.
 import { ArrowUp, Plus } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
@@ -15,7 +10,6 @@ interface ComposerProps {
   onSend: (text: string) => void;
   sending: boolean;
   plus?: ReactNode;
-  /** Files waiting to go with the next message. */
   attachments?: readonly Attachment[];
   onRemoveAttachment?: (id: string) => void;
   autoFocus?: boolean;
@@ -118,7 +112,6 @@ export function Composer({
   );
 }
 
-/** The + button's look, for the menu the page fills in. */
 export function PlusTrigger({ open }: { open: boolean }) {
   return (
     <Plus

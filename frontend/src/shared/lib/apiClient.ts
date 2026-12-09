@@ -1,6 +1,3 @@
-// The HTTP client every feature uses. It attaches the in-memory access token
-// and, when the server says that token has expired, renews the session once
-// and replays the request, so features never handle token expiry themselves.
 import type { InternalAxiosRequestConfig } from 'axios';
 
 import { refreshSession } from '../session/sessionApi';

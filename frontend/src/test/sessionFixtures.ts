@@ -1,4 +1,3 @@
-// Server-shaped account and session bodies for MSW handlers and session setup.
 import type { Account, SessionResponse } from '../shared/session/sessionStore';
 import { sessionStore } from '../shared/session/sessionStore';
 
@@ -27,7 +26,6 @@ export function aSession(
   };
 }
 
-/** Start a signed-in session without going through the sign-in page. */
 export function signIn(account: Account = anAccount(), accessToken = 'access-1'): void {
   sessionStore.start(aSession(accessToken, account));
 }

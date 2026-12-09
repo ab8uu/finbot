@@ -1,11 +1,3 @@
-"""Re-checking one finding after the user corrects its record (UC-09 step 5, A2.5).
-
-Only the affected finding is re-checked, never the whole run: the amount is
-compared again with the certified figure stored on the finding, or the
-remaining copies of a duplicate are counted again. If the difference is gone
-the finding is RESOLVED; otherwise it stays open with the new evidence.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -24,14 +16,11 @@ PERIOD_FIELD = "period"
 
 @dataclass(frozen=True, slots=True)
 class RecheckOutcome:
-    """Either the difference is gone, or the finding as it now stands."""
-
     resolved: bool
     recheck: DiscrepancyFinding | None = None
 
 
 def recheck(finding: DiscrepancyFinding, records: Sequence[CandidateRecord]) -> RecheckOutcome:
-    """``records`` are the finding's records that still exist, as they are now."""
     if finding.finding_type is FindingType.DUPLICATE:
         return _duplicate(finding, records)
     if finding.finding_type is FindingType.INCONSISTENT_AMOUNT:

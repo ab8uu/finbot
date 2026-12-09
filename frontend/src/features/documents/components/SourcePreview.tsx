@@ -1,6 +1,3 @@
-// UC-06 step 4: the page the value was read from, with its region outlined,
-// so the user can check rather than guess. Without layout data (E2.4) the
-// field stays editable and this view simply says so.
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
@@ -34,8 +31,6 @@ function RegionOnPage({
   region: Region;
   label: string;
 }) {
-  // The image is fetched with the session's token and shown through an object URL,
-  // revoked when the preview goes away. Not cached: the URL dies with the component.
   const page = useQuery({
     queryKey: ['documents', documentId, 'page', region.page],
     queryFn: async () => URL.createObjectURL(await getPageImage(documentId, region.page)),

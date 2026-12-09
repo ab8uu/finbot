@@ -1,5 +1,3 @@
-"""Nodes: persist how the run ended - Extracted, NeedsReview (UC-04 step 10) or Rejected."""
-
 from __future__ import annotations
 
 from finbot.domain.enums import AuditAction, DocumentStatus
@@ -17,15 +15,11 @@ _OUTCOME_ACTIONS = {
 
 
 class RecordOutcome:
-    """Store the fields and the final state together, in one transaction."""
-
     def __init__(self, dependencies: IngestionDependencies, status: DocumentStatus) -> None:
-        """``status`` is Extracted or NeedsReview, chosen by the graph's confidence route."""
         self._deps = dependencies
         self._status = status
 
     async def __call__(self, state: IngestionState) -> IngestionState:
-        """The fields, the overall confidence (the weakest field) and the new state."""
         fields = state["fields"]
         threshold = self._deps.confidence_threshold
         now = self._deps.clock.now()
@@ -53,14 +47,10 @@ class RecordOutcome:
 
 
 class RejectDocument:
-    """UC-04 E1.2 / E2.2 / step 6: refuse the document, recording why."""
-
     def __init__(self, dependencies: IngestionDependencies) -> None:
-        """Dependencies are shared by every run."""
         self._deps = dependencies
 
     async def __call__(self, state: IngestionState) -> IngestionState:
-        """Move to Rejected with the reason found by an earlier node."""
         reason = state["rejection"]
         now = self._deps.clock.now()
         async with self._deps.unit_of_work() as unit:

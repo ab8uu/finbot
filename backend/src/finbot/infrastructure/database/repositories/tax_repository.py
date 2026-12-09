@@ -1,5 +1,3 @@
-"""ITaxRepository over PostgreSQL."""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -23,14 +21,10 @@ from finbot.infrastructure.database.tables import tax as tables
 
 
 class SqlTaxRepository:
-    """Tax questions, calculations, citations and verification results."""
-
     def __init__(self, session: AsyncSession) -> None:
-        """Operates inside the unit of work's session and transaction."""
         self._session = session
 
     async def add_query(self, query: TaxQuery) -> None:
-        """Insert the question and its citations."""
         row = tables.TaxQuery(query_id=query.query_id)
         _copy_query(query, row)
         self._session.add(row)
@@ -40,7 +34,6 @@ class SqlTaxRepository:
         )
 
     async def get_query(self, query_id: UUID, *, for_update: bool = False) -> TaxQuery | None:
-        """One question, optionally locked."""
         statement = select(tables.TaxQuery).where(tables.TaxQuery.query_id == query_id)
         if for_update:
             statement = statement.with_for_update()
@@ -50,7 +43,6 @@ class SqlTaxRepository:
         return _to_query(row, await self._citations(tables.QueryCitation, "query_id", query_id))
 
     async def save_query(self, query: TaxQuery) -> None:
-        """Update the row and replace its citations."""
         row = await self._session.get(tables.TaxQuery, query.query_id)
         if row is None:
             raise LookupError("tax query to save does not exist")
@@ -63,7 +55,6 @@ class SqlTaxRepository:
     async def list_queries(
         self, user_id: UUID, *, conversation_id: UUID | None = None, limit: int = 50
     ) -> Sequence[TaxQuery]:
-        """Newest first."""
         statement = select(tables.TaxQuery).where(tables.TaxQuery.user_id == user_id)
         if conversation_id is not None:
             statement = statement.where(tables.TaxQuery.conversation_id == conversation_id)
@@ -75,7 +66,6 @@ class SqlTaxRepository:
         return [_to_query(row, cited.get(row.query_id, ())) for row in rows]
 
     async def add_calculation(self, calculation: TaxCalculation) -> None:
-        """Insert the calculation and its citations."""
         row = tables.TaxCalculation(calculation_id=calculation.calculation_id)
         _copy_calculation(calculation, row)
         self._session.add(row)
@@ -90,7 +80,6 @@ class SqlTaxRepository:
     async def get_calculation(
         self, calculation_id: UUID, *, for_update: bool = False
     ) -> TaxCalculation | None:
-        """One calculation, optionally locked."""
         statement = select(tables.TaxCalculation).where(
             tables.TaxCalculation.calculation_id == calculation_id
         )
@@ -103,7 +92,6 @@ class SqlTaxRepository:
         return _to_calculation(row, cited)
 
     async def save_calculation(self, calculation: TaxCalculation) -> None:
-        """Update the row and replace its citations."""
         row = await self._session.get(tables.TaxCalculation, calculation.calculation_id)
         if row is None:
             raise LookupError("tax calculation to save does not exist")
@@ -119,7 +107,6 @@ class SqlTaxRepository:
     async def list_calculations(
         self, user_id: UUID, *, limit: int = 50
     ) -> Sequence[TaxCalculation]:
-        """Newest first."""
         statement = (
             select(tables.TaxCalculation)
             .where(tables.TaxCalculation.user_id == user_id)
@@ -133,7 +120,6 @@ class SqlTaxRepository:
         return [_to_calculation(row, cited.get(row.calculation_id, ())) for row in rows]
 
     async def add_verification(self, result: VerificationResult) -> None:
-        """Insert one verdict."""
         self._session.add(
             tables.VerificationResult(
                 result_id=result.result_id,
@@ -147,7 +133,6 @@ class SqlTaxRepository:
         await self._session.flush()
 
     async def add_conversation(self, conversation: Conversation) -> None:
-        """Record a new conversation."""
         self._session.add(
             tables.Conversation(
                 conversation_id=conversation.conversation_id,
@@ -162,7 +147,6 @@ class SqlTaxRepository:
     async def get_conversation(
         self, conversation_id: UUID, *, for_update: bool = False
     ) -> Conversation | None:
-        """One conversation, or None."""
         statement = select(tables.Conversation).where(
             tables.Conversation.conversation_id == conversation_id
         )
@@ -172,7 +156,6 @@ class SqlTaxRepository:
         return _to_conversation(row) if row is not None else None
 
     async def save_conversation(self, conversation: Conversation) -> None:
-        """Persist a conversation's last activity and title."""
         row = await self._session.get(tables.Conversation, conversation.conversation_id)
         if row is None:
             raise LookupError("conversation to save does not exist")
@@ -181,7 +164,6 @@ class SqlTaxRepository:
         await self._session.flush()
 
     async def delete_conversation(self, conversation_id: UUID) -> None:
-        """Its questions and items go with it (ON DELETE CASCADE); linked work stays."""
         await self._session.execute(
             delete(tables.Conversation).where(
                 tables.Conversation.conversation_id == conversation_id
@@ -189,7 +171,6 @@ class SqlTaxRepository:
         )
 
     async def list_conversations(self, user_id: UUID, *, limit: int = 50) -> Sequence[Conversation]:
-        """The user's conversations, most recently active first."""
         statement = (
             select(tables.Conversation)
             .where(tables.Conversation.user_id == user_id)
@@ -199,7 +180,6 @@ class SqlTaxRepository:
         return [_to_conversation(row) for row in (await self._session.execute(statement)).scalars()]
 
     async def add_item(self, item: ConversationItem) -> None:
-        """Link work to a conversation; linking the same subject twice changes nothing."""
         await self._session.execute(
             insert(tables.ConversationItem)
             .values(
@@ -213,7 +193,6 @@ class SqlTaxRepository:
         )
 
     async def remove_item(self, conversation_id: UUID, item_id: UUID) -> bool:
-        """Unlink one item from a conversation; the work itself stays. False if absent."""
         result = await self._session.execute(
             delete(tables.ConversationItem).where(
                 tables.ConversationItem.conversation_id == conversation_id,
@@ -223,7 +202,6 @@ class SqlTaxRepository:
         return bool(getattr(result, "rowcount", 0))
 
     async def list_items(self, conversation_id: UUID) -> Sequence[ConversationItem]:
-        """A conversation's items, oldest first."""
         statement = (
             select(tables.ConversationItem)
             .where(tables.ConversationItem.conversation_id == conversation_id)
@@ -232,7 +210,6 @@ class SqlTaxRepository:
         return [_to_item(row) for row in (await self._session.execute(statement)).scalars()]
 
     async def list_items_for_user(self, user_id: UUID) -> Sequence[ConversationItem]:
-        """Every item in the user's conversations, oldest first."""
         statement = (
             select(tables.ConversationItem)
             .join(tables.Conversation)
@@ -242,14 +219,12 @@ class SqlTaxRepository:
         return [_to_item(row) for row in (await self._session.execute(statement)).scalars()]
 
     async def count_for_user(self, user_id: UUID) -> tuple[int, int]:
-        """Questions and calculations, counted."""
         return (
             await self._count(tables.TaxQuery, user_id),
             await self._count(tables.TaxCalculation, user_id),
         )
 
     async def delete_for_user(self, user_id: UUID) -> tuple[int, int]:
-        """Citations and verification results go with their subjects (ON DELETE CASCADE)."""
         queries = await self._count(tables.TaxQuery, user_id)
         calculations = await self._count(tables.TaxCalculation, user_id)
         await self._session.execute(
@@ -258,7 +233,6 @@ class SqlTaxRepository:
         await self._session.execute(
             delete(tables.TaxCalculation).where(tables.TaxCalculation.user_id == user_id)
         )
-        # Items go with their conversations (ON DELETE CASCADE).
         await self._session.execute(
             delete(tables.Conversation).where(tables.Conversation.user_id == user_id)
         )

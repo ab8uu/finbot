@@ -1,22 +1,3 @@
-"""ILlmService on Claude through Anthropic's own Messages API (the official SDK).
-
-Anthropic's OpenAI-compatible endpoint cannot set Claude's ``effort``, so
-every call there thinks at the model's default depth (``high`` on Sonnet
-5.5). FinBot's calls - rewrite a question, draft from cited law, answer
-verification questions, cross-check claims - are short structured tasks,
-and most of a reply's time was thinking and output. Here ``effort`` is set
-per deployment, the reply is constrained to the JSON schema by the API
-(``output_config.format``), and a request a safety classifier declines is
-re-run server-side on Anthropic's recommended fallback model
-(``fallbacks: "default"``) instead of failing.
-
-No temperature is sent: Sonnet 5.5 accepts only its default. The SDK
-retries rate limits, overloads and dropped connections itself; anything it
-cannot recover from, a refusal the fallback also declines, or an unreadable
-reply is ``LlmUnavailableError``, and the caller shows evidence only (UC-10
-E2.4).
-"""
-
 from __future__ import annotations
 
 import json
@@ -41,8 +22,6 @@ _logger = structlog.get_logger(__name__)
 
 
 class AnthropicLlmService:
-    """One client per process."""
-
     def __init__(
         self,
         model: str,
@@ -52,7 +31,6 @@ class AnthropicLlmService:
         base_url: str | None = None,
         client: AsyncAnthropic | None = None,
     ) -> None:
-        """``effort`` is how deeply Claude thinks before each reply."""
         self._model = model
         self._effort = effort
         self._client = client or AsyncAnthropic(
@@ -63,7 +41,6 @@ class AnthropicLlmService:
         )
 
     async def close(self) -> None:
-        """Release the connection pool."""
         await self._client.close()
 
     async def complete(
@@ -74,7 +51,6 @@ class AnthropicLlmService:
         temperature: float,
         response_schema: Mapping[str, Any] | None = None,
     ) -> LlmResponse:
-        """One message; ``temperature`` is not sent (the model takes only its default)."""
         del temperature
         output_config: BetaOutputConfigParam = {"effort": self._effort}
         if response_schema is not None:
@@ -92,7 +68,6 @@ class AnthropicLlmService:
                 fallbacks="default",
             )
         except anthropic.APIStatusError as error:
-            # The API's own message holds no prompt text, and says what to fix.
             _logger.warning(
                 "llm_request_refused",
                 model=self._model,

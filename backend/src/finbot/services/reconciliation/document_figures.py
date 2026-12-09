@@ -1,22 +1,3 @@
-"""What a confirmed withholding certificate or invoice expects to see in the records.
-
-FR-REC-01 reconciles more than salary. Each confirmed document becomes the
-entries it expects (``ExpectedEntry``), plus the consistency warnings the
-user confirmed anyway, which reconciliation reports as tax-field mismatches:
-
-* a withholding certificate (s.164) expects one credit of the amount paid
-  after tax, from the withholding agent, around the date of payment - or
-  anywhere in the tax year when no date is printed. A credit of the full
-  gross instead means the tax it certifies may not have been withheld.
-* an invoice expects one payment of its total, to or from the seller (the
-  user may have issued or received it), from a week before its date to
-  ninety days after. A payment of only the value before sales tax means the
-  sales tax it charges may not have been paid.
-
-As for salary certificates, a value that is missing or unreadable is simply
-absent, and what needs it is skipped rather than guessed.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -40,8 +21,6 @@ _LAST_DAY_OF_TAX_YEAR = 30
 
 @dataclass(frozen=True, slots=True)
 class ConfirmedWarning:
-    """A consistency rule the document breaks, which the user confirmed anyway."""
-
     field_name: str
     code: str
     value: str | None
@@ -49,8 +28,6 @@ class ConfirmedWarning:
 
 @dataclass(frozen=True, slots=True)
 class DocumentFigures:
-    """A confirmed document other than a salary certificate, as reconciliation sees it."""
-
     document_id: UUID
     document_type: DocumentType
     tax_year: int
@@ -59,14 +36,12 @@ class DocumentFigures:
     warnings: tuple[ConfirmedWarning, ...]
 
     def entries(self) -> tuple[ExpectedEntry, ...]:
-        """What the document expects the records to show."""
         return self.expected
 
 
 def document_figures(
     document_type: DocumentType, document_id: UUID, tax_year: int, values: Mapping[str, str]
 ) -> DocumentFigures:
-    """The entries and confirmed warnings of a withholding certificate or an invoice."""
     builders = {
         DocumentType.WITHHOLDING_CERTIFICATE: _withholding,
         DocumentType.INVOICE: _invoice,

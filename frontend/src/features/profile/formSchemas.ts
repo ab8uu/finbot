@@ -1,4 +1,3 @@
-// Client-side checks for the profile forms; the server re-checks every rule.
 import { z } from 'zod';
 
 import {
@@ -10,7 +9,6 @@ import {
 
 export { MIN_PASSWORD_LENGTH } from '../../shared/lib/fieldSchemas';
 
-/** UC-03 A3: changing the email additionally needs the current password. */
 export function accountDetailsSchema(currentEmail: string) {
   return z
     .object({

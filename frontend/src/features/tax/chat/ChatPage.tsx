@@ -1,13 +1,3 @@
-// The conversation (UC-10, follow-ups A3.8). A new chat opens on a greeting and
-// suggestions; once asked, the question joins the thread at once and FinBot's
-// reply fills in as the worker finishes. The conversation lives in the URL.
-//
-// Everything is done from the one chat box: the message's own words make it a
-// calculation (UC-11) or a reconciliation (UC-08) (see intent.ts), and the + menu adds a
-// document or bank records (UC-04, UC-07); they wait in the composer until
-// the message is sent, so a question can go with them. Each is linked to the conversation and
-// shown in the thread, in order with the questions, when the chat is reopened.
-// Work from other features is drawn by the route that composes this page.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -43,26 +33,17 @@ import { POLL_INTERVAL_MS } from './polling';
 
 export { POLL_INTERVAL_MS };
 
-/** What a composing route may do in the chat: add work to it. */
 export interface ChatActions {
-  /** Link the user's own work to this chat, starting the chat first if it is new. */
   attach: (kind: ConversationItemKind, subjectId: string) => Promise<void>;
-  /** Add a file to the composer; it is uploaded when the message is sent. */
   stage: (attachment: Attachment) => void;
-  /** Do some work for the chat: the composer waits, and a failure is shown above it. */
   run: (task: () => Promise<void>) => void;
-  /** The tax year chosen in the composer, or the current one. */
   taxYear: number;
 }
 
 export interface ChatPageProps {
-  /** The + menu, given what it may do. */
   plus?: (actions: ChatActions) => ReactNode;
-  /** Work other features own: documents, imports, reconciliation runs. */
   renderItem?: (item: ConversationItem) => ReactNode;
-  /** Erase an item's work from the account (documents); absent means it can only be removed. */
   deleteItem?: (item: ConversationItem) => Promise<void>;
-  /** Reconcile mode: start a run from the user's records and attach it. */
   reconcile?: (actions: ChatActions) => Promise<void>;
 }
 
@@ -124,18 +105,14 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<string | null>(null);
-  // What was typed, by question id: the server shows a question's text only once
-  // its personal details are masked, so until then the thread shows this instead.
   const [typed, setTyped] = useState<ReadonlyMap<string, string>>(new Map());
   const remember = (queryId: string, text: string) => {
     setTyped((known) => new Map(known).set(queryId, text));
   };
   const [taxYear, setTaxYear] = useState<number | null>(null);
-  // Switching chats forgets the year the last chat named.
   const [yearChat, setYearChat] = useState(conversationId);
   if (yearChat !== conversationId) {
     setYearChat(conversationId);
-    // A new chat becoming saved keeps the year it was started with.
     if (yearChat !== undefined) setTaxYear(null);
   }
   const bottom = useRef<HTMLDivElement>(null);
@@ -203,7 +180,6 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
     },
   });
 
-  // Calculate and reconcile modes: the work is started, then attached to the chat.
   const calculate = async (text: string, year: number) => {
     const income = readIncome(withoutYears(text));
     if (income === null) {
@@ -219,9 +195,6 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
   };
 
   const send = (text: string) => {
-    // What the message asks for, and its tax year, come from its words.
-    // A chat keeps the last year a message named, so "for 2025-26" said once
-    // covers the files and questions that follow.
     const intent = detectIntent(text);
     const mode = intent.mode;
     const year = intent.taxYear ?? taxYear;
@@ -229,13 +202,11 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
     work.reset();
     const files = staged;
     if (files.length > 0) {
-      // The files go first, so a question about them is asked in the same chat.
       setStaged([]);
       if (text !== '' && mode === 'ask') setPending(text);
       work.mutate(async () => {
         let chat: string;
         try {
-          // One chat for every file and the question sent with them.
           chat = conversationId ?? (await startConversation()).conversation_id;
           for (const file of files) {
             const linked = await file.upload(year ?? currentTaxYear());
@@ -284,7 +255,6 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
     ...(items.data ?? []).map((item) => ({ at: item.created_at, key: item.item_id, item })),
   ].sort((a, b) => a.at.localeCompare(b.at));
 
-  // Follow the newest message as it arrives and as each reply finishes.
   const progress = (conversation.data ?? []).map((m) => m.status).join();
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });

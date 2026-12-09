@@ -1,5 +1,3 @@
-"""Simple reads of the user's own documents (brief section 2: no orchestrator)."""
-
 from __future__ import annotations
 
 import asyncio
@@ -20,8 +18,6 @@ from finbot.services.document_intelligence.page_renderer import render_pages
 
 
 class DocumentQueryService:
-    """Lists, details and page images, each for the document's owner only."""
-
     def __init__(
         self,
         *,
@@ -31,7 +27,6 @@ class DocumentQueryService:
         presenter: FieldPresenter,
         confidence_threshold: float,
     ) -> None:
-        """Everything is injected; this class reads no configuration."""
         self._unit_of_work = unit_of_work
         self._blobs = blob_store
         self._cipher = cipher
@@ -39,19 +34,16 @@ class DocumentQueryService:
         self._threshold = confidence_threshold
 
     async def list_documents(self, user_id: UUID) -> Sequence[FinancialDocument]:
-        """The user's documents, newest first, discarded ones excluded."""
         async with self._unit_of_work() as unit:
             return await unit.documents.list_for_user(user_id)
 
     async def get_detail(self, user_id: UUID, document_id: UUID) -> DocumentDetail:
-        """A document with its fields as its owner may see them (UC-06 step 2)."""
         async with self._unit_of_work() as unit:
             document = await owned_document(unit, user_id, document_id)
             fields = tuple(await unit.documents.list_fields(document_id))
         return self._presenter.detail(document, fields, self._threshold)
 
     async def page_image(self, user_id: UUID, document_id: UUID, page: int) -> bytes:
-        """One page as PNG, for showing a value beside its source region (UC-06 step 4)."""
         async with self._unit_of_work() as unit:
             document = await owned_document(unit, user_id, document_id)
         if document.storage_ref is None or document.wrapped_data_key is None:

@@ -1,6 +1,3 @@
-// Signed-in devices: how many browsers hold a session for this account, and a
-// way to end all of them but this one - for a shared or lost computer, without
-// having to change the password.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MonitorSmartphone } from 'lucide-react';
 

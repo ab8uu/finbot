@@ -1,11 +1,3 @@
-"""``financial_documents`` and ``extracted_fields`` (brief section 7, SRS Fig 4.12).
-
-The CHECK constraints make the privacy rules structural rather than a matter
-of discipline: an IDENTIFIER field has nowhere to put readable text, a
-discarded document has no key to decrypt anything with, and a rejected one
-always says why.
-"""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -51,8 +43,6 @@ field_protection_enum = _values_enum(FieldProtection, "field_protection")
 
 
 class FinancialDocument(TimestampsMixin, Base):
-    """An uploaded document; its bytes live encrypted in the blob store."""
-
     __tablename__ = "financial_documents"
     __table_args__ = (
         CheckConstraint(
@@ -91,8 +81,6 @@ class FinancialDocument(TimestampsMixin, Base):
 
 
 class ExtractedField(TimestampsMixin, Base):
-    """One value read from a document, with its correction kept beside it."""
-
     __tablename__ = "extracted_fields"
     __table_args__ = (
         UniqueConstraint("document_id", "field_name", name="uq_extracted_fields_document_field"),

@@ -1,4 +1,3 @@
-// UC-07 after the upload: confirm the columns, then follow the import.
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 

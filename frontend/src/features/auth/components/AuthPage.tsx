@@ -1,7 +1,3 @@
-// The frame shared by the sign-in, registration and link pages: the form on
-// the left, and on wide screens a panel showing what FinBot does - a verified
-// answer, as the chat would show it. Split layouts like this are what modern
-// product sign-ins use; the panel never carries anything the form needs.
 import { BadgeCheck, FileSearch, GitCompareArrows, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';

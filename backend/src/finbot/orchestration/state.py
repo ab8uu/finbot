@@ -1,10 +1,3 @@
-"""The typed state the ingestion graph passes from node to node.
-
-The raw file, its data key and the raw OCR text live only here, in the
-worker's memory, for the duration of one run. Nothing in this state is
-logged, and only the masked text is ever written anywhere (encrypted).
-"""
-
 from __future__ import annotations
 
 from typing import TypedDict
@@ -17,8 +10,6 @@ from finbot.services.document_intelligence.page_renderer import PageImage
 
 
 class IngestionState(TypedDict, total=False):
-    """One document's journey through UC-04 steps 4-10."""
-
     document_id: UUID
     user_id: UUID
     tax_year: int

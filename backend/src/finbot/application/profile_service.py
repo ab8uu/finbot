@@ -1,12 +1,3 @@
-"""UC-03 main scenario and A3.3: view and edit profile details, change password.
-
-Editing "contact details" means changing the email address (agreed decision,
-docs/decisions.md). A new address is unconfirmed until its owner follows the
-new link, and the old address is told - so a hijacked session cannot quietly
-move an account to an attacker's inbox. Both email and password changes
-require the current password for the same reason.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -37,16 +28,12 @@ UNAVAILABLE = "unavailable"
 
 @dataclass(frozen=True, slots=True)
 class ProfileUpdate:
-    """UC-03 step 3. ``None`` means "leave unchanged"."""
-
     full_name: str | None = None
     email: str | None = None
     current_password: str | None = None
 
 
 class ProfileService:
-    """Reads and changes a user's own account details."""
-
     def __init__(
         self,
         *,
@@ -59,7 +46,6 @@ class ProfileService:
         link_issuer: EmailLinkIssuer,
         refresh_ttl: timedelta,
     ) -> None:
-        """Everything is injected; this class reads no configuration."""
         self._unit_of_work = unit_of_work
         self._hasher = hasher
         self._password_screen = password_screen
@@ -70,12 +56,10 @@ class ProfileService:
         self._refresh_ttl = refresh_ttl
 
     async def get_profile(self, user_id: UUID) -> User:
-        """UC-03 step 2: current details and consent state."""
         async with self._unit_of_work() as unit:
             return await _require_user(unit, user_id)
 
     async def update_profile(self, user_id: UUID, update: ProfileUpdate) -> User:
-        """UC-03 steps 3-6. Applies all requested changes in one transaction, or none."""
         now = self._clock.now()
         emails: list[OutboundEmail] = []
         async with self._unit_of_work() as unit:
@@ -119,7 +103,6 @@ class ProfileService:
     async def change_password(
         self, user_id: UUID, current_password: str, new_password: str
     ) -> SessionTokens:
-        """UC-03 A3.3: every session ends; the caller gets a fresh one and stays signed in."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             user = await _require_user(unit, user_id, for_update=True)
@@ -147,16 +130,11 @@ class ProfileService:
         return session
 
     async def active_session_count(self, user_id: UUID) -> int:
-        """How many browsers are signed in to this account right now, this one included."""
         async with self._unit_of_work() as unit:
             await _require_user(unit, user_id)
             return await unit.sessions.count_active_for_user(user_id, self._clock.now())
 
     async def sign_out_other_devices(self, user_id: UUID) -> tuple[SessionTokens, int]:
-        """End every session but a fresh one for the caller; return it and how many ended.
-
-        Only this browser stays signed in.
-        """
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             user = await _require_user(unit, user_id, for_update=True)
@@ -180,7 +158,6 @@ class ProfileService:
 
 
 async def _require_user(unit: IUnitOfWork, user_id: UUID, *, for_update: bool = False) -> User:
-    """The account behind a valid token can only be missing if it no longer exists."""
     user = await unit.users.get(user_id, for_update=for_update)
     if user is None:
         raise InvalidTokenError("account behind this session no longer exists")

@@ -1,12 +1,3 @@
-"""UC-02 Log In: sign-in, lockout, session refresh and sign-out.
-
-Three outcomes - unknown email, wrong password, locked account - raise one and
-the same ``InvalidCredentialsError`` (UC-02 E1.3 and its usability quality), and
-every one of them spends a bcrypt verification, so neither the message nor the
-response time reveals which accounts exist. The real reason goes only to the
-audit log.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -24,13 +15,10 @@ from finbot.interfaces.password_hasher import IPasswordHasher
 from finbot.interfaces.repositories.unit_of_work import IUnitOfWork, UnitOfWorkFactory
 from finbot.interfaces.token_service import AccessTokenClaims, ITokenService
 
-# Verified against when the email is unknown, so that path costs the same bcrypt time.
 _TIMING_EQUALISER_PASSWORD = "finbot-timing-equaliser-not-a-real-password"  # noqa: S105
 
 
 class AuthenticationService:
-    """Issues, refreshes and ends sessions."""
-
     def __init__(
         self,
         *,
@@ -41,7 +29,6 @@ class AuthenticationService:
         lockout: LockoutPolicy,
         refresh_ttl: timedelta,
     ) -> None:
-        """Hashes the timing-equaliser once, at construction, not per request."""
         self._unit_of_work = unit_of_work
         self._hasher = hasher
         self._tokens = tokens
@@ -51,7 +38,6 @@ class AuthenticationService:
         self._equaliser_hash = hasher.hash(_TIMING_EQUALISER_PASSWORD)
 
     async def login(self, email: str, password: str) -> SessionTokens:
-        """UC-02 steps 2-5, A3.3 (unverified accounts still sign in) and E1.3."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             user = await unit.users.get_by_email(normalize_email(email), for_update=True)
@@ -68,11 +54,6 @@ class AuthenticationService:
             return session
 
     async def refresh(self, raw_refresh_token: str) -> SessionTokens:
-        """UC-02 A2.1: rotate the refresh token. Reusing a rotated token ends every session.
-
-        A refresh token that was already rotated can only be presented again if it
-        was copied, so its reuse is treated as theft: all of the user's sessions end.
-        """
         now = self._clock.now()
         token_hash = self._tokens.hash_opaque_token(raw_refresh_token)
         async with self._unit_of_work() as unit:
@@ -99,7 +80,6 @@ class AuthenticationService:
             return renewed
 
     async def logout(self, raw_refresh_token: str | None) -> None:
-        """End the presented session. Idempotent: an unknown token is simply ignored."""
         if not raw_refresh_token:
             return
         now = self._clock.now()
@@ -113,17 +93,14 @@ class AuthenticationService:
             await unit.commit()
 
     def authenticate(self, access_token: str) -> AccessTokenClaims:
-        """UC-02 E3: an expired or invalid access token is rejected."""
         return self._tokens.decode_access_token(access_token, now=self._clock.now())
 
     async def _verify(self, password: str, password_hash: str) -> bool:
-        # bcrypt is CPU-bound by design; keep it off the event loop.
         return await asyncio.to_thread(self._hasher.verify, password, password_hash)
 
     async def _failure_reason(
         self, unit: IUnitOfWork, user: User | None, password: str
     ) -> LoginFailureReason | None:
-        """Why this attempt fails, or None. Every branch spends one bcrypt verification."""
         now = self._clock.now()
         if user is None:
             await self._verify(password, self._equaliser_hash)
@@ -152,7 +129,6 @@ class AuthenticationService:
     async def _fail(
         self, unit: IUnitOfWork, user: User | None, reason: LoginFailureReason
     ) -> NoReturn:
-        """Audit the real reason, commit it, then raise the one generic failure."""
         actor = user.user_id if user is not None else None
         await unit.audit.record(
             AuditEntry(AuditAction.LOGIN_FAILED, self._clock.now(), actor, {"reason": reason})

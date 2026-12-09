@@ -1,13 +1,3 @@
-"""The owner deletes their own account.
-
-Everything the account holds is removed by the same participants that apply a
-consent withdrawal (documents and their files, transaction records, finding
-text, tax questions, calculations and chats). The account row is then emptied
-of personal details and can never sign in again; it stays only so the audit
-log - which records events, never personal data - keeps a subject. Every
-session ends. All of it happens in one transaction, or none of it.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -34,8 +24,6 @@ INCORRECT = "incorrect"
 
 
 class AccountClosureService:
-    """Deletes an account and everything in it, at its owner's request."""
-
     def __init__(
         self,
         *,
@@ -45,7 +33,6 @@ class AccountClosureService:
         outbox: IEmailOutbox,
         participants: Sequence[IConsentWithdrawalParticipant] = (),
     ) -> None:
-        """Participants are the same data owners consent withdrawal uses."""
         self._unit_of_work = unit_of_work
         self._clock = clock
         self._hasher = hasher
@@ -53,7 +40,6 @@ class AccountClosureService:
         self._participants = tuple(participants)
 
     async def close(self, user_id: UUID, *, current_password: str, confirmed: bool) -> None:
-        """Delete the account. Needs the password and an explicit confirmation."""
         if not confirmed:
             raise ConfirmationRequiredError("account deletion was not confirmed")
         if not current_password:
@@ -63,7 +49,6 @@ class AccountClosureService:
             user = await unit.users.get(user_id, for_update=True)
             if user is None:
                 raise InvalidTokenError("account behind this session no longer exists")
-            # The platform must never lose its last way in; admins are removed by another admin.
             if user.role is UserRole.PLATFORM_ADMIN:
                 raise PermissionDeniedError("administrator accounts cannot delete themselves")
             matches = await asyncio.to_thread(
@@ -74,7 +59,6 @@ class AccountClosureService:
             details: dict[str, AuditDetailValue] = {}
             for participant in self._participants:
                 details[participant.subject] = await participant.withdraw(user_id, unit, now)
-            # A hash of a secret nobody holds: no password can ever match it.
             unusable = await asyncio.to_thread(self._hasher.hash, secrets.token_urlsafe(32))
             await unit.users.save(user.closed(now, unusable))
             details["sessions_ended"] = await unit.sessions.revoke_all_for_user(user_id, now)

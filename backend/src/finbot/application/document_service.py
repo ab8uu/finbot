@@ -1,15 +1,3 @@
-"""UC-04 steps 1-3 and A3.11: accepting an upload, and discarding a document.
-
-Everything that can be checked cheaply is checked before anything is stored:
-the size, the file's real type by signature, that it opens, its page count,
-and that consent is on record (UC-04 E1.2, A1.2). The file is then encrypted
-with a fresh data key, stored, recorded in the Uploaded state with a queued
-ingestion job, and handed to the worker. Reading it is the worker's job.
-
-Discard is a soft delete (brief section 7): the row and its audit trail are
-kept, while the wrapped key, the extracted fields and the encrypted files go.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -57,8 +45,6 @@ _logger = structlog.get_logger(__name__)
 
 @dataclass(frozen=True, slots=True)
 class UploadCommand:
-    """UC-04 step 1: what the user chose."""
-
     user_id: UUID
     document_type: DocumentType
     tax_year: int
@@ -66,8 +52,6 @@ class UploadCommand:
 
 
 class DocumentService:
-    """Upload and discard. Field review lives in ``DocumentReviewService``."""
-
     def __init__(
         self,
         *,
@@ -77,7 +61,6 @@ class DocumentService:
         job_queue: IJobQueue,
         clock: IClock,
     ) -> None:
-        """Everything is injected; this class reads no configuration."""
         self._unit_of_work = unit_of_work
         self._blobs = blob_store
         self._cipher = cipher
@@ -85,7 +68,6 @@ class DocumentService:
         self._clock = clock
 
     async def upload(self, command: UploadCommand) -> FinancialDocument:
-        """Validate, encrypt, store and queue for processing."""
         mime_type = await _validated_mime_type(command.file)
         now = self._clock.now()
         document_id = uuid4()
@@ -110,8 +92,6 @@ class DocumentService:
             status=JobStatus.QUEUED,
             queued_at=now,
         )
-        # Checked before storing anything, and again in the transaction below,
-        # in case consent is withdrawn while the file is being written.
         async with self._unit_of_work() as unit:
             await _require_consent(unit, command.user_id)
         sealed = self._cipher.encrypt(
@@ -132,7 +112,6 @@ class DocumentService:
         return document
 
     async def discard(self, user_id: UUID, document_id: UUID) -> FinancialDocument:
-        """UC-04 A3.11: unrecoverable content, retained record."""
         now = self._clock.now()
         async with self._unit_of_work() as unit:
             document = await owned_document(unit, user_id, document_id, for_update=True)
@@ -150,7 +129,6 @@ class DocumentService:
         return discarded
 
     async def _schedule(self, job: Job) -> None:
-        """Queue the job. If the queue is down, the worker's sweep picks the job up later."""
         try:
             await self._job_queue.enqueue_document_ingestion(job.job_id)
         except ServiceUnavailableError:
@@ -160,7 +138,6 @@ class DocumentService:
 async def owned_document(
     unit: IUnitOfWork, user_id: UUID, document_id: UUID, *, for_update: bool = False
 ) -> FinancialDocument:
-    """The user's own, not yet discarded document; anything else is "not found"."""
     document = await unit.documents.get(document_id, for_update=for_update)
     if document is None or document.user_id != user_id or document.discarded_at is not None:
         raise DocumentNotFoundError("no such document for this user")
@@ -168,7 +145,6 @@ async def owned_document(
 
 
 async def destroy_parts(blobs: IBlobStore, storage_ref: str) -> None:
-    """Delete every encrypted part. Content is already unrecoverable once the key is gone."""
     for part in DOCUMENT_PARTS:
         await blobs.delete(part_ref(storage_ref, part))
 

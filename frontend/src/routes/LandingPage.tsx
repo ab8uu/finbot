@@ -1,8 +1,3 @@
-// FinBot's landing page, written for anyone who pays tax in Pakistan - not
-// only people who know the jargon. It says who FinBot is for, what it does and
-// why it can be trusted. Look after the 2026 references: numbered sections
-// (Redo), a row of plain facts and a "New" pill (Polyq), large step numbers
-// (BusyBox). Figures in the preview are the demo's synthetic data (SRS NFR-04).
 import {
   ArrowRight,
   BadgeCheck,
@@ -95,7 +90,6 @@ const STEPS = [
   },
 ] as const;
 
-// Plain facts about the product, never usage numbers (SRS NFR-04).
 const FACTS = [
   { figure: 'Rs 0', caption: 'Free to use' },
   { figure: '5', caption: 'Tax years, 2023–27' },
@@ -149,7 +143,6 @@ const FAQ = [
   },
 ] as const;
 
-/** The section in view, so the header can mark it; and whether the page has scrolled. */
 function useScrollState(ids: readonly string[]): { active: string | null; scrolled: boolean } {
   const [active, setActive] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -165,7 +158,6 @@ function useScrollState(ids: readonly string[]): { active: string | null; scroll
         window.removeEventListener('scroll', onScroll);
       };
     }
-    // A section counts as current while it crosses a band near the top of the window.
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -214,17 +206,10 @@ function CtaLink({
   );
 }
 
-/** Each revealed item waits a little longer than the one before it. */
 function stagger(index: number): CSSProperties {
   return { '--reveal-delay': `${String(Math.min(index, 6) * 90)}ms` } as CSSProperties;
 }
 
-/**
- * Items marked ``data-reveal`` rise and fade in the first time they scroll into
- * view. Only opacity and transform change, so the browser animates them on the
- * GPU; each item is watched until it shows, then let go. Without an observer
- * (old browsers, tests) or with reduced motion, everything simply shows.
- */
 function useReveal() {
   useEffect(() => {
     const items = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
@@ -331,8 +316,6 @@ export function LandingPage() {
     <div className="relative min-h-dvh overflow-x-clip">
       <Aurora />
       <header
-        // Transparent over the page; once scrolled, a nearly opaque wash keeps the links
-        // legible (a blur here was recomputed on every scroll step).
         className={`sticky top-0 z-30 transition-colors duration-300 ${
           scrolled ? 'border-line border-b bg-[rgb(238_244_250/0.985)]' : 'bg-transparent'
         }`}

@@ -113,10 +113,9 @@ src = ["src", "tests", "scripts"]
 [tool.ruff.lint]
 select = [
     "E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "RET", "PTH",
-    "S", "T20", "DTZ", "ERA", "PL", "RUF", "ANN", "D", "BLE", "TRY", "PT",
+    "S", "T20", "DTZ", "ERA", "PL", "RUF", "ANN", "BLE", "TRY", "PT",
 ]
 ignore = [
-    "D203", "D213",       # pick one docstring layout: D211 + D212
     "TRY003",             # domain exceptions carry their own messages
     "PLR0913",            # constructors take injected dependencies
 ]

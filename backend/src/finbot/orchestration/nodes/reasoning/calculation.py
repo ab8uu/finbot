@@ -1,18 +1,3 @@
-"""Nodes: UC-11 steps 2-10, from the confirmed inputs to the recorded result.
-
-The figure comes only from the rule (R2). ``RetrieveForCalculation`` finds
-the provisions in force on the last day of the tax year (step 2, UC-12),
-``SelectRule`` picks the one version in force on that date and declines when
-it is missing or blocked (step 3, E1.3, E3.3), ``ExecuteRule`` runs it and
-declines a scenario it does not cover (step 7, FR-TAX-04), and
-``CrossCheck`` confirms that every provision the rule encodes was retrieved
-as the version in force on that date (step 8) - a rule whose law the
-knowledge base does not confirm is declined, never shown. ``ExplainResult``
-and ``VerifyExplanation`` draft and verify the explanation (step 9): the
-figure and its steps are shown either way, the explanation only if
-SUPPORTED (UNEXPLAINED otherwise, or when no model answers).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -56,27 +41,21 @@ from finbot.services.reasoning.explanation_drafter import WorkingLine
 from finbot.services.reasoning.rule_registry import RuleUnavailableError
 from finbot.services.reasoning.rules.base import RuleInputError, UnsupportedScenarioError
 
-# Why a calculation was declined (E1.3); stable codes the client shows.
 INVALID_INPUTS = "invalid_inputs"
 NO_SUPPORTED_RULE = "no_supported_rule"
 RULE_BLOCKED = "rule_blocked"
 UNSUPPORTED_SCENARIO = "unsupported_scenario"
 PROVISIONS_NOT_CONFIRMED = "provisions_not_confirmed"
-# Enough room for the rule's own provisions next to what they cite.
 CALCULATION_TOP_K = 8
 
 _logger = structlog.get_logger(__name__)
 
 
 class StartCalculation:
-    """Move the calculation to Running and read its stored inputs."""
-
     def __init__(self, dependencies: ReasoningDependencies) -> None:
-        """Dependencies are shared by every calculation."""
         self._deps = dependencies
 
     async def __call__(self, state: CalculationState) -> CalculationState:
-        """The calculation and its inputs as the rule takes them."""
         async with self._deps.unit_of_work() as unit:
             found = await unit.tax.get_calculation(state["calculation_id"], for_update=True)
             if found is None or found.is_finished:
@@ -92,14 +71,10 @@ class StartCalculation:
 
 
 class RetrieveForCalculation:
-    """UC-11 step 2: the provisions the calculation applies, in force at year end."""
-
     def __init__(self, dependencies: ReasoningDependencies) -> None:
-        """Dependencies are shared by every calculation."""
         self._deps = dependencies
 
     async def __call__(self, state: CalculationState) -> CalculationState:
-        """The evidence, or a declined result when there is none."""
         calculation = state["calculation"]
         kind = CALCULATION_TYPES.get(calculation.rule_id)
         if kind is None:
@@ -122,14 +97,10 @@ class RetrieveForCalculation:
 
 
 class SelectRule:
-    """UC-11 step 3: the version in force on the effective date, never a neighbour (E3.3)."""
-
     def __init__(self, dependencies: ReasoningDependencies) -> None:
-        """Dependencies are shared by every calculation."""
         self._deps = dependencies
 
     async def __call__(self, state: CalculationState) -> CalculationState:
-        """The rule version, or a declined result naming why there is none."""
         calculation, retrieved = state["calculation"], state["retrieval"]
         day = retrieved.effective_date.value
         try:
@@ -140,10 +111,7 @@ class SelectRule:
 
 
 class ExecuteRule:
-    """UC-11 step 7: the rule's result and every step of its working."""
-
     async def __call__(self, state: CalculationState) -> CalculationState:
-        """The result, or a declined one for a scenario the rule does not cover."""
         calculation, rule, retrieved = state["calculation"], state["rule"], state["retrieval"]
         day = retrieved.effective_date.value
         try:
@@ -159,10 +127,7 @@ class ExecuteRule:
 
 
 class CrossCheck:
-    """UC-11 step 8: the knowledge base confirms the law the rule encodes, on that date."""
-
     async def __call__(self, state: CalculationState) -> CalculationState:
-        """Nothing when confirmed; a declined result naming the unconfirmed provisions."""
         calculation, rule, retrieved = state["calculation"], state["rule"], state["retrieval"]
         found = {item.provision.version_id for item in retrieved.evidence}
         missing = [version for version in rule.provisions if version not in found]
@@ -187,14 +152,10 @@ class CrossCheck:
 
 
 class ExplainResult:
-    """UC-11 step 9, drafting: how the result follows from the law."""
-
     def __init__(self, dependencies: ReasoningDependencies) -> None:
-        """Dependencies are shared by every calculation."""
         self._deps = dependencies
 
     async def __call__(self, state: CalculationState) -> CalculationState:
-        """The draft; without a model the result is shown unexplained (E2.4's analogue)."""
         rule, retrieved = state["rule"], state["retrieval"]
         try:
             draft = await self._deps.drafter.draft_calculation(
@@ -210,14 +171,10 @@ class ExplainResult:
 
 
 class VerifyExplanation:
-    """UC-11 step 9, verifying: only a SUPPORTED explanation is shown."""
-
     def __init__(self, dependencies: ReasoningDependencies) -> None:
-        """Dependencies are shared by every calculation."""
         self._deps = dependencies
 
     async def __call__(self, state: CalculationState) -> CalculationState:
-        """CALCULATED with the explanation, or UNEXPLAINED with a case summary."""
         retrieved, draft = state["retrieval"], state["draft"]
         working = [f"{line.description}: Rs. {line.amount}" for line in state["working"]]
         verdict = await self._deps.verifier.verify(
@@ -252,14 +209,10 @@ class VerifyExplanation:
 
 
 class RecordCalculation:
-    """UC-11 post-conditions: the execution, explanation, citations and audit entry together."""
-
     def __init__(self, dependencies: ReasoningDependencies) -> None:
-        """Dependencies are shared by every calculation."""
         self._deps = dependencies
 
     async def __call__(self, state: CalculationState) -> CalculationState:
-        """A calculation finished meanwhile (consent withdrawn) is left as it is."""
         result, now = state["result"], self._deps.clock.now()
         verdict, draft = state.get("verification"), state.get("draft")
         async with self._deps.unit_of_work() as unit:
@@ -318,7 +271,6 @@ def _declined(
     *,
     missing_provisions: Sequence[str] = (),
 ) -> CalculationResult:
-    """E1.3: no figure, and a case summary a professional could pick up."""
     day = effective_date or tax_year_end(calculation.tax_year)
     return CalculationResult(
         outcome=CalculationOutcome.DECLINED,
@@ -343,7 +295,6 @@ def _calculated(
     cited: tuple[UUID, ...] = (),
     escalation_payload: Mapping[str, Any] | None = None,
 ) -> CalculationResult:
-    """The rule's figure and steps; cited first are the provisions the rule encodes."""
     rule, retrieved, computed = state["rule"], state["retrieval"], state["rule_result"]
     by_version = {item.provision.version_id: item.evidence_id for item in retrieved.evidence}
     citations = tuple(dict.fromkeys([*(by_version[v] for v in rule.provisions), *cited]))
