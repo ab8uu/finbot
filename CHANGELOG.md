@@ -10,6 +10,15 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- Greetings, thanks, "what can you do?" and goodbyes get an instant fixed reply in
+  English, Roman Urdu or Urdu, with no model call and no worker run.
+- A tax question whose answer is only partly confirmed now shows the confirmed
+  points instead of failing outright; nothing unconfirmed is shown, and
+  calculations stay all-or-nothing.
+- Answers are written for ordinary Pakistanis: a direct one-line answer, short
+  points, legal terms explained in plain words.
+- A question sent with a document shows its text at once, not "Your question".
+- The model budget stop is $20 (was $18).
 - The chat box has no mode or tax-year picker. FinBot reads from the message
   whether it is a question, a calculation ("calculate tax on 36 lakh salary") or
   a reconciliation ("compare my certificate with my bank statement"), and the

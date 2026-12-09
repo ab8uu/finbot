@@ -13,7 +13,11 @@
 
 SUPPORTED needs every check to pass, every claim to be consistent with its
 answer, and confidence at or above ``CONFIDENT_THRESHOLD`` (FR-VER-03);
-anything else is ESCALATED. A failed draft is never repaired and retried.
+anything else is ESCALATED. A question (not a calculation) may instead get a
+partial answer: when the fixed checks pass and at least one claim is
+confirmed, the confirmed claims alone are shown, as ``partial_answer``, and
+the rest are dropped. Nothing unconfirmed reaches the user either way. A
+failed draft is never repaired and retried.
 If the model cannot be reached mid-verification the draft is escalated -
 nothing unverified is ever shown (R3).
 """
@@ -101,6 +105,7 @@ class VerificationService:
         working: Sequence[str] = (),
         stated_by_user: Sequence[str] = (),
         degraded: bool = False,
+        allow_partial: bool = False,
     ) -> VerificationOutcome:
         """The verdict on ``draft``.
 
@@ -125,6 +130,8 @@ class VerificationService:
             failures.append(NOT_VERIFIED)
         if confidence < CONFIDENT_THRESHOLD:
             failures.append(LOW_CONFIDENCE)
+        if failures and allow_partial and consistent > 0:
+            return _partial(draft, checks, evidence, confidence)
         cited = {ref for claim in draft.claims for ref in claim.evidence_refs}
         cited_in_order = tuple(
             evidence_ref(i) for i in range(len(evidence)) if evidence_ref(i) in cited
@@ -230,6 +237,27 @@ def _by_index(data: Mapping[str, Any] | None, key: str, field: str | None) -> di
         if isinstance(item, Mapping) and isinstance(item.get("index"), int):
             found.setdefault(item["index"], item.get(field) if field else item)
     return found
+
+
+def _partial(
+    draft: Draft,
+    checks: Sequence[ClaimCheck],
+    evidence: Sequence[RetrievedEvidence],
+    confidence: float,
+) -> VerificationOutcome:
+    """Only the confirmed claims, as the answer, citing only what they rest on."""
+    confirmed = {check.claim_index for check in checks if check.consistent}
+    kept = [claim for index, claim in enumerate(draft.claims) if index in confirmed]
+    cited = {ref for claim in kept for ref in claim.evidence_refs}
+    _logger.info("draft_partly_confirmed", kept=len(kept), dropped=len(draft.claims) - len(kept))
+    return VerificationOutcome(
+        support_status=SupportStatus.SUPPORTED,
+        confidence=round(confidence, 3),
+        checks=tuple(checks),
+        failures=(),
+        cited_refs=tuple(evidence_ref(i) for i in range(len(evidence)) if evidence_ref(i) in cited),
+        partial_answer="\n".join(f"- {claim.text}" for claim in kept),
+    )
 
 
 def _escalated(failures: list[str]) -> VerificationOutcome:

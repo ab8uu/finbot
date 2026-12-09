@@ -124,6 +124,12 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<string | null>(null);
+  // What was typed, by question id: the server shows a question's text only once
+  // its personal details are masked, so until then the thread shows this instead.
+  const [typed, setTyped] = useState<ReadonlyMap<string, string>>(new Map());
+  const remember = (queryId: string, text: string) => {
+    setTyped((known) => new Map(known).set(queryId, text));
+  };
   const [taxYear, setTaxYear] = useState<number | null>(null);
   // Switching chats forgets the year the last chat named.
   const [yearChat, setYearChat] = useState(conversationId);
@@ -187,7 +193,8 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
 
   const ask = useMutation({
     mutationFn: askQuestion,
-    onSuccess: async (asked) => {
+    onSuccess: async (asked, variables) => {
+      remember(asked.query_id, variables.question);
       await refreshHistory(asked.conversation_id);
       setPending(null);
     },
@@ -247,6 +254,7 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
             taxYear: year,
             conversationId: chat,
           });
+          remember(asked.query_id, text);
           await refreshHistory(asked.conversation_id);
           setPending(null);
         } else if (mode === 'calculate') {
@@ -310,7 +318,13 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
               {entries.map((entry) =>
                 'question' in entry ? (
                   <section key={entry.key} aria-label="Question" className="space-y-6">
-                    <UserMessage text={entry.question.question ?? 'Your question'} />
+                    <UserMessage
+                      text={
+                        entry.question.question ??
+                        typed.get(entry.question.query_id) ??
+                        'Your question'
+                      }
+                    />
                     <AssistantMessage question={entry.question} />
                   </section>
                 ) : (

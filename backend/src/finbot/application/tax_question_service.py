@@ -17,7 +17,7 @@ from uuid import UUID, uuid4
 
 import structlog
 
-from finbot.domain.enums import AuditAction, JobStatus, JobType, RunStatus
+from finbot.domain.enums import AuditAction, JobStatus, JobType, QueryOutcome, RunStatus
 from finbot.domain.exceptions import (
     FieldValidationError,
     ServiceUnavailableError,
@@ -27,6 +27,7 @@ from finbot.domain.models.audit import query_event
 from finbot.domain.models.job import Job
 from finbot.domain.models.knowledge_base import EvidenceRecord
 from finbot.domain.models.tax import Conversation, TaxQuery, checked_question, question_context
+from finbot.domain.small_talk import SmallTalk, small_talk, small_talk_language, small_talk_reply
 from finbot.domain.tax_year import FIRST_TAX_YEAR, LAST_TAX_YEAR
 from finbot.interfaces.clock import IClock
 from finbot.interfaces.document_cipher import IDocumentCipher
@@ -84,6 +85,9 @@ class TaxQuestionService:
         selected = checked_tax_year(tax_year)
         now = self._clock.now()
         query_id = uuid4()
+        kind = small_talk(text)
+        if kind is not None:
+            return await self._answer_small_talk(user_id, text, kind, conversation_id, now)
         key = self._cipher.new_data_key()
         sealed = self._cipher.encrypt(
             key.plaintext, text.encode("utf-8"), context=question_context(query_id)
@@ -120,6 +124,48 @@ class TaxQuestionService:
             await self._job_queue.enqueue_tax_question(job.job_id)
         except ServiceUnavailableError:
             _logger.warning("tax_question_enqueue_deferred", job_id=str(job.job_id))
+        return query
+
+    async def _answer_small_talk(
+        self,
+        user_id: UUID,
+        text: str,
+        kind: SmallTalk,
+        conversation_id: UUID | None,
+        now: datetime,
+    ) -> TaxQuery:
+        """A greeting, thanks or "what can you do?": answered now, with no model or job."""
+        language = small_talk_language(text)
+        async with self._unit_of_work() as unit:
+            conversation = await _conversation_for(unit, user_id, conversation_id, now)
+            query = TaxQuery(
+                query_id=uuid4(),
+                user_id=user_id,
+                conversation_id=conversation.conversation_id,
+                # A fixed phrase: nothing personal to mask or seal.
+                question_text=text,
+                status=RunStatus.COMPLETED,
+                asked_at=now,
+                language=language,
+                answer_text=small_talk_reply(kind, language),
+                outcome=QueryOutcome.GENERAL_REPLY,
+                question_english=text,
+                completed_at=now,
+            )
+            await unit.tax.add_query(query)
+            await unit.audit.record(
+                query_event(
+                    AuditAction.TAX_QUESTION_ASKED,
+                    now,
+                    actor_id=user_id,
+                    query_id=query.query_id,
+                    conversation_id=str(query.conversation_id),
+                    follow_up=conversation_id is not None,
+                    selected_tax_year=None,
+                    small_talk=kind.value,
+                )
+            )
+            await unit.commit()
         return query
 
     async def get(self, user_id: UUID, query_id: UUID) -> QueryView:

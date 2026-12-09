@@ -117,17 +117,18 @@ async def test_a_greeting_shows_its_general_reply_with_no_law_and_no_verdict(
     client: TestClient, m5: ReasoningHarness
 ) -> None:
     headers = await _signed_in(client, m5)
-    m5.llm.queue("kind", {"kind": "general", "reply": "Hello! How can I help?"})
 
+    # Answered when asked: no worker run, no model call.
     asked = client.post(QUESTIONS, json={"question": "hello"}, headers=headers).json()
-    await m5.run_question()
     body = client.get(f"{QUESTIONS}/{asked['query_id']}", headers=headers).json()
 
-    assert (body["outcome"], body["support_status"], body["answer"]) == (
+    assert (body["status"], body["outcome"], body["support_status"]) == (
+        "COMPLETED",
         "GENERAL_REPLY",
         None,
-        "Hello! How can I help?",
     )
+    assert body["answer"].startswith("Hello! I'm FinBot.")
+    assert m5.llm.prompts == []
     assert (body["citations"], body["evidence"], body["case_summary"]) == ([], [], None)
 
 

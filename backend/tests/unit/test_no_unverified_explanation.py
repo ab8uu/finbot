@@ -69,13 +69,20 @@ async def _flows(verdicts: tuple[bool, ...] | None, reachable: bool) -> tuple[st
 
 
 @pytest.mark.parametrize(("verdicts", "reachable"), SCENARIOS)
-async def test_text_survives_the_graphs_only_with_every_claim_verified(
+async def test_text_survives_the_graphs_only_as_verified_claims(
     verdicts: tuple[bool, ...] | None, reachable: bool
 ) -> None:
     shown = await _flows(verdicts, reachable)
 
     fully_verified = reachable and verdicts is not None and all(verdicts)
-    assert shown == ((DRAFT, DRAFT) if fully_verified else (None, None))
+    partly_verified = reachable and verdicts is not None and any(verdicts)
+    if fully_verified:
+        assert shown == (DRAFT, DRAFT)
+    elif partly_verified:
+        # A question shows only its confirmed claims, never the draft; a calculation nothing.
+        assert shown == (f"- {CLAIM[0]}", None)
+    else:
+        assert shown == (None, None)
 
 
 @pytest.mark.parametrize("status", [None, SupportStatus.ESCALATED])

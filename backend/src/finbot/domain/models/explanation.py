@@ -60,6 +60,8 @@ class VerificationOutcome:
     ``cited_refs`` are the evidence references the verified claims rest on, in
     evidence order: those, and only those, are cited with an answer.
     ``failures`` are stable reason codes; empty when the draft is supported.
+    ``partial_answer`` is set when only some claims were confirmed and a partial
+    answer was allowed: the confirmed claims alone, to show in place of the draft.
     """
 
     support_status: SupportStatus
@@ -67,6 +69,7 @@ class VerificationOutcome:
     checks: tuple[ClaimCheck, ...]
     failures: tuple[str, ...]
     cited_refs: tuple[str, ...]
+    partial_answer: str | None = None
 
     @property
     def supported(self) -> bool:

@@ -16,6 +16,8 @@ from finbot.domain.enums import (
     DocumentType,
     FieldProtection,
     JobType,
+    QueryLanguage,
+    QueryOutcome,
     RunStatus,
 )
 from finbot.domain.exceptions import (
@@ -65,6 +67,19 @@ async def test_a_question_is_stored_only_sealed_and_queued(
     assert (job.job_type, job.subject_id) == (JobType.TAX_QUERY, query.query_id)
     assert harness.job_queue.questions == [job.job_id]
     assert harness.store.state.audit[-1].action is AuditAction.TAX_QUESTION_ASKED
+
+
+async def test_a_greeting_is_answered_at_once_without_a_job(
+    m5: ReasoningHarness, user: User
+) -> None:
+    query = await m5.questions.ask(user.user_id, "Assalam o Alaikum!")
+
+    stored = m5.query(query.query_id)
+    assert (stored.status, stored.outcome) == (RunStatus.COMPLETED, QueryOutcome.GENERAL_REPLY)
+    assert stored.language is QueryLanguage.ROMAN_UR
+    assert "FinBot" in (stored.answer_text or "")
+    assert m5.harness.store.state.jobs == {}
+    assert m5.harness.job_queue.questions == []
 
 
 async def test_a_question_survives_a_queue_outage_for_the_sweep_to_pick_up(

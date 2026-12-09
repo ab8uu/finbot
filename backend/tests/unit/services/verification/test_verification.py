@@ -145,6 +145,31 @@ async def test_one_unverified_claim_escalates_the_whole_draft() -> None:
     assert (outcome.confidence, outcome.cited_refs) == (0.5, ())
 
 
+async def test_a_question_may_get_only_its_confirmed_claims() -> None:
+    llm = ScriptedLlm()
+    llm.queue("answers", answers_reply("a", "The evidence does not say."))
+    llm.queue("verdicts", verdicts_reply(True, False))
+
+    outcome = await VerificationService(llm).verify(
+        _draft(WHO, HEAD, answer="Unconfirmed prose."), SALARY, allow_partial=True
+    )
+
+    assert outcome.support_status is SupportStatus.SUPPORTED
+    assert outcome.partial_answer == f"- {WHO.text}"
+    assert (outcome.confidence, outcome.cited_refs) == (0.5, ("E1",))
+
+
+async def test_no_confirmed_claim_still_escalates_when_partial_is_allowed() -> None:
+    llm = ScriptedLlm()
+    llm.queue("answers", answers_reply("a", "b"))
+    llm.queue("verdicts", verdicts_reply(False, False))
+
+    outcome = await VerificationService(llm).verify(_draft(WHO, HEAD), SALARY, allow_partial=True)
+
+    assert outcome.support_status is SupportStatus.ESCALATED
+    assert outcome.partial_answer is None
+
+
 async def test_a_missing_verdict_counts_as_not_verified() -> None:
     llm = ScriptedLlm()
     llm.queue("answers", answers_reply("a", "b"))

@@ -191,7 +191,7 @@ Each entry records a choice the brief or the SRS did not fix, or a place where t
 - **The model is Claude Sonnet 5.5** (`FINBOT_LLM_PROVIDER=anthropic`) on $20 of prepaid credit, which has to cover all testing and the demo.
   - The SRS makes the hosted model a deployment decision, so this needs no change to the specification.
   - Gemini stays configured as an option.
-  - FinBot prices every reply into a ledger and stops calling the model at `FINBOT_LLM_BUDGET_USD` ($18).
+  - FinBot prices every reply into a ledger and stops calling the model at `FINBOT_LLM_BUDGET_USD` ($20, raised from $18 on 2026-12-09).
   - `docs/credit-usage.md` audits every call by date and purpose.
 - **Evaluation uses realistic questions.** `tests/fixtures/reasoning/realistic_questions.json` holds 72 questions in 13 categories:
   - typos;

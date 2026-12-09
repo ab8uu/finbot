@@ -73,8 +73,13 @@ _ANSWER_RULES = (
     " example tax law, when they ask about employment law); then say so in the answer and"
     " return no claims. If it answers part of the question, set it to true, answer that"
     " part, and say which part the evidence does not cover.",
-    "4. Write the answer as plain prose for the taxpayer, without evidence ids: the ids go"
-    " only in the claims.",
+    "4. Write the answer for an ordinary Pakistani who knows nothing about tax law: start"
+    " with a one-sentence direct answer, then at most four short points. Use everyday"
+    " words and short sentences; when a legal term is unavoidable, explain it in a few"
+    ' plain words (for example "withholding tax (tax your employer cuts before paying'
+    ' you)"). Mention a section number only in brackets after the plain explanation. No'
+    " evidence ids in the answer: they go only in the claims. Write each claim in simple"
+    " words too, keeping its conditions.",
 )
 _CALCULATION_RULES = (
     "FinBot's tested tax rule has calculated the figures below. Explain to the taxpayer, using"
@@ -84,8 +89,10 @@ _CALCULATION_RULES = (
     " evidence it relies on.",
     "2. Use only figures shown in the calculation or written in the evidence. Do not calculate"
     " anything new.",
-    "3. Write the explanation as plain prose for the taxpayer, without evidence ids: the ids"
-    " go only in the claims. Set answers_question to true.",
+    "3. Write the explanation for an ordinary Pakistani who knows nothing about tax law:"
+    " short sentences, everyday words, any legal term explained in a few plain words, and"
+    " section numbers only in brackets. No evidence ids in the explanation: they go only in"
+    " the claims. Set answers_question to true.",
 )
 # A model may still write "[E1]" or "(E2, E3)" into the prose; the user sees the
 # citations listed instead, so the ids are removed before anything checks the text.

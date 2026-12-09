@@ -283,6 +283,7 @@ class VerifyAnswer:
             retrieved.evidence,
             stated_by_user=[_masked(state["query"]), state["english"]],
             degraded=degraded,
+            allow_partial=True,
         )
         if verdict.supported:
             outcome = QueryOutcome.DEGRADED_RETRIEVAL if degraded else QueryOutcome.ANSWERED
@@ -290,7 +291,7 @@ class VerifyAnswer:
                 state,
                 outcome,
                 cited_evidence_ids(retrieved.evidence, verdict.cited_refs),
-                answer_text=draft.answer,
+                answer_text=verdict.partial_answer or draft.answer,
                 confidence=verdict.confidence,
                 support_status=SupportStatus.SUPPORTED,
             )

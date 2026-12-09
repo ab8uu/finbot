@@ -120,3 +120,20 @@ def test_uvicorn_error_log_is_rendered_as_json(capsys: pytest.CaptureFixture[str
 
     record = _last_json_line(capsys.readouterr().out)
     assert record["event"] == "server started"
+
+
+def test_an_unhandled_error_log_renders_in_the_development_console(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The console renderer reserves ``stack`` for a string; frame lists go under ``frames``."""
+    configure_logging(level="INFO", renders_json=False)
+    try:
+        raise ValueError("boom")  # noqa: TRY301
+    except ValueError as error:
+        get_logger("test").error(
+            "unhandled_error", error_type="ValueError", frames=describe_stack(error)
+        )
+
+    captured = capsys.readouterr()
+    assert "unhandled_error" in captured.out
+    assert "Traceback" not in captured.err

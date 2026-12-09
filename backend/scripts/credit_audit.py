@@ -20,7 +20,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 CALLS = BACKEND / "var" / "llm-spend.calls.jsonl"
 REPORT = BACKEND.parent / "docs" / "credit-usage.md"
 CREDIT_USD = Decimal(20)
-BUDGET_USD = Decimal(18)
+BUDGET_USD = Decimal(20)
 # Spent before per-call logging was added, reconstructed from the running total.
 EARLIER: tuple[tuple[str, str, int, Decimal], ...] = (
     ("2026-11-10", "connection check (Sonnet 5.5 reachable, JSON format)", 2, Decimal("0.0019")),

@@ -158,7 +158,8 @@ async def test_a_greeting_gets_a_general_reply_that_claims_no_law(
     m5 = ReasoningHarness(harness, stores)
     m5.llm.queue("kind", {"kind": "general", "reply": "Hello! Ask me anything about your tax."})
 
-    query = await m5.ask(user, "hello")
+    # Not fixed small talk, so it reaches the model's general reply.
+    query = await m5.ask(user, "hello, what is the weather like in Lahore today?")
 
     assert (query.outcome, query.support_status, query.answer_text, query.citations) == (
         QueryOutcome.GENERAL_REPLY,
