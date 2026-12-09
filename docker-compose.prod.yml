@@ -40,7 +40,14 @@ services:
   api:
     <<: *production
     image: &backend ${FINBOT_IMAGE_REPO:-finbot}/finbot-backend:${FINBOT_VERSION:-latest}
-    environment: *production-env
+    environment:
+      <<: *production-env
+      # API processes (uvicorn reads WEB_CONCURRENCY). One process tops out near
+      # 80 requests/s; keep processes x (pool + overflow) under PostgreSQL's 100
+      # connections (docs/operations.md, "Capacity").
+      WEB_CONCURRENCY: ${FINBOT_API_PROCESSES:-4}
+      FINBOT_DB_POOL_SIZE: ${FINBOT_DB_POOL_SIZE:-8}
+      FINBOT_DB_POOL_MAX_OVERFLOW: ${FINBOT_DB_POOL_MAX_OVERFLOW:-8}
 
   worker:
     <<: *production

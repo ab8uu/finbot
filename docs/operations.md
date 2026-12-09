@@ -83,14 +83,27 @@ When an advisory has no fix in the direct dependency yet, pin the fixed transiti
 
 ## Capacity
 
-The Locust load test (`backend/scripts/load_test.py`) drives signed-in users through the pages the UI polls. On a laptop, with one API process:
+The Locust load test (`backend/scripts/load_test.py`) drives signed-in users through the pages the UI polls: the chat list, opening a chat (its questions and attachments), documents, imports, reconciliation runs, profile and calculation types. Each simulated user makes a request every 1-3 seconds, far more often than a person reading answers, so one simulated user stands for several real ones. Questions and calculations are left out: they call the language model, and the test must not spend Claude credit. It is run against an API with no Claude key at all (`FINBOT_ANTHROPIC_API_KEY` unset), so it cannot.
 
-| Concurrent users | Requests/s | Failures | Median | p95 | p99 |
+Run on 2026-11-29 on one 12-core Windows laptop that also ran the databases, the worker and Locust itself (90 s per step, `docs/evaluation/load-*.csv`):
+
+| API setup | Concurrent users | Requests/s | Failed | Median | p95 |
 |---|---|---|---|---|---|
-| 50 | 20 | 0 | 15 ms | 20 ms | 49 ms |
-| 200 | 80 | 0 | 18 ms | 120 ms | 310 ms |
+| 1 process (the Dockerfile default) | 250 | 79 | 0.04% | 800 ms | 2.4 s |
+| 1 process | 500 | 79 | 0.01% | 2.6 s | 10 s |
+| 1 process | 1,000 | 57 | 5% | 9.4 s | 32 s |
+| 6 processes, pools 5+5 | 250 | 95 | 0.1% | 280 ms | 1.5 s |
+| 6 processes, pools 5+5 | 500 | 144 | 0.3% | 1.0 s | 2.6 s |
+| 6 processes, pools 5+5 | 1,000 | 154 | 0.4% | 3.6 s | 7.0 s |
+| 6 processes, pools 5+5 | 2,000 | 146 | 0.1% | 9.9 s | 17 s |
 
-The API is stateless, so add processes or replicas before it saturates. Each document, import, run and question is a job, and the worker runs them one at a time per process. Under load, scale workers, each needing about 5 GB of RAM.
+What it shows:
+
+- **One API process tops out near 80 requests a second**; after that requests queue and wait. Production therefore runs several (`FINBOT_API_PROCESSES`, default 4; uvicorn reads it as `WEB_CONCURRENCY`).
+- **Database connections are the next limit.** Each process holds up to `FINBOT_DB_POOL_SIZE + FINBOT_DB_POOL_MAX_OVERFLOW` connections and PostgreSQL allows 100. Six processes at the old fixed 10+10 asked for 120 and PostgreSQL refused the rest ("too many clients": 4-55% of requests failed, worse as users grew). Keep processes x (pool + overflow) below about 80, leaving room for the worker and maintenance.
+- **With both set, failures stay under 0.5%**, and those were the laptop's own network stack dropping local connections, not errors from FinBot. Throughput levelled off near 150 requests a second because the one machine ran everything; on a server the API, the database and the load generator are not competing for the same cores.
+- **In real use**, people send a request every 10-30 seconds while they read, not every 2. At 150 requests a second that is roughly 1,500-4,500 people active at the same moment, and many times that registered. Beyond that, add API replicas behind Caddy (the API is stateless) and move PostgreSQL to its own machine or a connection pooler such as PgBouncer.
+- **Answers are a separate limit.** Each question is a job the worker runs one at a time per process, and the language model takes seconds per answer, so a burst of questions queues there long before the API is busy. Scale workers (about 5 GB of RAM each) for that.
 
 ## Demo account
 

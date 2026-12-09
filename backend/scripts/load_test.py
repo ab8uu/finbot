@@ -4,8 +4,8 @@
 database and signs each an access token with the server's own key, as a
 login would, so the run measures the API rather than the login throttle.
 Locust then plays each user doing what the UI does while someone works:
-open their profile, list their documents, imports and reconciliation runs,
-look at the calculation types and poll a document. Questions and
+open their profile and chat list, open a chat, list their documents, imports
+and reconciliation runs, look at the calculation types and poll a document. Questions and
 calculations are left out: they go through the queue and the language
 model, whose cost and latency the realistic evaluation measures instead.
 
@@ -72,6 +72,25 @@ class FinBotUser(HttpUser):
         """The profile page."""
         self.client.get(f"{API}/profile", name="profile")
 
+    @task(4)
+    def chats(self) -> None:
+        """The chat sidebar, which every signed-in page shows."""
+        response = self.client.get(f"{API}/conversations", name="conversations")
+        if response.ok:
+            self.conversation_ids = [c["conversation_id"] for c in response.json()]
+
+    @task(3)
+    def a_chat(self) -> None:
+        """Opening a chat: its questions and answers, and the documents attached to it."""
+        if getattr(self, "conversation_ids", None):
+            conversation_id = random.choice(self.conversation_ids)  # noqa: S311
+            self.client.get(
+                f"{API}/tax-conversations/{conversation_id}", name="tax-conversations/{id}"
+            )
+            self.client.get(
+                f"{API}/conversations/{conversation_id}/items", name="conversations/{id}/items"
+            )
+
     @task(1)
     def calculation_types(self) -> None:
         """The calculate page."""
@@ -82,6 +101,7 @@ async def prepare(users: int) -> None:
     """Create ``users`` confirmed, consenting users and write their access tokens."""
     from finbot.config import load_settings  # noqa: PLC0415 - only the prepare step needs them
     from finbot.domain.enums import UserRole  # noqa: PLC0415
+    from finbot.domain.models.tax import Conversation  # noqa: PLC0415
     from finbot.domain.models.user import User  # noqa: PLC0415
     from finbot.infrastructure.database.session import (  # noqa: PLC0415
         build_engine,
@@ -108,6 +128,11 @@ async def prepare(users: int) -> None:
                 email_verified_at=now,
             ).with_consent(now)
             await unit.users.add(user)
+            # Two titled chats each, so opening the chat list and a chat reads real rows.
+            for title in ("Salary tax 2026", "Freelance income"):
+                await unit.tax.add_conversation(
+                    Conversation(uuid4(), user.user_id, now, now, title=title)
+                )
             issued = signer.issue_access_token(
                 user.user_id, user.role, email_verified=True, now=now
             )

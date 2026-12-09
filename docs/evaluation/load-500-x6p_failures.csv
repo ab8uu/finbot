@@ -1,0 +1,10 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,tax-conversations/{id},"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",1,2026-11-29T17:24:56Z,2026-11-29T17:24:56Z
+GET,transaction-imports,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",8,2026-11-29T17:23:48Z,2026-11-29T17:23:48Z
+GET,profile,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",1,2026-11-29T17:23:47Z,2026-11-29T17:23:47Z
+GET,tax-conversations/{id},"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",3,2026-11-29T17:23:47Z,2026-11-29T17:23:49Z
+GET,documents,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",5,2026-11-29T17:23:47Z,2026-11-29T17:23:48Z
+GET,reconciliation-runs,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",5,2026-11-29T17:23:47Z,2026-11-29T17:23:48Z
+GET,conversations,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",11,2026-11-29T17:23:47Z,2026-11-29T17:23:48Z
+GET,profile,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",1,2026-11-29T17:24:13Z,2026-11-29T17:24:13Z
+GET,tax-calculation-types,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",5,2026-11-29T17:23:47Z,2026-11-29T17:23:48Z

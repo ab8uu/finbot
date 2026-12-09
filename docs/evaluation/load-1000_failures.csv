@@ -1,0 +1,16 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,conversations,RemoteDisconnected('Remote end closed connection without response'),3,2026-11-29T17:04:33Z,2026-11-29T17:04:58Z
+GET,documents,HTTPError('500 Server Error: Internal Server Error for url: documents'),65,2026-11-29T17:04:18Z,2026-11-29T17:05:11Z
+GET,tax-calculation-types,HTTPError('500 Server Error: Internal Server Error for url: tax-calculation-types'),7,2026-11-29T17:04:20Z,2026-11-29T17:05:07Z
+GET,transaction-imports,HTTPError('500 Server Error: Internal Server Error for url: transaction-imports'),38,2026-11-29T17:04:19Z,2026-11-29T17:05:10Z
+GET,profile,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",1,2026-11-29T17:03:51Z,2026-11-29T17:03:51Z
+GET,tax-conversations/{id},HTTPError('500 Server Error: Internal Server Error for url: tax-conversations/{id}'),22,2026-11-29T17:04:28Z,2026-11-29T17:05:11Z
+GET,profile,HTTPError('500 Server Error: Internal Server Error for url: profile'),9,2026-11-29T17:04:29Z,2026-11-29T17:05:06Z
+GET,conversations/{id}/items,HTTPError('500 Server Error: Internal Server Error for url: conversations/{id}/items'),12,2026-11-29T17:04:37Z,2026-11-29T17:05:12Z
+GET,profile,RemoteDisconnected('Remote end closed connection without response'),1,2026-11-29T17:04:14Z,2026-11-29T17:04:14Z
+GET,documents,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",1,2026-11-29T17:04:34Z,2026-11-29T17:04:34Z
+GET,reconciliation-runs,HTTPError('500 Server Error: Internal Server Error for url: reconciliation-runs'),39,2026-11-29T17:04:18Z,2026-11-29T17:05:11Z
+GET,conversations,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",1,2026-11-29T17:05:08Z,2026-11-29T17:05:08Z
+GET,profile,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",2,2026-11-29T17:04:25Z,2026-11-29T17:04:26Z
+GET,conversations,HTTPError('500 Server Error: Internal Server Error for url: conversations'),54,2026-11-29T17:04:17Z,2026-11-29T17:05:11Z
+GET,documents,RemoteDisconnected('Remote end closed connection without response'),1,2026-11-29T17:04:47Z,2026-11-29T17:04:47Z

@@ -1,0 +1,40 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,conversations,"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",687,2026-11-29T17:05:39Z,2026-11-29T17:05:57Z
+GET,conversations,RemoteDisconnected('Remote end closed connection without response'),31,2026-11-29T17:05:50Z,2026-11-29T17:06:54Z
+GET,transaction-imports,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",47,2026-11-29T17:06:05Z,2026-11-29T17:06:54Z
+GET,conversations/{id}/items,"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",9,2026-11-29T17:05:40Z,2026-11-29T17:05:55Z
+GET,reconciliation-runs,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",41,2026-11-29T17:06:09Z,2026-11-29T17:06:54Z
+GET,transaction-imports,RemoteDisconnected('Remote end closed connection without response'),14,2026-11-29T17:06:18Z,2026-11-29T17:06:47Z
+GET,documents,HTTPError('500 Server Error: Internal Server Error for url: documents'),508,2026-11-29T17:05:57Z,2026-11-29T17:06:55Z
+GET,tax-conversations/{id},"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",3,2026-11-29T17:06:46Z,2026-11-29T17:06:54Z
+GET,tax-calculation-types,HTTPError('500 Server Error: Internal Server Error for url: tax-calculation-types'),87,2026-11-29T17:06:02Z,2026-11-29T17:06:55Z
+GET,transaction-imports,HTTPError('500 Server Error: Internal Server Error for url: transaction-imports'),322,2026-11-29T17:05:58Z,2026-11-29T17:06:55Z
+GET,transaction-imports,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",3,2026-11-29T17:05:33Z,2026-11-29T17:05:36Z
+GET,conversations/{id}/items,RemoteDisconnected('Remote end closed connection without response'),3,2026-11-29T17:06:54Z,2026-11-29T17:06:55Z
+GET,profile,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",1,2026-11-29T17:05:36Z,2026-11-29T17:05:36Z
+GET,tax-conversations/{id},HTTPError('500 Server Error: Internal Server Error for url: tax-conversations/{id}'),32,2026-11-29T17:06:10Z,2026-11-29T17:06:54Z
+GET,profile,"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",157,2026-11-29T17:05:39Z,2026-11-29T17:05:56Z
+GET,transaction-imports,"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",322,2026-11-29T17:05:39Z,2026-11-29T17:05:56Z
+GET,documents,"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",509,2026-11-29T17:05:39Z,2026-11-29T17:05:57Z
+GET,tax-conversations/{id},"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",4,2026-11-29T17:05:36Z,2026-11-29T17:05:36Z
+GET,profile,HTTPError('500 Server Error: Internal Server Error for url: profile'),74,2026-11-29T17:05:57Z,2026-11-29T17:06:55Z
+GET,conversations/{id}/items,HTTPError('500 Server Error: Internal Server Error for url: conversations/{id}/items'),12,2026-11-29T17:06:16Z,2026-11-29T17:06:54Z
+GET,documents,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",6,2026-11-29T17:05:33Z,2026-11-29T17:05:40Z
+GET,tax-calculation-types,RemoteDisconnected('Remote end closed connection without response'),4,2026-11-29T17:06:46Z,2026-11-29T17:06:46Z
+GET,profile,RemoteDisconnected('Remote end closed connection without response'),4,2026-11-29T17:06:15Z,2026-11-29T17:06:47Z
+GET,documents,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",56,2026-11-29T17:05:36Z,2026-11-29T17:06:54Z
+GET,reconciliation-runs,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",3,2026-11-29T17:05:33Z,2026-11-29T17:05:36Z
+GET,reconciliation-runs,"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",340,2026-11-29T17:05:39Z,2026-11-29T17:05:56Z
+GET,reconciliation-runs,HTTPError('500 Server Error: Internal Server Error for url: reconciliation-runs'),299,2026-11-29T17:05:58Z,2026-11-29T17:06:55Z
+GET,tax-conversations/{id},RemoteDisconnected('Remote end closed connection without response'),1,2026-11-29T17:06:54Z,2026-11-29T17:06:54Z
+GET,conversations,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",7,2026-11-29T17:05:33Z,2026-11-29T17:05:36Z
+GET,tax-calculation-types,"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",184,2026-11-29T17:05:39Z,2026-11-29T17:05:57Z
+GET,reconciliation-runs,RemoteDisconnected('Remote end closed connection without response'),11,2026-11-29T17:05:56Z,2026-11-29T17:06:54Z
+GET,conversations,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",82,2026-11-29T17:05:36Z,2026-11-29T17:06:55Z
+GET,profile,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",23,2026-11-29T17:06:11Z,2026-11-29T17:06:54Z
+GET,tax-calculation-types,"ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)",3,2026-11-29T17:05:33Z,2026-11-29T17:05:40Z
+GET,conversations,HTTPError('500 Server Error: Internal Server Error for url: conversations'),651,2026-11-29T17:05:57Z,2026-11-29T17:06:55Z
+GET,conversations/{id}/items,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",2,2026-11-29T17:06:55Z,2026-11-29T17:06:55Z
+GET,tax-calculation-types,"ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)",17,2026-11-29T17:06:45Z,2026-11-29T17:06:54Z
+GET,tax-conversations/{id},"ConnectionRefusedError(10061, '[WinError 10061] No connection could be made because the target machine actively refused it.')",9,2026-11-29T17:05:41Z,2026-11-29T17:05:55Z
+GET,documents,RemoteDisconnected('Remote end closed connection without response'),25,2026-11-29T17:06:22Z,2026-11-29T17:06:54Z
