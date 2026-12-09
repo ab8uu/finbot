@@ -33,7 +33,7 @@ import {
   type Question,
 } from '../api/taxApi';
 import { CalculationCard } from './CalculationCard';
-import { AssistantMessage, UserMessage } from './ChatMessages';
+import { AssistantMessage, UserMessage, WorkingIndicator } from './ChatMessages';
 import type { Attachment } from './Attachments';
 import { Composer } from './Composer';
 import { ItemActions } from './ItemActions';
@@ -363,10 +363,10 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
                 ),
               )}
               {pending !== null && <UserMessage text={pending} />}
-              {work.isPending && (
-                <p role="status" className="shimmer-text ml-11 text-sm">
-                  Starting…
-                </p>
+              {(pending !== null || work.isPending) && (
+                <div className="ml-11">
+                  <WorkingIndicator />
+                </div>
               )}
             </>
           )}

@@ -10,6 +10,9 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- While FinBot works on a question it shows one quiet "Thinking…" line, as
+  Claude does, instead of four timed steps; the steps can still be opened under
+  a finished answer.
 - The demo pack has every kind of file FinBot reads: a scanned bank statement
   PDF, a photographed withholding certificate and an invoice image join the
   certificates, CSV and Excel records. `demo/README.md` lists demo questions in

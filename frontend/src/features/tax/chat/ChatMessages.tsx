@@ -1,6 +1,6 @@
 // One turn of the conversation: the user's question, then FinBot's reply.
-// While FinBot works, its stages are shown as it goes through them (verify
-// every claim is the last and longest). A generated answer is shown only when
+// While FinBot works, a single "Thinking…" line shows it is busy, as Claude's
+// chat does; the stages it went through can be opened once it has answered. A generated answer is shown only when
 // the server marks it SUPPORTED; anything else shows the law found instead.
 import {
   BookOpen,
@@ -12,7 +12,7 @@ import {
   Info,
   ShieldCheck,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { LogoMark } from '../../../shared/components/Logo';
@@ -30,42 +30,13 @@ import {
 } from '../taxWording';
 import { isUrduScript } from './language';
 
-// The stages every question goes through, in order. While working, the stage
-// shown advances with time, since the server reports only "running".
+// The stages every question goes through, in order, listed under a finished answer.
 export const STAGES = [
   'Understanding your question',
   'Finding the law that applies',
   'Drafting an answer from it',
   'Checking every claim against the law',
 ] as const;
-const STAGE_SECONDS = [2, 4, 5] as const;
-
-function useStage(working: boolean): number {
-  const [stage, setStage] = useState(0);
-  useEffect(() => {
-    if (!working) {
-      return undefined;
-    }
-    let elapsed = 0;
-    const timer = window.setInterval(() => {
-      elapsed += 1;
-      let reached = 0;
-      let threshold = 0;
-      for (const seconds of STAGE_SECONDS) {
-        threshold += seconds;
-        if (elapsed >= threshold) {
-          reached += 1;
-        }
-      }
-      setStage(Math.min(reached, STAGES.length - 1));
-    }, 1000);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [working]);
-  return stage;
-}
-
 export function UserMessage({ text }: { text: string }) {
   const urdu = isUrduScript(text);
   return (
@@ -81,38 +52,23 @@ export function UserMessage({ text }: { text: string }) {
   );
 }
 
+/** FinBot is busy: one quiet line, like Claude's. */
+export function WorkingIndicator() {
+  return (
+    <div role="status" className="flex items-center gap-2.5">
+      <span aria-hidden className="bg-accent animate-breathe h-2 w-2 rounded-full" />
+      <span className="shimmer-text text-sm font-medium">Thinking…</span>
+    </div>
+  );
+}
+
 function Thinking({ question }: { question: Question }) {
   const working = WORKING_STATUSES.includes(question.status);
-  const stage = useStage(working);
   const [open, setOpen] = useState(false);
   const checked = question.confidence !== null && question.status === 'COMPLETED';
 
   if (working) {
-    return (
-      <div role="status" className="space-y-2">
-        <p className="shimmer-text text-sm font-medium">{`${STAGES[stage] ?? ''}…`}</p>
-        <ol className="space-y-1 text-sm">
-          {STAGES.map((label, index) => (
-            <li
-              key={label}
-              className={`flex items-center gap-2 transition-opacity ${
-                index <= stage ? 'opacity-100' : 'opacity-35'
-              }`}
-            >
-              {index < stage ? (
-                <Check size={14} aria-hidden className="text-ok" />
-              ) : (
-                <span
-                  aria-hidden
-                  className={`h-1.5 w-1.5 rounded-full ${index === stage ? 'bg-accent animate-breathe' : 'bg-faint'}`}
-                />
-              )}
-              <span className={index === stage ? 'text-ink' : 'text-muted'}>{label}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    );
+    return <WorkingIndicator />;
   }
   // A general reply ("hello") was not checked against the law; there is nothing to show.
   if (question.status !== 'COMPLETED' || question.outcome === 'GENERAL_REPLY') {

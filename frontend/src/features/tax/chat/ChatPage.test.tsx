@@ -74,7 +74,7 @@ describe('ChatPage', () => {
     });
   });
 
-  it('shows FinBot working through its stages while the answer is prepared', async () => {
+  it('shows one quiet working line, not its stages, while the answer is prepared', async () => {
     server.use(
       http.get(CONVERSATION_URL, () =>
         HttpResponse.json([aQuestion({ status: 'RUNNING', outcome: null, answer: null })]),
@@ -82,8 +82,8 @@ describe('ChatPage', () => {
     );
     renderChat(`/c/${CONVERSATION_ID}`);
 
-    expect(await screen.findByText('Understanding your question…')).toBeInTheDocument();
-    expect(screen.getByText('Checking every claim against the law')).toBeInTheDocument();
+    expect(await screen.findByText('Thinking…')).toBeInTheDocument();
+    expect(screen.queryByText('Checking every claim against the law')).not.toBeInTheDocument();
   });
 
   it('shows a verified answer whose sources open beside the chat', async () => {
