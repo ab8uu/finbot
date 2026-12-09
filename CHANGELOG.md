@@ -10,6 +10,11 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- The chat box has no mode or tax-year picker. FinBot reads from the message
+  whether it is a question, a calculation ("calculate tax on 36 lakh salary") or
+  a reconciliation ("compare my certificate with my bank statement"), and the
+  tax year it names ("2026", "TY2026", "2025-26"); a chat remembers the last
+  year named.
 - Signing up with an email that already has an account now says so on the
   email field ("An account already exists with this email. Sign in, or reset
   your password if you forgot it.") instead of looking like a new sign-up. No

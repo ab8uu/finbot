@@ -150,11 +150,6 @@ describe('ChatPage', () => {
 });
 
 describe('ChatPage work from the chat box', () => {
-  async function chooseMode(label: string) {
-    await userEvent.click(screen.getByRole('button', { name: /What is this message for/ }));
-    await userEvent.click(screen.getByRole('menuitemradio', { name: new RegExp(label) }));
-  }
-
   it('calculates from the income typed, in a new chat, and shows the result there', async () => {
     let calculated: unknown;
     let linked: unknown;
@@ -192,8 +187,11 @@ describe('ChatPage work from the chat box', () => {
       routes: [{ path: '/c/:conversationId', element: <p>conversation</p> }],
     });
 
-    await chooseMode('Calculate my tax');
-    await userEvent.type(screen.getByLabelText('Your question'), 'I earn 1.5 lakh a month{Enter}');
+    // No picker: the words "calculate" and an amount make it a calculation.
+    await userEvent.type(
+      screen.getByLabelText('Your question'),
+      'Calculate my tax: I earn 1.5 lakh a month{Enter}',
+    );
 
     expect(await screen.findByText('conversation')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/c/${CONVERSATION_ID}`);
@@ -203,18 +201,6 @@ describe('ChatPage work from the chat box', () => {
       taxable_income: '1800000',
     });
     expect(linked).toEqual({ kind: 'TAX_CALCULATION', subject_id: CALCULATION_ID });
-  });
-
-  it('asks for an income when none was typed', async () => {
-    act(() => {
-      sessionStore.start(aSession());
-    });
-    renderAtRoute('/', <ChatPage />);
-
-    await chooseMode('Calculate my tax');
-    await userEvent.type(screen.getByLabelText('Your question'), 'how much do I owe?{Enter}');
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Tell me the income');
   });
 
   it('shows a calculation linked to the chat among its questions', async () => {

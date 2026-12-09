@@ -2,8 +2,8 @@
 // suggestions; once asked, the question joins the thread at once and FinBot's
 // reply fills in as the worker finishes. The conversation lives in the URL.
 //
-// Everything is done from the one chat box: the mode picker turns a message into
-// a calculation (UC-11) or a reconciliation (UC-08), and the + menu adds a
+// Everything is done from the one chat box: the message's own words make it a
+// calculation (UC-11) or a reconciliation (UC-08) (see intent.ts), and the + menu adds a
 // document or bank records (UC-04, UC-07); they wait in the composer until
 // the message is sent, so a question can go with them. Each is linked to the conversation and
 // shown in the thread, in order with the questions, when the chat is reopened.
@@ -35,9 +35,10 @@ import {
 import { CalculationCard } from './CalculationCard';
 import { AssistantMessage, UserMessage } from './ChatMessages';
 import type { Attachment } from './Attachments';
-import { Composer, type ChatMode } from './Composer';
+import { Composer } from './Composer';
 import { ItemActions } from './ItemActions';
 import { currentTaxYear, readIncome } from './income';
+import { detectIntent, withoutYears } from './intent';
 import { POLL_INTERVAL_MS } from './polling';
 
 export { POLL_INTERVAL_MS };
@@ -124,6 +125,13 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<string | null>(null);
   const [taxYear, setTaxYear] = useState<number | null>(null);
+  // Switching chats forgets the year the last chat named.
+  const [yearChat, setYearChat] = useState(conversationId);
+  if (yearChat !== conversationId) {
+    setYearChat(conversationId);
+    // A new chat becoming saved keeps the year it was started with.
+    if (yearChat !== undefined) setTaxYear(null);
+  }
   const bottom = useRef<HTMLDivElement>(null);
   const [staged, setStaged] = useState<Attachment[]>([]);
 
@@ -190,7 +198,7 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
 
   // Calculate and reconcile modes: the work is started, then attached to the chat.
   const calculate = async (text: string, year: number) => {
-    const income = readIncome(text);
+    const income = readIncome(withoutYears(text));
     if (income === null) {
       throw new UserFacingError(NO_INCOME);
     }
@@ -203,7 +211,13 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
     await attach('TAX_CALCULATION', calculation.calculation_id);
   };
 
-  const send = (text: string, year: number | null, mode: ChatMode = 'ask') => {
+  const send = (text: string) => {
+    // What the message asks for, and its tax year, come from its words.
+    // A chat keeps the last year a message named, so "for 2025-26" said once
+    // covers the files and questions that follow.
+    const intent = detectIntent(text);
+    const mode = intent.mode;
+    const year = intent.taxYear ?? taxYear;
     setTaxYear(year);
     work.reset();
     const files = staged;
@@ -280,7 +294,7 @@ export function ChatPage({ plus, renderItem, deleteItem, reconcile }: ChatPagePr
           {empty ? (
             <Greeting
               onPick={(text) => {
-                send(text, null);
+                send(text);
               }}
             />
           ) : (

@@ -18,12 +18,8 @@ test('calculate and upload from the chat, then rename and delete it', async ({ p
   await signedInWithConsent(page, request);
   await page.goto('/');
 
-  // Calculate mode reads the income from the sentence.
-  await page.getByRole('button', { name: /What is this message for/ }).click();
-  await page.getByRole('menuitemradio', { name: /Calculate my tax/ }).click();
-  await page.getByRole('button', { name: 'Tax year', exact: true }).click();
-  await page.getByRole('menuitemradio', { name: /Tax year 2026/ }).click();
-  await page.getByLabel('Your question').fill('Tax on a salary of 36 lakh');
+  // The sentence alone makes it a calculation, and names the year and income.
+  await page.getByLabel('Your question').fill('Calculate tax on a salary of 36 lakh for 2026');
   await page.getByLabel('Your question').press('Enter');
   await expect(page).toHaveURL(/\/c\//);
   const calculation = page.getByRole('article', { name: 'Tax calculation' });
@@ -31,7 +27,7 @@ test('calculate and upload from the chat, then rename and delete it', async ({ p
     timeout: WORK_TIMEOUT_MS,
   });
   await expect(calculation.getByText('Income tax', { exact: true })).toBeVisible();
-  // The year chosen in the composer is the year calculated: Rs 466,000 for TY2026.
+  // The year named in the message is the year calculated: Rs 466,000 for TY2026.
   await expect(calculation.getByText('Rs 466,000.00').first()).toBeVisible();
 
   // The + menu adds a certificate; Send uploads it into the same chat.
