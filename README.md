@@ -5,6 +5,7 @@ AI-based neuro-symbolic tax compliance and financial discrepancy intelligence pl
 - **Requirements:** the SRS (chapters 2–4). It is the source of truth.
 - **Construction rules:** `FINBOT_IMPLEMENTATION_BRIEF.txt` (architecture, standards, build order).
 - **Decisions and deviations:** [docs/decisions.md](docs/decisions.md).
+- **Where the code is:** [docs/code-map.md](docs/code-map.md) maps every feature to its file and line, every endpoint and page, and every folder.
 
 **Scope of this codebase:** the 40% milestone, UC-01 to UC-12. Nothing else is built or scaffolded.
 

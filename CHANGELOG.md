@@ -10,6 +10,15 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- Production runs several API processes (`FINBOT_API_PROCESSES`, default 4) and
+  sizes each one's database pool (`FINBOT_DB_POOL_SIZE`,
+  `FINBOT_DB_POOL_MAX_OVERFLOW`, default 8 + 8) so the total stays under
+  PostgreSQL's 100 connections. A load test up to 2,000 concurrent users showed
+  one process tops out near 80 requests/s, and that unsized pools across
+  several processes made PostgreSQL refuse connections. Results and guidance
+  are in docs/operations.md, "Capacity".
+- The load test also covers the chat list and opening a chat, and runs with no
+  Claude key, so it cannot spend credit.
 - Smoother scrolling: about 13 → 51 frames a second on the landing page on a
   slowed-down CPU, with the look unchanged. The page gradient now sits on a
   fixed layer the browser composites once (it used to repaint on every scroll
@@ -78,6 +87,9 @@ the change.
   the logo beside it with a thin divider between them.
 
 ### Fixed
+- Unexpected-error log lines no longer vanish in the development console: the
+  frame list was logged under `stack`, a key the console renderer expects to be
+  text, so it crashed while printing them. It is now logged as `frames`.
 - Searching the admin user list for `%` or `_` matched every account.
 - QA sweeps that run in CI: every API endpoint is sent hostile input (wrong
   types, huge and empty values, emoji, null bytes, markup, SQL, path traversal,
