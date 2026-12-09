@@ -10,6 +10,10 @@ the change.
 ## [Unreleased]
 
 ### Changed
+- The password strength meter moves while you type an everyday password: its
+  bars step at about 10 thousand, 10 million and 10 billion guesses instead of
+  sitting on one red bar until the password is already long. "Strong" still
+  means the server's bar of 10 billion guesses.
 - Production runs several API processes (`FINBOT_API_PROCESSES`, default 4) and
   sizes each one's database pool (`FINBOT_DB_POOL_SIZE`,
   `FINBOT_DB_POOL_MAX_OVERFLOW`, default 8 + 8) so the total stays under

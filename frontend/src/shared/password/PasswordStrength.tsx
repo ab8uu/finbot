@@ -11,8 +11,12 @@ import { MIN_PASSWORD_LENGTH } from '../lib/fieldSchemas';
 
 // The server's bar: at least ten billion guesses (log10).
 const MIN_GUESSES_LOG10 = 10;
-// Where each meter label starts, in log10 guesses: Strong is the bar.
-const LEVELS = [0, 7, 8, 10, 12] as const;
+// Where each meter label starts, in log10 guesses: Strong is the bar. The
+// steps below it are spread out so the meter moves while someone types an
+// everyday password ("Karachi" is about 4, "Karachi92!" about 7).
+const LEVELS = [0, 4, 7, 10, 12] as const;
+// How many of the four bars fill at each level: Strong and above fill all four.
+const BARS = [1, 2, 3, 4, 4] as const;
 const SCORE_DELAY_MS = 150;
 const LABELS = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'] as const;
 const COLOURS = ['bg-danger', 'bg-danger', 'bg-warn', 'bg-ok', 'bg-ok'] as const;
@@ -119,7 +123,7 @@ export function PasswordStrength({
             <span
               key={step}
               className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-                score !== null && step <= Math.max(shown, 1)
+                score !== null && step <= (BARS[shown] ?? 1)
                   ? (COLOURS[shown] ?? 'bg-line')
                   : 'bg-line'
               }`}
